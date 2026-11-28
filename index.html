@@ -737,6 +737,7 @@ a.scl .sci{font-size:.85em;margin-left:3px;text-decoration:none;display:inline-b
   .chip:active{transform:none}
   .ov,.calcov,.pal,.modal,.calc,.find,.find.isnew,.toast{animation:none!important;transition:none!important}
 }
+details.params.fixed>summary{cursor:default}details.params.fixed>summary:hover{color:var(--ink2)}details.params.fixed>summary .chev,details.params.fixed>summary .phint{display:none}
 
 /* ===== ui2.css: ajustes de interacción (se carga después de core.css) ===== */
 
@@ -13936,8 +13937,13 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       if ((s.fields.length > 2 && !isHdr && s.kind !== 'footer' && s.kind !== 'proc') || (isHdr && s.fields.length > 8 && !settings.allOpen)) {
         sumEl = el('span', { class: 'sum' });
         host = el('details', { class: 'params' }, [el('summary', {}, [el('span', { class: 'chev', html: '&#9656;' }), el('span', { class: 'lbl', text: isHdr ? (s.exam === 'colono' ? 'Preparación, alcance y calidad' : 'Consentimiento, equipo y tolerancia') : s.fields.length > 6 ? 'Técnica y parámetros' : 'Descripción normal' }), PARAM_HINT[s.id] ? el('span', { class: 'phint', text: '(' + PARAM_HINT[s.id] + ')' }) : null, sumEl])]);
-        if (ss._open || (ss._open === undefined && advChanged(s.fields, ss.v, fieldCtx(s, ex)))) host.open = true; // con datos distintos de lo normal: se ve abierto
-        host.addEventListener('toggle', function () { ss._open = host.open; save(); });
+        if (isHdr) { // datos del examen: siempre desplegado, no se puede plegar (v1.2.18, Lucho)
+          host.open = true; host.classList.add('fixed');
+          host.firstChild.addEventListener('click', function (e) { e.preventDefault(); });
+        } else {
+          if (ss._open || (ss._open === undefined && advChanged(s.fields, ss.v, fieldCtx(s, ex)))) host.open = true; // con datos distintos de lo normal: se ve abierto
+          host.addEventListener('toggle', function () { ss._open = host.open; save(); });
+        }
         bd.appendChild(host);
       }
       var pinned = host !== bd ? s.fields.filter(function (f, i) { return f.pin || (isHdr && i < 6); }) : [], rest = s.fields.filter(function (f) { return pinned.indexOf(f) < 0; });
@@ -21095,7 +21101,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611282242";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202611282244";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
