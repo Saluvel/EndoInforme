@@ -4681,8 +4681,8 @@ try{(function(){
       else if (alc !== 'bulbo' && v.papila !== false && !(cov && (cov.papila || cov.limit))) s.push(h.sent('Papila mayor de características habituales'));
       if (inm) {
         if (vel === 'normales') { if (!(cov && cov.vellos)) s.push(h.sent('Bajo técnica de inmersión en agua, las vellosidades se observan de aspecto normal')); }
-        else if (vel === 'atrofia parcial') s.push(h.sent('Bajo técnica de inmersión en agua se aprecia atrofia vellositaria parcial, con vellosidades acortadas y engrosadas de distribución parcheada'));
-        else if (vel === 'atrofia total') s.push(h.sent('Bajo técnica de inmersión en agua se aprecia atrofia vellositaria total, con ausencia de vellosidades visibles y superficie mucosa plana'));
+        else if (vel === 'atrofia parcial') s.push(h.sent('Bajo técnica de inmersión en agua se aprecian vellosidades acortadas y engrosadas, de distribución parcheada, de aspecto endoscópico de atrofia vellositaria parcial'));
+        else if (vel === 'atrofia total') s.push(h.sent('Bajo técnica de inmersión en agua se aprecia ausencia de vellosidades visibles y superficie mucosa plana, de aspecto endoscópico de atrofia vellositaria total'));
         else s.push(h.sent('Se realiza técnica de inmersión en agua para evaluación del patrón vellositario'));
       }
       if (stopB) { var nsb = h.sent('No se evalúan la segunda porción ni la papila mayor por no lograr franquear', stop.por); s.push(s.join(' ').indexOf('\u0001') >= 0 ? nsb : '\u0001' + nsb); }
@@ -4693,8 +4693,8 @@ try{(function(){
       v = v || {};
       if (ctx && ctx.hasFindings) return [];
       var out = [];
-      if (v.inmersion !== false && v.vellos === 'atrofia parcial') out.push('Atrofia vellositaria parcial duodenal bajo inmersión en agua; se sugieren biopsias');
-      if (v.inmersion !== false && v.vellos === 'atrofia total') out.push('Atrofia vellositaria total duodenal bajo inmersión en agua; se sugieren biopsias');
+      if (v.inmersion !== false && v.vellos === 'atrofia parcial') out.push('Mucosa duodenal de aspecto endoscópico de atrofia vellositaria parcial (inmersión en agua); se sugieren biopsias');
+      if (v.inmersion !== false && v.vellos === 'atrofia total') out.push('Mucosa duodenal de aspecto endoscópico de atrofia vellositaria total (inmersión en agua); se sugieren biopsias');
       if (v.alcance === 'bulbo') out.push('Examen incompleto: exploración duodenal limitada al bulbo');
       return out;
     }
@@ -4910,7 +4910,7 @@ try{(function(){
       var s1 = signos.length
         ? h.sent(h.cap(where), 'se observa', h.list(signos))
         : '';
-      var s2 = atrof ? h.sent(signos.length ? 'Bajo técnica de inmersión en agua se aprecia, además, atrofia vellositaria' : h.cap(where) + ', bajo técnica de inmersión en agua, se aprecia atrofia vellositaria') : '';
+      var s2 = atrof ? h.sent(signos.length ? 'Bajo técnica de inmersión en agua se aprecia, además, aspecto endoscópico de atrofia vellositaria' : h.cap(where) + ', bajo técnica de inmersión en agua, se aprecia aspecto endoscópico de atrofia vellositaria') : '';
       var s3 = (signos.length || atrof) ? h.sent('Hallazgos sugerentes de enteropatía, a descartar enfermedad celíaca')
         : h.sent(h.cap(where), 'se observan signos endoscópicos sugerentes de enteropatía, a descartar enfermedad celíaca');
       var s4 = '';
@@ -7546,7 +7546,7 @@ try{(function(){
       var atro = v.kimura && v.kimura !== 'C-0' && KIMURA[v.kimura];
       if (atro) {
         var g = kimuraGrado(v);
-        out.push(h.sent('Se aprecia mucosa pálida y adelgazada, con visibilidad del patrón vascular submucoso, compatible con atrofia endoscópica Kimura-Takemoto', v.kimura + (g ? ' (' + g + '),' : ','), KIMURA[v.kimura]));
+        out.push(h.sent('Se aprecia mucosa pálida y adelgazada, con visibilidad del patrón vascular submucoso, de aspecto endoscópico atrófico, Kimura-Takemoto', v.kimura + (g ? ' (' + g + '),' : ','), KIMURA[v.kimura]));
         if (!ctx.hasFindings && !v.nodular) out.push('Sin erosiones, úlceras ni lesiones elevadas o deprimidas.');
       } else if (!ctx.hasFindings) {
         out.push(v.nodular ? 'Mucosa de fondo, cuerpo y ángulo de color y relieve conservados, sin erosiones, úlceras ni lesiones elevadas o deprimidas.'
@@ -7585,9 +7585,9 @@ try{(function(){
       var eg = e && e.total > 0 ? 'EGGIM ' + e.total + '/10' + (e.total > 4 ? ' (alto riesgo)' : '') : '';
       if (v.kimura && v.kimura !== 'C-0' && KIMURA[v.kimura]) {
         var g = kimuraGrado(v);
-        lines.push('Atrofia gástrica Kimura-Takemoto ' + v.kimura + (g ? ' (' + g + ')' : '') + (eg ? ', ' + eg : ''));
+        lines.push('Gastropatía crónica de aspecto endoscópico atrófico, Kimura-Takemoto ' + v.kimura + (g ? ' (' + g + ')' : '') + (eg ? ', con áreas de aspecto endoscópico de metaplasia intestinal (' + eg + ')' : ''));
       } else if (eg) {
-        lines.push('Metaplasia intestinal gástrica endoscópica, ' + eg);
+        lines.push('Áreas de aspecto endoscópico de metaplasia intestinal gástrica (' + eg + ')');
       }
       if (v.nodular) lines.push('Patrón nodular fino antral');
       // Hill III/IV (válvula incompetente) va a la conclusión, salvo que una hernia ya descrita la cubra
@@ -7675,7 +7675,7 @@ try{(function(){
     eritematosa: ['Se observa eritema en parches y estrías, con mucosa edematosa', 'gastropatía eritematosa', 'Gastropatía eritematosa'],
     erosiva_plana: ['Se observan erosiones planas, con halo eritematoso y fondo de fibrina', 'gastropatía erosiva plana', 'Gastropatía erosiva plana'],
     erosiva_elevada: ['Se observan erosiones sobre pliegues o nódulos elevados, de aspecto varioliforme', 'gastropatía erosiva elevada', 'Gastropatía erosiva elevada'],
-    atrofica: ['Se aprecia mucosa pálida y adelgazada, con visibilidad del patrón vascular submucoso', 'gastropatía atrófica', 'Gastropatía atrófica'],
+    atrofica: ['Se aprecia mucosa pálida y adelgazada, con visibilidad del patrón vascular submucoso', 'gastropatía de aspecto endoscópico atrófico', 'Gastropatía crónica de aspecto endoscópico atrófico'],
     hemorragica: ['Se observan petequias y hemorragias subepiteliales, sin sangrado activo', 'gastropatía hemorrágica', 'Gastropatía hemorrágica'],
     hiperplasica: ['Se aprecian pliegues engrosados que no se aplanan con la insuflación', 'gastropatía hiperplásica de pliegues', 'Gastropatía hiperplásica de pliegues'],
     nodular: ['Se aprecia patrón nodular fino de la mucosa', 'gastropatía nodular', 'Gastropatía nodular'],
@@ -7707,7 +7707,8 @@ try{(function(){
     },
     concl: function (v) {
       var s = SYD[v.tipo] || [, , 'Gastropatía'];
-      return [s[2], DISTR_CONCL[v.distr] || '', v.sev || ''].filter(Boolean).join(' ');
+      // atrófica: "Gastropatía crónica de aspecto endoscópico atrófico, antral, leve" (sin afirmar histología)
+      return [s[2], DISTR_CONCL[v.distr] || '', v.sev || ''].filter(Boolean).join(v.tipo === 'atrofica' ? ', ' : ' ');
     },
     biopsy: function (v) { return 'gastropatía ' + (DISTR_CONCL[v.distr] || ''); },
   });
@@ -7754,9 +7755,9 @@ try{(function(){
     text: function (v, h) {
       var e = { antro: 'En el antro', antro_ang: 'En el antro y la incisura angularis', difusa: 'En el antro y el cuerpo' }[v.ext] || '';
       var assoc = h.list([v.eritema ? 'eritema difuso' : '', v.moco ? 'moco blanquecino adherente' : '']);
-      return h.sent(e ? e + ' se aprecia' : 'Se aprecia', 'patrón nodular fino y homogéneo', assoc ? ', asociado a ' + assoc : '', ', compatible con gastritis nodular');
+      return h.sent(e ? e + ' se aprecia' : 'Se aprecia', 'patrón nodular fino y homogéneo', assoc ? ', asociado a ' + assoc : '', ', compatible con gastropatía nodular');
     },
-    concl: function () { return 'Gastritis nodular'; },
+    concl: function () { return 'Gastropatía nodular'; },
     biopsy: function () { return 'gastritis nodular'; },
   });
 
@@ -7788,13 +7789,12 @@ try{(function(){
       if (!tec || tec === 'luz blanca') tec = 'luz blanca';
       var pl = v.ext === 'multifocal';
       return h.sent(enArt(h, v.locs, true) + (h.has(v.emura) ? ' (área Emura n° ' + v.emura + ')' : ''),
-        pl ? 'se observan parches' : 'se observa un parche', 'de mucosa de aspecto metaplásico',
+        pl ? 'se observan parches' : 'se observa un parche', 'de mucosa de aspecto endoscópico de metaplasia intestinal',
         h.has(v.size) ? 'de ' + h.mm(v.size) : '',
-        sig.length ? ', que con ' + tec + ' ' + (pl ? 'muestran ' : 'muestra ') + h.list(sig) : '',
-        ', compatible' + (pl ? 's' : '') + ' con metaplasia intestinal', pl ? 'multifocal' : 'focal');
+        sig.length ? ', que con ' + tec + ' ' + (pl ? 'muestran ' : 'muestra ') + h.list(sig) : '');
     },
     concl: function (v, h) {
-      return h.sent('Metaplasia intestinal', v.ext === 'multifocal' ? 'multifocal' : 'focal', aNivel(h, v.locs, 'en ')).replace(/\.$/, '');
+      return h.sent(v.ext === 'multifocal' ? 'Áreas multifocales' : 'Área focal', 'de aspecto endoscópico de metaplasia intestinal', aNivel(h, v.locs, 'en ')).replace(/\.$/, '');
     },
     biopsy: function (v, h) { return 'metaplasia intestinal ' + aNivel(h, v.locs, 'de ') + (h.has(v.emura) ? ' (Emura ' + v.emura + ')' : ''); },
   });
@@ -7809,9 +7809,9 @@ try{(function(){
     ],
     text: function (v, h) {
       return h.sent(enArt(h, v.locs, true), 'se aprecia un área de mucosa pálida y adelgazada', h.has(v.size) ? 'de ' + h.mm(v.size) : '',
-        ', con transparencia del patrón vascular submucoso y pérdida de pliegues, sugerente de atrofia focal');
+        ', con transparencia del patrón vascular submucoso y pérdida de pliegues, de aspecto endoscópico atrófico');
     },
-    concl: function (v, h) { return h.sent('Atrofia mucosa focal', aNivel(h, v.locs, 'en ')).replace(/\.$/, ''); },
+    concl: function (v, h) { return h.sent('Área focal de aspecto endoscópico atrófico', aNivel(h, v.locs, 'en ')).replace(/\.$/, ''); },
     biopsy: function (v, h) { return 'atrofia focal ' + aNivel(h, v.locs, 'de '); },
   });
 
@@ -7827,11 +7827,11 @@ try{(function(){
     ],
     text: function (v, h) {
       return h.join(
-        h.sent('En fondo y cuerpo se aprecia atrofia', v.sev || '', 'de la mucosa, con pérdida de pliegues y marcada visibilidad del patrón vascular submucoso'),
+        h.sent('En fondo y cuerpo se aprecia mucosa de aspecto endoscópico atrófico', v.sev ? ', de intensidad ' + v.sev + ',' : ',', 'con pérdida de pliegues y marcada visibilidad del patrón vascular submucoso'),
         v.remanente ? 'Se identifican islotes elevados de mucosa de aspecto oxíntico remanente (pseudopólipos).' : '',
-        h.sent(v.antro === 'eritema' ? 'Antro con eritema leve, sin atrofia' : 'Antro respetado', ', configurando un patrón de atrofia de predominio corporal (inverso), sugerente de gastritis atrófica autoinmune'));
+        h.sent(v.antro === 'eritema' ? 'Antro con eritema leve, sin atrofia' : 'Antro respetado', ', configurando un patrón atrófico de predominio corporal (inverso), sugerente de gastritis atrófica autoinmune'));
     },
-    concl: function (v) { return 'Atrofia de predominio corporal con antro respetado, sugerente de gastritis atrófica autoinmune'; },
+    concl: function (v) { return 'Gastropatía crónica de aspecto endoscópico atrófico de predominio corporal, con antro respetado, sugerente de gastritis atrófica autoinmune'; },
     biopsy: function () { return 'cuerpo (Sydney 4-5), atrofia corporal'; },
   });
 
@@ -10715,7 +10715,7 @@ try{(function(){
       var head = pl(v) ? ((NW[v.n] ? cap(NW[v.n]) : 'Múltiples') + ' lesiones') : 'Lesión';
       if (v.n === 'múltiples' || v.n === 'numerosos') head = 'Lesiones ' + v.n.replace('numerosos', 'numerosas');
       var first = pl(v) ? comma(head + (locC(v) ? ' ' + locC(v) : ''), sizeC(v) + (h.tag(v) ? ' ' + h.tag(v) : '')) : head + (sizeC(v) ? ' ' + sizeC(v) : '') + (locC(v) ? ' ' + locC(v) : '') + (h.tag(v) ? ' ' + h.tag(v) : '');
-      return comma(first, P(v, 'sugerente', 'sugerentes') + ' de tumor neuroendocrino' + (nt ? ' ' + nt : '') + (v.tipo === 'g1' && v.atrofia === true ? ' sobre gastritis atrófica' : ''), txConcl(v)) + (v.eus === true ? '. Se sugiere ecoendoscopía' : '');
+      return comma(first, P(v, 'sugerente', 'sugerentes') + ' de tumor neuroendocrino' + (nt ? ' ' + nt : '') + (v.tipo === 'g1' && v.atrofia === true ? ' sobre mucosa de aspecto endoscópico atrófico' : ''), txConcl(v)) + (v.eus === true ? '. Se sugiere ecoendoscopía' : '');
     },
     biopsy: function (v, h) { return 'Lesión sugerente de TNE' + (has(v.locs) ? ' de ' + listY(arr(v.locs)) : '') + (h.tag(v) ? ' ' + h.tag(v) : ''); }
   });
@@ -21096,7 +21096,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611281015";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202611282227";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
