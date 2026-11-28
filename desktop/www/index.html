@@ -737,6 +737,7 @@ a.scl .sci{font-size:.85em;margin-left:3px;text-decoration:none;display:inline-b
   .chip:active{transform:none}
   .ov,.calcov,.pal,.modal,.calc,.find,.find.isnew,.toast{animation:none!important;transition:none!important}
 }
+details.params.fixed>summary{cursor:default}details.params.fixed>summary:hover{color:var(--ink2)}details.params.fixed>summary .chev,details.params.fixed>summary .phint{display:none}
 
 /* ===== ui2.css: ajustes de interacción (se carga después de core.css) ===== */
 
@@ -13298,10 +13299,10 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     duodeno: 'alcance, papila, vellosidades',
     eda_proc: 'tiempo de examen'
   };
-  var MAS_HINT = { estomago: 'Yagi, Kyoto', eda_datos: 'contexto clínico, intubado, anestesia', col_datos: 'contexto clínico, intubado, anestesia', alta: 'tipo de paciente, texto propio' };
+  var MAS_HINT = { estomago: 'Yagi, Kyoto', eda_datos: 'intubado, anestesia, eritromicina', col_datos: 'intubado, anestesia', alta: 'tipo de paciente, texto propio' };
   var ADV_FIELDS = {
-    eda_datos: ['contexto', 'intubado', 'sed_anest', 'eritro'],
-    col_datos: ['contexto', 'intubado', 'sed_anest'],
+    eda_datos: ['intubado', 'sed_anest', 'eritro'], // contexto siempre a la vista (v1.2.18, Lucho)
+    col_datos: ['intubado', 'sed_anest'],
     estomago: ['yagi', 'kyoto_on', 'ky_atr', 'ky_mi', 'ky_pl', 'ky_nod', 'ky_eri'], // EMURA a la vista (v1.2.9, Lucho no lo encontraba)
     alta: ['paciente', 'auto_tx', 'otra']
   };
@@ -13359,7 +13360,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
   function findingsFor(secId) { return R.findings.filter(function (f) { return (f.where || []).indexOf(secId) >= 0; }); }
 
   // ---------- state ----------
-  var settings = Object.assign({ scaleTip: true, firma: '', conclNum: false, altaDefault: true, theme: '', titles: true, rich: true, confirmCopy: true }, (function (x) { return isObj(x) ? x : {}; })(lsGet(LS.set, {})));
+  var settings = Object.assign({ firma: '', conclNum: false, altaDefault: true, theme: '', titles: true, rich: true, confirmCopy: true }, (function (x) { return isObj(x) ? x : {}; })(lsGet(LS.set, {})));
   if (!settings._recMig) { settings.altaDefault = true; settings._recMig = 1; try { localStorage.setItem(LS.set, JSON.stringify(settings)); } catch (e) { } }
   function recTitle(ex) { ex = ex || []; var e = ex.indexOf('eda') >= 0, c = ex.indexOf('colono') >= 0; return e && c ? 'Recomendaciones post-endoscopía y post-colonoscopía' : c ? 'Recomendaciones post-colonoscopía' : 'Recomendaciones post-endoscopía'; }
   var usage = (function (x) { return isObj(x) ? x : {}; })(lsGet(LS.use, {}));
@@ -13640,7 +13641,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
         var f = F[c[0]], btns = el('div', { class: 'bsb' });
         optsOf(f).forEach(function (o) {
           var b = el('button', { type: 'button', class: 'bv' + (String(v[f.id]) === o.v ? ' on' : ''), text: o.label, title: o.hint || '' });
-          b.onclick = function () { v[f.id] = o.v; Array.prototype.forEach.call(btns.children, function (x) { x.classList.toggle('on', x === b); }); onChange(f); upd(); if (settings.scaleTip !== false && sc) showScale(b, sc.t, sc.d, sc.rows, o, sc); };
+          b.onclick = function () { v[f.id] = o.v; Array.prototype.forEach.call(btns.children, function (x) { x.classList.toggle('on', x === b); }); onChange(f); upd(); };
           btns.appendChild(b);
         });
         col.appendChild(el('div', { class: 'egc' }, [el('div', { class: 'bss', text: c[1] }), btns]));
@@ -13672,7 +13673,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       var btns = el('div', { class: 'bsb' });
       optsOf(f).forEach(function (o) {
         var b = el('button', { type: 'button', class: 'bv' + (String(v[f.id]) === o.v ? ' on' : ''), text: o.label, title: o.hint || '' });
-        b.onclick = function () { v[f.id] = o.v; Array.prototype.forEach.call(btns.children, function (c) { c.classList.toggle('on', c === b); }); onChange(f); upd(); if (settings.scaleTip !== false && sc) showScale(b, sc.t, sc.d, sc.rows, o, sc); };
+        b.onclick = function () { v[f.id] = o.v; Array.prototype.forEach.call(btns.children, function (c) { c.classList.toggle('on', c === b); }); onChange(f); upd(); };
         btns.appendChild(b);
       });
       col.appendChild(btns); row.appendChild(col);
@@ -13713,8 +13714,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       var hintEl = el('div', { class: 'hintline', style: 'display:none' });
       var set = function (val) { v[f.id] = val; onChange(f); updHint(); };
       var updHint = function () {
-        var o = optsOrLocs(f, locs).filter(function (o) { return o.v === String(v[f.id]); })[0];
-        if (o && o.hint) { hintEl.textContent = o.hint.toLowerCase().indexOf(String(o.label).toLowerCase()) === 0 ? o.hint : o.label + ': ' + o.hint; hintEl.title = hintEl.textContent; hintEl.style.display = ''; } else hintEl.style.display = 'none';
+        hintEl.style.display = 'none'; // la explicación de la opción elegida ya no se muestra aquí: solo con ⓘ (v1.2.18)
       };
       var t = f.type;
       if (t === 'chips' || t === 'loc' || t === 'multi' || t === 'locs') {
@@ -13736,7 +13736,6 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
               Array.prototype.forEach.call(wrap.children, function (c) { c.classList.remove('on'); });
               if (!cur) b.classList.add('on');
               set(cur ? '' : o.v);
-              if (!cur && settings.scaleTip !== false) { var sc0 = findScale(f.label); if (sc0) showScale(b, sc0.t, sc0.d, sc0.rows, o, sc0); }
             }
           };
           wrap.appendChild(b);
@@ -13829,7 +13828,9 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
   function scaleLabel(f, locs) {
     var lab = el('label', { title: f.hint || '' });
     var sc = findScale(f.label);
-    var hinted = (f.type === 'chips' || f.type === 'select') && optsOf(f).length > 1 && optsOf(f).every(function (o) { return o.hint; });
+    // la explicación de las opciones se ve solo con ⓘ, nunca al elegir (v1.2.18, Lucho)
+    var hopts = (f.type === 'chips' || f.type === 'select' || f.type === 'loc') ? optsOrLocs(f, locs) : [];
+    var hinted = hopts.length > 1 && hopts.some(function (o) { return o.hint; });
     if (sc) {
       var m = f.label.match(sc.re), i = m ? m.index : -1;
       if (i >= 0) {
@@ -13840,7 +13841,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       }
     }
     lab.appendChild(document.createTextNode(f.label));
-    if (hinted) lab.appendChild(el('a', { class: 'scl info', href: '#', title: 'Ver definiciones', text: 'ⓘ', onclick: function (e) { e.preventDefault(); showScale(e.currentTarget, f.label, f.hint, optsOf(f).map(function (o) { return [o.label, o.hint]; })); } }));
+    if (hinted) lab.appendChild(el('a', { class: 'scl info', href: '#', title: 'Ver definiciones', text: 'ⓘ', onclick: function (e) { e.preventDefault(); showScale(e.currentTarget, f.label, f.hint, hopts.map(function (o) { return [o.label, o.hint || '']; })); } }));
     return lab;
   }
   function rowMatch(r, o) {
@@ -13862,8 +13863,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       desc ? el('p', { class: 'scpd', text: desc }) : null,
       img, figs,
       el('table', { class: AT && AT.rows ? 'thumbs' : '' }, (rows || []).map(function (r) { return el('tr', { class: rowMatch(r, pick) ? 'on' : '' }, [el('th', { text: r[0] }), el('td', {}, [r[2] ? el('img', { class: 'thumb', src: r[2], alt: r[0], loading: 'lazy', title: 'Clic para ampliar', onclick: function () { lightbox(r[2], r[0] + ': ' + r[1]); } }) : null, document.createTextNode(r[1] || '')])]); })),
-      AT && AT.rowsCap ? el('p', { class: 'scpd', style: 'font-size:11px;margin-top:6px', text: AT.rowsCap }) : null,
-      pick ? el('label', { class: 'scoff' }, [(function () { var c = el('input', { type: 'checkbox' }); c.onchange = function () { settings.scaleTip = !c.checked; lsSet(LS.set, settings); close(); toast('Recordatorio al elegir desactivado (se reactiva en Ajustes)'); }; return c; })(), document.createTextNode(' No mostrar al elegir')]) : null
+      AT && AT.rowsCap ? el('p', { class: 'scpd', style: 'font-size:11px;margin-top:6px', text: AT.rowsCap }) : null
     ]);
     pop._a = anchor;
     document.body.appendChild(pop);
@@ -13937,8 +13937,13 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       if ((s.fields.length > 2 && !isHdr && s.kind !== 'footer' && s.kind !== 'proc') || (isHdr && s.fields.length > 8 && !settings.allOpen)) {
         sumEl = el('span', { class: 'sum' });
         host = el('details', { class: 'params' }, [el('summary', {}, [el('span', { class: 'chev', html: '&#9656;' }), el('span', { class: 'lbl', text: isHdr ? (s.exam === 'colono' ? 'Preparación, alcance y calidad' : 'Consentimiento, equipo y tolerancia') : s.fields.length > 6 ? 'Técnica y parámetros' : 'Descripción normal' }), PARAM_HINT[s.id] ? el('span', { class: 'phint', text: '(' + PARAM_HINT[s.id] + ')' }) : null, sumEl])]);
-        if (ss._open || (ss._open === undefined && advChanged(s.fields, ss.v, fieldCtx(s, ex)))) host.open = true; // con datos distintos de lo normal: se ve abierto
-        host.addEventListener('toggle', function () { ss._open = host.open; save(); });
+        if (isHdr) { // datos del examen: siempre desplegado, no se puede plegar (v1.2.18, Lucho)
+          host.open = true; host.classList.add('fixed');
+          host.firstChild.addEventListener('click', function (e) { e.preventDefault(); });
+        } else {
+          if (ss._open || (ss._open === undefined && advChanged(s.fields, ss.v, fieldCtx(s, ex)))) host.open = true; // con datos distintos de lo normal: se ve abierto
+          host.addEventListener('toggle', function () { ss._open = host.open; save(); });
+        }
         bd.appendChild(host);
       }
       var pinned = host !== bd ? s.fields.filter(function (f, i) { return f.pin || (isHdr && i < 6); }) : [], rest = s.fields.filter(function (f) { return pinned.indexOf(f) < 0; });
@@ -15585,7 +15590,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     drawLZ();
     box.appendChild(el('div', { class: 'fld', style: 'margin-bottom:12px' }, [el('label', { text: 'Membrete: institución / unidad' }), inst, inst2, lz]));
     box.appendChild(el('button', { class: 'btn sm ghost', type: 'button', style: 'margin:6px 0', text: 'Ver el tutorial de nuevo', onclick: function () { settings.noTour = false; lsSet(LS.set, settings); var o = $('.ov'); if (o) o.remove(); maybeTour(true); } }));
-    [['scaleTip', 'Mostrar el recuadro de la escala al elegir una clasificación'], ['conclNum', 'Numerar las líneas de la conclusión'], ['titles', 'Incluir título del examen en el texto copiado'], ['altaDefault', 'Incluir indicaciones al alta por defecto en informes nuevos'], ['rich', 'Copiar con formato (títulos en negrita al pegar en Word) además de texto plano'], ['confirmCopy', 'Pedir confirmación antes de copiar si hay datos sin confirmar']].forEach(function (o) {
+    [['conclNum', 'Numerar las líneas de la conclusión'], ['titles', 'Incluir título del examen en el texto copiado'], ['altaDefault', 'Incluir indicaciones al alta por defecto en informes nuevos'], ['rich', 'Copiar con formato (títulos en negrita al pegar en Word) además de texto plano'], ['confirmCopy', 'Pedir confirmación antes de copiar si hay datos sin confirmar']].forEach(function (o) {
       var tg = el('span', { class: 'tgl' + (settings[o[0]] ? ' on' : ''), style: 'display:flex;margin:8px 0' }, [el('i'), el('span', { text: o[1] })]);
       tg.onclick = function () { settings[o[0]] = !settings[o[0]]; tg.classList.toggle('on', settings[o[0]]); lsSet(LS.set, settings); refresh(); };
       box.appendChild(tg);
@@ -21096,7 +21101,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611282227";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202611282244";window.ENDO_WEB_URL="";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
