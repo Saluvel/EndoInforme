@@ -738,6 +738,19 @@ a.scl .sci{font-size:.85em;margin-left:3px;text-decoration:none;display:inline-b
   .ov,.calcov,.pal,.modal,.calc,.find,.find.isnew,.toast{animation:none!important;transition:none!important}
 }
 details.params.fixed>summary{cursor:default}details.params.fixed>summary:hover{color:var(--ink2)}details.params.fixed>summary .chev,details.params.fixed>summary .phint{display:none}
+/* esquina de la pantalla de inicio: aviso de actualización · usuario · Ajustes (v1.2.18) */
+#home .hin{position:relative}
+#home .hcorner{position:absolute;top:0;right:0;z-index:2;display:flex;align-items:center;gap:8px}
+#home .hcorner .hupd:empty{display:none}
+#home .hcfg{width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px}
+#home .hcfg svg{width:18px;height:18px}
+.updpill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);background:var(--panel);color:var(--accentInk);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.updpill i{width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;animation:updpulse 2s ease-in-out infinite}
+.updpill:hover{background:var(--accentSoft, var(--panel2))}
+@keyframes updpulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media (max-width:600px){#home .hcorner{position:static;justify-content:flex-end;margin-bottom:8px}}
+#home .hcorner .hupd{order:-1}
+#home~.ov{z-index:65} /* Ajustes abierto desde el inicio queda encima */
 
 /* ===== ui2.css: ajustes de interacción (se carga después de core.css) ===== */
 
@@ -2096,7 +2109,7 @@ mark.rvmk.on,mark.rvmk:hover{background:#c5d7ee;box-shadow:0 0 0 2px #c5d7ee,0 0
 @media (max-width:820px){.usrchip span,.usrchip b{display:none}.usrchip{padding:0 4px}}
 @media print{.usrchip,.usrmenu,.usrov{display:none!important}}
 #home .hin{position:relative}
-.usrchip.usrhome{position:absolute;top:0;right:0;z-index:2}
+#home .hin>.usrchip.usrhome{position:absolute;top:0;right:0;z-index:2}
 .usrmenu{z-index:10060}
 
 /* ===== rapido: varios comandos, combos, dictado ===== */
@@ -16024,6 +16037,8 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     };
     var ov = el('div', { id: 'home', class: 'home', role: 'dialog', 'aria-label': 'Elegir examen' }, [
       el('div', { class: 'hin' }, [
+        // esquina superior derecha: aviso de actualización (lo llena features/actualizar.js), usuario (perfil.js) y Ajustes (v1.2.18, Lucho)
+        el('div', { class: 'hcorner' }, [el('span', { class: 'hupd' }), el('button', { class: 'btn ghost hcfg', type: 'button', html: SVG.gear, title: 'Ajustes', 'aria-label': 'Ajustes', onclick: function () { openSettings(); } })]),
         el('div', { class: 'hbrand', html: '<span class="hlogo">' + APP_LOGO(26) + '</span><span><b>EndoInforme</b><small>Informes endoscópicos en clics</small></span>' }),
         el('h1', { class: 'hh', text: '¿Qué vas a informar?' }),
         el('p', { class: 'hp', text: 'Elige el examen. Parte con un informe normal completo y solo agregas los hallazgos.' }),
@@ -16229,7 +16244,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     setTimeout(maybeTour, 400);
   }
   window.addEventListener('beforeprint', function () { logReg(); });
-  window.EndoUI = { showHome: showHome, hideHome: hideHome, state: function () { return state; }, build: build, toText: function (p) { return toText(build(), p); }, addFinding: addFinding, loadState: loadState, loadNormal: loadNormal };
+  window.EndoUI = { openSettings: function () { openSettings(); }, showHome: showHome, hideHome: hideHome, state: function () { return state; }, build: build, toText: function (p) { return toText(build(), p); }, addFinding: addFinding, loadState: loadState, loadNormal: loadNormal };
   window.EndoUI.rapido = { snapshot: snapshot, renderAll: renderAll, copy: function (p) { copy(p); }, addSydney: addSydney, SYDNEY: SYDNEY, newReport: function (ex) { if (tplEdit) endTplEdit(); snapshot(); state = freshState(ex); resetPatient(); hideHome(); renderAll(); }, undoGroup: function (fn) { snapshot(); var top = undoStack[undoStack.length - 1]; try { fn(); } finally { var i = undoStack.lastIndexOf(top); if (i >= 0) undoStack.splice(i + 1); } }, templates: function () { return templates(); }, resetPatient: function () { resetPatient(); }, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.mapa = { SEC: SEC, FIND: FIND, findingsFor: findingsFor, useCmp: useCmp, locChoices: locChoices, goFinding: goFinding, goSection: goSection, flashFind: flashFind, renderAll: renderAll, snapshot: snapshot, mview: mview, norm: norm, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.ctx = { SEC: SEC, FIND: FIND, secDefaults: secDefaults, initVals: initVals, addFinding: addFinding, snapshot: snapshot, renderAll: renderAll, flashFind: flashFind, goSection: goSection, examList: examList, norm: norm, undoGroup: function (fn) { window.EndoUI.rapido.undoGroup(fn); }, toast: function (m, ms, a) { toast(m, ms, a); } };
@@ -16658,18 +16673,17 @@ function check(box, quiet) {
       var auto = a && /^sha256:[0-9a-f]{64}$/i.test(a.digest || '') && (inf.os === 'macos' || inf.os === 'windows') && inf.auto;
       if (auto) {
         var up = h('button', 'btn sm primary', 'Actualizar y reiniciar'); up.type = 'button';
-        var armed = false;
         up.onclick = function () {
           // la app se cierra al actualizar: los datos del paciente del informe abierto no se guardan (solo viven en memoria)
-          if (!armed) { armed = true; up.textContent = 'Sí, cerrar y actualizar'; st.innerHTML = '<b>EndoInforme se cerrará para actualizarse.</b><br>Los hallazgos del informe abierto se recuperan al volver, pero el nombre, RUT y demás datos del paciente se borran. Copia o imprime el informe antes si lo necesitas.'; return; }
           up.disabled = true; go.disabled = true;
           st.innerHTML = '<b>Descargando e instalando ' + esc(nueva) + '…</b><br>EndoInforme se cerrará y volverá a abrirse solo en unos segundos. Tus usuarios, ajustes, plantillas y clave se mantienen.';
           try { window.EndoDisco && window.EndoDisco.save(); } catch (e) { }
           Promise.resolve(T.invoke('actualizar', { url: a.browser_download_url, sha256: a.digest })).catch(function (e) {
             up.disabled = false; go.disabled = false;
             st.className = 'updst err';
-            st.innerHTML = 'No se pudo actualizar automáticamente: ' + esc(e && e.message || e) + '<br>Puedes descargarla e instalarla a mano: ';
+            st.innerHTML = 'No se pudo actualizar automáticamente: ' + esc(e && e.message || e) + '<br>Abriendo la descarga del instalador para que lo instales a mano… ';
             st.appendChild(go);
+            setTimeout(function () { abrir(a.browser_download_url).catch(function () { }); }, 1200); // plan B automático: abre la descarga del instalador (el error queda a la vista)
           });
         };
         st.appendChild(document.createTextNode(' ')); st.appendChild(up);
@@ -16693,24 +16707,35 @@ function inject() {
     var st = h('div', 'updst'); st.setAttribute('role', 'status'); sec.appendChild(st);
     b.onclick = function () { check(sec); };
     getInfo().then(function (inf) { if (inf.version) sec.querySelector('.updver').textContent = 'Versión instalada: ' + inf.version; });
-    var acc = m.querySelector('.accset:not(.updset)'), anchor = acc ? acc.nextSibling : m.querySelector('.creds');
+    // arriba de todo en Ajustes, justo bajo el título (v1.2.18, Lucho)
+    var sub = m.querySelector(':scope > .sub') || t, anchor = sub.nextSibling;
     if (anchor) m.insertBefore(sec, anchor); else m.appendChild(sec);
+    // desde el aviso del inicio: busca y, si se puede, actualiza de inmediato (un solo clic, v1.2.18)
+    if (autoCheck) { autoCheck = false; check(sec).then(function () { var up = Array.prototype.filter.call(sec.querySelectorAll('button'), function (x) { return x.textContent === 'Actualizar y reiniciar'; })[0]; if (up) up.click(); }); }
   });
+  pill();
+}
+// Aviso pequeño en la pantalla de inicio cuando hay versión nueva: lleva a Ajustes y busca la actualización
+var nuevaVer = '', autoCheck = false;
+function pill() {
+  var slot = document.querySelector('#home .hupd'); if (!slot) return;
+  if (!nuevaVer) { slot.innerHTML = ''; return; }
+  if (slot.querySelector('.updpill')) return;
+  var b = h('button', 'updpill', '<i></i>Nueva versión ' + esc(nuevaVer) + ' · Actualizar'); b.type = 'button';
+  b.title = 'Hay una versión nueva de EndoInforme: abrir Ajustes para actualizar';
+  b.onclick = function (e) { e.stopPropagation(); autoCheck = true; try { window.EndoUI.openSettings(); } catch (er) { autoCheck = false; } };
+  slot.appendChild(b);
 }
 new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
-// Aviso discreto al abrir (una vez al día) si hay versión nueva
-try {
-  var K = 'endoinforme.v1.updcheck', last = +localStorage.getItem(K) || 0;
-  if (Date.now() - last > 864e5) setTimeout(function () {
-    getInfo().then(function (inf) {
-      return fetch(API, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rel) {
-        if (rel) localStorage.setItem(K, String(Date.now())); // solo cuenta como revisado si hubo respuesta (sin internet, se reintenta la próxima vez)
-        if (rel && cmp(rel.tag_name, inf.version) > 0) { try { window.EndoUI.rapido.toast('Hay una nueva versión de EndoInforme (' + String(rel.tag_name).replace(/^v/, '') + '): Ajustes → Buscar actualizaciones'); } catch (e) { } }
-      });
-    }).catch(function () { });
-  }, 6000);
-} catch (e) { }
+// Al abrir: revisa si hay versión nueva (cada vez que se abre la app) y muestra el aviso en el inicio
+setTimeout(function () {
+  getInfo().then(function (inf) {
+    return fetch(API, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rel) {
+      if (rel && cmp(rel.tag_name, inf.version) > 0) { nuevaVer = String(rel.tag_name).replace(/^v/, ''); pill(); }
+    });
+  }).catch(function () { });
+}, 3000);
 window.EndoUI = window.EndoUI || {}; window.EndoUI.actualizar = { check: check };
 
 })();}catch(e){console.error("Feature actualizar.js",e);}
@@ -19214,7 +19239,7 @@ function inject() {
     if (foot) foot.parentNode.insertBefore(wrap, foot.nextSibling); else (home.querySelector('.hin') || home).appendChild(wrap);
   }
   document.querySelectorAll('.modal').forEach(function (m) {
-    var t = m.querySelector('h2'); if (!t || t.textContent !== 'Ajustes' || m.querySelector('.instbtn')) return;
+    var t = m.querySelector('h2'); if (window.ENDO_DESKTOP || !t || t.textContent !== 'Ajustes' || m.querySelector('.instbtn')) return; // en la app de escritorio ya está instalada
     var sec = h('div', { class: 'instset' }, '<b>Aplicación</b><span>Instálala en ' + OSN + ' para abrirla con su ícono y sin internet.</span>');
     sec.appendChild(makeBtn('insts')); var sub = m.querySelector('.sub'); if (sub) sub.parentNode.insertBefore(sec, sub.nextSibling); else m.appendChild(sec);
   });
@@ -20701,7 +20726,7 @@ function firstRun() {
 }
 // selector de usuario en la barra superior
 function chip() {
-  var spots = [[document.querySelector('.top .tb'), 'usrchip'], [document.querySelector('#home .hin'), 'usrchip usrhome']];
+  var spots = [[document.querySelector('.top .tb'), 'usrchip'], [document.querySelector('#home .hcorner') || document.querySelector('#home .hin'), 'usrchip usrhome']];
   var p = active();
   spots.forEach(function (sp) {
     var host = sp[0]; if (!host) return;
@@ -20728,7 +20753,7 @@ function menu(anchor) {
   var r = anchor.getBoundingClientRect(); m.style.top = (r.bottom + 6) + 'px'; m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 268)) + 'px';
   setTimeout(function () { document.addEventListener('mousedown', function off(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener('mousedown', off); } }); }, 0);
 }
-new MutationObserver(function () { var t = document.querySelector('.top .tb'), h = document.querySelector('#home .hin'); if ((t && !t.querySelector(':scope > .usrchip')) || (h && !h.querySelector(':scope > .usrchip'))) chip(); }).observe(document.body, { childList: true, subtree: true });
+new MutationObserver(function () { var t = document.querySelector('.top .tb'), h = document.querySelector('#home .hcorner') || document.querySelector('#home .hin'); if ((t && !t.querySelector(':scope > .usrchip')) || (h && !h.querySelector(':scope > .usrchip'))) chip(); }).observe(document.body, { childList: true, subtree: true });
 chip();
 // primer ingreso: después de la clave (si está bloqueada) o de inmediato
 if (document.querySelector('.acclock')) document.addEventListener('endo:desbloqueo', function () { setTimeout(firstRun, 350); }, { once: true });
@@ -21498,7 +21523,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611282251";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202611282315";window.ENDO_WEB_URL="";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
