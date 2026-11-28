@@ -108,7 +108,13 @@ async fn actualizar(app: AppHandle, url: String, sha256: String) -> Result<(), S
     let curl = "curl.exe";
     #[cfg(not(target_os = "windows"))]
     let curl = "curl";
-    sh(curl, &["-fsSL", "--retry", "2", "--proto", "=https", "--connect-timeout", "20", "--max-time", "600", "--speed-limit", "1000", "--speed-time", "45", "-o", &arch_s, &url]).map_err(|e| format!("No se pudo descargar: {}", e))?;
+    let mut cargs: Vec<&str> = vec!["-fsSL", "--retry", "2", "--proto", "=https", "--connect-timeout", "20", "--max-time", "600", "--speed-limit", "1000", "--speed-time", "45"];
+    // Windows (curl con Schannel): en redes de hospital/clínica la revisión de revocación del certificado suele estar
+    // bloqueada y la descarga falla. Se omite esa revisión: la integridad la garantiza el SHA-256 publicado por GitHub.
+    #[cfg(target_os = "windows")]
+    cargs.push("--ssl-no-revoke");
+    cargs.extend_from_slice(&["-o", &arch_s, &url]);
+    sh(curl, &cargs).map_err(|e| format!("No se pudo descargar: {}", e))?;
     if sha256_de(&archivo)? != sha {
         let _ = fs::remove_file(&archivo);
         return Err("La descarga no coincide con la firma del archivo publicado (SHA-256). No se instaló nada.".into());
@@ -170,8 +176,9 @@ async fn actualizar(app: AppHandle, url: String, sha256: String) -> Result<(), S
         if !ok_ruta(&arch_s) || !ok_ruta(&exe_s) {
             return Err("Ruta con caracteres no soportados".into());
         }
-        // espera a que la app se cierre, instala en silencio sobre la actual y la vuelve a abrir
-        let linea = format!("/C ping -n 3 127.0.0.1 >nul & \"{}\" /S & start \"\" \"{}\"", arch_s, exe_s);
+        // espera a que la app se cierre, instala sobre la actual mostrando solo una barra de progreso (/P, sin preguntas)
+        // y la vuelve a abrir.
+        let linea = format!("/C ping -n 4 127.0.0.1 >nul & \"{}\" /P & start \"\" \"{}\"", arch_s, exe_s);
         std::process::Command::new("cmd").raw_arg(linea).creation_flags(0x0800_0000).spawn().map_err(|e| e.to_string())?;
         app.exit(0);
         return Ok(());
