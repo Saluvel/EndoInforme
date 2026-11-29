@@ -87,6 +87,24 @@ fn sha256_de(p: &PathBuf) -> Result<String, String> {
     Ok(h.finalize().iter().map(|b| format!("{:02x}", b)).collect())
 }
 
+// Proxy HTTPS (o HTTP) configurado en Ajustes del Sistema de macOS, como "host:puerto"
+#[cfg(target_os = "macos")]
+fn proxy_mac() -> Option<String> {
+    let out = std::process::Command::new("scutil").arg("--proxy").output().ok()?;
+    let txt = String::from_utf8_lossy(&out.stdout).to_string();
+    let val = |k: &str| txt.lines().map(|l| l.trim()).find_map(|l| l.strip_prefix(k).and_then(|r| r.trim_start().strip_prefix(':')).map(|v| v.trim().to_string()));
+    for (en, host, port) in [("HTTPSEnable", "HTTPSProxy", "HTTPSPort"), ("HTTPEnable", "HTTPProxy", "HTTPPort")] {
+        if val(en).as_deref() == Some("1") {
+            let h = val(host)?;
+            let p = val(port).unwrap_or_else(|| "8080".into());
+            if h.chars().all(|c| c.is_ascii_alphanumeric() || ".-".contains(c)) && p.chars().all(|c| c.is_ascii_digit()) {
+                return Some(format!("http://{}:{}", h, p));
+            }
+        }
+    }
+    None
+}
+
 // Descarga (o reutiliza si ya está bajado) el instalador del release oficial y verifica su SHA-256.
 // Devuelve la ruta del archivo verificado. Se usa en segundo plano al abrir la app y al actualizar.
 fn bajar(url: &str, sha256: &str) -> Result<(PathBuf, PathBuf), String> {
@@ -129,6 +147,21 @@ fn bajar(url: &str, sha256: &str) -> Result<(PathBuf, PathBuf), String> {
             let cmd = format!("$ProgressPreference='SilentlyContinue';[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12;$w=New-Object Net.WebClient;$w.Proxy=[Net.WebRequest]::GetSystemWebProxy();$w.Proxy.Credentials=[Net.CredentialCache]::DefaultNetworkCredentials;$w.DownloadFile('{}','{}')", url, parc_s);
             let r2 = sh("powershell", &["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", &cmd]);
             r = match (r, r2) { (_, Ok(())) => Ok(()), (Err(a), Err(b)) => Err(format!("{} · PowerShell: {}", a, b)), (Ok(()), Err(_)) => Ok(()) };
+        }
+    }
+    // Mac, plan B: curl no usa el proxy configurado en Ajustes del Sistema; se lee con scutil y se reintenta con él
+    #[cfg(target_os = "macos")]
+    {
+        if r.is_err() {
+            if let Some(px) = proxy_mac() {
+                let _ = fs::remove_file(&parcial);
+                let mut c2: Vec<&str> = cargs.clone();
+                let n = c2.len();
+                c2.truncate(n - 3); // quita "-o", archivo y url para volver a ponerlos al final
+                c2.extend_from_slice(&["--proxy", &px, "-o", &parc_s, url]);
+                let r2 = sh(curl, &c2);
+                r = match (r, r2) { (_, Ok(())) => Ok(()), (Err(a), Err(b)) => Err(format!("{} · con proxy del sistema: {}", a, b)), (Ok(()), Err(_)) => Ok(()) };
+            }
         }
     }
     r.map_err(|e| { let _ = fs::remove_file(&parcial); format!("No se pudo descargar: {}", e) })?;
