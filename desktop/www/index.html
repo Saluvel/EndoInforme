@@ -7471,9 +7471,9 @@ try{(function(){
     var ev = (ctx && ctx.values && ctx.values.estomago) || {};
     var fs = ((ctx && ctx.sections && ctx.sections.estomago && ctx.sections.estomago.findings) || []).filter(function (fi) { return fi && fi.v; });
     var A = [], M = [];
-    if (ev.kimura && ev.kimura !== 'C-0' && KIMURA[ev.kimura]) { var g = kimuraGrado(ev); A.push('Kimura-Takemoto ' + ev.kimura + (g ? ', ' + g : '')); }
+    if (ev.kimura && ev.kimura !== 'C-0' && KIMURA[ev.kimura]) { var g = kimuraGrado(ev); A.push('Kimura-Takemoto ' + ev.kimura); } // sin leve/moderada/grave en la conclusión (Lucho): la explicación va aparte, en el pie
     fs.forEach(function (fi) {
-      if (fi.fid === 'est_gastropatia' && fi.v.tipo === 'atrofica') A.push([DISTR_CONCL[fi.v.distr] || '', fi.v.sev || ''].filter(Boolean).join(' ') || 'difusa');
+      if (fi.fid === 'est_gastropatia' && fi.v.tipo === 'atrofica') A.push(DISTR_CONCL[fi.v.distr] || 'difusa'); // sin intensidad, igual que Kimura
       if (fi.fid === 'est_atrofia_focal') A.push('focal' + (h.has(fi.v.locs) ? ' ' + aNivel(h, fi.v.locs, 'en ') : ''));
     });
     var mi = miLocs(h, ev, fs);
@@ -7495,9 +7495,9 @@ try{(function(){
     mis.forEach(function (fi) { arr(fi.v.locs).forEach(function (x) { add(aNivel(h, [x], '')); }); });
     if (!L.length && !(e && e.total > 0) && !mis.length) return '';
     var multi = (e && e.total > 0) || mis.length > 1 || mis.some(function (fi) { return fi.v.ext === 'multifocal'; }) || L.length > 2;
-    var eg = e && e.total > 0 ? 'EGGIM ' + e.total + '/10' + (e.total > 4 ? ' (alto riesgo)' : '') : '';
+    var eg = e && e.total > 0 ? 'EGGIM ' + e.total + '/10' : '';
     // con EGGIM no se califica la extensión: la dan las localizaciones y el puntaje
-    return h.join(eg ? '' : multi ? 'multifocal' : 'focal', L.length ? 'en ' + h.list(L) : '') + (eg ? ', ' + eg : '');
+    return h.join(eg ? '' : multi ? 'multifocal' : 'focal', L.length ? 'en ' + h.list(L).replace(/ y (i|hi)/g, ' e $1') : '') + (eg ? ', ' + eg : '');
   }
   // ---- coherencia texto base / hallazgos: qué regiones gástricas comprometen los hallazgos ----
   var REG = ['fondo', 'cuerpo', 'ángulo', 'antro'];
@@ -7724,7 +7724,6 @@ try{(function(){
         var et = eggimTec(tv);
         out.push(h.sent('Metaplasia intestinal evaluada', et ? 'con ' + et : '', 'en los cinco territorios: EGGIM', e.total + '/10',
           '(antro ' + e.antro + ', incisura ' + e.inc + ', cuerpo ' + e.cuerpo + ')'));
-        if (e.total > 4) out.push('Un puntaje EGGIM mayor de 4 se asocia a estadios OLGIM III-IV (alto riesgo).');
       }
       // Kyoto: solo puntaje y componentes descriptivos (sin inferir estado de H. pylori)
       var ky = kyoto(tv);
@@ -7738,7 +7737,7 @@ try{(function(){
       if (visionLimitada(ctx)) return []; // la limitación ya figura en la conclusión del hallazgo de sangrado
       if (noAvanza(ctx) === 'esofago' && !(ctx && ctx.hasFindings)) return []; // estómago no evaluado
       var e = eggim(v);
-      var eg = e && e.total > 0 ? 'EGGIM ' + e.total + '/10' + (e.total > 4 ? ', alto riesgo' : '') : '';
+      var eg = e && e.total > 0 ? 'EGGIM ' + e.total + '/10' : '';
       if (v.contenido === 'alim_abund') lines.push('Restos alimentarios abundantes en estómago, que limitan la evaluación');
       var combo = atrMiCombo(h, ctx);
       if (combo) lines.push(combo);
@@ -7746,7 +7745,7 @@ try{(function(){
         var g = kimuraGrado(v);
         // MI focal (hallazgo) se funde en la línea de la atrofia, salvo que ya haya EGGIM
         var mif = eg ? '' : miFocalTxt(h, ctx);
-        lines.push('Gastropatía crónica de aspecto endoscópico atrófico, Kimura-Takemoto ' + v.kimura + (g ? ' (' + g + ')' : '') + (eg ? ', con áreas de aspecto endoscópico de metaplasia intestinal (' + eg + ')' : '') + (mif ? ', con ' + mif : ''));
+        lines.push('Gastropatía crónica de aspecto endoscópico atrófico, Kimura-Takemoto ' + v.kimura + (eg ? ', con áreas de aspecto endoscópico de metaplasia intestinal (' + eg + ')' : '') + (mif ? ', con ' + mif : ''));
       } else if (eg) {
         var fsE = ((ctx && ctx.sections && ctx.sections.estomago && ctx.sections.estomago.findings) || []).filter(function (fi) { return fi && fi.v; });
         lines.push('Áreas de aspecto endoscópico de metaplasia intestinal gástrica ' + miLocs(h, v, fsE).replace(/^multifocal /, ''));
@@ -11973,6 +11972,11 @@ try{(function(){
     else if (ei.autoinm) out.push('Vigilancia endoscópica cada 3 a 5 años por gastritis atrófica autoinmune (MAPS II 2019), ajustar según histología.');
     else if (g('olgim12') || g('limitada')) out.push('Metaplasia intestinal limitada' + (g('olgim12') ? ' (OLGIM I-II)' : '') + ' sin factores de riesgo adicionales: no requiere vigilancia endoscópica rutinaria (MAPS II 2019 / AGA 2020).');
     else if (/^C-[12]$/.test(k) || (eg > 0 && eg < 5) || ei.mifocal) out.push('Atrofia/metaplasia leve o limitada: sin indicación de vigilancia endoscópica rutinaria, salvo antecedente familiar de cáncer gástrico, metaplasia intestinal incompleta o extensa en la histología (en ese caso, EDA cada 3 años; MAPS II 2019 / AGA 2020).');
+    // Aparte explicativo (pedido de Lucho): la conclusión no lleva "leve/grave" ni "alto riesgo"; aquí se explica qué miden las escalas
+    var expl = [];
+    if (e.kimura && e.kimura !== 'C-0') expl.push('Kimura-Takemoto describe hasta dónde se extiende la atrofia en el estómago: en los tipos C-1 a C-3 se limita al antro y la curvatura menor; en los tipos O-1 a O-3 se extiende además a las paredes del cuerpo gástrico');
+    if (eggimTot(e) > 0) expl.push('EGGIM suma de 0 a 10 la extensión de la metaplasia intestinal vista en cinco zonas del estómago (puntajes sobre 4 se asocian a mayor extensión en las biopsias)');
+    if (expl.length) out.push('Nota sobre las escalas: ' + expl.join('. ') + '. Son estimaciones endoscópicas que orientan el seguimiento y se confirman con el resultado de las biopsias.');
     if (ei.caust) out.push('EDA o esofagograma de control a las 3 a 4 semanas por riesgo de estenosis cáustica (Zargar ' + ei.caust + ').');
     out = out.concat(edaPat(P, ei));
     return out.concat(ei.recs || []);
@@ -21808,7 +21812,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611291703";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202611291749";window.ENDO_WEB_URL="";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
