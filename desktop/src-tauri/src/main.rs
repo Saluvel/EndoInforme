@@ -173,16 +173,22 @@ fn bajar(url: &str, sha256: &str) -> Result<(PathBuf, PathBuf), String> {
     Ok((tmp, archivo))
 }
 
-// Descarga en segundo plano (al abrir la app): así "Actualizar y reiniciar" es inmediato
+// Actualización ya descargada y verificada, pendiente de instalar (se instala sola al cerrar la app)
+static PENDIENTE: std::sync::Mutex<Option<(String, String)>> = std::sync::Mutex::new(None);
+
+// Descarga en segundo plano (al abrir la app): así "Actualizar y reiniciar" es inmediato, y si el médico
+// no toca el aviso, la actualización se instala igual al cerrar EndoInforme.
 #[tauri::command]
 async fn descargar(url: String, sha256: String) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move || bajar(&url, &sha256).map(|_| ())).await.map_err(|e| e.to_string())?
+    let (u2, s2) = (url.clone(), sha256.clone());
+    tauri::async_runtime::spawn_blocking(move || bajar(&u2, &s2).map(|_| ())).await.map_err(|e| e.to_string())??;
+    if let Ok(mut p) = PENDIENTE.lock() { *p = Some((url, sha256)); }
+    Ok(())
 }
 
-#[tauri::command]
-async fn actualizar(app: AppHandle, url: String, sha256: String) -> Result<(), String> {
-    let (u2, s2) = (url.clone(), sha256.clone());
-    let (tmp, archivo) = tauri::async_runtime::spawn_blocking(move || bajar(&u2, &s2)).await.map_err(|e| e.to_string())??;
+// Instala el archivo descargado sobre la app actual. reabrir = volver a abrir EndoInforme al terminar.
+// En Mac reemplaza la app en el momento; en Windows deja lanzado el instalador, que corre cuando la app ya se cerró.
+fn instalar(tmp: &PathBuf, archivo: &PathBuf, reabrir: bool) -> Result<(), String> {
     let arch_s = archivo.to_string_lossy().to_string();
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
 
@@ -202,6 +208,7 @@ async fn actualizar(app: AppHandle, url: String, sha256: String) -> Result<(), S
         let mnt = tmp.join("mnt");
         fs::create_dir_all(&mnt).map_err(|e| e.to_string())?;
         let mnt_s = mnt.to_string_lossy().to_string();
+        let _ = sh("hdiutil", &["detach", "-quiet", "-force", &mnt_s]); // por si quedó montado de un intento anterior
         sh("hdiutil", &["attach", "-nobrowse", "-noautoopen", "-quiet", "-mountpoint", &mnt_s, &arch_s])?;
         let nueva = fs::read_dir(&mnt).ok().and_then(|it| it.filter_map(|e| e.ok()).map(|e| e.path()).find(|p| p.extension().map(|e| e == "app").unwrap_or(false)));
         let res = (|| -> Result<(), String> {
@@ -225,11 +232,12 @@ async fn actualizar(app: AppHandle, url: String, sha256: String) -> Result<(), S
             Ok(())
         })();
         let _ = sh("hdiutil", &["detach", "-quiet", "-force", &mnt_s]);
-        if res.is_err() { let _ = fs::remove_dir_all(&tmp); }
+        if res.is_err() { let _ = fs::remove_dir_all(tmp); }
         res?;
-        let _ = fs::remove_dir_all(&tmp);
-        std::process::Command::new("/bin/sh").args(["-c", "sleep 1; open -n \"$0\"", &bs]).spawn().map_err(|e| e.to_string())?;
-        app.exit(0);
+        let _ = fs::remove_dir_all(tmp);
+        if reabrir {
+            std::process::Command::new("/bin/sh").args(["-c", "sleep 1; open -n \"$0\"", &bs]).spawn().map_err(|e| e.to_string())?;
+        }
         return Ok(());
     }
 
@@ -242,17 +250,39 @@ async fn actualizar(app: AppHandle, url: String, sha256: String) -> Result<(), S
             return Err("Ruta con caracteres no soportados".into());
         }
         // espera a que la app se cierre, instala sobre la actual mostrando solo una barra de progreso (/P, sin preguntas)
-        // y la vuelve a abrir.
-        let linea = format!("/C ping -n 4 127.0.0.1 >nul & \"{}\" /P & start \"\" \"{}\"", arch_s, exe_s);
+        // y, si corresponde, la vuelve a abrir.
+        let linea = if reabrir {
+            format!("/C ping -n 4 127.0.0.1 >nul & \"{}\" /P & start \"\" \"{}\"", arch_s, exe_s)
+        } else {
+            format!("/C ping -n 4 127.0.0.1 >nul & \"{}\" /P", arch_s)
+        };
         std::process::Command::new("cmd").raw_arg(linea).creation_flags(0x0800_0000).spawn().map_err(|e| e.to_string())?;
-        app.exit(0);
         return Ok(());
     }
 
     #[allow(unreachable_code)]
     {
-        let _ = (app, exe);
+        let _ = (tmp, arch_s, exe, reabrir);
         Err("Actualización automática no disponible en este sistema".into())
+    }
+}
+
+#[tauri::command]
+async fn actualizar(app: AppHandle, url: String, sha256: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let (tmp, archivo) = bajar(&url, &sha256)?;
+        instalar(&tmp, &archivo, true)
+    }).await.map_err(|e| e.to_string())??;
+    if let Ok(mut p) = PENDIENTE.lock() { *p = None; }
+    app.exit(0);
+    Ok(())
+}
+
+// Al cerrar la app con una actualización ya descargada: se instala sola (sin volver a abrir la app)
+fn instalar_al_cerrar() {
+    let pend = PENDIENTE.lock().ok().and_then(|mut p| p.take());
+    if let Some((url, sha)) = pend {
+        if let Ok((tmp, archivo)) = bajar(&url, &sha) { let _ = instalar(&tmp, &archivo, false); }
     }
 }
 
@@ -290,10 +320,15 @@ fn main() {
             // al cerrar: pedir a la página que guarde la última copia a disco y cerrar un instante después
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 if let Some(w) = window.app_handle().get_webview_window(window.label()) {
-                    if w.eval("try{window.EndoDisco&&window.EndoDisco.save()}catch(e){}").is_ok() {
+                    let pendiente = PENDIENTE.lock().map(|p| p.is_some()).unwrap_or(false);
+                    if w.eval("try{window.EndoDisco&&window.EndoDisco.save()}catch(e){}").is_ok() || pendiente {
                         api.prevent_close();
                         std::thread::spawn(move || {
                             std::thread::sleep(std::time::Duration::from_millis(350));
+                            if pendiente {
+                                let _ = w.hide(); // la ventana desaparece al tiro; la instalación sigue por detrás
+                                instalar_al_cerrar();
+                            }
                             let _ = w.destroy();
                         });
                     }
