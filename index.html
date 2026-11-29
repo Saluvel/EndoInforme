@@ -751,6 +751,10 @@ details.params.fixed>summary{cursor:default}details.params.fixed>summary:hover{c
 @media (max-width:600px){#home .hcorner{position:static;justify-content:flex-end;margin-bottom:8px}}
 #home .hcorner .hupd{order:-1}
 #home~.ov{z-index:65} /* Ajustes abierto desde el inicio queda encima */
+/* botón Salir (v1.2.20) */
+.tbexit,#home .hexit{display:inline-flex;align-items:center;gap:6px}
+#home .hexit{height:36px;border-radius:999px;padding:0 12px;font-size:13px}
+#home .hexit .ico{width:16px;height:16px}
 
 /* ===== ui2.css: ajustes de interacción (se carga después de core.css) ===== */
 
@@ -13376,6 +13380,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     tpl: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>',
     file: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>',
     moon: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+    exit: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>',
     gear: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
     print: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
     undo: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>'
@@ -15598,6 +15603,14 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     return wrap;
   }
 
+  // Salir (v1.2.20, Lucho): guarda y bloquea la app con la pantalla de clave; para volver se pide la clave
+  function salir() {
+    try { flushSave(); } catch (e) { }
+    try { if (window.EndoDisco) window.EndoDisco.save(); } catch (e) { }
+    var A = window.EndoUI && window.EndoUI.acceso;
+    if (A && typeof A.lock === 'function') { A.lock(); return; }
+    toast('No hay clave configurada para bloquear');
+  }
   function openSettings() {
     var ov = el('div', { class: 'ov' }), box = el('div', { class: 'modal' }), close = function () { ov.remove(); };
     ov.onclick = function (e) { if (e.target === ov) close(); };
@@ -16038,7 +16051,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     var ov = el('div', { id: 'home', class: 'home', role: 'dialog', 'aria-label': 'Elegir examen' }, [
       el('div', { class: 'hin' }, [
         // esquina superior derecha: aviso de actualización (lo llena features/actualizar.js), usuario (perfil.js) y Ajustes (v1.2.18, Lucho)
-        el('div', { class: 'hcorner' }, [el('span', { class: 'hupd' }), el('button', { class: 'btn ghost hcfg', type: 'button', html: SVG.gear, title: 'Ajustes', 'aria-label': 'Ajustes', onclick: function () { openSettings(); } })]),
+        el('div', { class: 'hcorner' }, [el('span', { class: 'hupd' }), el('button', { class: 'btn ghost hcfg', type: 'button', html: SVG.gear, title: 'Ajustes', 'aria-label': 'Ajustes', onclick: function () { openSettings(); } }), el('button', { class: 'btn ghost hexit', type: 'button', html: SVG.exit + '<span>Salir</span>', title: 'Salir: bloquea EndoInforme (pide la clave para volver)', onclick: function () { salir(); } })]),
         el('div', { class: 'hbrand', html: '<span class="hlogo">' + APP_LOGO(26) + '</span><span><b>EndoInforme</b><small>Informes endoscópicos en clics</small></span>' }),
         el('h1', { class: 'hh', text: '¿Qué vas a informar?' }),
         el('p', { class: 'hp', text: 'Elige el examen. Parte con un informe normal completo y solo agregas los hallazgos.' }),
@@ -16168,7 +16181,8 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       el('button', { class: 'btn', type: 'button', html: SVG.file + 'Nuevo', title: 'Nuevo informe (todo normal)', onclick: function () { if (tplEdit) endTplEdit(); snapshot(); state = freshState(state.exam); resetPatient(); renderAll(); toast('Nuevo informe: todo normal · Ctrl+Z para recuperar'); window.scrollTo({ top: 0, behavior: 'smooth' }); } }),
       el('button', { class: 'btn ghost', type: 'button', html: SVG.undo, title: 'Deshacer (Ctrl+Z)', onclick: undo }),
       el('button', { class: 'btn ghost', type: 'button', html: SVG.moon, title: 'Tema claro/oscuro', onclick: function () { settings.theme = settings.theme === 'dark' ? 'light' : 'dark'; lsSet(LS.set, settings); applyTheme(); toast(settings.theme === 'dark' ? 'Modo oscuro' : 'Modo claro'); } }),
-      el('button', { class: 'btn ghost', type: 'button', html: SVG.gear, title: 'Ajustes', onclick: openSettings })]));
+      el('button', { class: 'btn ghost', type: 'button', html: SVG.gear, title: 'Ajustes', onclick: openSettings }),
+      el('button', { class: 'btn ghost tbexit', type: 'button', html: SVG.exit + '<span>Salir</span>', title: 'Salir: bloquea EndoInforme (pide la clave para volver)', onclick: function () { salir(); } })]));
     if (!$('#memb')) { var pp = $('#paper'); pp.parentNode.insertBefore(el('div', { id: 'memb', class: 'memb' }), pp); }
     if (!$('#qual')) { var st0 = $('#stat'); st0.parentNode.insertBefore(el('div', { id: 'qual', class: 'qual' }), st0); }
     renderMemb();
@@ -21523,7 +21537,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611282315";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202611290012";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
