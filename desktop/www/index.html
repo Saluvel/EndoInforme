@@ -6008,13 +6008,13 @@ try{(function(){
       if (man) parts.push(man);
       return parts.join(', ');
     },
-    // conducta en el pie (SCENIC / ECCO): la lesión con displasia no puede quedar solo en "control con equipo tratante"
+    // conducta en el pie (BSG 2025 vigilancia colorrectal en EII, GPS 5.3a/5.3b/5.1b): la lesión con displasia no puede quedar solo en "control con equipo tratante"
     recPie: function (v, h) {
       var t = h.tag(v) ? ' ' + h.tag(v) : '';
-      if (v.scenic === 'invisible') return 'Displasia invisible' + t + ': revisión de la histología por patólogo con experiencia en enfermedad inflamatoria intestinal; si se confirma, discutir manejo con equipo tratante (vigilancia estrecha con cromoendoscopia o evaluación quirúrgica) (SCENIC).';
-      if (v.manejo === 'polipectomía' || v.manejo === 'EMR' || v.manejo === 'ESD') return 'Lesión visible en EII' + t + ' resecada: si se confirma displasia con resección completa, nueva colonoscopía con cromoendoscopia en 3 a 6 meses (resección fragmentada o displasia de alto grado) o al año (resto), y luego vigilancia anual (SCENIC / AGA 2021).';
+      if (v.scenic === 'invisible') return 'Displasia invisible' + t + ': si se confirma, discutir en comité multidisciplinario y repetir colonoscopía con cromoendoscopia y biopsias de mapeo por endoscopista con experiencia en EII en 3 a 6 meses (BSG 2025).';
+      if (v.manejo === 'polipectomía' || v.manejo === 'EMR' || v.manejo === 'ESD') return 'Lesión visible en EII' + t + ' resecada: si se confirma displasia con resección completa, discutir en comité multidisciplinario; nueva colonoscopía con cromoendoscopia en 3 a 6 meses si es de alto grado o de bajo grado con factores de riesgo (no polipoide, ≥ 2 cm, multifocal o resección no en bloque), o al año si es de bajo grado polipoide < 2 cm resecada en bloque; luego anual por 5 años si no recurre (BSG 2025).';
       if (v.manejo === 'referir') return 'Lesión visible en EII' + t + ': derivación a centro con experiencia para resección endoscópica.';
-      return 'Lesión visible en EII' + t + ' biopsiada: si se confirma displasia, evaluación para resección endoscópica completa por endoscopista con experiencia; si no es resecable, evaluación por equipo de coloproctología (SCENIC).';
+      return 'Lesión visible en EII' + t + ' biopsiada: si se confirma displasia, evaluación para resección endoscópica completa por endoscopista con experiencia; si no es resecable, discutir en comité multidisciplinario y evaluación por coloproctología (BSG 2025).';
     },
     biopsy: function (v, h, ctx) {
       if (v.scenic === 'invisible') return 'segmento con displasia invisible previa en ' + (has(v.loc) ? v.loc : secName(ctx)) + (h.tag(v) ? ' ' + h.tag(v) : '');
@@ -21925,7 +21925,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611292028";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202611292151";window.ENDO_WEB_URL="";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
