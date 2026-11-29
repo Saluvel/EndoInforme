@@ -7465,6 +7465,24 @@ try{(function(){
     });
     return t.length ? h.list(t) : '';
   }
+  // ---- Atrofia + metaplasia juntas: UNA línea de conclusión, "signos endoscópicos" una sola vez (sin afirmar histología) ----
+  // Fuentes de atrofia: Kimura ≠ C-0, Sydney endoscópica atrófica, atrofia focal. Fuentes de MI: EGGIM > 0, MI focal.
+  function atrMiCombo(h, ctx) {
+    var ev = (ctx && ctx.values && ctx.values.estomago) || {};
+    var fs = ((ctx && ctx.sections && ctx.sections.estomago && ctx.sections.estomago.findings) || []).filter(function (fi) { return fi && fi.v; });
+    var A = [], M = [];
+    if (ev.kimura && ev.kimura !== 'C-0' && KIMURA[ev.kimura]) { var g = kimuraGrado(ev); A.push('Kimura-Takemoto ' + ev.kimura + (g ? ', ' + g : '')); }
+    fs.forEach(function (fi) {
+      if (fi.fid === 'est_gastropatia' && fi.v.tipo === 'atrofica') A.push([DISTR_CONCL[fi.v.distr] || '', fi.v.sev || ''].filter(Boolean).join(' ') || 'difusa');
+      if (fi.fid === 'est_atrofia_focal') A.push('focal' + (h.has(fi.v.locs) ? ' ' + aNivel(h, fi.v.locs, 'en ') : ''));
+    });
+    var e = eggim(ev); if (e && e.total > 0) M.push('EGGIM ' + e.total + '/10' + (e.total > 4 ? ', alto riesgo' : ''));
+    fs.forEach(function (fi) { if (fi.fid === 'est_mi_focal') M.push((fi.v.ext === 'multifocal' ? 'multifocal' : 'focal') + (h.has(fi.v.locs) ? ' ' + aNivel(h, fi.v.locs, 'en ') : '')); });
+    if (!A.length || !M.length) return '';
+    // un solo calificativo sin clasificación va sin paréntesis ("de atrofia antral leve"); varios o con escala, entre paréntesis
+    var q = function (L) { return L.length === 1 && !/Kimura|EGGIM/.test(L[0]) ? ' ' + L[0] : ' (' + L.join('; ') + ')'; };
+    return 'Gastropatía crónica con signos endoscópicos de atrofia' + q(A) + ' y de metaplasia intestinal' + q(M);
+  }
   // ---- coherencia texto base / hallazgos: qué regiones gástricas comprometen los hallazgos ----
   var REG = ['fondo', 'cuerpo', 'ángulo', 'antro'];
   // hallazgos que no alteran la mucosa (no impiden decir que la mucosa es normal)
@@ -7706,7 +7724,9 @@ try{(function(){
       var e = eggim(v);
       var eg = e && e.total > 0 ? 'EGGIM ' + e.total + '/10' + (e.total > 4 ? ', alto riesgo' : '') : '';
       if (v.contenido === 'alim_abund') lines.push('Restos alimentarios abundantes en estómago, que limitan la evaluación');
-      if (v.kimura && v.kimura !== 'C-0' && KIMURA[v.kimura]) {
+      var combo = atrMiCombo(h, ctx);
+      if (combo) lines.push(combo);
+      else if (v.kimura && v.kimura !== 'C-0' && KIMURA[v.kimura]) {
         var g = kimuraGrado(v);
         // MI focal (hallazgo) se funde en la línea de la atrofia, salvo que ya haya EGGIM
         var mif = eg ? '' : miFocalTxt(h, ctx);
@@ -7830,7 +7850,8 @@ try{(function(){
       var plS = /^Se (observan|aprecian)/.test(s[0]);
       return h.sent(d ? h.cap(d) + ' ' + h.lc(s[0].charAt(0)) + s[0].slice(1) : s[0], plS ? ', compatibles con' : ', compatible con', s[1], v.sev ? 'de intensidad ' + v.sev : '', '(clasificación de Sydney endoscópica)');
     },
-    concl: function (v) {
+    concl: function (v, h, ctx) {
+      if (v.tipo === 'atrofica' && atrMiCombo(h, ctx)) return '';
       var s = SYD[v.tipo] || [, , 'Gastropatía'];
       // atrófica: "Gastropatía crónica de aspecto endoscópico atrófico, antral, leve" (sin afirmar histología)
       return [s[2], DISTR_CONCL[v.distr] || '', v.sev || ''].filter(Boolean).join(v.tipo === 'atrofica' ? ', ' : ' ');
@@ -7919,7 +7940,7 @@ try{(function(){
         sig.length ? ', que con ' + tec + ' ' + (pl ? 'muestran ' : 'muestra ') + h.list(sig) : '');
     },
     concl: function (v, h, ctx) {
-      if (miFundida(ctx)) return ''; // ya va en la línea de la atrofia (Kimura)
+      if (miFundida(ctx) || atrMiCombo(h, ctx)) return ''; // ya va en la línea de la atrofia
       return h.sent(v.ext === 'multifocal' ? 'Áreas multifocales' : 'Área focal', 'de aspecto endoscópico de metaplasia intestinal', aNivel(h, v.locs, 'en ')).replace(/\.$/, '');
     },
     biopsy: function (v, h) { return 'metaplasia intestinal ' + aNivel(h, v.locs, 'de ') + (h.has(v.emura) ? ' (Emura ' + v.emura + ')' : ''); },
@@ -7937,7 +7958,7 @@ try{(function(){
       return h.sent(enArt(h, v.locs, true), 'se aprecia un área de mucosa pálida y adelgazada', h.has(v.size) ? 'de ' + h.mm(v.size) : '',
         ', con transparencia del patrón vascular submucoso y pérdida de pliegues, de aspecto endoscópico atrófico');
     },
-    concl: function (v, h) { return h.sent('Área focal de aspecto endoscópico atrófico', aNivel(h, v.locs, 'en ')).replace(/\.$/, ''); },
+    concl: function (v, h, ctx) { if (atrMiCombo(h, ctx)) return ''; return h.sent('Área focal de aspecto endoscópico atrófico', aNivel(h, v.locs, 'en ')).replace(/\.$/, ''); },
     biopsy: function (v, h) { return 'atrofia focal ' + aNivel(h, v.locs, 'de '); },
   });
 
@@ -21762,7 +21783,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611291624";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202611291649";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
