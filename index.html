@@ -16683,14 +16683,14 @@ function check(box, quiet) {
       if (cmp(nueva, act) <= 0) { st.className = 'updst ok'; st.textContent = 'Tienes la última versión (' + act + ') ✓'; return; }
       var a = pickAsset(rel, inf.os);
       st.className = 'updst new';
-      st.innerHTML = '<b>Nueva versión ' + esc(nueva) + ' disponible</b> (tienes ' + esc(act) + ').';
+      st.innerHTML = '<b>Nueva versión ' + esc(nueva) + ' disponible</b> (tienes ' + esc(act) + ')' + (lista && nueva === nuevaVer ? ', ya descargada y verificada: se instala en segundos, o sola al cerrar EndoInforme.' : '.');
       var auto = a && /^sha256:[0-9a-f]{64}$/i.test(a.digest || '') && (inf.os === 'macos' || inf.os === 'windows') && inf.auto;
       if (auto) {
         var up = h('button', 'btn sm primary', 'Actualizar y reiniciar'); up.type = 'button';
         up.onclick = function () {
           // la app se cierra al actualizar: los datos del paciente del informe abierto no se guardan (solo viven en memoria)
           up.disabled = true; go.disabled = true;
-          st.innerHTML = '<b>Descargando e instalando ' + esc(nueva) + '…</b><br>EndoInforme se cerrará y volverá a abrirse solo en unos segundos. Tus usuarios, ajustes, plantillas y clave se mantienen.';
+          st.innerHTML = '<b>' + (lista && nueva === nuevaVer ? 'Instalando ' : 'Descargando e instalando ') + esc(nueva) + '…</b><br>EndoInforme se cerrará y volverá a abrirse solo en unos segundos. Tus usuarios, ajustes, plantillas y clave se mantienen.';
           try { window.EndoDisco && window.EndoDisco.save(); } catch (e) { }
           Promise.resolve(T.invoke('actualizar', { url: a.browser_download_url, sha256: a.digest })).catch(function (e) {
             up.disabled = false; go.disabled = false;
@@ -16729,27 +16729,40 @@ function inject() {
   });
   pill();
 }
-// Aviso pequeño en la pantalla de inicio cuando hay versión nueva: lleva a Ajustes y busca la actualización
-var nuevaVer = '', autoCheck = false;
+// Aviso pequeño en la pantalla de inicio cuando hay versión nueva: lleva a Ajustes y actualiza
+var nuevaVer = '', lista = false, autoCheck = false;
 function pill() {
   var slot = document.querySelector('#home .hupd'); if (!slot) return;
   if (!nuevaVer) { slot.innerHTML = ''; return; }
-  if (slot.querySelector('.updpill')) return;
-  var b = h('button', 'updpill', '<i></i>Nueva versión ' + esc(nuevaVer) + ' · Actualizar'); b.type = 'button';
-  b.title = 'Hay una versión nueva de EndoInforme: abrir Ajustes para actualizar';
+  var txt = lista ? 'Versión ' + nuevaVer + ' lista · Actualizar' : 'Nueva versión ' + nuevaVer + ' · Actualizar';
+  var b = slot.querySelector('.updpill');
+  if (b) { if (b.dataset.t !== txt) { b.innerHTML = '<i></i>' + esc(txt); b.dataset.t = txt; } return; }
+  b = h('button', 'updpill', '<i></i>' + esc(txt)); b.type = 'button'; b.dataset.t = txt;
+  b.title = lista ? 'Ya está descargada: tócala para instalar ahora, o se instala sola al cerrar EndoInforme' : 'Hay una versión nueva de EndoInforme: se instala y la app se vuelve a abrir sola';
   b.onclick = function (e) { e.stopPropagation(); autoCheck = true; try { window.EndoUI.openSettings(); } catch (er) { autoCheck = false; } };
   slot.appendChild(b);
 }
 new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
-// Al abrir: revisa si hay versión nueva (cada vez que se abre la app) y muestra el aviso en el inicio
-setTimeout(function () {
+// Al abrir (y cada 6 h con la app abierta): revisa si hay versión nueva, muestra el aviso en el inicio y
+// descarga el instalador en segundo plano (verificado con SHA-256), así "Actualizar y reiniciar" es inmediato.
+var bajando = false;
+function revisar() {
   getInfo().then(function (inf) {
     return fetch(API, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rel) {
-      if (rel && cmp(rel.tag_name, inf.version) > 0) { nuevaVer = String(rel.tag_name).replace(/^v/, ''); pill(); }
+      if (!rel || cmp(rel.tag_name, inf.version) <= 0) return;
+      var v = String(rel.tag_name).replace(/^v/, '');
+      if (v !== nuevaVer) { nuevaVer = v; lista = false; }
+      pill();
+      var a = pickAsset(rel, inf.os);
+      if (lista || bajando || !a || !inf.auto || !/^sha256:[0-9a-f]{64}$/i.test(a.digest || '') || !(inf.os === 'macos' || inf.os === 'windows')) return;
+      bajando = true;
+      Promise.resolve(T.invoke('descargar', { url: a.browser_download_url, sha256: a.digest })).then(function () { lista = true; pill(); }).catch(function () { }).then(function () { bajando = false; });
     });
   }).catch(function () { });
-}, 3000);
+}
+setTimeout(revisar, 3000);
+setInterval(revisar, 6 * 3600e3);
 window.EndoUI = window.EndoUI || {}; window.EndoUI.actualizar = { check: check };
 
 })();}catch(e){console.error("Feature actualizar.js",e);}
@@ -21537,7 +21550,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611290012";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202611290055";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>

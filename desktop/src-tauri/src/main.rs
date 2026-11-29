@@ -87,8 +87,27 @@ fn sha256_de(p: &PathBuf) -> Result<String, String> {
     Ok(h.finalize().iter().map(|b| format!("{:02x}", b)).collect())
 }
 
-#[tauri::command]
-async fn actualizar(app: AppHandle, url: String, sha256: String) -> Result<(), String> {
+// Proxy HTTPS (o HTTP) configurado en Ajustes del Sistema de macOS, como "host:puerto"
+#[cfg(target_os = "macos")]
+fn proxy_mac() -> Option<String> {
+    let out = std::process::Command::new("scutil").arg("--proxy").output().ok()?;
+    let txt = String::from_utf8_lossy(&out.stdout).to_string();
+    let val = |k: &str| txt.lines().map(|l| l.trim()).find_map(|l| l.strip_prefix(k).and_then(|r| r.trim_start().strip_prefix(':')).map(|v| v.trim().to_string()));
+    for (en, host, port) in [("HTTPSEnable", "HTTPSProxy", "HTTPSPort"), ("HTTPEnable", "HTTPProxy", "HTTPPort")] {
+        if val(en).as_deref() == Some("1") {
+            let h = val(host)?;
+            let p = val(port).unwrap_or_else(|| "8080".into());
+            if h.chars().all(|c| c.is_ascii_alphanumeric() || ".-".contains(c)) && p.chars().all(|c| c.is_ascii_digit()) {
+                return Some(format!("http://{}:{}", h, p));
+            }
+        }
+    }
+    None
+}
+
+// Descarga (o reutiliza si ya está bajado) el instalador del release oficial y verifica su SHA-256.
+// Devuelve la ruta del archivo verificado. Se usa en segundo plano al abrir la app y al actualizar.
+fn bajar(url: &str, sha256: &str) -> Result<(PathBuf, PathBuf), String> {
     let pre = "https://github.com/Saluvel/EndoInforme/releases/download/";
     let nombre = url.rsplit('/').next().unwrap_or("").to_string();
     let url_ok = url.starts_with(pre)
@@ -100,25 +119,77 @@ async fn actualizar(app: AppHandle, url: String, sha256: String) -> Result<(), S
         return Err("Descarga no permitida".into());
     }
     let tmp = std::env::temp_dir().join("endoinforme-actualizacion");
+    let archivo = tmp.join(&nombre);
+    // ya descargado y verificado antes (descarga en segundo plano): se reutiliza
+    if archivo.exists() && sha256_de(&archivo).map(|h| h == sha).unwrap_or(false) {
+        return Ok((tmp, archivo));
+    }
     let _ = fs::remove_dir_all(&tmp);
     fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
-    let archivo = tmp.join(&nombre);
-    let arch_s = archivo.to_string_lossy().to_string();
+    let parcial = tmp.join(format!("{}.parcial", nombre));
+    let parc_s = parcial.to_string_lossy().to_string();
     #[cfg(target_os = "windows")]
     let curl = "curl.exe";
     #[cfg(not(target_os = "windows"))]
     let curl = "curl";
-    let mut cargs: Vec<&str> = vec!["-fsSL", "--retry", "2", "--proto", "=https", "--connect-timeout", "20", "--max-time", "600", "--speed-limit", "1000", "--speed-time", "45"];
+    let mut cargs: Vec<&str> = vec!["-fsSL", "--retry", "3", "--retry-delay", "3", "--proto", "=https", "--connect-timeout", "20", "--max-time", "900", "--speed-limit", "1000", "--speed-time", "60"];
     // Windows (curl con Schannel): en redes de hospital/clínica la revisión de revocación del certificado suele estar
     // bloqueada y la descarga falla. Se omite esa revisión: la integridad la garantiza el SHA-256 publicado por GitHub.
     #[cfg(target_os = "windows")]
     cargs.push("--ssl-no-revoke");
-    cargs.extend_from_slice(&["-o", &arch_s, &url]);
-    sh(curl, &cargs).map_err(|e| format!("No se pudo descargar: {}", e))?;
-    if sha256_de(&archivo)? != sha {
-        let _ = fs::remove_file(&archivo);
+    cargs.extend_from_slice(&["-o", &parc_s, url]);
+    let mut r = sh(curl, &cargs);
+    // Windows, plan B: PowerShell usa el proxy y los certificados configurados en Windows (redes con proxy de la clínica)
+    #[cfg(target_os = "windows")]
+    {
+        if r.is_err() && !parc_s.contains('\'') {
+            let _ = fs::remove_file(&parcial);
+            let cmd = format!("$ProgressPreference='SilentlyContinue';[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12;$w=New-Object Net.WebClient;$w.Proxy=[Net.WebRequest]::GetSystemWebProxy();$w.Proxy.Credentials=[Net.CredentialCache]::DefaultNetworkCredentials;$w.DownloadFile('{}','{}')", url, parc_s);
+            let r2 = sh("powershell", &["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", &cmd]);
+            r = match (r, r2) { (_, Ok(())) => Ok(()), (Err(a), Err(b)) => Err(format!("{} · PowerShell: {}", a, b)), (Ok(()), Err(_)) => Ok(()) };
+        }
+    }
+    // Mac, plan B: curl no usa el proxy configurado en Ajustes del Sistema; se lee con scutil y se reintenta con él
+    #[cfg(target_os = "macos")]
+    {
+        if r.is_err() {
+            if let Some(px) = proxy_mac() {
+                let _ = fs::remove_file(&parcial);
+                let mut c2: Vec<&str> = cargs.clone();
+                let n = c2.len();
+                c2.truncate(n - 3); // quita "-o", archivo y url para volver a ponerlos al final
+                c2.extend_from_slice(&["--proxy", &px, "-o", &parc_s, url]);
+                let r2 = sh(curl, &c2);
+                r = match (r, r2) { (_, Ok(())) => Ok(()), (Err(a), Err(b)) => Err(format!("{} · con proxy del sistema: {}", a, b)), (Ok(()), Err(_)) => Ok(()) };
+            }
+        }
+    }
+    r.map_err(|e| { let _ = fs::remove_file(&parcial); format!("No se pudo descargar: {}", e) })?;
+    if sha256_de(&parcial)? != sha {
+        let _ = fs::remove_file(&parcial);
         return Err("La descarga no coincide con la firma del archivo publicado (SHA-256). No se instaló nada.".into());
     }
+    fs::rename(&parcial, &archivo).map_err(|e| e.to_string())?;
+    Ok((tmp, archivo))
+}
+
+// Actualización ya descargada y verificada, pendiente de instalar (se instala sola al cerrar la app)
+static PENDIENTE: std::sync::Mutex<Option<(String, String)>> = std::sync::Mutex::new(None);
+
+// Descarga en segundo plano (al abrir la app): así "Actualizar y reiniciar" es inmediato, y si el médico
+// no toca el aviso, la actualización se instala igual al cerrar EndoInforme.
+#[tauri::command]
+async fn descargar(url: String, sha256: String) -> Result<(), String> {
+    let (u2, s2) = (url.clone(), sha256.clone());
+    tauri::async_runtime::spawn_blocking(move || bajar(&u2, &s2).map(|_| ())).await.map_err(|e| e.to_string())??;
+    if let Ok(mut p) = PENDIENTE.lock() { *p = Some((url, sha256)); }
+    Ok(())
+}
+
+// Instala el archivo descargado sobre la app actual. reabrir = volver a abrir EndoInforme al terminar.
+// En Mac reemplaza la app en el momento; en Windows deja lanzado el instalador, que corre cuando la app ya se cerró.
+fn instalar(tmp: &PathBuf, archivo: &PathBuf, reabrir: bool) -> Result<(), String> {
+    let arch_s = archivo.to_string_lossy().to_string();
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
 
     #[cfg(target_os = "macos")]
@@ -137,6 +208,7 @@ async fn actualizar(app: AppHandle, url: String, sha256: String) -> Result<(), S
         let mnt = tmp.join("mnt");
         fs::create_dir_all(&mnt).map_err(|e| e.to_string())?;
         let mnt_s = mnt.to_string_lossy().to_string();
+        let _ = sh("hdiutil", &["detach", "-quiet", "-force", &mnt_s]); // por si quedó montado de un intento anterior
         sh("hdiutil", &["attach", "-nobrowse", "-noautoopen", "-quiet", "-mountpoint", &mnt_s, &arch_s])?;
         let nueva = fs::read_dir(&mnt).ok().and_then(|it| it.filter_map(|e| e.ok()).map(|e| e.path()).find(|p| p.extension().map(|e| e == "app").unwrap_or(false)));
         let res = (|| -> Result<(), String> {
@@ -160,11 +232,12 @@ async fn actualizar(app: AppHandle, url: String, sha256: String) -> Result<(), S
             Ok(())
         })();
         let _ = sh("hdiutil", &["detach", "-quiet", "-force", &mnt_s]);
-        if res.is_err() { let _ = fs::remove_dir_all(&tmp); }
+        if res.is_err() { let _ = fs::remove_dir_all(tmp); }
         res?;
-        let _ = fs::remove_dir_all(&tmp);
-        std::process::Command::new("/bin/sh").args(["-c", "sleep 1; open -n \"$0\"", &bs]).spawn().map_err(|e| e.to_string())?;
-        app.exit(0);
+        let _ = fs::remove_dir_all(tmp);
+        if reabrir {
+            std::process::Command::new("/bin/sh").args(["-c", "sleep 1; open -n \"$0\"", &bs]).spawn().map_err(|e| e.to_string())?;
+        }
         return Ok(());
     }
 
@@ -177,17 +250,39 @@ async fn actualizar(app: AppHandle, url: String, sha256: String) -> Result<(), S
             return Err("Ruta con caracteres no soportados".into());
         }
         // espera a que la app se cierre, instala sobre la actual mostrando solo una barra de progreso (/P, sin preguntas)
-        // y la vuelve a abrir.
-        let linea = format!("/C ping -n 4 127.0.0.1 >nul & \"{}\" /P & start \"\" \"{}\"", arch_s, exe_s);
+        // y, si corresponde, la vuelve a abrir.
+        let linea = if reabrir {
+            format!("/C ping -n 4 127.0.0.1 >nul & \"{}\" /P & start \"\" \"{}\"", arch_s, exe_s)
+        } else {
+            format!("/C ping -n 4 127.0.0.1 >nul & \"{}\" /P", arch_s)
+        };
         std::process::Command::new("cmd").raw_arg(linea).creation_flags(0x0800_0000).spawn().map_err(|e| e.to_string())?;
-        app.exit(0);
         return Ok(());
     }
 
     #[allow(unreachable_code)]
     {
-        let _ = (app, exe);
+        let _ = (tmp, arch_s, exe, reabrir);
         Err("Actualización automática no disponible en este sistema".into())
+    }
+}
+
+#[tauri::command]
+async fn actualizar(app: AppHandle, url: String, sha256: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let (tmp, archivo) = bajar(&url, &sha256)?;
+        instalar(&tmp, &archivo, true)
+    }).await.map_err(|e| e.to_string())??;
+    if let Ok(mut p) = PENDIENTE.lock() { *p = None; }
+    app.exit(0);
+    Ok(())
+}
+
+// Al cerrar la app con una actualización ya descargada: se instala sola (sin volver a abrir la app)
+fn instalar_al_cerrar() {
+    let pend = PENDIENTE.lock().ok().and_then(|mut p| p.take());
+    if let Some((url, sha)) = pend {
+        if let Ok((tmp, archivo)) = bajar(&url, &sha) { let _ = instalar(&tmp, &archivo, false); }
     }
 }
 
@@ -204,7 +299,7 @@ fn leer_datos(app: &AppHandle) -> String {
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![guardar_datos, info_app, abrir_url, actualizar])
+        .invoke_handler(tauri::generate_handler![guardar_datos, info_app, abrir_url, descargar, actualizar])
         .setup(|app| {
             let datos = leer_datos(app.handle());
             let js = format!(
@@ -225,10 +320,15 @@ fn main() {
             // al cerrar: pedir a la página que guarde la última copia a disco y cerrar un instante después
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
                 if let Some(w) = window.app_handle().get_webview_window(window.label()) {
-                    if w.eval("try{window.EndoDisco&&window.EndoDisco.save()}catch(e){}").is_ok() {
+                    let pendiente = PENDIENTE.lock().map(|p| p.is_some()).unwrap_or(false);
+                    if w.eval("try{window.EndoDisco&&window.EndoDisco.save()}catch(e){}").is_ok() || pendiente {
                         api.prevent_close();
                         std::thread::spawn(move || {
                             std::thread::sleep(std::time::Duration::from_millis(350));
+                            if pendiente {
+                                let _ = w.hide(); // la ventana desaparece al tiro; la instalación sigue por detrás
+                                instalar_al_cerrar();
+                            }
                             let _ = w.destroy();
                         });
                     }
