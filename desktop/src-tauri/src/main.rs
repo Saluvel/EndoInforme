@@ -303,7 +303,7 @@ fn main() {
         .setup(|app| {
             let datos = leer_datos(app.handle());
             let js = format!(
-                "window.ENDO_DISCO={d};try{{var D=window.ENDO_DISCO;for(var k in D){{if(/^endoinforme\\./.test(k)&&typeof D[k]==='string'&&localStorage.getItem(k)===null)localStorage.setItem(k,D[k]);}}}}catch(e){{}}",
+                "window.ENDO_DISCO={d};try{{if(!sessionStorage.getItem('endoinforme.disco')){{sessionStorage.setItem('endoinforme.disco','1');var D=window.ENDO_DISCO;for(var k in D){{if(/^endoinforme\\./.test(k)&&typeof D[k]==='string'&&localStorage.getItem(k)===null)localStorage.setItem(k,D[k]);}}}}}}catch(e){{}}",
                 d = datos
             );
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
