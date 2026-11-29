@@ -7476,12 +7476,28 @@ try{(function(){
       if (fi.fid === 'est_gastropatia' && fi.v.tipo === 'atrofica') A.push([DISTR_CONCL[fi.v.distr] || '', fi.v.sev || ''].filter(Boolean).join(' ') || 'difusa');
       if (fi.fid === 'est_atrofia_focal') A.push('focal' + (h.has(fi.v.locs) ? ' ' + aNivel(h, fi.v.locs, 'en ') : ''));
     });
-    var e = eggim(ev); if (e && e.total > 0) M.push('EGGIM ' + e.total + '/10' + (e.total > 4 ? ', alto riesgo' : ''));
-    fs.forEach(function (fi) { if (fi.fid === 'est_mi_focal') M.push((fi.v.ext === 'multifocal' ? 'multifocal' : 'focal') + (h.has(fi.v.locs) ? ' ' + aNivel(h, fi.v.locs, 'en ') : '')); });
-    if (!A.length || !M.length) return '';
+    var mi = miLocs(h, ev, fs);
+    if (!A.length || !mi) return '';
     // un solo calificativo sin clasificación va sin paréntesis ("de atrofia antral leve"); varios o con escala, entre paréntesis
-    var q = function (L) { return L.length === 1 && !/Kimura|EGGIM/.test(L[0]) ? ' ' + L[0] : ' (' + L.join('; ') + ')'; };
-    return 'Gastropatía crónica con signos endoscópicos de atrofia' + q(A) + ' y de metaplasia intestinal' + q(M);
+    var q = function (L) { return L.length === 1 && !/Kimura/.test(L[0]) ? ' ' + L[0] : ' (' + L.join('; ') + ')'; };
+    return 'Gastropatía crónica con signos endoscópicos de atrofia' + q(A) + ' y de metaplasia intestinal ' + mi;
+  }
+  // Metaplasia intestinal: TODAS las localizaciones (territorios EGGIM con puntaje + parches marcados) y el EGGIM al final.
+  // "multifocal en antro, incisura angularis y cuerpo bajo, EGGIM 4/10" · "focal en antro" (un solo parche, sin EGGIM)
+  function miLocs(h, ev, fs) {
+    var L = [], add = function (x) { x = String(x || '').trim(); if (x && L.indexOf(x) < 0) L.push(x); };
+    var e = eggim(ev), sc = function (k) { return n01(ev[k]) || 0; };
+    if (e && e.total > 0) {
+      var t2 = function (a, b, n) { return sc(a) && sc(b) ? n : sc(a) ? 'curvatura menor del ' + n : sc(b) ? 'curvatura mayor del ' + n : ''; };
+      add(t2('eg_ame', 'eg_ama', 'antro')); if (sc('eg_inc')) add('incisura angularis'); add(t2('eg_cme', 'eg_cma', 'cuerpo'));
+    }
+    var mis = fs.filter(function (fi) { return fi.fid === 'est_mi_focal'; });
+    mis.forEach(function (fi) { arr(fi.v.locs).forEach(function (x) { add(aNivel(h, [x], '')); }); });
+    if (!L.length && !(e && e.total > 0) && !mis.length) return '';
+    var multi = (e && e.total > 0) || mis.length > 1 || mis.some(function (fi) { return fi.v.ext === 'multifocal'; }) || L.length > 2;
+    var eg = e && e.total > 0 ? 'EGGIM ' + e.total + '/10' + (e.total > 4 ? ' (alto riesgo)' : '') : '';
+    // con EGGIM no se califica la extensión: la dan las localizaciones y el puntaje
+    return h.join(eg ? '' : multi ? 'multifocal' : 'focal', L.length ? 'en ' + h.list(L) : '') + (eg ? ', ' + eg : '');
   }
   // ---- coherencia texto base / hallazgos: qué regiones gástricas comprometen los hallazgos ----
   var REG = ['fondo', 'cuerpo', 'ángulo', 'antro'];
@@ -7732,7 +7748,8 @@ try{(function(){
         var mif = eg ? '' : miFocalTxt(h, ctx);
         lines.push('Gastropatía crónica de aspecto endoscópico atrófico, Kimura-Takemoto ' + v.kimura + (g ? ' (' + g + ')' : '') + (eg ? ', con áreas de aspecto endoscópico de metaplasia intestinal (' + eg + ')' : '') + (mif ? ', con ' + mif : ''));
       } else if (eg) {
-        lines.push('Áreas de aspecto endoscópico de metaplasia intestinal gástrica (' + eg + ')');
+        var fsE = ((ctx && ctx.sections && ctx.sections.estomago && ctx.sections.estomago.findings) || []).filter(function (fi) { return fi && fi.v; });
+        lines.push('Áreas de aspecto endoscópico de metaplasia intestinal gástrica ' + miLocs(h, v, fsE).replace(/^multifocal /, ''));
       }
       if (v.nodular) lines.push('Patrón nodular fino antral');
       // Hill III/IV (válvula incompetente) va a la conclusión, salvo que una hernia ya descrita la cubra
@@ -7941,6 +7958,14 @@ try{(function(){
     },
     concl: function (v, h, ctx) {
       if (miFundida(ctx) || atrMiCombo(h, ctx)) return ''; // ya va en la línea de la atrofia
+      var evM = (ctx && ctx.values && ctx.values.estomago) || {}, egM = eggim(evM);
+      if (egM && egM.total > 0) return ''; // ya va en la línea del EGGIM, con sus localizaciones
+      var fsM = ((ctx && ctx.sections && ctx.sections.estomago && ctx.sections.estomago.findings) || []).filter(function (fi) { return fi && fi.v && fi.fid === 'est_mi_focal'; });
+      if (fsM.length > 1) { // varios parches marcados por separado: una sola línea con todas las localizaciones
+        var key = function (o) { var c = Object.assign({}, o); delete c._tag; return JSON.stringify(c); };
+        if (key(fsM[0].v) !== key(v)) return '';
+        return 'Áreas de aspecto endoscópico de metaplasia intestinal ' + miLocs(h, evM, fsM).replace(/^(multi)?focal /, '');
+      }
       return h.sent(v.ext === 'multifocal' ? 'Áreas multifocales' : 'Área focal', 'de aspecto endoscópico de metaplasia intestinal', aNivel(h, v.locs, 'en ')).replace(/\.$/, '');
     },
     biopsy: function (v, h) { return 'metaplasia intestinal ' + aNivel(h, v.locs, 'de ') + (h.has(v.emura) ? ' (Emura ' + v.emura + ')' : ''); },
@@ -21783,7 +21808,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611291649";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202611291703";window.ENDO_WEB_URL="";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
