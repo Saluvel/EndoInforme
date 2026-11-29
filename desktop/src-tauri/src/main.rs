@@ -87,8 +87,9 @@ fn sha256_de(p: &PathBuf) -> Result<String, String> {
     Ok(h.finalize().iter().map(|b| format!("{:02x}", b)).collect())
 }
 
-#[tauri::command]
-async fn actualizar(app: AppHandle, url: String, sha256: String) -> Result<(), String> {
+// Descarga (o reutiliza si ya está bajado) el instalador del release oficial y verifica su SHA-256.
+// Devuelve la ruta del archivo verificado. Se usa en segundo plano al abrir la app y al actualizar.
+fn bajar(url: &str, sha256: &str) -> Result<(PathBuf, PathBuf), String> {
     let pre = "https://github.com/Saluvel/EndoInforme/releases/download/";
     let nombre = url.rsplit('/').next().unwrap_or("").to_string();
     let url_ok = url.starts_with(pre)
@@ -100,25 +101,56 @@ async fn actualizar(app: AppHandle, url: String, sha256: String) -> Result<(), S
         return Err("Descarga no permitida".into());
     }
     let tmp = std::env::temp_dir().join("endoinforme-actualizacion");
+    let archivo = tmp.join(&nombre);
+    // ya descargado y verificado antes (descarga en segundo plano): se reutiliza
+    if archivo.exists() && sha256_de(&archivo).map(|h| h == sha).unwrap_or(false) {
+        return Ok((tmp, archivo));
+    }
     let _ = fs::remove_dir_all(&tmp);
     fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
-    let archivo = tmp.join(&nombre);
-    let arch_s = archivo.to_string_lossy().to_string();
+    let parcial = tmp.join(format!("{}.parcial", nombre));
+    let parc_s = parcial.to_string_lossy().to_string();
     #[cfg(target_os = "windows")]
     let curl = "curl.exe";
     #[cfg(not(target_os = "windows"))]
     let curl = "curl";
-    let mut cargs: Vec<&str> = vec!["-fsSL", "--retry", "2", "--proto", "=https", "--connect-timeout", "20", "--max-time", "600", "--speed-limit", "1000", "--speed-time", "45"];
+    let mut cargs: Vec<&str> = vec!["-fsSL", "--retry", "3", "--retry-delay", "3", "--proto", "=https", "--connect-timeout", "20", "--max-time", "900", "--speed-limit", "1000", "--speed-time", "60"];
     // Windows (curl con Schannel): en redes de hospital/clínica la revisión de revocación del certificado suele estar
     // bloqueada y la descarga falla. Se omite esa revisión: la integridad la garantiza el SHA-256 publicado por GitHub.
     #[cfg(target_os = "windows")]
     cargs.push("--ssl-no-revoke");
-    cargs.extend_from_slice(&["-o", &arch_s, &url]);
-    sh(curl, &cargs).map_err(|e| format!("No se pudo descargar: {}", e))?;
-    if sha256_de(&archivo)? != sha {
-        let _ = fs::remove_file(&archivo);
+    cargs.extend_from_slice(&["-o", &parc_s, url]);
+    let mut r = sh(curl, &cargs);
+    // Windows, plan B: PowerShell usa el proxy y los certificados configurados en Windows (redes con proxy de la clínica)
+    #[cfg(target_os = "windows")]
+    {
+        if r.is_err() && !parc_s.contains('\'') {
+            let _ = fs::remove_file(&parcial);
+            let cmd = format!("$ProgressPreference='SilentlyContinue';[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12;$w=New-Object Net.WebClient;$w.Proxy=[Net.WebRequest]::GetSystemWebProxy();$w.Proxy.Credentials=[Net.CredentialCache]::DefaultNetworkCredentials;$w.DownloadFile('{}','{}')", url, parc_s);
+            let r2 = sh("powershell", &["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", &cmd]);
+            r = match (r, r2) { (_, Ok(())) => Ok(()), (Err(a), Err(b)) => Err(format!("{} · PowerShell: {}", a, b)), (Ok(()), Err(_)) => Ok(()) };
+        }
+    }
+    r.map_err(|e| { let _ = fs::remove_file(&parcial); format!("No se pudo descargar: {}", e) })?;
+    if sha256_de(&parcial)? != sha {
+        let _ = fs::remove_file(&parcial);
         return Err("La descarga no coincide con la firma del archivo publicado (SHA-256). No se instaló nada.".into());
     }
+    fs::rename(&parcial, &archivo).map_err(|e| e.to_string())?;
+    Ok((tmp, archivo))
+}
+
+// Descarga en segundo plano (al abrir la app): así "Actualizar y reiniciar" es inmediato
+#[tauri::command]
+async fn descargar(url: String, sha256: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || bajar(&url, &sha256).map(|_| ())).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn actualizar(app: AppHandle, url: String, sha256: String) -> Result<(), String> {
+    let (u2, s2) = (url.clone(), sha256.clone());
+    let (tmp, archivo) = tauri::async_runtime::spawn_blocking(move || bajar(&u2, &s2)).await.map_err(|e| e.to_string())??;
+    let arch_s = archivo.to_string_lossy().to_string();
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
 
     #[cfg(target_os = "macos")]
@@ -204,7 +236,7 @@ fn leer_datos(app: &AppHandle) -> String {
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![guardar_datos, info_app, abrir_url, actualizar])
+        .invoke_handler(tauri::generate_handler![guardar_datos, info_app, abrir_url, descargar, actualizar])
         .setup(|app| {
             let datos = leer_datos(app.handle());
             let js = format!(
