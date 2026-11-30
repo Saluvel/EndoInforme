@@ -14151,6 +14151,12 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       var nn = parseInt(f.n, 10);
       out.frascos.push('Frasco ' + (i + 1) + ': ' + h.cap(f.sitio.trim().replace(/\.$/, '')) + (nn ? ', ' + nn + ' muestra' + (nn > 1 ? 's' : '') : '') + '.');
     });
+    // "Biopsias: Sí/No" siempre en el encabezado, junto al consentimiento (Lucho, v1.2.29)
+    if (out.blocks.length && out.blocks[0].header.length) {
+      var hb = out.blocks[0].header, bl = 'Biopsias: ' + (out.frascos.length ? 'Sí' : 'No');
+      var ci = -1; hb.forEach(function (l, i) { if (/^Consentimiento informado/i.test(l)) ci = i; });
+      if (ci >= 0) hb.splice(ci + 1, 0, bl); else hb.push(bl);
+    }
     footerSecs().forEach(function (s) {
       var ss = state.sections[s.id]; if (!ss || !ss.on) return;
       var fv = clone(ss.v);
@@ -22297,7 +22303,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611301431";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202611301435";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
