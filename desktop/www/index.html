@@ -7562,7 +7562,7 @@ try{(function(){
   // SECCIÓN laringe (opcional, v1.2.32, Lucho): apagada por defecto; solo se informa si se activa
   // =====================================================================
   var LAR_SIG = [
-    { v: 'paquidermia interaritenoidea', label: 'Paquidermia interaritenoidea', hint: 'Engrosamiento de la mucosa de la comisura posterior (hipertrofia de comisura posterior, RFS)' },
+    { v: 'paquidermia cricofaríngea', label: 'Paquidermia cricofaríngea', hint: 'Engrosamiento paquidérmico de la mucosa de la región cricofaríngea / comisura posterior (RFS)' },
     { v: 'relieve en empedrado de la pared posterior', label: 'Empedrado pared posterior', hint: 'Mucosa de aspecto nodular («cobblestone») de la pared faríngea posterior' },
     { v: 'edema interaritenoideo', label: 'Edema interaritenoideo' },
     { v: 'eritema de aritenoides', label: 'Eritema de aritenoides', hint: 'Eritema/hiperemia limitado a aritenoides (RFS)' },
@@ -22664,7 +22664,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611301747";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202611301749";window.ENDO_WEB_URL="";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
