@@ -1564,6 +1564,12 @@ body.fot-dragging,body.fot-dragging *{cursor:grabbing!important;user-select:none
 @media print{.paper .fotosblk{break-before:page;page-break-before:always;margin-top:0}}
 .paper .fotosblk{margin-top:22px;padding-top:12px;border-top:2px dashed var(--line,#cfd8df)}
 @media print{.paper .fotosblk{border-top:0;padding-top:0}}
+/* v1.2.36: selección con Ctrl/Shift + clic */
+.foc.sel{box-shadow:0 0 0 3px var(--accent),var(--shadowHi);border-color:var(--accent)}
+.fosel2{display:flex;align-items:center;gap:4px;padding:2px 4px 2px 10px;border-radius:9px;background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.fosel2[hidden]{display:none}
+.fosel2 b{font-size:12.5px;color:var(--accent);margin-right:4px;white-space:nowrap}
+.flbs img{cursor:zoom-out}
 
 /* ===== hoja.css — "Hoja como documento real" + "Revisión final" ===== */
 /* Lienzo gris con una hoja carta blanca: membrete + informe + firma, tal como se imprime */
@@ -19480,6 +19486,14 @@ function openGal() {
   // las imágenes van siempre en página aparte, al final del informe (Lucho, v1.2.35)
   void pos; tb.appendChild(mk('span', 'folbl fopg', 'En página aparte'));
   tb.appendChild(mk('span', 'sp'));
+  // barra de selección (Ctrl/Shift + clic; Lucho, v1.2.36)
+  var selBar = mk('div', 'fosel2'); selBar.hidden = true;
+  var selN = mk('b'); selBar.appendChild(selN);
+  selBar.appendChild(btn('btn sm ghost', ico(I.chk) + '<span>Incluir</span>', 'Incluir las seleccionadas en el informe', function () { selList().forEach(function (p) { p.inf = true; }); renderGal(); syncBlock(); }));
+  selBar.appendChild(btn('btn sm ghost', '<span>No incluir</span>', 'Sacar las seleccionadas del informe', function () { selList().forEach(function (p) { p.inf = false; }); renderGal(); syncBlock(); }));
+  selBar.appendChild(btn('btn sm ghost', ico(I.del) + '<span>Quitar</span>', 'Quitar las fotos seleccionadas (Supr)', function () { delSel(); }));
+  selBar.appendChild(btn('btn sm ghost', ico(I.x, 14), 'Deseleccionar (Esc)', function () { SEL = {}; renderGal(); }));
+  tb.appendChild(selBar);
   var bSug = btn('btn sm fosug', ico(I.spark) + '<span>Aceptar sugerencias</span>', 'Etiquetar las fotos sin etiqueta con el sitio sugerido por el orden de captura', function () { var s = suggestions(), n = 0; P.forEach(function (p) { if (s[p.id]) { p.site = s[p.id]; n++; } }); renderGal(); syncBlock(); toast(n + ' etiqueta' + (n === 1 ? '' : 's') + ' aplicada' + (n === 1 ? '' : 's')); });
   tb.appendChild(bSug);
   tb.appendChild(btn('btn sm ghost', ico(I.sort) + '<span>Ordenar</span>', 'Volver al orden automático (fecha de la imagen o nombre de archivo)', function () { sortAll(); renderGal(); syncBlock(); toast('Orden automático'); }));
@@ -19500,7 +19514,7 @@ function openGal() {
   box.appendChild(hd); box.appendChild(tb); box.appendChild(prog); box.appendChild(body); box.appendChild(ft); ov.appendChild(box);
   ov.addEventListener('mousedown', function (e) { G && (G.downOut = e.target === ov); });
   ov.addEventListener('click', function (e) { if (e.target === ov && G && G.downOut) closeGal(); });
-  G = { ov: ov, box: box, grid: grid, empty: empty, cnt: cnt, note: note, prog: prog, progB: progB, progT: progT, seg: seg, bAll: bAll, bSug: bSug, tb: tb, clr: bClr, chkL: chkL, els: {}, prevFocus: document.activeElement };
+  G = { selBar: selBar, selN: selN, ov: ov, box: box, grid: grid, empty: empty, cnt: cnt, note: note, prog: prog, progB: progB, progT: progT, seg: seg, bAll: bAll, bSug: bSug, tb: tb, clr: bClr, chkL: chkL, els: {}, prevFocus: document.activeElement };
   document.body.appendChild(ov); document.body.classList.add('fot-open');
   renderGal(); progress();
   try { (P.length ? grid.querySelector('.fimg') : empty.querySelector('.btn')).focus({ preventScroll: true }); } catch (e) { }
@@ -19521,6 +19535,8 @@ function renderGal() {
   Array.prototype.forEach.call(G.seg.children, function (b) { var on = +b.getAttribute('data-n') === CFG.cols; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   // la galería muestra las mismas columnas que el informe impreso (Lucho, v1.2.34)
   G.grid.classList.remove('c2', 'c3', 'c4'); G.grid.classList.add('c' + CFG.cols);
+  var ids = {}; P.forEach(function (p) { ids[p.id] = 1; }); Object.keys(SEL).forEach(function (k) { if (!ids[k]) delete SEL[k]; });
+  var ns = Object.keys(SEL).length; G.selBar.hidden = !ns; G.selN.textContent = ns + (ns === 1 ? ' seleccionada' : ' seleccionadas');
   G.bAll.innerHTML = ico(I.chk) + '<span>' + (ni < n ? 'Incluir todas' : 'No incluir ninguna') + '</span>';
   var sug = suggestions(), ns = Object.keys(sug).length;
   G.bSug.hidden = !LAB || !ns; G.bSug.querySelector('span').textContent = 'Aceptar sugerencias (' + ns + ')';
@@ -19555,7 +19571,17 @@ function card(p) {
   var c = mk('div', 'foc'); c.setAttribute('role', 'listitem'); c.addEventListener('animationend', function () { c.classList.remove('new'); }); c.draggable = false; c.setAttribute('data-id', p.id);
   var fi = mk('button', 'fimg'); fi.type = 'button';
   var im = mk('img'); im.alt = ''; im.decoding = 'async'; im.draggable = false; fi.appendChild(im);
-  fi.onclick = function () { if (c._noclick && Date.now() - c._noclick < 400) return; openLB(idx(p.id)); };
+  // clic: seleccionar (Ctrl/⌘ suma o quita, Shift elige un rango); doble clic: ver en grande. En pantallas táctiles, un toque abre.
+  fi.onclick = function (e) {
+    if (c._noclick && Date.now() - c._noclick < 400) return;
+    if (window.matchMedia && matchMedia('(hover: none)').matches) return openLB(idx(p.id));
+    if (e.ctrlKey || e.metaKey) { if (SEL[p.id]) delete SEL[p.id]; else SEL[p.id] = 1; ANCH = p.id; }
+    else if (e.shiftKey && ANCH && idx(ANCH) >= 0) { var a = idx(ANCH), b = idx(p.id), lo = Math.min(a, b), hi = Math.max(a, b); SEL = {}; for (var k = lo; k <= hi; k++) SEL[P[k].id] = 1; }
+    else { SEL = {}; SEL[p.id] = 1; ANCH = p.id; }
+    renderGal();
+  };
+  fi.ondblclick = function (e) { e.preventDefault(); openLB(idx(p.id)); };
+  fi.addEventListener('mousedown', function (e) { if (e.shiftKey || e.detail > 1) e.preventDefault(); }); // sin seleccionar texto
   var num = mk('span', 'fnum');
   var inc = btn('finc', ico(I.chk, 15), 'Incluir en el informe', function (e) { e.stopPropagation(); p.inf = !p.inf; renderGal(); syncBlock(); });
   var act = mk('div', 'fact');
@@ -19596,13 +19622,28 @@ function card(p) {
       if (!on) return;
       if (ghost) ghost.remove(); c.classList.remove('drag'); document.body.classList.remove('fot-dragging'); clr();
       c._noclick = Date.now();
-      if (tgt) { var from = idx(p.id); if (from < 0) return; var m = P.splice(from, 1)[0], to = idx(tgt.getAttribute('data-id')) + (after ? 1 : 0); P.splice(to, 0, m); manual = true; renderGal(); syncBlock(); }
+      if (tgt) {
+        var tid = tgt.getAttribute('data-id');
+        // varias seleccionadas (incluida la arrastrada): se mueven juntas, en su orden
+        var grp = SEL[p.id] && Object.keys(SEL).length > 1 ? P.filter(function (x) { return SEL[x.id]; }) : [P[idx(p.id)]];
+        if (grp.some(function (x) { return x.id === tid; }) || !grp[0]) return;
+        P = P.filter(function (x) { return grp.indexOf(x) < 0; });
+        var to = idx(tid) + (after ? 1 : 0); P.splice.apply(P, [to, 0].concat(grp)); manual = true; renderGal(); syncBlock();
+      }
     };
     window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
   });
   return c;
 }
-var DRAG = null;
+var DRAG = null, SEL = {}, ANCH = null;
+function selList() { return P.filter(function (p) { return SEL[p.id]; }); }
+function delSel() {
+  var L = selList(); if (!L.length) return; if (L.length === 1) { SEL = {}; return removeP(L[0]); }
+  var keep = P.slice(); SEL = {}; P = P.filter(function (p) { return L.indexOf(p) < 0; });
+  setTimeout(function () { L.forEach(function (p) { if (idx(p.id) < 0) freeP(p); }); }, 7000);
+  if (G) renderGal(); syncBlock(); updBtn();
+  toast(L.length + ' fotos quitadas', 5000, { label: 'Deshacer', fn: function () { if (L.some(function (p) { return !p.base; })) return toast('Ya no se puede recuperar'); P = keep.filter(function (p) { return L.indexOf(p) >= 0 || idx(p.id) >= 0; }); if (G) renderGal(); syncBlock(); updBtn(); } });
+}
 function moveP(p, d) {
   var i = idx(p.id), j = i + d; if (i < 0 || j < 0 || j >= P.length) return;
   P.splice(j, 0, P.splice(i, 1)[0]); manual = true; renderGal(); syncBlock();
@@ -19614,7 +19655,7 @@ function updCard(el, p, i, sug) {
   el.querySelector('.fimg').setAttribute('aria-label', 'Foto ' + (i + 1) + ' — ver grande');
   el.querySelector('.fnum').textContent = i + 1;
   var mv = el.querySelectorAll('.fmv'); if (mv.length === 2) { mv[0].disabled = i === 0; mv[1].disabled = i === P.length - 1; }
-  el.classList.toggle('off', !p.inf);
+  el.classList.toggle('off', !p.inf); el.classList.toggle('sel', !!SEL[p.id]);
   var inc = el.querySelector('.finc'); inc.setAttribute('aria-pressed', p.inf ? 'true' : 'false'); inc.title = p.inf ? 'Va en el informe · clic para excluir' : 'No va en el informe · clic para incluir';
   var lb = el.querySelector('.flab'); lb.innerHTML = ''; lb.hidden = !LAB;
   if (!LAB) return;
@@ -19694,6 +19735,7 @@ function openLB(i) {
   var bot = mk('div', 'flbl');
   ov.appendChild(top); ov.appendChild(stage); ov.appendChild(pv); ov.appendChild(nx); ov.appendChild(bot);
   stage.addEventListener('click', function (e) { if (e.target === stage) closeLB(); });
+  im.addEventListener('dblclick', function (e) { e.preventDefault(); closeLB(); }); // doble clic en la foto grande: vuelve a la galería
   // deslizar en pantallas táctiles
   var sx = null; stage.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
   stage.addEventListener('touchend', function (e) { if (sx == null) return; var dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); });
@@ -19862,9 +19904,11 @@ window.addEventListener('keydown', function (e) {
     e.preventDefault(); e.stopPropagation(); return;
   }
   if (G) {
-    if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); if (PK) closePick(); else closeGal(); return; }
+    if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); if (PK) closePick(); else if (Object.keys(SEL).length) { SEL = {}; renderGal(); } else closeGal(); return; }
     var inF2 = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '');
     if (inF2) return;
+    if ((k === 'a' || k === 'A') && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); SEL = {}; P.forEach(function (p) { SEL[p.id] = 1; }); renderGal(); return; }
+    if ((k === 'Delete' || k === 'Backspace') && Object.keys(SEL).length) { e.preventDefault(); e.stopPropagation(); delSel(); return; }
     if ((k === 'Delete') && !inF2) { var c = document.activeElement && document.activeElement.closest && document.activeElement.closest('.foc'); if (c) { e.preventDefault(); var pp = P[idx(c.getAttribute('data-id'))]; if (pp) removeP(pp); } }
     if (!((e.ctrlKey || e.metaKey) && (k === 'v' || k === 'V'))) e.stopPropagation(); // que no se disparen los atajos del editor detrás
     return;
@@ -22619,7 +22663,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611301741";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202611301745";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
