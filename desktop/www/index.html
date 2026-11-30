@@ -18839,7 +18839,8 @@ var U = window.EndoUI; if (!U || !U.rapido) return;
 var KON = 'endoinforme.v1.fotosOn', KLAB = 'endoinforme.v1.fotosEtiquetas', KCFG = 'endoinforme.v1.fotosCfg';
 function lsG(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
 function lsS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
-var ON = lsG(KON, false) === true, LAB = lsG(KLAB, false) === true;
+var ON = lsG(KON, true) !== false, // encendido por defecto (Lucho, v1.2.38); se respeta si alguien lo apagó
+    LAB = lsG(KLAB, false) === true;
 var CFG = Object.assign({ cols: 3, ley: true, pos: 'antes' }, (function (x) { return x && typeof x === 'object' ? x : {}; })(lsG(KCFG, {})));
 function saveCfg() { lsS(KCFG, CFG); }
 function $(s, r) { return (r || document).querySelector(s); }
@@ -22663,7 +22664,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611301745";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202611301747";window.ENDO_WEB_URL="";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
