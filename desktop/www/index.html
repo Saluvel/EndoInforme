@@ -3513,7 +3513,7 @@ try{(function(){
         { v: 'disminución del patrón vascular', label: 'Patrón vascular disminuido' },
         { v: 'cicatrices lineales', label: 'Cicatrices lineales', hint: 'Mucosal tears: descritas en colitis colágena' }
       ] },
-      { id: 'bx', label: 'Biopsias escalonadas', type: 'bool', default: true }
+      { id: 'bx', label: 'Biopsias escalonadas', type: 'bool', default: false }
     ],
     text: function (v, h) {
       var sg = arr(v.sutil);
@@ -5298,7 +5298,7 @@ try{(function(){
       { id: 'size', label: 'Tamaño nódulos', type: 'chips', default: '2-5 mm', options: [
         { v: 'menores de 2 mm', label: '< 2 mm' }, { v: '2-5 mm', label: '2-5 mm' }, { v: 'hasta 10 mm', label: 'hasta 10 mm' }
       ] },
-      { id: 'biopsia', label: 'Se toman biopsias', type: 'bool', default: true }
+      { id: 'biopsia', label: 'Se toman biopsias', type: 'bool', default: false }
     ],
     text: function (v, h) {
       var where = enLoc(v.loc, h) || 'en el duodeno';
@@ -5558,7 +5558,7 @@ try{(function(){
         { v: 'eritema leve', label: 'Eritema leve' },
         { v: 'nodularidad', label: 'Nodularidad' }
       ] },
-      { id: 'biopsia', label: 'Se toman biopsias', type: 'bool', default: true },
+      { id: 'biopsia', label: 'Se toman biopsias', type: 'bool', default: false },
       { id: 'aspirado', label: 'Aspirado duodenal', type: 'bool', default: false }
     ],
     text: function (v, h) {
@@ -6999,7 +6999,7 @@ try{(function(){
       { id: 'crepe', label: 'Mucosa en papel crepé', type: 'bool', default: false, hint: 'Fragilidad: desgarro mucoso al paso del equipo' },
       { id: 'calibre', label: 'Esófago de calibre reducido', type: 'bool', default: false },
       { id: 'locs', label: 'Extensión', type: 'locs', default: ['tercio superior', 'tercio medio', 'tercio inferior'] },
-      { id: 'biopsia', label: 'Biopsias (proximal y distal)', type: 'bool', default: true, hint: 'Se recomiendan ≥ 6 muestras (proximal y distal); el número se registra en los frascos' },
+      { id: 'biopsia', label: 'Biopsias (proximal y distal)', type: 'bool', default: false, hint: 'Se recomiendan ≥ 6 muestras (proximal y distal); el número se registra en los frascos' },
     ],
     text: function (v, h) {
       var hall = [];
@@ -7354,7 +7354,7 @@ try{(function(){
         { v: '', label: 'No precisado' }] },
       { id: 'locs', label: 'Extensión', type: 'locs', default: ['tercio medio', 'tercio inferior'] },
       { id: 'size', label: 'Tamaño (mayor)', type: 'size' },
-      { id: 'biopsia', label: 'Biopsias', type: 'bool', default: true },
+      { id: 'biopsia', label: 'Biopsias', type: 'bool', default: false },
     ],
     text: function (v, h) {
       var loc = dondeVarios(h, v.locs);
@@ -9120,7 +9120,7 @@ try{(function(){
       { id: 'loc', label: 'Ubicación', type: 'loc', default: 'bulbo cara anterior' },
       { id: 'n', label: 'Número', type: 'chips', default: 'multiples', options: [o('unico', 'Único'), o('multiples', 'Múltiples')] },
       { id: 'size', label: 'Tamaño máx.', type: 'size', default: '' },
-      { id: 'biopsia', label: 'Se toman biopsias', type: 'bool', default: true },
+      { id: 'biopsia', label: 'Se toman biopsias', type: 'bool', default: false },
     ],
     text: function (v, h) {
       var m = v.n !== 'unico';
@@ -9248,7 +9248,7 @@ try{(function(){
       { id: 'otros', label: 'Otros', type: 'multi', default: [], options: [
         o('nodulos', 'Nódulos / pseudopólipos'), o('cicatrices', 'Cicatrices atróficas'), o('empedrado', 'Empedrado'), o('hnl', 'Hiperplasia linfoide')] },
       { id: 'imp', label: 'Impresión', type: 'chips', default: 'ind', options: IC_IMP },
-      { id: 'biopsia', label: 'Biopsias (histología, cultivo y PCR para M. tuberculosis)', type: 'bool', default: true, wide: true },
+      { id: 'biopsia', label: 'Biopsias (histología, cultivo y PCR para M. tuberculosis)', type: 'bool', default: false, wide: true },
     ],
     text: function (v, h) {
       var ulc = { transversales: 'úlceras de orientación transversal, algunas de disposición circunferencial', longitudinales: 'úlceras longitudinales de aspecto serpiginoso', aftoides: 'úlceras aftoides', irregulares: 'úlceras superficiales de bordes irregulares' }[v.ulc] || 'úlceras';
@@ -9290,7 +9290,7 @@ try{(function(){
         o('ulceras', 'Úlceras en sacabocado'), o('diafragmas', 'Diafragmas', 'Membranas circunferenciales finas con lumen central estrecho, patognomónicas de AINEs'),
         o('exudado', 'Exudado / friabilidad')] },
       { id: 'paso', label: 'Diafragma franqueable', type: 'bool', default: true, show: function (v) { return arr(v.les).indexOf('diafragmas') >= 0; } },
-      { id: 'biopsia', label: 'Se toman biopsias', type: 'bool', default: true },
+      { id: 'biopsia', label: 'Se toman biopsias', type: 'bool', default: false },
     ],
     text: function (v, h, ctx) {
       var L = { eritema: 'eritema y edema', vascular: 'pérdida del patrón vascular', erosiones: 'erosiones', ulceras: 'úlceras superficiales en sacabocado, de bordes netos y fondo limpio', diafragmas: 'diafragmas circunferenciales con estrechez concéntrica del lumen', exudado: 'exudado con friabilidad de la mucosa' };
@@ -9351,7 +9351,7 @@ try{(function(){
       { id: 'n', label: 'Número', type: 'chips', default: 'unica', options: [o('unica', 'Única'), o('multiples', 'Múltiples', 'Los TNE ileales son multifocales hasta en un tercio de los casos')] },
       { id: 'aspecto', label: 'Aspecto', type: 'multi', default: ['amarillento'], options: [
         o('amarillento', 'Amarillento'), o('umbilicacion', 'Umbilicación / ulceración central'), o('vasos', 'Vasos dilatados en superficie'), o('firme', 'Firme a la palpación con pinza')] },
-      { id: 'biopsia', label: 'Se toman biopsias', type: 'bool', default: true },
+      { id: 'biopsia', label: 'Se toman biopsias', type: 'bool', default: false },
     ],
     text: function (v, h) {
       var m = v.n === 'multiples';
@@ -14986,7 +14986,8 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     card.appendChild(el('div', { class: 'hd' }, [el('h2', { text: 'Biopsias' }), sw, badge, el('span', { class: 'sp' }), on ? el('button', { class: 'btn primary sm', type: 'button', html: SVG.plus + 'Frasco', onclick: function () { addFrasco('', 2); } }) : null]));
     var bd = el('div', { class: 'bd' }); card.appendChild(bd);
     if (!on) {
-      bd.appendChild(el('div', { class: 'empty bxoffmsg', html: 'Sin biopsias. Actívalas con <b>Sí/No</b>' + (state.frascos.length ? ' (tus ' + state.frascos.length + ' frasco' + (state.frascos.length > 1 ? 's' : '') + ' siguen guardados).' : '.') + ' <span class="muted">Se activan solas si la indicación o un hallazgo las requieren.</span>' }));
+      bd.appendChild(el('div', { class: 'empty bxoffmsg', html: 'Sin biopsias (apagadas por defecto, salvo Sydney). Actívalas con <b>Sí/No</b>' + (state.frascos.length ? ' (tus ' + state.frascos.length + ' frasco' + (state.frascos.length > 1 ? 's' : '') + ' siguen guardados).' : '.') + ' <span class="muted">Antes de copiar o imprimir se confirma si se tomaron.</span>' }));
+      var sg0 = el('div', { id: 'frsug', class: 'frsug' }); bd.appendChild(sg0); renderFrSug(sg0);
       return card;
     }
     state.frascos.forEach(function (f, i) {
@@ -15063,7 +15064,14 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       });
     });
   }
-  function frOn() { if (state.bxOn === true || state.bxOn === false) return state.bxOn; return state.frascos.length > 0 || bxRoutine() || bxFindings(); }
+  // v1.2.42 (Lucho): biopsias APAGADAS por defecto, salvo indicación de Sydney (EDA). Lo demás se confirma en el doble chequeo
+  function sydRoutine() {
+    if (examList(state.exam).indexOf('eda') < 0) return false;
+    if (((state.sections.estomago || {}).findings || []).some(function (f) { return f.fid === 'est_bypass' || f.fid === 'est_gastrectomia_total'; })) return false;
+    var E = (state.sections.eda_datos || {}).v || {}, e = Array.isArray(E.indicacion) ? E.indicacion : [];
+    return e.some(function (v) { return FR_SUG[0].eda.indexOf(v) >= 0; });
+  }
+  function frOn() { if (state.bxOn === true || state.bxOn === false) return state.bxOn; return state.frascos.some(function (f) { return String(f.sitio || '').trim(); }) || sydRoutine(); }
   // Lista de sitios para el menú de cada frasco: primero lo sugerido por la indicación/hallazgos, luego todo el tubo digestivo
   var FR_SITES = [
     ['Esófago', ['esófago proximal', 'esófago medio', 'esófago distal', 'esófago medio y proximal', 'unión escamocolumnar', 'Barrett (protocolo de Seattle, 4 cuadrantes cada 2 cm)', 'lesión esofágica'], 'eda'],
@@ -16701,9 +16709,8 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
   // ---------- Doble chequeo EDA (v1.2.32, Lucho): no se copia ni imprime sin confirmar ureasa y biopsias ----------
   function dcMark(k) { state._qc = state._qc || {}; state._qc['dc|' + k] = 1; save(); }
   function dcPending() {
-    if (examList(state.exam).indexOf('eda') < 0 || !state.sections.eda_proc) return [];
-    var q = state._qc || {}, out = [];
-    if (!q['eda_proc|ureasa'] && !q['dc|ureasa']) out.push('ureasa');
+    var q = state._qc || {}, out = [], eda = examList(state.exam).indexOf('eda') >= 0 && state.sections.eda_proc;
+    if (eda && !q['eda_proc|ureasa'] && !q['dc|ureasa']) out.push('ureasa');
     if (!q['dc|bx']) out.push('bx');
     return out;
   }
@@ -16726,19 +16733,19 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       });
       return r;
     };
-    var ep = state.sections.eda_proc, u = ep.v.ureasa, nf = frActive().filter(function (f) { return h.has(f.sitio); }).length;
+    var ep = state.sections.eda_proc, u = ep && ep.v.ureasa, nf = state.frascos.filter(function (f) { return h.has(f.sitio); }).length, bxNow = frOn() && nf > 0;
     var setU = function (v) { return function () { snapshot(); ep.v.ureasa = v; state._qc = state._qc || {}; state._qc['eda_proc|ureasa'] = 1; save(); renderAll(); }; };
     var rows = [];
     if (pend.indexOf('ureasa') >= 0) rows.push(row('ureasa', 'Test de ureasa:', [
       { label: 'Positivo', on: u === 'pos', fn: setU('pos') }, { label: 'Negativo', on: u === 'neg', fn: setU('neg') }, { label: 'No realizado', on: u === 'no' || !u, fn: setU('no') }]));
     if (pend.indexOf('bx') >= 0) rows.push(row('bx', 'Biopsias:', [
-      { label: nf ? 'Sí (' + nf + (nf === 1 ? ' frasco)' : ' frascos)') : 'Sí, se tomaron', on: nf > 0, fn: function () {
-        if (nf) return;
+      { label: nf ? 'Sí (' + nf + (nf === 1 ? ' frasco)' : ' frascos)') : 'Sí, se tomaron', on: bxNow, fn: function () {
+        if (nf) { if (!frOn()) { snapshot(); state.bxOn = true; renderAll(); } return; }
         // sin frascos: se activan las biopsias y se va a completarlos; el informe se copia después
         snapshot(); state.bxOn = true; renderAll(); close(); var c = $('#sec-frascos'); if (c) scrollNear(c);
         toast('Agrega los frascos y vuelve a copiar', 3500);
       } },
-      { label: 'No', on: !nf, fn: function () { snapshot(); state.bxOn = false; renderAll(); } }]));
+      { label: 'No', on: !bxNow, fn: function () { snapshot(); state.bxOn = false; renderAll(); } }]));
     ov.onclick = function (e) { if (e.target === ov) close(); };
     ov.appendChild(el('div', { class: 'modal dcm', role: 'alertdialog', 'aria-label': 'Doble chequeo' }, [
       el('h2', { text: 'Doble chequeo' }),
@@ -22682,7 +22689,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611301819";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202611301906";window.ENDO_WEB_URL="";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
