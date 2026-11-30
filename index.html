@@ -3131,6 +3131,8 @@ try{(function(){
       else if (al === 'ciego' && S.all.recto.concat(S.all.colon).some(function (f) { return f.fid === 'cb_anastomosis'; })) s3 = h.sent('Mucosa del colon remanente de aspecto normal' + pv);
       else if (al === 'ciego') s3 = h.sent('Mucosa de ciego, colon ascendente, transverso, descendente y sigmoides de aspecto normal' + pv);
       else s3 = h.sent('Mucosa ' + region + ' de aspecto normal' + pv);
+      // descripción normal: cerrar explícitamente sin lesiones (Lucho, v1.2.36)
+      if (!S.colUnknown && !S.col.length && !low && !focal) s3 = h.join(s3, h.sent('No se observan lesiones'));
       return h.join(s1, s2, s3);
     },
     conclNormal: function (v, h, ctx) {
@@ -14264,6 +14266,24 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
         }
       });
       blk.concl = applyOrder(blk.concl, state.conclOrder[ex]);
+      // colonoscopia: no repetir en los datos lo que el cuerpo ya dice (alcance, ileoscopia, retrovisión; Lucho, v1.2.36)
+      if (ex === 'colono') {
+        var bt = blk.body.map(function (x) { return x.text; }).join('\n');
+        blk.header = blk.header.filter(function (l) {
+          if (/^Alcance: Ciego/.test(l)) return !/hasta ciego/i.test(bt);
+          if (/^Alcance: Anastomosis/.test(l)) return !/hasta la anastomosis/i.test(bt);
+          if (/^Ileoscopia: Sí/.test(l)) return !/Se intuba (el )?(neo)?íleon/i.test(bt);
+          if (/^Retrovisión rectal:/.test(l)) return !/retrovisión/i.test(bt);
+          return true;
+        });
+        // orden de la ficha (Lucho, v1.2.36): indicación, médico que deriva, premedicación y consentimiento; luego
+        // preparación, inspección y tacto; el cuerpo; y al final tiempo de retiro y eventos adversos
+        var POST = /^(Alcance|Ileoscopia|Retrovisión rectal|Tiempo de retiro|Longitud de inserción|Eventos adversos|Duración|Hora de)/, MID = /^(Preparación|Inspección anal|Tacto rectal)/;
+        var pre = blk.header.filter(function (l) { return !POST.test(l) && !MID.test(l); }), mid = blk.header.filter(function (l) { return MID.test(l); });
+        var PO = ['Alcance', 'Ileoscopia', 'Retrovisión', 'Tiempo de retiro', 'Longitud', 'Hora', 'Duración', 'Eventos'], po = function (l) { for (var i = 0; i < PO.length; i++) if (l.indexOf(PO[i]) === 0) return i; return 99; };
+        blk.post = blk.header.filter(function (l) { return POST.test(l); }).map(function (l, i) { return [po(l), i, l]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
+        blk.header = pre.length && mid.length ? pre.concat([''], mid) : pre.concat(mid);
+      }
       out.blocks.push(blk);
     });
     // solo se numeran los frascos con sitio escrito (un frasco vacío no deja un salto en la numeración)
@@ -14289,7 +14309,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     });
     // unidades pegadas al número en todo el informe: «5mg», «100µg», «10mm», «25cm» (Lucho, v1.2.33)
     out.blocks.forEach(function (b) {
-      b.header = b.header.map(unitTight);
+      b.header = b.header.map(unitTight); b.post = (b.post || []).map(unitTight);
       b.body.forEach(function (x) { x.text = unitTight(x.text); });
       b.concl.forEach(function (c) { c.text = unitTight(c.text); });
     });
@@ -14354,6 +14374,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       if (settings.titles) { L.push(b.title); L.push(''); }
       if (b.header.length) { L = L.concat(b.header); L.push(''); }
       L = L.concat(body(b));
+      if (b.post && b.post.length) { L = L.concat(b.post); L.push(''); }
       if (b.ureasa) { L.push('TEST DE UREASA: ' + b.ureasa); L.push(''); }
     });
     L = L.concat(bxL());
@@ -14369,7 +14390,9 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     m.blocks.forEach(function (b) {
       if (settings.titles) H.push('<h1>' + esc(b.title) + '</h1>');
       if (b.header.length) H.push('<div class="hdr"' + (links ? ' data-go="' + b.exam + '"' : '') + '>' + b.header.map(function (l) { var i = l.indexOf(':'); return i > 0 && i < 60 ? '<b>' + esc(l.slice(0, i + 1)) + '</b>' + esc(l.slice(i + 1)) : esc(l); }).join('\n') + '</div>');
+      var kv = function (l) { var i = l.indexOf(':'); return i > 0 && i < 60 ? '<b>' + esc(l.slice(0, i + 1)) + '</b>' + esc(l.slice(i + 1)) : esc(l); };
       b.body.forEach(function (s) { H.push('<h3>' + esc(upper(s.title)) + ':</h3><p data-s="' + s.id + '"' + (links ? ' title="Clic: ir a ' + esc(s.title) + ' en el editor" style="cursor:pointer"' : '') + '>' + tagify(esc(s.text)) + '</p>'); });
+      if (b.post && b.post.length) H.push('<div class="hdr hdrpost"' + (links ? ' data-go="' + b.exam + '"' : '') + ' style="margin-top:9pt">' + b.post.map(kv).join('\n') + '</div>');
       if (b.ureasa) H.push('<p class="kvl" data-s="eda_proc" style="margin:9pt 0 1pt' + (links ? ';cursor:pointer" title="Clic: ir a Procedimientos' : '') + '"><b>TEST DE UREASA:</b> ' + esc(b.ureasa) + '</p>');
     });
     var bxGo = links ? ';cursor:pointer" data-go="frascos" title="Clic: ir a Biopsias' : '';
@@ -22596,7 +22619,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611301658";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202611301741";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
