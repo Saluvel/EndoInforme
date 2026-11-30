@@ -7604,6 +7604,13 @@ try{(function(){
     if (R.length === 4 && t.every(function (x) { return x !== null; })) return 'Toronto ' + t.join('+') + ' = ' + t.reduce(function (a, b) { return a + b; }, 0);
     return 'Toronto ' + R.map(function (r, i) { return t[i] === null ? '' : r[1] + ' ' + t[i]; }).filter(Boolean).join(', ');
   }
+  // contexto de hipertensión portal (indicación de várices o várices/GPH descritas): ver hemorragia.js portalCtx
+  function portalEst(ctx) {
+    var ind = ((ctx && ctx.values && ctx.values.eda_datos) || {}).indicacion;
+    if (Array.isArray(ind) && (ind.indexOf('varices') >= 0 || ind.indexOf('varices_ctrl') >= 0)) return true;
+    var S = (ctx && ctx.sections) || {};
+    return Object.keys(S).some(function (k) { return ((S[k] && S[k].findings) || []).some(function (fi) { return fi && ['hem_varices_eso', 'hem_varices_gas', 'est_gph'].indexOf(fi.fid) >= 0; }); });
+  }
   function kimuraGrado(v) {
     if (!v.kimura || v.kimura === 'C-0') return '';
     return v.grado || KIMURA_GRADO[v.kimura] || '';
@@ -7964,7 +7971,8 @@ try{(function(){
           : 'Mucosa de fondo, cuerpo, ángulo y antro de color y relieve conservados, sin erosiones, úlceras ni lesiones elevadas o deprimidas.');
         // Kimura C-0 explícito: se declara la ausencia de atrofia, salvo pliegues atenuados o Kyoto con atrofia
         var ky0 = kyoto(v);
-        if (v.kimura === 'C-0' && !urg && v.pliegues !== 'atenuados' && !(ky0 && ky0.atr > 0)) out.push('Sin signos endoscópicos de atrofia (Kimura-Takemoto C-0).');
+        // várices / hipertensión portal: no se declara Kimura C-0 por defecto (la gastropatía portal altera el aspecto de la mucosa; Lucho)
+        if (v.kimura === 'C-0' && !urg && !portalEst(ctx) && v.pliegues !== 'atenuados' && !(ky0 && ky0.atr > 0)) out.push('Sin signos endoscópicos de atrofia (Kimura-Takemoto C-0).');
       } else {
         var mch = mucosaConHallazgos(h, ctx, operado, v.nodular);
         if (limR && /^Mucosa de fondo, cuerpo, ángulo y antro/.test(mch)) mch = 'En las áreas visualizadas, mucosa gástrica de color y relieve conservados.';
@@ -8294,7 +8302,7 @@ try{(function(){
 
   // --- Gastropatía portal hipertensiva
   EndoApp.finding({
-    id: 'est_gph', label: 'Gastropatía portal hipertensiva', group: G_GASTRITIS, where: ['estomago'],
+    id: 'est_gph', label: 'Gastropatía portal hipertensiva', group: G_GASTRITIS, where: ['estomago'], boost: function (ctx) { return portalEst(ctx); },
     keywords: 'portal hipertensiva mosaico cirrosis mccormack baveno piel de serpiente',
     fields: [
       { id: 'sev', label: 'Severidad (Baveno/McCormack)', type: 'chips', default: 'leve', options: [
@@ -9912,6 +9920,23 @@ try{(function(){
     var fs = (ctx.sections.esofago && ctx.sections.esofago.findings) || [];
     return !fs.some(function (fi) { return fi && fi.fid === 'hem_varices_eso'; });
   }
+  // contexto de hipertensión portal: indicación de várices o várices/GPH ya descritas en el informe
+  function portalCtx(ctx) {
+    var ind = ((ctx && ctx.values && ctx.values.eda_datos) || {}).indicacion;
+    if (Array.isArray(ind) && (ind.indexOf('varices') >= 0 || ind.indexOf('varices_ctrl') >= 0)) return true;
+    var S = (ctx && ctx.sections) || {};
+    return Object.keys(S).some(function (k) { return ((S[k] && S[k].findings) || []).some(function (fi) { return fi && ['hem_varices_eso', 'hem_varices_gas', 'est_gph'].indexOf(fi.fid) >= 0; }); });
+  }
+  function sinVarGas(v, ctx) {
+    var fs = (ctx && ctx.sections && ctx.sections.estomago && ctx.sections.estomago.findings) || [];
+    return !fs.some(function (fi) { return fi && fi.fid === 'hem_varices_gas'; });
+  }
+  // signos rojos: "puntos rojos" solo → "con puntos rojos"; con otros → "con signos rojos (…)"
+  function rojosTxt(h, r, concl) {
+    if (!r.length) return '';
+    if (r.length === 1 && r[0] === 'puntos rojos') return 'con puntos rojos';
+    return concl ? 'con signos rojos' : 'con signos rojos (' + h.list(r) + ')';
+  }
   function varEso(ctx) {
     var fs = (ctx && ctx.sections && ctx.sections.esofago && ctx.sections.esofago.findings) || [];
     return fs.some(function (fi) { return fi && fi.fid === 'hem_varices_eso' && (fi.v || {}).estado !== 'erradicadas'; });
@@ -9935,11 +9960,19 @@ try{(function(){
       { show: noErr, id: 'ext', label: 'Extensión', type: 'chips', default: 'tercio inferior', options: [o('tercio inferior'), o('tercios medio e inferior'), o('los tres tercios')] },
       { show: noErr, id: 'desde_cm', label: 'Desde (cm de ADS)', type: 'num', unit: 'cm', min: 15, max: 45, step: 1, default: '', hint: 'Distancia desde la arcada dentaria superior donde comienzan las várices' },
       { show: noErr, id: 'cordones', label: 'Nº de cordones', type: 'chips', default: '', options: [o('1'), o('2'), o('3'), o('4', '4 o más')] },
-      { show: noErr, id: 'rojos', label: 'Signos rojos', type: 'multi', default: [], options: [
+      { show: noErr, id: 'rojos', label: 'Signos rojos', type: 'multi', default: [], key: true, hint: 'Sin marcar = «sin signos rojos»', options: [
+        o('puntos rojos', 'Puntos rojos', 'Manchas rojas sobre la várice (término general); el informe dirá «con puntos rojos»'),
         o('red wale', 'Red wale', 'Dilataciones venosas longitudinales rojas sobre la várice'),
         o('cherry red spots', 'Cherry red spots', 'Manchas rojo cereza, de 2-3 mm, sobre la várice'),
         o('manchas hematoquísticas', 'Hematoquísticas', 'Manchas rojas redondeadas y solevantadas, >4 mm, sobre la várice'),
         o('eritema difuso', 'Eritema difuso')] },
+      { show: function (v, ctx) { return noErr(v) && sinVarGas(v, ctx); }, id: 'gas', label: 'Várices gástricas (Sarin)', type: 'chips', default: '', key: true,
+        spawn: { sec: 'estomago', fid: 'hem_varices_gas', field: 'sarin', label: 'Várices gástricas' },
+        hint: 'Atajo: agrega las várices gástricas en Estómago con su tipo de Sarin (ahí se completan tamaño, signos rojos y terapia)', options: [
+        o('GOV1', 'GOV1', 'Continuación de las várices esofágicas por la curvatura menor, 2-5 cm bajo la UEG'),
+        o('GOV2', 'GOV2', 'Continuación de las várices esofágicas hacia el fondo gástrico'),
+        o('IGV1', 'IGV1', 'Aisladas en el fondo gástrico, sin continuidad con las esofágicas'),
+        o('IGV2', 'IGV2', 'Aisladas ectópicas en cuerpo, antro o píloro')] },
       { show: noErr, id: 'color', label: 'Color', type: 'chips', default: '', options: [o('blancas', 'Blancas (Cw)'), o('azules', 'Azules (Cb)', 'Várices azules: mayor tensión parietal')] },
       { id: 'sangrado', label: 'Sangrado', type: 'chips', default: 'no', options: [
         o('no', 'Sin sangrado'), o('jet', 'Activo en jet'), o('napa', 'Activo en napa'),
@@ -9970,7 +10003,7 @@ try{(function(){
         hs(v.ext) ? (v.ext === 'los tres tercios' ? 'que se extienden por los tres tercios' : 'en ' + (v.ext.indexOf('tercios') === 0 ? 'los ' : 'el ') + v.ext) : '',
         hs(v.desde_cm) ? 'a partir de los ' + h.cm(v.desde_cm) + ' de la arcada dentaria' : '',
         cord ? (cord.indexOf('un ') === 0 ? 'de ' + cord : 'de ' + cord) : '',
-        arr(v.rojos).length ? 'con signos rojos (' + h.list(arr(v.rojos)) + ')' : 'sin signos rojos',
+        arr(v.rojos).length ? rojosTxt(h, arr(v.rojos)) : 'sin signos rojos',
         { jet: 'con sangrado activo en jet', napa: 'con sangrado activo en napa', pezon: 'con estigma de sangrado reciente', coagulo: 'con coágulo adherido' }[v.sangrado] || '',
       ]);
       var s1 = h.sent('Se observan ' + desc);
@@ -9994,7 +10027,7 @@ try{(function(){
       var alto = v.tam === 'medianas' || v.tam === 'grandes' || arr(v.rojos).length > 0;
       var tamTxt = { pequeñas: 'pequeñas (F1)', medianas: 'medianas (F2)', grandes: 'grandes (F3)' }[v.tam] || '';
       var sg = { jet: 'con sangrado activo', napa: 'con sangrado activo', pezon: 'con estigma de sangrado reciente', coagulo: 'con coágulo adherido' }[v.sangrado] || '';
-      var main = h.join('várices esofágicas', v.estado === 'remanentes' ? 'remanentes' : '', tamTxt, arr(v.rojos).length ? 'con signos rojos' : '') + (sg ? (arr(v.rojos).length ? ', ' : ' ') + sg : '') + (alto && !sg && v.baveno ? ', de alto riesgo de sangrado' : '') + (v.estado === 'escaras' ? ', con escaras post-ligadura' : '');
+      var main = h.join('várices esofágicas', v.estado === 'remanentes' ? 'remanentes' : '', tamTxt, rojosTxt(h, arr(v.rojos), true)) + (sg ? (arr(v.rojos).length ? ', ' : ' ') + sg : '') + (alto && !sg && v.baveno ? ', de alto riesgo de sangrado' : '') + (v.estado === 'escaras' ? ', con escaras post-ligadura' : '');
       var t = arr(v.txv), p = [];
       if (inc(t, 'ligadura')) p.push('ligadura elástica' + (hs(v.bandas) || sesC ? ' (' + [hs(v.bandas) ? n2(h, v.bandas) + (Number(v.bandas) === 1 ? ' banda' : ' bandas') : '', sesC].filter(hs).join(', ') + ')' : ''));
       if (inc(t, 'esclero')) p.push('escleroterapia');
@@ -10009,7 +10042,7 @@ try{(function(){
   // 8) Várices gástricas (Sarin)
   // =====================================================================
   EndoApp.finding({
-    id: 'hem_varices_gas', label: 'Várices gástricas (Sarin)', group: GV, where: ['estomago'],
+    id: 'hem_varices_gas', label: 'Várices gástricas (Sarin)', group: GV, where: ['estomago'], boost: portalCtx,
     keywords: 'varices gastricas sarin gov1 gov2 igv1 igv2 cianoacrilato histoacryl lipiodol trombina fondo hipertension portal',
     fields: [
       { id: 'sarin', label: 'Sarin', type: 'chips', default: 'GOV1', hint: 'GOV1/GOV2 exigen continuidad con várices esofágicas: sin ellas, considerar IGV1; con várices esofágicas y várices de fondo, considerar GOV2 antes que IGV1', options: [
@@ -14616,7 +14649,9 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     if (!isFoot && s.kind !== 'header') {
       var fl = findingsFor(s.id);
       if (fl.length) {
-        var top = fl.slice().sort(function (a, b) { return useCmp(s.id, a.id, s.id, b.id) || (b.prio || 0) - (a.prio || 0) || fl.indexOf(a) - fl.indexOf(b); }).slice(0, 7);
+        // f.boost(ctx): el hallazgo sube a los botones rápidos cuando el contexto lo pide (ej. várices → Sarin y GPH en Estómago)
+        var bctx = fieldCtx(s, ex), bst = function (f) { try { return typeof f.boost === 'function' && f.boost(bctx) ? 1 : 0; } catch (e) { return 0; } };
+        var top = fl.slice().sort(function (a, b) { return bst(b) - bst(a) || useCmp(s.id, a.id, s.id, b.id) || (b.prio || 0) - (a.prio || 0) || fl.indexOf(a) - fl.indexOf(b); }).slice(0, 7);
         var row = el('div', { class: 'addrow' }, [el('button', { class: 'addbig', type: 'button', html: '+ Agregar hallazgo…', onclick: function () { openPalette(s.id); } })]);
         top.forEach(function (f) { row.appendChild(el('button', { class: 'quick', type: 'button', text: f.label, title: f.group, onclick: function () { addFinding(s.id, f.id); } })); });
         bd.appendChild(row);
@@ -14653,6 +14688,8 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     }
     var vis = null, visM = null;
     var onCh = function (f) {
+      // campo atajo (f.spawn): elegir un valor agrega (o actualiza) un hallazgo en otra sección y el campo vuelve a quedar vacío
+      if (f && f.spawn && h.has(fi.v[f.id])) { spawnFind(f, fi); return; }
       if (f && (f.type === 'loc' || f.type === 'locs') && h.has(fi.v[f.id])) { lastLoc[s.id + '|' + fi.fid + '|' + f.id] = clone(fi.v[f.id]); lsSet(LS.loc, lastLoc); }
       if (vis) vis(); if (visM) visM(); refresh();
     };
@@ -14674,6 +14711,18 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     card.addEventListener('mouseenter', function () { hlPaper(s.id, fi.uid, true); });
     card.addEventListener('mouseleave', function () { hlPaper(s.id, fi.uid, false); });
     return card;
+  }
+  // f.spawn = { sec, fid, field, label? }: atajo desde una tarjeta (ej. Sarin desde Várices esofágicas → Várices gástricas en Estómago)
+  function spawnFind(f, fi) {
+    var sp = f.spawn, val = fi.v[f.id], ts = state.sections[sp.sec], d = FIND[sp.fid];
+    fi.v[f.id] = f.default !== undefined ? clone(f.default) : '';
+    if (!ts || !d || !SEC[sp.sec]) { renderAll(); return; }
+    var tgt = ts.findings.filter(function (x) { return x.fid === sp.fid; })[0];
+    if (tgt) { snapshot(); tgt.v[sp.field] = clone(val); }
+    else { var u = addFinding(sp.sec, sp.fid, true, true); tgt = ts.findings.filter(function (x) { return x.uid === u; })[0]; if (tgt) tgt.v[sp.field] = clone(val); }
+    save(); renderAll();
+    if (tgt) flashFind(tgt.uid, false);
+    toast('+ ' + (sp.label || d.label) + ' ' + val + ' en ' + SEC[sp.sec].title);
   }
   // Otro hallazgo igual a continuación: pliega el actual y abre el nuevo (sin ubicación; con fresh=true también sin tamaño)
   function dupFind(s, fi, def, fresh) {
@@ -22252,7 +22301,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611301105";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202611301418";window.ENDO_WEB_URL="";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
