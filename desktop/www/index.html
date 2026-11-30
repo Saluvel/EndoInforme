@@ -853,9 +853,9 @@ details.params.fixed>summary{cursor:default}details.params.fixed>summary:hover{c
 .searchbtn{min-width:0}.brand,.seg,.tb,.homebtn{flex:none}
 @media (max-width:1480px) and (min-width:1181px){.brand small{display:none}.usrchip span{max-width:96px}}
 .fab{bottom:calc(14px + env(safe-area-inset-bottom, 0px))}
-@media (max-width:820px){.fab{bottom:calc(72px + env(safe-area-inset-bottom, 0px))!important}body:has(.ov) .mtabs{display:none}#toast{bottom:calc(76px + env(safe-area-inset-bottom, 0px))!important}}
+@media (max-width:820px){.fab{bottom:calc(72px + env(safe-area-inset-bottom, 0px))!important}body:has(.ov) .mtabs{display:none}#toast{bottom:calc(126px + env(safe-area-inset-bottom, 0px))!important}body.m-pv .fab{display:none!important}}
 @media (pointer:coarse){.pal .ft{display:none}}
-.tour{position:fixed}.tourx{position:absolute;top:6px;right:8px;border:0;background:none;font-size:14px;color:var(--ink3);cursor:pointer;padding:4px 6px;border-radius:6px}.tourx:hover{background:var(--panel2)}
+.tour{position:fixed}.tourx{position:absolute;z-index:1;top:6px;right:8px;border:0;background:none;font-size:14px;color:var(--ink3);cursor:pointer;padding:4px 6px;border-radius:6px}.tourx:hover{background:var(--panel2)}
 .searchbtn>span:not(.kbd){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* v1.0.6 · informe normal en 1 clic */
 .home .hq .hnorm{font:inherit;width:100%;display:flex;align-items:center;gap:8px;padding:8px 12px;margin-bottom:4px;border-radius:10px;border:1px solid color-mix(in srgb,var(--ok) 45%,var(--line2));background:var(--okSoft);color:var(--ok);font-weight:700;font-size:13px;cursor:pointer;text-align:left}
@@ -952,6 +952,7 @@ details.params>summary .phint{font-weight:500;text-transform:none;letter-spacing
 .find .fh .fsum{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
 .find .fh>b{flex:0 1 auto;min-width:0} /* puede achicarse con "…" (antes flex:none desbordaba el teléfono) */
 .fr .btn.frjoin{font-size:11.5px;font-weight:700;color:var(--accentInk);padding:3px 8px;white-space:nowrap}
+@media (max-width:820px){.find .fh>b{white-space:normal;overflow:visible}} /* teléfono: el título largo del hallazgo pasa a 2 líneas en vez de cortarse con "…" */
 
 /* Pantalla de bloqueo con clave numérica */
 .acclock{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;padding:16px;
@@ -2608,12 +2609,12 @@ try{(function(){
       { id: 'tacto_cm', label: 'Masa a', type: 'num', unit: 'cm del margen anal', min: 0, max: 12, show: function (v) { return arr(v.tacto).indexOf('masa palpable') >= 0; } },
       { id: 'alcance', quality: true, label: 'Alcance', type: 'chips', default: 'ciego', options: [
         { v: 'ciego', label: 'Ciego', hint: 'Intubación cecal: válvula ileocecal y orificio apendicular identificados' },
-        { v: 'anastomosis', label: 'Anastomosis', hint: 'Colon operado: hasta la anastomosis / neoíleon' },
+        { v: 'anastomosis', label: 'Anastomosis', hint: 'Colon operado: hasta la anastomosis ileocólica (neoíleon) o ileorrectal. Anastomosis colorrectal, coloanal o colocólica: Alcance = Ciego más el hallazgo "Anastomosis quirúrgica"' },
         { v: 'incompleto', label: 'Incompleto hasta…' },
         { v: 'muñón', label: 'Muñón rectal', hint: 'Post-Hartmann: exploración solo del muñón rectal hasta su fondo ciego (agregar hallazgo "Muñón rectal")' },
         { v: 'reservorio', label: 'Reservorio (pouch)', hint: 'Proctocolectomía total con reservorio ileoanal: se exploran anastomosis, cuff, reservorio y asa aferente (agregar hallazgo "Reservorio ileoanal")' }
       ] },
-      { id: 'anast_tipo', label: 'Anastomosis', type: 'chips', default: 'ileocólica', options: ['ileocólica', 'colocólica', 'colorrectal', 'ileorrectal', 'coloanal'], show: function (v) { return v.alcance === 'anastomosis'; } },
+      { id: 'anast_tipo', label: 'Anastomosis', type: 'chips', default: 'ileocólica', options: ['ileocólica', 'ileorrectal'], show: function (v) { return v.alcance === 'anastomosis'; } },
       { id: 'hasta', label: 'Hasta', type: 'select', default: 'colon transverso', options: HASTA, show: function (v) { return v.alcance === 'incompleto'; } },
       { id: 'motivo', label: 'Motivo examen incompleto', type: 'chips', default: '', options: [
         { v: 'preparación inadecuada', label: 'Preparación inadecuada' },
@@ -2676,7 +2677,9 @@ try{(function(){
       if (v.prep === 'sin preparación') prep = 'Sin preparación';
       else if (v.prep === 'enema evacuante') prep = 'Enemas evacuantes';
       else if (has(v.prep)) prep = h.cap(v.prep) + h.opt(v.prep_reg, ' ');
-      if (b && !vol) prep = (prep ? prep + '. ' : '') + 'Escala de Boston ' + b.str + (b.ok ? ' (adecuada)' : ' (inadecuada)');
+      var bx = bostExpl(v, sc);
+      if (b && !vol && bx) prep = (prep ? prep + '. ' : '') + (bx.length ? 'Escala de Boston en segmentos explorados: ' + bx.map(function (p) { return p[1] + ' ' + v[p[0]]; }).join(', ') : 'Escala de Boston ' + b.str + ' (segmentos explorados)');
+      else if (b && !vol) prep = (prep ? prep + '. ' : '') + 'Escala de Boston ' + b.str + (b.ok ? ' (adecuada)' : ' (inadecuada)');
       if (prep) L.push('Preparación: ' + prep);
       // Inspección / tacto
       // hallazgos perianales registrados (Crohn perianal, fisura, plicomas…): la inspección no puede decir "Normal"
@@ -2783,13 +2786,16 @@ try{(function(){
         if (i >= 10) r.col.push('ciego');
       }
       r.ileon = !!v.backwash && i >= 7;
+      if (v.parche && r.col && r.col.indexOf('ciego') < 0) r.col.push('ciego');
       return r;
     }
     if (f.fid === 'eii_crohn') {
       r.kind = 'crohn';
-      var sg = arr(v.segs);
-      r.ileon = sg.indexOf('íleon') >= 0; r.recto = sg.indexOf('recto') >= 0;
-      add(sg.filter(function (x) { return /colon/.test(x); }));
+      var sg = arr(v.segs), ne = arr(v.noexpl);
+      // segmentos no explorados: tampoco se describen como mucosa normal
+      r.ne = ne.filter(function (x) { return sg.indexOf(x) < 0; });
+      r.ileon = sg.indexOf('íleon') >= 0 || ne.indexOf('íleon') >= 0; r.recto = sg.indexOf('recto') >= 0 || ne.indexOf('recto') >= 0;
+      add(sg.concat(ne).filter(function (x) { return /colon/.test(x); }));
       return r;
     }
     if (f.fid === 'cb_isquemica') { r.kind = 'isq'; if (v.dist === 'pancolónica') add(['colon derecho', 'colon transverso', 'colon izquierdo']); else add(v.locs); r.recto = !v.recto_resp; return r; }
@@ -2839,6 +2845,16 @@ try{(function(){
     if (hit) { sc.alcance = 'incompleto'; sc.hasta = HASTA.indexOf(hit.loc) >= 0 || /colon|ciego|ángulo|recto/.test(hit.loc) ? hit.loc : ''; sc.motivo = hit.m; sc.derived = true; }
     return sc;
   }
+  // examen incompleto o colectomía con anastomosis ileorrectal: Boston solo de los segmentos explorados
+  // null = colon completo; [] = alcance desconocido; [[campo, segmento], ...] = segmentos alcanzados
+  function bostExpl(v, sc) {
+    var S3 = [['bost_d', 'colon derecho'], ['bost_t', 'colon transverso'], ['bost_i', 'colon izquierdo']];
+    if (sc.alcance === 'anastomosis' && (sc.anast || v.anast_tipo) === 'ileorrectal') return [S3[2]];
+    if (sc.alcance !== 'incompleto') return null;
+    var k = HASTA.indexOf(sc.hasta);
+    if (k < 0) return [];
+    return S3.filter(function (p, j) { return j === 2 || (j === 1 && k >= 3) || (j === 0 && k >= 6); });
+  }
   function bostonLow(v) {
     var b = boston(v); if (!b || b.ok) return null;
     var nm = [['bost_d', 'colon derecho'], ['bost_t', 'colon transverso'], ['bost_i', 'colon izquierdo']]
@@ -2866,6 +2882,7 @@ try{(function(){
       var lead = 'Se intuba ' + (neo ? 'el neoíleon' : 'el íleon terminal') + (has(cm) ? ', explorando ' + n(cm) + ' cm' : '');
       var cu = S.ileon.filter(function (x) { return x.r.kind === 'cu' && x.sec !== 'ileon'; })[0];
       if (cu) return h.sent(lead, ', con eritema y edema mucoso leve en continuidad con la válvula ileocecal, compatible con ileítis por reflujo (backwash ileitis)');
+      if (S.ileon.length && S.ileon.every(function (x) { return x.r.kind === 'crohn' && arr(x.r.ne).indexOf('íleon') >= 0; })) return '';
       if (S.ileon.length) return h.sent(lead);
       if (own.length) return h.sent(lead, ', con mucosa de aspecto normal' + SALVO);
       return h.sent(lead, ', con mucosa y vellosidades de aspecto normal');
@@ -2953,6 +2970,7 @@ try{(function(){
       else if (ext.length) {
         var e = ext[0].r;
         if (e.kind === 'cu' && !e.active) s1 = h.sent('Mucosa rectal sin actividad inflamatoria, con patrón vascular conservado');
+        else if (e.kind === 'crohn' && arr(e.ne).indexOf('recto') >= 0) s1 = h.sent('Recto no explorado, según lo descrito');
         else if (e.kind === 'crohn') s1 = h.sent('Recto comprometido por la enfermedad de Crohn, según lo descrito');
         else s1 = h.sent('Recto comprometido en continuidad por el proceso inflamatorio descrito');
       } else if (focal) s1 = h.sent('Mucosa rectal de aspecto normal' + (retro === 'No' ? '' : ' en visión frontal y en retrovisión') + SALVO);
@@ -2960,6 +2978,7 @@ try{(function(){
       if (volvulo(ctx)) s2 = '';
       else if (retro === 'No') s2 = h.sent('No se realiza retrovisión rectal');
       else if (retroF || ownDiffuse || focal) s2 = '';
+      else if (ext.length && ext[0].r.kind === 'crohn' && arr(ext[0].r.ne).indexOf('recto') >= 0) s2 = '';
       else s2 = h.sent(ext.length ? 'Retrovisión rectal sin otros hallazgos' : 'Retrovisión rectal sin hallazgos');
       return h.join(s1, s2);
     },
@@ -3018,8 +3037,9 @@ try{(function(){
     },
     concl: function (v, h) {
       var inf = arr(v.inflam);
-      var base = inf.length ? 'Enfermedad diverticular' : 'Diverticulosis';
-      return [base + (has(v.locs) ? ' de ' + segs(v.locs) : ' colónica'), inf.length ? 'con signos inflamatorios' : '', h.opt(v.dica, '(', ')')].filter(has).join(' ');
+      var cx = arr(v.compl).filter(function (x) { return x === 'estrechamiento luminal' || x === 'rigidez parietal'; });
+      var base = inf.length || cx.length ? 'Enfermedad diverticular' : 'Diverticulosis';
+      return [base + (has(v.locs) ? ' de ' + segs(v.locs) : ' colónica'), [inf.length ? 'signos inflamatorios' : ''].concat(cx).filter(has).length ? 'con ' + h.list([inf.length ? 'signos inflamatorios' : ''].concat(cx).filter(has)) : '', h.opt(v.dica, '(', ')')].filter(has).join(' ');
     }
   });
 
@@ -4030,6 +4050,7 @@ try{(function(){
       else if (r === 'UEMR') out += ', ' + ad + ' mediante EMR bajo agua' + bl;
       else if (r === 'ESD') out += ', ' + ad + ' mediante ESD' + bl;
       if (r !== 'no' && v.recup === 'no') out += ', no recuperad' + (fem ? 'a' : 'o') + (multi ? 's' : '');
+      if (r !== 'no' && v.lecho === 'diana') { var nc = num(v.clips); out += ', con signo de diana en el lecho (lesión de la muscular propia)' + (nc !== null && nc > 0 ? ', cerrado con ' + (nc === 1 ? '1 clip' : n2s(nc) + ' clips') : ''); }
       return out;
     },
     biopsy: function (v, h, ctx) {
@@ -4335,6 +4356,7 @@ try{(function(){
         { v: 'APC', label: 'APC' },
         { v: 'no', label: 'No tratada' },
       ] },
+      { id: 'recup', label: 'Pieza recuperada', type: 'chips', options: ['sí', 'no'], default: 'sí', show: function (v) { return cicRes(v); } },
       { id: 'tatuaje', label: 'Tatuaje visible', type: 'bool', default: false },
       { id: 'clipr', label: 'Clip retenido', type: 'bool', default: false },
       { id: 'biopsias', label: 'Biopsias de cicatriz', type: 'bool', default: false },
@@ -4350,6 +4372,7 @@ try{(function(){
         else if (v.rec_tto === 'asa fría') s2 += ' Se reseca con asa fría, lecho sin incidentes.';
         else if (v.rec_tto === 'EMR') s2 += ' Se reseca mediante mucosectomía (EMR), lecho sin incidentes.';
         else if (has(v.rec_tto)) s2 += ' ' + h.sent('Se trata mediante ' + v.rec_tto);
+        if (cicRes(v)) s2 += v.recup === 'no' ? ' No se recupera la pieza.' : ' Se recupera la pieza para estudio histológico.';
       }
       var s3 = v.biopsias ? 'Se toman biopsias de la cicatriz.' : '';
       return h.join(s1, s2, s3);
@@ -4367,8 +4390,10 @@ try{(function(){
       if (v.biopsias) out += (v.scar === 'con' && v.rec_tto && v.rec_tto !== 'no' ? ' y biopsiada' : ', biopsiada');
       return out;
     },
-    biopsy: function (v, h, ctx) { return 'cicatriz ' + (h.tag(v) ? h.tag(v) + ' ' : '') + deLoc(v, ctx); },
+    biopsy: function (v, h, ctx) { return (cicRes(v) && v.recup !== 'no' ? 'recurrencia resecada en cicatriz ' : 'cicatriz ') + (h.tag(v) ? h.tag(v) + ' ' : '') + deLoc(v, ctx) + (cicRes(v) && v.recup !== 'no' && v.biopsias ? ' y biopsias de la cicatriz' : ''); },
   });
+  // recurrencia en cicatriz resecada (asa, EMR, CAST, HFA): hay pieza; APC o no tratada: no
+  function cicRes(v) { return v.scar === 'con' && has(v.rec_tto) && v.rec_tto !== 'no' && v.rec_tto !== 'APC'; }
 
   // ======================================================================
   // 6) POLIPOSIS (sospecha de síndrome polipósico)
@@ -4777,7 +4802,7 @@ try{(function(){
       if (alc === '3ª porción') s.push(h.sent('Se progresa hasta tercera porción duodenal'));
       if (alc === 'bulbo' && !stopB) s.push(h.sent('Se explora únicamente el bulbo duodenal, sin lograr progresar a segunda porción'));
       var cov = hf ? cobertura(ctx, alc) : null;
-      if (hf) { if (cov.txt) s.push(cov.txt); }
+      if (hf) { if (cov.txt) s.push(atrof ? cov.txt.replace(/de aspecto normal\./, 'sin lesiones macroscópicas bajo luz blanca.') : cov.txt); }
       else if (atrof) s.push(h.sent(h.cap(tramo), 'sin lesiones macroscópicas bajo luz blanca'));
       else if (alc === 'bulbo') s.push(h.sent('Mucosa bulbar de aspecto normal'));
       else s.push(h.sent(h.cap(tramo), 'de aspecto normal'));
@@ -4795,11 +4820,15 @@ try{(function(){
     conclNormal: function () { return null; },
     concl: function (v, h, ctx) {
       v = v || {};
-      if (ctx && ctx.hasFindings) return [];
       var out = [];
+      if (ctx && ctx.hasFindings) {
+        // con hallazgos solo se conserva la atrofia vellositaria vista en inmersión (salvo que un hallazgo ya describa las vellosidades)
+        var dfs = (ctx.sections && ctx.sections.duodeno && ctx.sections.duodeno.findings) || [];
+        if (dfs.some(function (fi) { return fi && D_VELL.indexOf(fi.fid) >= 0; })) return [];
+      }
       if (v.inmersion !== false && v.vellos === 'atrofia parcial') out.push('Mucosa duodenal de aspecto endoscópico de atrofia vellositaria parcial (inmersión en agua); se sugieren biopsias');
       if (v.inmersion !== false && v.vellos === 'atrofia total') out.push('Mucosa duodenal de aspecto endoscópico de atrofia vellositaria total (inmersión en agua); se sugieren biopsias');
-      if (v.alcance === 'bulbo') out.push('Examen incompleto: exploración duodenal limitada al bulbo');
+      if (v.alcance === 'bulbo' && !(ctx && ctx.hasFindings)) out.push('Examen incompleto: exploración duodenal limitada al bulbo');
       return out;
     }
   });
@@ -4906,11 +4935,13 @@ try{(function(){
         { v: 'no franqueable', label: 'No franqueable' }
       ] }
     ],
-    text: function (v, h) {
+    text: function (v, h, ctx) {
       var pseudo = v.tipo === 'pseudodivertículos';
+      // úlcera activa descrita en bulbo/píloro (no cicatriz Sakita-Miwa S1/S2): no decir "sin úlcera activa"
+      var S = (ctx && ctx.sections) || {}, ulc = ['duodeno', 'piloro'].some(function (k) { return ((S[k] && S[k].findings) || []).some(function (fi) { var u = (fi && fi.v) || {}; return fi && fi.fid === 'hem_ulcera' && (!/^S[12]$/.test(u.sakita || '') || /^(Ia|Ib|IIa|IIb)$/.test(u.forrest || '')); }); });
       var paso = v.paso === 'no franqueable' ? 'Impide el paso del equipo hacia segunda porción' : (v.paso ? 'Permite el paso del equipo ' + v.paso : '');
       return h.join(h.sent('Se observa deformidad', v.grado || '', 'del bulbo duodenal por retracción cicatricial, secuela de enfermedad ulcerosa péptica',
-        pseudo ? ', con formación de pseudodivertículos' : '', ', sin úlcera activa'), h.sent(paso));
+        pseudo ? ', con formación de pseudodivertículos' : '', ulc ? '' : ', sin úlcera activa'), h.sent(paso));
     },
     concl: function (v, h) {
       return 'Deformidad bulbar cicatricial' + (v.grado ? ' ' + v.grado : '') + (v.tipo === 'pseudodivertículos' ? ' con pseudodivertículos' : '');
@@ -5426,7 +5457,10 @@ try{(function(){
   function cdFr(v, ctx) {
     var re = ((v && v.segs) || []).indexOf('recto') >= 0;
     var F = [['ciego y colon ascendente', 2], ['colon transverso', 2], ['colon descendente y sigmoides', 2], [re ? 'recto (bordes de úlceras y mucosa de aspecto normal)' : 'recto', 2]];
-    return noIleo(ctx) ? F : [['íleon terminal', 2]].concat(F);
+    F = noIleo(ctx) ? F : [['íleon terminal', 2]].concat(F);
+    // segmentos no explorados: sin frasco
+    var ne = (v && v.noexpl) || [], NE = { 'ciego y colon ascendente': 'colon derecho', 'colon transverso': 'colon transverso', 'colon descendente y sigmoides': 'colon izquierdo', 'íleon terminal': 'íleon' };
+    return F.filter(function (f) { return ne.indexOf(NE[f[0]] || (/^recto/.test(f[0]) ? 'recto' : '')) < 0; });
   }
   function secName(ctx) { return ({ ileon: 'íleon terminal', colon: 'colon', recto: 'recto' })[ctx && ctx.section] || 'colon'; }
   function n02(x) { return x == null ? '' : String(x); }
@@ -5591,7 +5625,7 @@ try{(function(){
     concl: function (v) {
       var mont = cuMont(v), u = cuUceis(v);
       var base = mont ? (MONT_N[mont] + ' (Montreal ' + mont + ')') : 'colitis ulcerosa';
-      if (v.contexto === 'debut') base = 'colitis compatible con ' + base;
+      if (v.contexto === 'debut') base = 'hallazgos sugerentes de ' + base;
       var sc = []; if (has(v.mayo)) sc.push('Mayo ' + v.mayo); if (u !== null) sc.push('UCEIS ' + u);
       var sev = has(v.mayo) ? MAYO_SEV[v.mayo] : (u !== null ? 'con ' + uceisCat(u) + ' endoscópica' : '');
       var out = base + (sev ? ' ' + sev : '') + (sc.length ? ' (' + sc.join(', ') + ')' : '');
@@ -5616,15 +5650,16 @@ try{(function(){
   var SES_A_T = ['sin superficie afectada', 'superficie afectada <50%', 'superficie afectada 50-75%', 'superficie afectada >75%'];
   var SES_E_T = ['sin estenosis', 'estenosis única franqueable', 'estenosis múltiples franqueables', 'estenosis infranqueable'];
   function sesCat(t) { return t <= 2 ? 'remisión endoscópica' : t <= 6 ? 'actividad endoscópica leve' : t <= 15 ? 'actividad endoscópica moderada' : 'actividad endoscópica grave'; }
-  function sesSegs(v) { var sel = v.segs || []; return SEGS.filter(function (s) { return sel.indexOf(s.n) >= 0; }); }
-  function sesTotal(v) {
-    var segs = sesSegs(v); if (!segs.length) return null;
+  // segmentos puntuados: los marcados, sin los no explorados ni el íleon si no hubo ileoscopía
+  function sesSegs(v, ctx) { var sel = v.segs || [], ne = v.noexpl || [], noI = !!ctx && noIleo(ctx); return SEGS.filter(function (s) { return sel.indexOf(s.n) >= 0 && ne.indexOf(s.n) < 0 && !(noI && s.k === 'il'); }); }
+  function sesTotal(v, ctx) {
+    var segs = sesSegs(v, ctx); if (!segs.length) return null;
     var t = 0, any = false;
     segs.forEach(function (s) { var x = sum([v['s_' + s.k + '_u'], v['s_' + s.k + '_s'], v['s_' + s.k + '_a'], v['s_' + s.k + '_e']]); if (x !== null) { t += x; any = true; } });
     return any ? t : null;
   }
-  function montL(v) {
-    var segs = sesSegs(v).map(function (s) { return s.k; });
+  function montL(v, ctx) {
+    var segs = sesSegs(v, ctx).map(function (s) { return s.k; });
     var il = segs.indexOf('il') >= 0, col = segs.some(function (k) { return k !== 'il'; });
     if (il && col) return { c: 'L3', n: 'ileocolónica' };
     if (il) return { c: 'L1', n: 'ileal' };
@@ -5663,8 +5698,8 @@ try{(function(){
     CONTEXTO, TTO, TTO_OTRO,
     { id: 'biop', label: 'Biopsias', type: 'chips', default: 'tomadas', options: [{ v: '', label: 'No' }, { v: 'tomadas', label: 'Escalonadas tomadas' }, { v: 'sugeridas', label: 'Sugerir' }] },
   ]);
-  function crohnBehavior(v) {
-    var sesE = sesSegs(v).some(function (s) { return Number(v['s_' + s.k + '_e']) > 0; });
+  function crohnBehavior(v, ctx) {
+    var sesE = sesSegs(v, ctx).some(function (s) { return Number(v['s_' + s.k + '_e']) > 0; });
     var b = v.fistula ? 'B3' : has(v.est) || sesE ? 'B2' : 'B1';
     return b + ((v.perianal || []).length ? 'p' : '');
   }
@@ -5674,7 +5709,7 @@ try{(function(){
     keywords: 'crohn ses-cd sescd eii empedrado aftas aftoides serpiginosas skip lesions fistula estenosis perianal montreal',
     fields: crohnFields,
     text: function (v, h, ctx) {
-      var s = [], segs = sesSegs(v), total = sesTotal(v), L = montL(v);
+      var s = [], segs = sesSegs(v, ctx), total = sesTotal(v, ctx), L = montL(v, ctx);
       s.push(ctxTxt(v.contexto, 'enfermedad de Crohn'));
       var les = v.lesiones || [];
       var lesMain = les.filter(function (x) { return !/skip/.test(x); });
@@ -5704,7 +5739,7 @@ try{(function(){
       if (has(v.est)) s.push(h.sent('Se aprecia estenosis', v.est_ulc ? 'ulcerada' : '', has(v.est_loc) ? 'en ' + art(v.est_loc) : '', has(v.est_long) ? ', de aprox. ' + h.cm(v.est_long) + ' de longitud,' : ',', v.est === 'infranqueable' ? 'infranqueable con el endoscopio, que impide la progresión' : 'franqueable con el endoscopio'));
       if (v.fistula) s.push(h.sent('Se identifica orificio fistuloso', h.opt(v.fist_loc, 'en '), ', de bordes inflamatorios'));
       if ((v.perianal || []).length) s.push(h.sent('En la región perianal se observa', listY(v.perianal)));
-      if (L) s.push(h.sent('Fenotipo de Montreal sugerido por los hallazgos endoscópicos:', L.c, crohnBehavior(v), '(localización', L.n + ')'));
+      if (L) s.push(h.sent('Fenotipo de Montreal sugerido por los hallazgos endoscópicos:', L.c, crohnBehavior(v, ctx), '(localización', L.n + ')'));
       s.push(ttoTxt(v));
       var fr = frTxt(cdFr(v, ctx));
       if (v.biop === 'tomadas') s.push('Se toman biopsias escalonadas por segmento, en frascos separados (detalle en sección Biopsias).');
@@ -5712,8 +5747,8 @@ try{(function(){
       return h.join.apply(null, s);
     },
     frascos: function (v, h, ctx) { return v && v.biop === 'tomadas' ? cdFr(v, ctx) : []; },
-    concl: function (v) {
-      var total = sesTotal(v), L = montL(v);
+    concl: function (v, h, ctx) {
+      var total = sesTotal(v, ctx), L = montL(v, ctx);
       var out = (v.contexto === 'debut' ? 'hallazgos sugerentes de enfermedad de Crohn' : 'enfermedad de Crohn') + (L ? ' ' + L.n : '');
       if (total !== null) out += ' con ' + sesCat(total) + ' (SES-CD ' + total + ')';
       var extra = [];
@@ -5772,6 +5807,7 @@ try{(function(){
         if (v.rut === 'i0') s.push('Mucosa de la anastomosis sin lesiones visibles (Rutgeerts no evaluable).');
         else if (v.rut === 'i2a') s.push(h.sent('Se observan lesiones confinadas a la anastomosis ileocólica', rtag));
         else if (v.rut === 'i4') s.push(h.sent('Se observa inflamación de la anastomosis con úlceras y estenosis', rtag));
+        else if (/^(i1|i2b|i3)$/.test(v.rut)) s.push('Rutgeerts no evaluable (íleon neoterminal no accesible).');
         else if (RUT_D[v.rut]) s.push(h.sent(RUT_D[v.rut], rtag));
       } else if (RUT_D[v.rut]) s.push(h.sent(RUT_D[v.rut], rtag));
       s.push(ttoTxt(v));
@@ -5781,7 +5817,7 @@ try{(function(){
     concl: function (v) {
       var infr = v.anast_est === 'estenosis infranqueable';
       var est = has(v.anast_est) && v.anast_est !== 'amplia' ? ', con ' + v.anast_est + ' de la anastomosis' : '';
-      if (infr && (!has(v.rut) || v.rut === 'i0')) return 'estenosis infranqueable de la anastomosis ileocólica, que impide evaluar el íleon neoterminal (Rutgeerts no evaluable)';
+      if (infr && (!has(v.rut) || /^(i0|i1|i2b|i3)$/.test(v.rut))) return 'estenosis infranqueable de la anastomosis ileocólica, que impide evaluar el íleon neoterminal (Rutgeerts no evaluable)';
       if (!has(v.rut)) return 'anastomosis ileocólica posterior a ' + (v.cirugia || 'cirugía') + ' por enfermedad de Crohn' + est;
       var r = 'Rutgeerts ' + v.rut;
       if (v.rut === 'i0' || v.rut === 'i1') return 'anastomosis ileocólica sin recurrencia endoscópica de enfermedad de Crohn (' + r + ')' + est;
@@ -5889,9 +5925,10 @@ try{(function(){
     },
     concl: function (v, h, ctx) {
       var locs = (v.loc || []).length ? listY(v.loc) : secName(ctx);
-      return (v.n === 'única' ? 'úlcera en sacabocado' : 'úlceras en sacabocado') + ' en ' + locs + ', sugerente' + (v.n === 'única' ? '' : 's') + ' de sobreinfección por CMV';
+      var un = v.n === 'única', asp = v.aspecto || [];
+      return (un ? 'úlcera' : 'úlceras') + (asp.indexOf('en sacabocado') >= 0 ? ' en sacabocado' : asp.indexOf('profundas') >= 0 ? (un ? ' profunda' : ' profundas') : '') + ' en ' + locs + ', sugerente' + (v.n === 'única' ? '' : 's') + ' de sobreinfección por CMV';
     },
-    biopsy: function (v, h, ctx) { return 'fondo y bordes de úlceras (' + ((v.loc || []).length ? listY(v.loc) : secName(ctx)) + '), IHQ CMV'; },
+    biopsy: function (v, h, ctx) { return 'fondo y bordes de ' + (v.n === 'única' ? 'úlcera' : 'úlceras') + ' (' + ((v.loc || []).length ? listY(v.loc) : secName(ctx)) + '), IHQ CMV'; },
   });
 
   // =====================================================================
@@ -5947,6 +5984,10 @@ try{(function(){
     { v: 'virtual', label: 'Cromo virtual (NBI/BLI/i-SCAN)', hint: 'Cromoendoscopia digital' },
     { v: 'luz blanca HD', label: 'Luz blanca HD' }] };
   var TEC_T = { 'índigo carmín': 'cromoendoscopia con índigo carmín', 'azul de metileno': 'cromoendoscopia con azul de metileno', virtual: 'cromoendoscopia virtual', 'luz blanca HD': 'luz blanca de alta definición' };
+  // "cromoendoscopia con…" o "evaluación con luz blanca de alta definición"
+  function tecEv(v) { var t = TEC_T[v.tec] || ''; return !t ? 'evaluación detallada' : /^cromo/.test(t) ? t : 'evaluación con ' + t; }
+  // París compatible con SCENIC (polipoide: 0-Ip/0-Is; no polipoide: 0-II…); si no calza, no se escribe
+  function parisOk(v) { var p = v.paris || ''; if (!p) return ''; if (v.scenic === 'polipoide' && /^0-II/.test(p)) return ''; if (v.scenic === 'no polipoide' && /^0-I[ps]$/.test(p)) return ''; return p; }
   var SCN = { polipoide: 'lesión visible polipoide', 'no polipoide': 'lesión visible no polipoide', invisible: 'displasia invisible' };
   EndoApp.finding({
     id: 'eii_displasia', label: 'Displasia en EII (SCENIC)', group: 'Enfermedad inflamatoria intestinal',
@@ -5972,6 +6013,7 @@ try{(function(){
         { v: 'biopsias', label: 'Biopsias dirigidas' },
         { v: 'polipectomía', label: 'Polipectomía en bloque' },
         { v: 'EMR', label: 'Mucosectomía (EMR)' },
+        { v: 'EMRp', label: 'EMR fragmentada (piecemeal)' },
         { v: 'ESD', label: 'Disección submucosa (ESD)' },
         { v: 'referir', label: 'Referir a centro experto' }] },
       { id: 'peri', label: 'Biopsias de mucosa plana perilesional', type: 'bool', default: true, show: function (v) { return v.scenic !== 'invisible'; } },
@@ -5981,16 +6023,17 @@ try{(function(){
       var s = [], tag = h.tag(v), tec = TEC_T[v.tec] || '';
       var loc = has(v.loc) ? v.loc : secName(ctx);
       if (v.scenic === 'invisible') {
-        s.push(h.sent('En', loc, tag ? tag + ',' : ',', 'segmento con antecedente de displasia invisible en biopsias previas, se realiza', tec || 'evaluación detallada', 'sin identificar lesión visible'));
+        s.push(h.sent('En', loc, tag ? tag + ',' : ',', 'segmento con antecedente de displasia invisible en biopsias previas, se realiza', tecEv(v), 'sin identificar lesión visible'));
         s.push(h.sent('Mucosa de base', v.area));
         s.push('Se toman biopsias dirigidas a áreas sutiles y biopsias del segmento comprometido previamente. Se sugiere revisión histológica por patólogo con experiencia en enfermedad inflamatoria intestinal (recomendación SCENIC).');
       } else {
-        var desc = h.join(SCN[v.scenic] || 'lesión visible', h.opt(v.paris, 'París '));
+        var desc = h.join(SCN[v.scenic] || 'lesión visible', h.opt(parisOk(v), 'París '));
         s.push(h.sent('En', loc + ',', h.opt(tec, 'con ', ','), 'se identifica', desc, tag, has(v.tam) ? 'de aprox. ' + h.mm(v.tam) + ',' : ',', h.opt(v.bordes, 'de bordes ', ','), v.ulc ? 'con ulceración superficial,' : '', h.opt(v.kudo, 'patrón de Kudo ', ','), h.opt(v.area, 'sobre mucosa ')));
         var man = {
           biopsias: 'Se toman biopsias dirigidas de la lesión',
           'polipectomía': 'Se realiza polipectomía con asa, resección en bloque, con recuperación de la pieza para estudio histológico',
           EMR: 'Se realiza mucosectomía (EMR) con inyección submucosa y resección en bloque, con recuperación de la pieza para estudio histológico',
+          EMRp: 'Se realiza mucosectomía (EMR) con inyección submucosa y resección fragmentada (piecemeal), con recuperación de los fragmentos para estudio histológico',
           ESD: 'Se realiza disección submucosa endoscópica (ESD), resección en bloque, con recuperación de la pieza para estudio histológico',
           referir: 'Se toman biopsias dirigidas de la lesión y se sugiere evaluación en centro experto para resección endoscópica avanzada' }[v.manejo];
         if (man) s.push(h.sent(man, v.peri ? '. Se toman además biopsias de la mucosa plana circundante, en frasco separado, para descartar displasia perilesional' : ''));
@@ -6000,18 +6043,20 @@ try{(function(){
     },
     concl: function (v, h, ctx) {
       var loc = has(v.loc) ? v.loc : secName(ctx), tag = h.tag(v);
-      if (v.scenic === 'invisible') return 'cromoendoscopia sin lesión visible en segmento con displasia invisible previa en ' + loc + (tag ? ' ' + tag : '');
-      var parts = [(SCN[v.scenic] || 'lesión visible') + ' (SCENIC)' + (has(v.paris) ? ' París ' + v.paris : '')];
+      if (v.scenic === 'invisible') return tecEv(v) + ' sin lesión visible en segmento con displasia invisible previa en ' + loc + (tag ? ' ' + tag : '');
+      var parts = [(SCN[v.scenic] || 'lesión visible') + ' (SCENIC)' + (parisOk(v) ? ' París ' + parisOk(v) : '')];
       if (has(v.tam)) parts[0] += ' de ' + h.mm(v.tam);
       parts[0] += ' en ' + loc + (tag ? ' ' + tag : '');
-      var man = { biopsias: 'con biopsias dirigidas', 'polipectomía': 'resecada en bloque', EMR: 'resecada mediante EMR', ESD: 'resecada mediante ESD', referir: 'para resección en centro experto' }[v.manejo];
+      var man = { biopsias: 'con biopsias dirigidas', 'polipectomía': 'resecada en bloque', EMR: 'resecada mediante EMR', EMRp: 'resecada mediante EMR fragmentada (piecemeal)', ESD: 'resecada mediante ESD', referir: 'para resección en centro experto' }[v.manejo];
       if (man) parts.push(man);
       return parts.join(', ');
     },
     // conducta en el pie (BSG 2025 vigilancia colorrectal en EII, GPS 5.3a/5.3b/5.1b): la lesión con displasia no puede quedar solo en "control con equipo tratante"
     recPie: function (v, h) {
       var t = h.tag(v) ? ' ' + h.tag(v) : '';
-      if (v.scenic === 'invisible') return 'Displasia invisible' + t + ': si se confirma, discutir en comité multidisciplinario y repetir colonoscopía con cromoendoscopia y biopsias de mapeo por endoscopista con experiencia en EII en 3 a 6 meses (BSG 2025).';
+      if (v.scenic === 'invisible') return 'Displasia invisible previa' + t + ', según histología de las biopsias de este examen: si no se reconfirma, nueva colonoscopía con cromoendoscopia en 3 a 6 meses y luego anual por 5 años; si se confirma (alto grado, o bajo grado multifocal o reiterado), discutir colectomía en comité multidisciplinario (BSG 2025).';
+      var rf = [v.scenic === 'no polipoide' ? 'no polipoide' : '', Number(v.tam) >= 20 ? '≥ 2 cm' : '', v.manejo === 'EMRp' ? 'resección no en bloque' : ''].filter(has);
+      if (rf.length && /^(polipectomía|EMR|EMRp|ESD)$/.test(v.manejo || '')) return 'Lesión visible en EII' + t + ' resecada (' + rf.join(', ') + '): si se confirma displasia, discutir en comité multidisciplinario; nueva colonoscopía con cromoendoscopia en 3 a 6 meses y luego anual por 5 años si no recurre (BSG 2025).';
       if (v.manejo === 'polipectomía' || v.manejo === 'EMR' || v.manejo === 'ESD') return 'Lesión visible en EII' + t + ' resecada: si se confirma displasia con resección completa, discutir en comité multidisciplinario; nueva colonoscopía con cromoendoscopia en 3 a 6 meses si es de alto grado o de bajo grado con factores de riesgo (no polipoide, ≥ 2 cm, multifocal o resección no en bloque), o al año si es de bajo grado polipoide < 2 cm resecada en bloque; luego anual por 5 años si no recurre (BSG 2025).';
       if (v.manejo === 'referir') return 'Lesión visible en EII' + t + ': derivación a centro con experiencia para resección endoscópica.';
       return 'Lesión visible en EII' + t + ' biopsiada: si se confirma displasia, evaluación para resección endoscópica completa por endoscopista con experiencia; si no es resecable, discutir en comité multidisciplinario y evaluación por coloproctología (BSG 2025).';
@@ -6050,6 +6095,8 @@ try{(function(){
     },
     concl: function (v, h, ctx) { if (dispHere(ctx)) return ''; return 'vigilancia de displasia en EII sin lesiones visibles' + (TEC_T[v.tec] ? ' (' + TEC_T[v.tec] + ')' : '') + (v.act === 'limita' ? ', evaluación limitada por actividad inflamatoria' : ''); },
     biopsy: function () { return 'biopsias aleatorias de vigilancia por segmento'; },
+    // un frasco por segmento, como dice el texto (n.º de muestras según longitud: lo indica el médico)
+    frascos: function (v) { return v && v.aleat ? [['ciego y colon ascendente', ''], ['colon transverso', ''], ['colon descendente', ''], ['colon sigmoides', ''], ['recto', '']] : []; },
     recPie: function (v) { return v.act === 'limita' ? 'Repetir la colonoscopía de vigilancia de displasia con la enfermedad en remisión (la actividad inflamatoria limitó la evaluación).' : ''; },
   });
 })();
@@ -6424,6 +6471,11 @@ try{(function(){
     if (e.kimura && e.kimura !== 'C-0') return false;
     if (e.nodular || e.pliegues === 'engrosados' || e.pliegues === 'atenuados') return false;
     if (d.alcance === 'bulbo' || (d.inmersion && /atrofia/.test(d.vellos || ''))) return false;
+    // otros datos de la sección que van a la conclusión (Hill III/IV, contenido, EGGIM, Kyoto, línea Z irregular)
+    if (e.hill === 'III' || e.hill === 'IV' || e.contenido === 'alim_abund' || e.contenido === 'hematina') return false;
+    if (e.eggim_on && ['eg_ame', 'eg_ama', 'eg_inc', 'eg_cme', 'eg_cma'].some(function (k) { return Number(e[k]) > 0; })) return false;
+    if (e.kyoto_on && ['ky_atr', 'ky_mi', 'ky_pl', 'ky_nod', 'ky_eri'].some(function (k) { return Number(e[k]) > 0; })) return false;
+    if (((ctx && ctx.values && ctx.values.esofago) || {}).zAspecto === 'irregular') return false;
     return true;
   }
   // cromoendoscopia digital marcada en el examen (Datos del examen / Estómago)
@@ -6597,7 +6649,7 @@ try{(function(){
       var za = h.has(ev.zAspecto) && efids.indexOf('eso_barrett') < 0 && !distalLesion(ctx) ? ' ' + ev.zAspecto : '';
       var med = '';
       if (h.has(v.z) && h.has(v.pinz) && parseFloat(v.pinz) > parseFloat(v.z))
-        med = ', con línea Z' + za + ' a ' + h.cm(v.z) + ' y pinzamiento hiatal a ' + h.cm(v.pinz) + ' de la arcada dentaria';
+        med = ', con ' + (efids.indexOf('eso_barrett') >= 0 ? 'fin de los pliegues gástricos' : 'línea Z' + za) + ' a ' + h.cm(v.z) + ' y pinzamiento hiatal a ' + h.cm(v.pinz) + ' de la arcada dentaria';
       else if (h.has(v.pinz)) med = ', con ' + (za ? 'línea Z' + za + ' y ' : '') + 'pinzamiento hiatal a ' + h.cm(v.pinz) + ' de la arcada dentaria';
       else if (za) med = ', con línea Z' + za;
       var s1 = v.tipo === 'II'
@@ -6662,7 +6714,10 @@ try{(function(){
         ? h.sent('Se identifica lesión visible en el segmento' + (lesF(ctx) ? ', descrita por separado' : ''))
         : (v.lesion === 'no' ? h.sent(digital(ctx) ? 'Inspección con luz blanca y ' + digital(ctx) + ' sin lesiones visibles' : 'Sin lesiones visibles en el segmento') : '');
       var s4 = '';
-      if (v.biopsias === 'seattle' && !(!isNaN(m) && m < 1)) {
+      if (v.biopsias === 'seattle' && !(!isNaN(m) && m < 1) && laCD(ctx)) {
+        // ESGE 2023: con esofagitis LA C/D no se biopsia ni se confirma Barrett; se reevalúa tras IBP
+        s4 = h.sent('Se difiere la toma de biopsias según protocolo de Seattle hasta la EDA de control tras tratamiento de la esofagitis (Los Ángeles ' + laCD(ctx) + ')');
+      } else if (v.biopsias === 'seattle' && !(!isNaN(m) && m < 1)) {
         var iv = v.intervalo === '1' ? 1 : 2;
         var det = '';
         if (!isNaN(m) && m >= 1) {
@@ -6682,7 +6737,8 @@ try{(function(){
       return 'Sospecha de esófago de Barrett' + (!isNaN(m) ? ' Praga C' + n(h, c) + 'M' + n(h, m) : '') + seg + (v.islotes ? ', con islotes' : '') + (v.lesion === 'si' && !lesF(ctx) ? ', con lesión visible' : '');
     },
     // línea Z irregular (< 1 cm): ESGE no recomienda biopsias de rutina → sin frasco automático (se agrega a mano si se quiere)
-    noAutoBx: function (v) { var m = parseFloat(v.m), c = parseFloat(v.c); return !isNaN(m) && Math.max(m, isNaN(c) ? 0 : c) < 1 && v.biopsias !== 'dirigidas'; },
+    // esofagitis LA C/D: Seattle diferido → sin frasco automático (requiere que el motor pase ctx a noAutoBx)
+    noAutoBx: function (v, ctx) { var m = parseFloat(v.m), c = parseFloat(v.c); return (!isNaN(m) && Math.max(m, isNaN(c) ? 0 : c) < 1 && v.biopsias !== 'dirigidas') || (v.biopsias === 'seattle' && !!laCD(ctx)); },
     biopsy: function (v) {
       var m = parseFloat(v.m), c = parseFloat(v.c); if (!isNaN(c) && !isNaN(m) && c > m) m = c; // mismo ajuste que el texto (C no puede superar a M)
       if (!isNaN(m) && m < 1 && !(c >= 1)) return 'línea Z irregular';
@@ -6697,6 +6753,8 @@ try{(function(){
   function efHas(ctx, fid) { return ((ctx && ctx.sections && ctx.sections.esofago && ctx.sections.esofago.findings) || []).some(function (x) { return x && x.fid === fid; }); }
   function lesF(ctx) { return efHas(ctx, 'les_sup_esofagica'); }
   function laF(ctx) { return efHas(ctx, 'eso_esofagitis_la'); }
+  // grado de esofagitis LA C/D descrita en Esófago ('' si no hay)
+  function laCD(ctx) { var f = ((ctx && ctx.sections && ctx.sections.esofago && ctx.sections.esofago.findings) || []).filter(function (x) { return x && x.fid === 'eso_esofagitis_la' && x.v && (x.v.grado === 'C' || x.v.grado === 'D'); })[0]; return f ? f.v.grado : ''; }
   // M de Praga del hallazgo Barrett (corregida a C si C > M); NaN si no hay
   function bxM(ctx) {
     var f = (((ctx && ctx.sections && ctx.sections.esofago && ctx.sections.esofago.findings) || []).filter(function (x) { return x && x.fid === 'eso_barrett'; })[0] || {}).v || {};
@@ -7971,7 +8029,7 @@ try{(function(){
       return h.sent(e ? e + ' se aprecia' : 'Se aprecia', 'patrón nodular fino y homogéneo', assoc ? ', asociado a ' + assoc : '', ', compatible con gastropatía nodular');
     },
     concl: function () { return 'Gastropatía nodular'; },
-    biopsy: function () { return 'gastritis nodular'; },
+    biopsy: function () { return 'gastropatía nodular'; },
   });
 
   // --- Metaplasia intestinal focal
@@ -7979,7 +8037,7 @@ try{(function(){
     id: 'est_mi_focal', label: 'Metaplasia intestinal focal', group: G_MI, where: ['estomago'],
     keywords: 'metaplasia intestinal lbc light blue crest mtb wos nbi lci lavanda emura',
     fields: [
-      { id: 'locs', label: 'Ubicación', type: 'locs', default: ['antro', 'curvatura menor'] },
+      { id: 'locs', label: 'Ubicación', type: 'locs', default: ['antro'] },
       { id: 'emura', label: 'Área Emura n°', type: 'num', min: 1, max: 28, step: 1, default: '', hint: 'Área del protocolo de Emura: 6 canal pilórico, 7-10 antro, 11-14 cuerpo tercio inferior, 15-18 tercio medio, 19-20 tercio superior, 21 fórnix, 22 cardias, 23-25 curvatura menor (retroflexión), 26 incisura' },
       { id: 'ext', label: 'Extensión', type: 'chips', default: 'focal', options: [
         { v: 'focal', label: 'Parche focal' }, { v: 'multifocal', label: 'Parches múltiples' }] },
@@ -8018,7 +8076,7 @@ try{(function(){
       }
       return h.sent(v.ext === 'multifocal' ? 'Áreas multifocales' : 'Área focal', 'de aspecto endoscópico de metaplasia intestinal', aNivel(h, v.locs, 'en ')).replace(/\.$/, '');
     },
-    biopsy: function (v, h) { return 'metaplasia intestinal ' + aNivel(h, v.locs, 'de ') + (h.has(v.emura) ? ' (Emura ' + v.emura + ')' : ''); },
+    biopsy: function (v, h) { return 'área de aspecto de metaplasia intestinal ' + aNivel(h, v.locs, 'de ') + (h.has(v.emura) ? ' (Emura ' + v.emura + ')' : ''); },
   });
 
   // --- Atrofia focal
@@ -8171,7 +8229,11 @@ try{(function(){
           v.tipo ? ', compatible con hernia ' + (v.tipo === 'II' ? 'paraesofágica' : v.tipo === 'III' ? 'mixta (deslizamiento y paraesofágica)' : 'paraesofágica con contenido de otros órganos') + ' tipo ' + v.tipo : ', compatible con hernia paraesofágica'),
         v.lesiones ? 'En el cuello herniario se observan erosiones lineales (lesiones de Cameron).' : '');
     },
-    concl: function (v, h) { return 'Hernia ' + (v.tipo === 'III' ? 'mixta' : 'paraesofágica') + (v.tipo ? ' tipo ' + v.tipo : '') + (h.has(v.size) ? ' de ' + h.cm(v.size) : '') + (v.lesiones ? ', con lesiones de Cameron' : ''); },
+    concl: function (v, h, ctx) {
+      // misma hernia ya registrada en Esófago (mismo tipo): la conclusión la da esa; aquí solo Cameron si no figura allá
+      var hh = ((ctx && ctx.sections && ctx.sections.esofago && ctx.sections.esofago.findings) || []).filter(function (fi) { return fi && fi.fid === 'eso_hernia_hiatal' && fi.v && fi.v.tipo === v.tipo; })[0];
+      if (hh) return v.lesiones && !hh.v.cameron ? 'Lesiones de Cameron en el cuello herniario' : '';
+      return 'Hernia ' + (v.tipo === 'III' ? 'mixta' : 'paraesofágica') + (v.tipo ? ' tipo ' + v.tipo : '') + (h.has(v.size) ? ' de ' + h.cm(v.size) : '') + (v.lesiones ? ', con lesiones de Cameron' : ''); },
   });
 
   // ---------------- POSTQUIRÚRGICO ----------------
@@ -9326,7 +9388,7 @@ try{(function(){
     var v = f.v || {};
     switch (f.fid) {
       case 'hem_sangrado': return true;
-      case 'hem_ulcera': return /^(Ia|Ib|IIa|IIb)$/.test(v.forrest || '');
+      case 'hem_ulcera': case 'est_ulcera_marginal': case 'eso_ulcera': return /^(Ia|Ib|IIa|IIb)$/.test(v.forrest || '');
       case 'hem_dieulafoy': case 'hem_dieulafoy_eso': return true;
       case 'hem_mallory': return /^(jet|napa|vaso|coagulo)$/.test(v.estado || '');
       case 'hem_varices_eso': case 'hem_varices_gas': return hs(v.sangrado) && v.sangrado !== 'no';
@@ -9595,7 +9657,7 @@ try{(function(){
       { id: 'pared', label: 'Pared', type: 'chips', default: 'curvatura menor', options: [o('curvatura menor', 'Curvatura menor', 'Localización más frecuente (pared lateral derecha)'), o('curvatura mayor'), o('pared anterior'), o('pared posterior')] },
       { id: 'numero', label: 'Número', type: 'chips', default: 'unico', options: [o('unico', 'Único'), o('2', '2'), o('multiples', 'Múltiples')] },
       { id: 'size', label: 'Longitud', type: 'size' },
-    ].concat(txFields({ def: [], clips: 2, opts: ['clips', 'adrenalina', 'banda', 'bipolar', 'polvo'] })),
+    ].concat(txFields({ def: [], clips: 2, res: '', opts: ['clips', 'adrenalina', 'banda', 'bipolar', 'polvo'] })),
     text: function (v, h) {
       var plural = hs(v.numero) && v.numero !== 'unico';
       var noun = { unico: 'un desgarro mucoso longitudinal', '2': 'dos desgarros mucosos longitudinales', multiples: 'múltiples desgarros mucosos longitudinales' }[v.numero] || 'un desgarro mucoso longitudinal';
@@ -9864,7 +9926,7 @@ try{(function(){
       { id: 'size', label: 'Tamaño (mayor)', type: 'size' },
       { id: 'hernia', label: 'Hernia hiatal', type: 'num', unit: 'cm', min: 1, max: 15, step: 1, default: '' },
       { id: 'estado', label: 'Sangrado', type: 'chips', options: EST, default: 'sin' },
-    ].concat(txFields({ def: [], clips: 1, opts: ['adrenalina', 'clips', 'bipolar', 'apc', 'polvo'] })),
+    ].concat(txFields({ def: [], clips: 1, res: '', opts: ['adrenalina', 'clips', 'bipolar', 'apc', 'polvo'] })),
     text: function (v, h) {
       var plural = v.numero !== 'unica';
       var noun = v.tipo === 'ulceras' ? (plural ? 'úlceras lineales' : 'una úlcera lineal') : (plural ? 'erosiones lineales' : 'una erosión lineal');
@@ -9894,7 +9956,7 @@ try{(function(){
       { id: 'loc', label: 'Ubicación', type: 'loc' },
       { id: 'pos', label: 'Posición del estigma', type: 'chips', default: '', options: [o('cuello', 'Cuello', 'Borde del divertículo'), o('cúpula', 'Cúpula/base')] },
       { id: 'tatuaje', label: 'Tatuaje (marcaje)', type: 'bool', default: false, hint: 'Marcaje con tinta para localización ante resangrado o cirugía' },
-    ].concat(txFields({ def: [], clips: 2, opts: ['clips', 'adrenalina', 'banda', 'bipolar', 'otsc', 'polvo'] })),
+    ].concat(txFields({ def: [], clips: 2, res: '', opts: ['clips', 'adrenalina', 'banda', 'bipolar', 'otsc', 'polvo'] })),
     text: function (v, h) {
       var l = hs(v.loc) ? 'En ' + art(v.loc) + ' ' : '';
       var s1;
@@ -9908,7 +9970,7 @@ try{(function(){
     },
     concl: function (v, h) {
       var d = hs(v.loc) ? ' en ' + v.loc : '';
-      var main = (v.estado === 'sin' || !hs(v.estado)) ? 'sangrado diverticular presunto' + d + ', sin estigmas' : 'sangrado diverticular' + d + ' ' + (ESTCON[v.estado] || '');
+      var main = (v.estado === 'sin' || !hs(v.estado)) ? 'sangrado diverticular presunto' + d + ', sin estigmas' : 'sangrado diverticular' + d + (ESTCON[v.estado] ? ', divertículo ' + ESTCON[v.estado] : '');
       return joinConcl(h, main, txConcl(v, h));
     },
   });
@@ -10701,7 +10763,7 @@ try{(function(){
       // sin afirmar histología: "lesión tumoral … de aspecto neoplásico avanzado"
       return comma('Lesión tumoral gástrica' + (sizeC(v) ? ' ' + sizeC(v) : '') + (tr ? ' en ' + tr : '') + (h.tag(v) ? ' ' + h.tag(v) : ''), 'de aspecto neoplásico avanzado', v.borrmann ? 'Borrmann ' + v.borrmann : '', cc, estenC(v), txConcl(v));
     },
-    biopsy: function (v, h) { return 'Lesión tumoral gástrica' + (v.loc ? ' de ' + v.loc : '') + (h.tag(v) ? ' ' + h.tag(v) : '') + nMult(v); }
+    biopsy: function (v, h) { return 'Lesión tumoral gástrica' + (v.loc ? ' de ' + v.loc + (v.hasta && v.hasta !== v.loc ? ' a ' + v.hasta : '') : '') + (h.tag(v) ? ' ' + h.tag(v) : '') + nMult(v); }
   });
 
   // ================================================================ 2b) NEOPLASIA ESOFÁGICA AVANZADA
@@ -11183,7 +11245,7 @@ try{(function(){
       var head = pl(v) ? (NW[v.n] ? cap(NW[v.n]) + ' lesiones papilomatosas' : 'Lesiones papilomatosas') : 'Lesión papilomatosa';
       return comma(head + (sizeC(v) ? ' ' + sizeC(v) : '') + (locC(v) ? ' ' + locC(v) : '') + (h.tag(v) ? ' ' + h.tag(v) : ''), P(v, 'sugerente de papiloma escamoso', 'sugerentes de papilomas escamosos'), txConcl(v));
     },
-    biopsy: function (v, h) { return 'Papiloma esofágico' + (has(v.cm) ? ' ' + num(v.cm) + ' cm' : '') + (h.tag(v) ? ' ' + h.tag(v) : ''); }
+    biopsy: function (v, h) { return 'Lesión papilomatosa esofágica' + (has(v.cm) ? ' ' + num(v.cm) + ' cm' : '') + (h.tag(v) ? ' ' + h.tag(v) : ''); }
   });
 
   // ================================================================ 10b) LESIÓN LUGOL NO TEÑIDA (LVL)
@@ -11301,7 +11363,7 @@ try{(function(){
         estomago: { v: { contenido: 'hematina', tor_ep: '2', tor_a: '2' } },
         duodeno: {
           v: { inmersion: false },
-          findings: [{ fid: 'hem_ulcera', v: { forrest: 'IIa', loc: 'bulbo cara posterior', size: 12, numero: 'unica', prof: 'excavada', etiol: 'peptica', tx: ['adrenalina', 'clips'], adr_dil: '1:10.000', adr_ml: 8, clips_n: 2, tx_res: 'hemostasia' } }]
+          findings: [{ fid: 'hem_ulcera', v: { forrest: 'IIa', loc: 'bulbo cara posterior', size: 12, numero: 'unica', prof: 'excavada', etiol: 'peptica', tx: ['adrenalina', 'clips'], adr_dil: '1:10.000', adr_ml: '', clips_n: '', tx_res: 'hemostasia' } }]
         },
         eda_proc: { v: {}, findings: [{ fid: 'hem_riesgo', v: {} }] },
         alta: { on: true, v: { paciente: 'hosp', auto_tx: true } }
@@ -11318,7 +11380,7 @@ try{(function(){
         eda_datos: { v: { indicacion: ['HDA'] } },
         esofago: {
           v: {},
-          findings: [{ fid: 'hem_varices_eso', v: { tam: 'grandes', ext: 'tercios medio e inferior', cordones: '4', rojos: ['red wale'], color: 'azules', txv: ['ligadura'], bandas: 6 } }]
+          findings: [{ fid: 'hem_varices_eso', v: { tam: 'grandes', ext: 'tercios medio e inferior', cordones: '4', rojos: [], color: '', txv: ['ligadura'], bandas: 6 } }]
         },
         estomago: { v: {}, findings: [{ fid: 'est_gph', v: { sev: 'leve' } }] },
         eda_proc: { v: {}, findings: [{ fid: 'hem_riesgo', v: {} }] },
@@ -11399,7 +11461,8 @@ try{(function(){
           findings: [{ fid: 'eso_cuerpo_extrano', v: { tipo: 'bolo', loc: 'tercio inferior', manejo: 'push', mucosa: 'indemne' } }]
         }
       },
-      frascos: []
+      // impactación alimentaria: biopsias esofágicas para descartar esofagitis eosinofílica (ESGE 2016 / guías EoE)
+      frascos: [{ sitio: 'Esófago proximal y distal (descartar esofagitis eosinofílica)', n: 6 }]
     }
   });
 
@@ -11496,7 +11559,7 @@ try{(function(){
         col_datos: { v: merge(PEG, { indic: ['Tamizaje de cáncer colorrectal'] }) },
         colon: {
           v: {},
-          findings: [{ fid: 'col_polipo', v: { loc: 'colon sigmoides', paris: '0-Is', size: 6, n: 1, reseccion: 'asa fría', bloque: 'en bloque', margen: 'sin lesión residual', lecho: 'limpio', recup: 'sí' } }]
+          findings: [{ fid: 'col_polipo', v: { loc: 'colon sigmoides', paris: '0-Is', size: 6, reseccion: 'asa fría', bloque: 'en bloque', margen: 'sin lesión residual', lecho: 'limpio', recup: 'sí' } }]
         },
         alta: ALTA_COL
       },
@@ -11757,18 +11820,18 @@ try{(function(){
       else if (f.fid === 'col_polipo') {
         if (v.reseccion === 'no') { if (deep(v)) { o.unresected = true; o.deep = true; } else if (!leaveHp(f, v)) o.unresected = true; }
         else if (has(v.reseccion)) { o.resected = true; if (deep(v)) o.deepRes = true; }
-        if (v.reseccion !== 'no' && v.bloque === 'fragmentada' && (Number(v.size) || 0) >= 20) o.piecemeal = true;
+        if (v.reseccion !== 'no' && v.bloque === 'fragmentada' && (Number(v.size) || 0) >= 20) o.piecemeal = o.pmSized = true;
         // pieza no recuperada: se asume adenoma (nr)
         if (v.reseccion !== 'no' && has(v.reseccion)) o.les.push({ n: Math.max(1, Number(v.n) || 1), size: Number(v.size) || 0, ssl: !!v.ssl, hp: (v.nice === '1' || v.jnet === '1') && !v.ssl && v.recup !== 'no', hgd: hgd(v), loc: v.loc || '', nr: v.recup === 'no' });
       } else if (f.fid === 'col_polipos_mult') {
-        if (v.reseccion === 'no') o.unresected = true; else { o.resected = true; o.les.push({ n: Math.max(2, Number(v.n) || 2), size: Number(v.smax) || 0, ssl: false, hp: v.nice === '1' && v.recup !== 'no', hgd: false, loc: arr(v.locs).join(' '), nr: v.recup === 'no' }); }
+        if (v.reseccion === 'no') { var sm = Number(v.smax) || 0; if (!(v.nice === '1' && sm > 0 && sm <= 5 && (inRecto.indexOf(f) >= 0 || (arr(v.locs).length > 0 && arr(v.locs).every(function (x) { return RECTOSIG.test(x); }))))) o.unresected = true; } else { o.resected = true; o.les.push({ n: Math.max(2, Number(v.n) || 2), size: Number(v.smax) || 0, ssl: false, hp: v.nice === '1' && v.recup !== 'no', hgd: false, loc: arr(v.locs).join(' '), nr: v.recup === 'no' }); }
       } else if (f.fid === 'col_poliposis') { o.many = true; if (v.manejo !== 'sin intervención') o.resected = true; }
       else if (f.fid === 'col_lst') {
         if (v.manejo === 'no' || !has(v.manejo)) { o.unresected = true; if (deep(v)) o.deep = true; } else { o.resected = true; if (deep(v)) o.deepRes = true; }
         var frag = v.manejo === 'EMRp' || (v.manejo === 'UEMR' && (Number(v.nfrag) || 0) >= 2);
-        if (frag && (!has(v.size) || Number(v.size) >= 20)) o.piecemeal = true;
+        if (frag && (!has(v.size) || Number(v.size) >= 20)) { o.piecemeal = true; if (has(v.size)) o.pmSized = true; else o.pmNoSize = true; }
         if (has(v.manejo) && v.manejo !== 'no') o.les.push({ n: 1, size: Number(v.size) || 20, ssl: false, hp: false, hgd: hgd(v) || (v.invasion || []).length > 0 });
-      } else if (f.fid === 'col_cicatriz') { o.resected = o.resected || (v.scar === 'con'); o.scar = v.scar === 'con' ? 'con' : 'sin'; o.other = true; }
+      } else if (f.fid === 'col_cicatriz') { if (v.scar === 'con' && v.rec_tto === 'no') o.unresected = true; else o.resected = o.resected || (v.scar === 'con'); o.scar = (o.scar === 'con' || v.scar === 'con') ? 'con' : 'sin'; o.other = true; }
       else if (f.fid === 'cb_estenosis' && v.paso === 'infranqueable') { o.stenosis = true; o.other = true; }
       else if (EII.test(f.fid) && !(f.fid === 'eii_ileitis' && v.et !== 'crohn')) o.eii = true;
       else if (f.fid === 'eii_ileitis') o.other = true;
@@ -11806,6 +11869,10 @@ try{(function(){
     }).length;
   }
   function colControl(ci) {
+    var r0 = colControl0(ci);
+    return ci.pmNoSize && !ci.pmSized && r0 ? r0.replace(/ \(piecemeal\) ≥ 20 mm/g, ' (piecemeal)') : r0;
+  }
+  function colControl0(ci) {
     if (ci.neo) return 'Evaluación por equipo de coloproctología con resultado de biopsias y estudio de etapificación.';
     if (ci.deep) return 'Evaluación por equipo de coloproctología para definir manejo de la lesión con sospecha de invasión submucosa profunda (biopsias dirigidas o resección quirúrgica) y estudio de etapificación.';
     var deepResTxt = 'Conducta según histología pendiente: si se confirma carcinoma con invasión submucosa (pT1), evaluación por equipo de coloproctología según criterios histológicos de riesgo; control endoscópico del sitio de resección en 3 a 6 meses.';
@@ -11818,18 +11885,25 @@ try{(function(){
     if (ci.piecemeal) return 'Control endoscópico del sitio de resección en 6 meses por resección fragmentada (piecemeal) ≥ 20 mm (ESGE 2020: 3 a 6 meses; USMSTF 2020: 6 meses); si no hay recurrencia, nueva colonoscopía al año del control (ESGE 2020 / USMSTF 2020). Intervalo posterior según histología pendiente.';
     if (ci.many) return 'Próxima colonoscopía (provisorio, histología pendiente): en 1 año, con derivación a asesoría genética (más de 10 pólipos o poliposis; USMSTF 2020 / ESGE 2020).';
     // EII: la vigilancia de la enfermedad manda; el pólipo resecado no lleva a intervalo de tamizaje
+    // displasia en EII: su línea (recPie, BSG 2025) ya da el intervalo; no competir con uno genérico
+    if (ci.eii && ci.F.some(function (f) { return f.fid === 'eii_displasia'; })) return 'Control con equipo tratante de enfermedad inflamatoria intestinal.';
     if (ci.eii) return 'Control con equipo tratante de enfermedad inflamatoria intestinal; intervalo de vigilancia endoscópica según extensión, actividad y factores de riesgo' + (ci.resected && ci.les.length ? ', considerando la lesión resecada y su histología (SCENIC / ESGE).' : '.');
     // resultado de anatomía patológica ingresado (features/patologia.js): intervalo definitivo según histología real
+    if (ci.scar === 'sin' && ci.les.length && !ci.deepRes) return 'Próxima colonoscopía en 1 año (cicatriz de resección previa sin recurrencia; USMSTF 2020), ajustar según histología; el intervalo posterior considerará además la histología de las lesiones resecadas.';
+    if (ci.scar === 'con' && !ci.deepRes) return 'Control endoscópico del sitio de resección en 6 meses (recurrencia tratada en cicatriz), ajustar según histología' + (ci.les.length ? '; el intervalo posterior considerará además la histología de las lesiones resecadas.' : '.');
     var px = colHx(ci, (patSum() || {}).col);
     if (px) return px;
     // lesión con sospecha de invasión profunda resecada: no corresponde intervalo de tamizaje
     if (ci.deepRes) return deepResTxt;
-    if (ci.resected && ci.les.length) return colInterval(ci);
-    if (ci.scar === 'con') return 'Control endoscópico del sitio de resección en 6 meses (recurrencia tratada en cicatriz), ajustar según histología.';
+    if (ci.resected && ci.les.length) {
+      var iv = colInterval(ci);
+      if (ci.indic.indexOf('Vigilancia post-polipectomía') >= 0 && /retorno a tamizaje/.test(iv)) iv = iv.replace(/,? (o )?retorno a tamizaje( \(ESGE 2020\))?/, '') + ' Por tratarse de vigilancia post-polipectomía, el intervalo se ajusta además según hallazgos de la colonoscopía índice (USMSTF 2020).';
+      return iv;
+    }
     if (ci.scar === 'sin' && !ci.resected && !ci.eii) return 'Próxima colonoscopía en 1 año (cicatriz de resección previa sin recurrencia; USMSTF 2020), ajustar según histología de las biopsias de la cicatriz.';
     if (ci.resected) return 'Intervalo de la próxima colonoscopía según resultado histológico (recomendaciones USMSTF 2020 / ESGE 2020).';
     if (ci.eii) return 'Control con equipo tratante de enfermedad inflamatoria intestinal; intervalo de vigilancia endoscópica según extensión, actividad y factores de riesgo.';
-    if (ci.indic.indexOf('Control post-cirugía colorrectal') >= 0) return 'Próxima colonoscopía de vigilancia post-resección de cáncer colorrectal según protocolo (al año de la cirugía, luego a los 3 y 5 años).';
+    if (ci.indic.indexOf('Control post-cirugía colorrectal') >= 0) return 'Próxima colonoscopía de vigilancia post-resección de cáncer colorrectal según protocolo: al año de la cirugía, luego 3 años después de ese control y luego cada 5 años (USMSTF 2016 / ESGE-ESCP 2019).';
     if (ci.other) return ci.recs && ci.recs.length ? '' : 'Control con médico tratante.'; // la línea del hallazgo (recPie) ya dice la conducta
     if (ci.indic.indexOf('Vigilancia post-polipectomía') >= 0) return 'Próximo control según la histología de la colonoscopía índice: en 10 años si adenomas de bajo riesgo y en 5 años si de alto riesgo (USMSTF 2020).';
     if (ci.indic.indexOf('Tamizaje de cáncer colorrectal') >= 0 || ci.indic.indexOf('Test inmunoquímico fecal positivo') >= 0) return 'Próxima colonoscopía de tamizaje en 10 años, salvo aparición de síntomas.';
@@ -11952,14 +12026,15 @@ try{(function(){
   var H = (typeof EndoHelpers !== 'undefined' && EndoHelpers) || null;
   function edaInfo(ctx) {
     var S = (ctx && ctx.sections) || {}, F = [], V = (ctx && ctx.values) || {}, Hd = V.eda_datos || (ctx && ctx.exam === 'eda' && ctx.header) || {};
-    var o = { F: F, recs: [], ulcHR: false, ulcGas: false, lig: false, varBleed: false, hda: arr(Hd.indicacion).indexOf('HDA') >= 0, barrett: null, neo: false, autoinm: false, est: V.estomago || {}, mifocal: false };
+    var o = { F: F, recs: [], ureasa: (V.eda_proc || {}).ureasa || '', ulcHR: false, ulcGas: false, lig: false, varBleed: false, hda: arr(Hd.indicacion).indexOf('HDA') >= 0, barrett: null, neo: false, autoinm: false, est: V.estomago || {}, mifocal: false };
     EDA_SECS.forEach(function (k) { ((S[k] && S[k].findings) || []).forEach(function (f) { if (f && f.fid) F.push({ fid: f.fid, v: f.v || {}, sec: k, tag: f._tag || '' }); }); });
     F.forEach(function (f) {
       var v = f.v;
-      if (f.fid === 'hem_ulcera') {
+      if ((f.fid === 'hem_dieulafoy' || f.fid === 'hem_dieulafoy_eso') || (f.fid === 'hem_mallory' && /^(jet|napa|vaso|coagulo)$/.test(v.estado || '')) || (/^hem_(gave|angiectasia|cameron)$/.test(f.fid) && has(v.sangrado) && v.sangrado !== 'no')) o.stig = true;
+      if (f.fid === 'hem_ulcera' || f.fid === 'est_ulcera_marginal' || f.fid === 'eso_ulcera') {
         if (/^(Ia|Ib|IIa|IIb)$/.test(v.forrest || '')) o.ulcHR = true;
         else if (/^(IIc|III)$/.test(v.forrest || '')) o.ulcLR = true;
-        if (f.sec === 'estomago' && v.sakita !== 'S1' && v.sakita !== 'S2') o.ulcGas = true;
+        if (f.fid === 'hem_ulcera' && f.sec === 'estomago' && v.sakita !== 'S1' && v.sakita !== 'S2') o.ulcGas = true;
       } else if (f.fid === 'eso_esofagitis_la') {
         if (v.grado === 'C' || v.grado === 'D') o.laCD = v.grado;
       } else if (f.fid === 'hem_varices_eso') {
@@ -11971,10 +12046,13 @@ try{(function(){
       } else if (f.fid === 'hem_varices_gas') {
         if (arr(v.txg).indexOf('ligadura') >= 0) o.lig = true; else if (arr(v.txg).length) o.varTx = true;
         if (has(v.sangrado) && v.sangrado !== 'no') o.varBleed = true;
-      } else if (f.fid === 'hem_sangrado') o.blood = true;
+      } else if (f.fid === 'hem_sangrado') { o.blood = true; if (arr(v.tipo).indexOf('sangre fresca') >= 0 || arr(v.tipo).indexOf('coágulos') >= 0) o.stig = true; }
       else if (f.fid === 'eso_barrett') o.barrett = v;
       else if (f.fid === 'les_neo_gastrica_avanzada' || f.fid === 'les_neo_esofagica_avanzada') o.neo = true;
       else if (f.fid === 'est_autoinmune') o.autoinm = true;
+      // Sydney endoscópica atrófica (sin Kimura): extensa (pangastritis/corporal) o limitada (antral)
+      else if (f.fid === 'est_gastropatia' && v.tipo === 'atrofica') { if (v.distr === 'pangastritis' || v.distr === 'corporal') o.atrExt = true; else o.mifocal = true; }
+      else if (f.fid === 'les_tne' && v.tipo === 'g1' && f.sec === 'estomago') o.tne1 = true;
       else if (f.fid === 'est_mi_focal' || f.fid === 'est_atrofia_focal') o.mifocal = true;
       else if (f.fid === 'tx_gep') o.gep = true;
       // pólipo gástrico de aspecto adenomatoso no resecado: resección
@@ -11987,7 +12065,8 @@ try{(function(){
         try { [].concat(def.recPie(Object.assign({}, v, { _tag: f.tag }), H, { section: f.sec, exam: 'eda', sections: S, values: V }) || []).forEach(function (x) { if (has(x)) o.recs.push(x); }); } catch (e) { /* hallazgo sin recomendación */ }
       }
     });
-    o.varHDA = (o.lig || o.varTx) && (o.varBleed || o.hda || o.blood);
+    o.varHDA = (o.lig || o.varTx || o.varBleed) && (o.varBleed || o.hda || o.blood);
+    o.varNoTx = o.varBleed && !o.lig && !o.varTx; // sangrado variceal sin terapia endoscópica en este examen
     return o;
   }
   function eggimTot(e) {
@@ -12009,9 +12088,10 @@ try{(function(){
     if (ei.neo) out.push('Evaluación por equipo de cirugía digestiva / oncología con resultado de biopsias y estudio de etapificación.');
     if (ei.varErr) out.push('Várices erradicadas: EDA de control en 3 a 6 meses y luego cada 6 a 12 meses, para pesquisa de recurrencia.');
     else if (ei.lig) out.push('Nueva EDA con ligadura en 2 a 4 semanas, hasta la erradicación de las várices.');
+    else if (ei.varNoTx) out.push('Sangrado variceal sin terapia endoscópica en este examen: definir con equipo tratante terapia endoscópica o rescate (balón/prótesis esofágica, TIPS) según evolución.');
     else if (ei.varHDA) out.push('Nueva EDA para continuar el tratamiento endoscópico de las várices, según equipo tratante.');
     if (ei.laCD) out.push('Esofagitis Los Ángeles ' + ei.laCD + ': IBP en dosis doble por 8 semanas y EDA de control para evaluar cicatrización y ' + (ei.barrett ? 'reevaluar el segmento de Barrett, con biopsias según protocolo de Seattle.' : 'descartar esófago de Barrett.'));
-    if (ei.ulcLR && !ei.ulcHR) out.push('Úlcera péptica: IBP en dosis estándar por 4 a 8 semanas, suspender AINE (p. ej., ibuprofeno, diclofenaco, naproxeno, ketoprofeno, ketorolaco) y estudio de Helicobacter pylori, con erradicación según resultado.');
+    if (ei.ulcLR && !ei.ulcHR) out.push('Úlcera péptica: IBP en dosis estándar por 4 a 8 semanas, suspender AINE (p. ej., ibuprofeno, diclofenaco, naproxeno, ketoprofeno, ketorolaco)' + (ei.ureasa === 'pos' ? '. ' + HP_POS : ' y estudio de Helicobacter pylori, con erradicación según resultado.'));
     if (ei.varPP && !ei.lig && !ei.varBleed && !ei.varErr) out.push('Várices esofágicas medianas o grandes, o con signos rojos, sin ligadura: profilaxis primaria con betabloqueo no selectivo o ligadura, según equipo tratante.');
     if (ei.ulcGas) out.push('EDA de control con biopsias en 8 a 12 semanas para documentar cicatrización de la úlcera gástrica.');
     var b = ei.barrett;
@@ -12040,9 +12120,10 @@ try{(function(){
     // OLGIM informado por anatomía patológica: manda sobre la estimación endoscópica (Kimura/EGGIM) y deja de ser provisorio
     var pOl = P && P.olgim;
     if (pOl) { gr = gr.filter(function (x) { return x !== 'olgim12' && x !== 'olgim34'; }).concat(/^(III|IV)$/.test(pOl) ? 'olgim34' : 'olgim12'); k = ''; eg = 0; ei = Object.assign({}, ei, { mifocal: false }); }
-    var histoHi = g('olgim34') || g('extensa'), endoHi = k === 'O-2' || k === 'O-3' || eg >= 5;
+    var atrExt = !!ei.atrExt && !pOl && (!k || k === 'C-0') && !eg;
+    var histoHi = g('olgim34') || g('extensa'), endoHi = k === 'O-2' || k === 'O-3' || eg >= 5 || atrExt;
     var rf = [g('incompleta') ? 'metaplasia intestinal incompleta' : '', g('fam') ? 'antecedente familiar de cáncer gástrico' : ''].filter(has);
-    var whyHi = [g('olgim34') ? 'OLGIM III-IV' : '', g('extensa') ? 'metaplasia intestinal extensa (antro y cuerpo)' : '', k === 'O-2' || k === 'O-3' ? 'Kimura-Takemoto ' + k : '', eg >= 5 ? 'EGGIM ' + eg : ''].filter(has);
+    var whyHi = [g('olgim34') ? 'OLGIM III-IV' : '', g('extensa') ? 'metaplasia intestinal extensa (antro y cuerpo)' : '', k === 'O-2' || k === 'O-3' ? 'Kimura-Takemoto ' + k : '', eg >= 5 ? 'EGGIM ' + eg : '', atrExt ? 'atrofia endoscópica extensa, antro y cuerpo' : ''].filter(has);
     var EDA3 = 'EDA de alta calidad, con cromoendoscopía y biopsias según Sydney, en 3 años';
     if (histoHi || endoHi) {
       var w = whyHi.concat(rf).join(', ');
@@ -12050,7 +12131,8 @@ try{(function(){
       else out.push('Intervalo provisorio, según histología pendiente (OLGA/OLGIM): ' + EDA3 + ' por atrofia/metaplasia extensa (' + w + '; MAPS II 2019).' + (g('fam') ? ' Con antecedente familiar de cáncer gástrico puede considerarse cada 1 a 2 años (MAPS II 2019).' : '') + ' Se ajustará con el resultado de las biopsias.');
     } else if (rf.length) out.push('Vigilancia de lesiones gástricas precursoras: ' + EDA3 + ' (' + rf.join(', ') + '; MAPS II 2019 / AGA 2020).');
     else if (k === 'C-3' || k === 'O-1') out.push('Vigilancia endoscópica según estadificación histológica pendiente (OLGA/OLGIM III-IV: EDA cada 3 años; MAPS II 2019).');
-    else if (ei.autoinm) out.push('Vigilancia endoscópica cada 3 a 5 años por gastritis atrófica autoinmune (MAPS II 2019), ajustar según histología.');
+    else if (ei.autoinm && !ei.tne1) out.push('Vigilancia endoscópica cada 3 a 5 años por gastritis atrófica autoinmune (MAPS II 2019), ajustar según histología.');
+    if (ei.tne1) out.push('TNE gástrico tipo 1: EDA de vigilancia cada 1 a 2 años, según histología (ENETS 2023).');
     else if (g('olgim12') || g('limitada')) out.push('Metaplasia intestinal limitada' + (g('olgim12') ? ' (OLGIM I-II)' : '') + ' sin factores de riesgo adicionales: no requiere vigilancia endoscópica rutinaria (MAPS II 2019 / AGA 2020).');
     else if (/^C-[12]$/.test(k) || (eg > 0 && eg < 5) || ei.mifocal) out.push('Atrofia/metaplasia leve o limitada: sin indicación de vigilancia endoscópica rutinaria, salvo antecedente familiar de cáncer gástrico, metaplasia intestinal incompleta o extensa en la histología (en ese caso, EDA cada 3 años; MAPS II 2019 / AGA 2020).');
     // Aparte explicativo (pedido de Lucho): la conclusión no lleva "leve/grave" ni "alto riesgo"; aquí se explica qué miden las escalas
@@ -12090,10 +12172,21 @@ try{(function(){
     { v: 'acod', label: 'ACOD', hint: 'Anticoagulantes orales directos: rivaroxabán, apixabán, edoxabán, dabigatrán' },
   ];
   // Línea orientativa de antitrombóticos según fármacos marcados y riesgo hemorrágico de la terapéutica
-  function atbLine(v, h, hi) {
+  // Hemorragia digestiva (indicación HDA, úlcera con estigma o sangrado variceal): no corresponde la regla del procedimiento electivo
+  var ATB_HDA = 'Antitrombóticos: manejo individual con el equipo tratante según riesgo trombótico (BSG/ESGE 2021, ESGE 2021 HDA no variceal); aspirina en prevención secundaria, reiniciar precozmente (idealmente dentro de 3 a 5 días)';
+  function atbHda(d) {
+    var p = [];
+    if (!d || d.indexOf('p2y12') >= 0) p.push('clopidogrel/inhibidor P2Y12, reinicio a decidir con cardiología');
+    if (!d || d.indexOf('avk') >= 0 || d.indexOf('acod') >= 0) p.push('anticoagulante (AVK/ACOD), reinicio según hemostasia lograda y riesgo trombótico, con equipo tratante');
+    return ATB_HDA + (p.length ? '; ' + p.join('; ') : '') + '.';
+  }
+  function atbLine(v, h, hi, ei) {
     var d = arr(v.atb), parts = [], high = hi.length > 0, dd = h.has(v.atb_dias) ? Number(v.atb_dias) : NaN;
+    if (ei && (ei.hda || ei.ulcHR || ei.varBleed) && d.length) return atbHda(d);
     var proc = high ? ' (' + hi.slice(0, 2).join(' y ') + ')' : '';
-    if (d.indexOf('aspirina') >= 0) parts.push('aspirina en prevención secundaria, continuar');
+    // ESD, mucosectomía y papilectomía: la tabla de la app (BSG/ESGE 2021) pide evaluar suspender la aspirina según riesgo trombótico
+    var advR = hi.filter(function (x) { return x === 'disección submucosa' || x === 'mucosectomía' || x === 'papilectomía'; });
+    if (d.indexOf('aspirina') >= 0) parts.push(advR.length ? 'aspirina, tras ' + advR.join(' o ') + ' evaluar suspensión transitoria según riesgo trombótico (en prevención primaria o bajo riesgo trombótico) y reinicio según hemostasia' : 'aspirina en prevención secundaria, continuar');
     if (d.indexOf('p2y12') >= 0) parts.push(high ? 'clopidogrel/inhibidor P2Y12, reiniciar en general hasta 5 días post-procedimiento, según riesgo trombótico' : 'clopidogrel/inhibidor P2Y12, continuar (procedimiento de bajo riesgo hemorrágico)');
     var fx = function (dd) { return dd === 0 ? 'el mismo día' : dd === 1 ? 'al día siguiente' : 'en ' + h.num(dd) + ' días'; };
     if (d.indexOf('avk') >= 0) parts.push('warfarina/AVK, ' + (!isNaN(dd) ? 'reiniciar ' + fx(dd) : (high ? 'reiniciar la noche del procedimiento con la dosis habitual, con control de INR a la semana' + proc : 'continuar (procedimiento de bajo riesgo hemorrágico)')));
@@ -12103,14 +12196,15 @@ try{(function(){
   }
 
   // Indicaciones específicas según terapia (cada una es una línea numerada)
-  function ulcLines(hosp) {
+  function ulcLines(hosp, ure) {
     return [
       'Inhibidor de bomba de protones en dosis altas por 72 horas: bolo de 80 mg EV, seguido de infusión continua de 8 mg/h o de dosis altas intermitentes (40 mg EV cada 12 horas o más frecuente); luego IBP oral cada 12 horas hasta completar 14 días y posteriormente una vez al día según etiología.',
       'Régimen cero durante 6 horas; luego, sin signos de resangrado, régimen líquido y progresar según tolerancia.',
       'Control seriado de hemoglobina (umbral transfusional restrictivo: Hb < 7 g/dL, < 8 g/dL en cardiopatía) y vigilancia de signos de resangrado (hematemesis, melena, inestabilidad hemodinámica)' + (hosp ? '; ante resangrado, avisar para nueva EDA.' : '.'),
-      'Suspender AINE (p. ej., ibuprofeno, diclofenaco, naproxeno, ketoprofeno, ketorolaco). Estudio de Helicobacter pylori si no se realizó; un resultado negativo durante la hemorragia aguda debe confirmarse en forma diferida.',
+      'Suspender AINE (p. ej., ibuprofeno, diclofenaco, naproxeno, ketoprofeno, ketorolaco). ' + (ure === 'pos' ? HP_POS : 'Estudio de Helicobacter pylori si no se realizó; un resultado negativo durante la hemorragia aguda debe confirmarse en forma diferida.'),
     ];
   }
+  var HP_POS = 'Tratamiento de erradicación de Helicobacter pylori (test de ureasa positivo en este examen) y confirmación de la erradicación con test de urea en aire espirado o antígeno fecal, al menos 4 semanas post-tratamiento y 2 semanas sin IBP (Maastricht VI 2022).';
   function ligLines(varHDA, ulc, withCtrl, sinLig) {
     var out = [];
     if (!ulc) out.push('Régimen líquido frío durante 24 horas post-ligadura; luego progresar a régimen liviano.');
@@ -12146,7 +12240,7 @@ try{(function(){
         hint: 'Si se marca alguno, se agrega un recordatorio orientativo de reinicio según la terapéutica realizada (ESGE/BSG 2021)',
         show: function (v) { return arr(v.ind).indexOf('anticoag') >= 0 || arr(v.atb).length > 0; } },
       { id: 'atb_dias', label: 'Reinicio AVK/ACOD', type: 'num', unit: 'días', min: 0, max: 30, default: '', placeholder: 'auto',
-        hint: 'Vacío = 2 a 3 días si hubo terapéutica de alto riesgo hemorrágico; al día siguiente si bajo riesgo',
+        hint: 'Vacío: con terapéutica de alto riesgo hemorrágico, AVK la noche del procedimiento y ACOD a los 2-3 días; si bajo riesgo, AVK sin cambios y ACOD solo omitiendo la dosis de la mañana',
         show: function (v) { var a = arr(v.atb); return a.indexOf('avk') >= 0 || a.indexOf('acod') >= 0; } },
       { id: 'control', label: 'Control / próximo examen', type: 'chips', options: CONTROL, default: 'auto',
         show: function (v) { return arr(v.ind).indexOf('control') >= 0; } },
@@ -12162,7 +12256,7 @@ try{(function(){
       var tx = ci && ci.resected;
       var nFr = (ctx && ctx.nFrascos) || 0;
       var nFrE = edaFrascos(ctx, nFr); // solo frascos de la EDA (en el combinado, las piezas del colon no son "biopsias")
-      var histo = ci && ci.F.some(function (f) { var x = f.v || {}; return (f.fid === 'col_polipo' && x.reseccion !== 'no' && has(x.reseccion) && x.recup !== 'no') || (f.fid === 'col_polipos_mult' && x.reseccion !== 'no' && x.recup !== 'no') || (f.fid === 'col_lst' && has(x.manejo) && x.manejo !== 'no'); });
+      var histo = ci && ci.F.some(function (f) { var x = f.v || {}; return (f.fid === 'col_polipo' && x.reseccion !== 'no' && has(x.reseccion) && x.recup !== 'no') || (f.fid === 'col_polipos_mult' && x.reseccion !== 'no' && x.recup !== 'no') || (f.fid === 'col_lst' && has(x.manejo) && x.manejo !== 'no') || (f.fid === 'col_cicatriz' && x.scar === 'con' && has(x.rec_tto) && x.rec_tto !== 'no' && x.rec_tto !== 'APC' && x.recup !== 'no'); });
       // retirar histología: automático si hay piezas recuperadas aunque no se hayan creado frascos
       if (histo && sel.indexOf('biopsias') < 0) sel = sel.concat('biopsias');
       var ei = eda ? edaInfo(ctx) : null;
@@ -12187,10 +12281,11 @@ try{(function(){
         if (!has_(o.v)) return;
         if (!eda && ALTA_EDA[o.v]) return;
         switch (o.v) {
-          case 'ulcera_ar': out.push.apply(out, ulcLines(hosp)); break;
-          case 'varices_lig': out.push.apply(out, ligLines(!!(ei && ei.varHDA) || (hosp && !(ei && ei.lig)), has_('ulcera_ar') || !!(ei && !ei.lig && ei.varTx), !(ctrlAuto && ei && (ei.lig || ei.varHDA)), !!(ei && !ei.lig && ei.varTx))); break;
+          case 'ulcera_ar': out.push.apply(out, ulcLines(hosp, ei && ei.ureasa)); break;
+          case 'varices_lig': out.push.apply(out, ligLines(!!(ei && ei.varHDA) || (hosp && !(ei && ei.lig)), has_('ulcera_ar') || !!(ei && !ei.lig && (ei.varTx || ei.varNoTx)), !(ctrlAuto && ei && (ei.lig || ei.varHDA)), !!(ei && !ei.lig && (ei.varTx || ei.varNoTx)))); break;
           case 'liviano':
             if (dietTx) break;
+            if (hosp && ei && ei.stig) { out.push('Régimen cero hasta evaluación por equipo tratante.'); break; }
             if (hosp) { out.push('Reiniciar alimentación con régimen liviano, según indicación de equipo tratante.'); break; }
             if (has_('liquido') || has_('sinresiduo')) break; // lo cubren las indicaciones más específicas
             out.push('Régimen liviano durante las próximas 8 horas; luego retomar su alimentación habitual.'); break;
@@ -12201,7 +12296,7 @@ try{(function(){
             if (hosp) out.push('Avisar a médico tratante o de turno ante ' + (eda ? 'hematemesis, melena, ' : '') + (col ? 'sangrado rectal, ' : '') + 'hipotensión, taquicardia, dolor abdominal' + (eda ? ' o torácico' : '') + ' intenso, distensión abdominal o fiebre.');
             else if (col && !eda) out.push((tx ? 'Puede presentar escasa sangre en las deposiciones; ' : 'Es esperable leve distensión abdominal y eliminación de gases durante las primeras horas; ') +
               'consultar en Servicio de Urgencias en caso de dolor abdominal intenso o progresivo, distensión abdominal marcada, fiebre o sangrado rectal abundante' + (tx ? ' (puede presentarse hasta 2 semanas después de la polipectomía)' : '') + '.');
-            else if (col && eda) out.push('Consultar en Servicio de Urgencias en caso de dolor abdominal intenso, distensión abdominal marcada, vómitos con sangre, deposiciones negras o sangrado rectal abundante, o fiebre.');
+            else if (col && eda) out.push((tx ? 'Puede presentar escasa sangre en las deposiciones; consultar' : 'Consultar') + ' en Servicio de Urgencias en caso de dolor abdominal intenso, distensión abdominal marcada, vómitos con sangre, deposiciones negras o sangrado rectal abundante, o fiebre' + (tx ? ' (puede presentarse hasta 2 semanas después de la polipectomía)' : '') + (ei && ei.lig ? ' (puede presentarse sangrado por úlcera post-ligadura hasta 2 semanas después)' : '') + '.');
             else out.push('Consultar en Servicio de Urgencias en caso de dolor abdominal o torácico intenso, vómitos con sangre, deposiciones negras o fiebre' + (ei && ei.lig ? ' (puede presentarse sangrado por úlcera post-ligadura hasta 2 semanas después)' : '') + '.');
             break;
           case 'biopsias':
@@ -12211,10 +12306,11 @@ try{(function(){
           case 'ibp': if (has_('ulcera_ar') && !h.has(v.ibp_dosis)) break; out.push(h.has(v.ibp_dosis) ? h.sent('Inhibidor de bomba de protones:', String(v.ibp_dosis).replace(/\.\s*$/, '')) : 'Inhibidor de bomba de protones según indicación de médico tratante.'); break;
           case 'hp': out.push('Tratamiento de erradicación de Helicobacter pylori según resultado de test de ureasa y/o biopsias; confirmar erradicación con test de urea en aire espirado o antígeno fecal, al menos 4 semanas post-tratamiento y 2 semanas sin IBP.'); break;
           case 'anticoag':
-            if (v.anticoag !== 'reiniciar' && v.anticoag !== 'mantener' && arr(v.atb).length) { out.push(atbLine(v, h, txRisk(ctx))); break; }
+            if (v.anticoag !== 'reiniciar' && v.anticoag !== 'mantener' && arr(v.atb).length) { out.push(atbLine(v, h, txRisk(ctx), ei)); break; }
             if (v.anticoag === 'reiniciar' && h.has(v.anticoag_dias)) out.push('Reiniciar anticoagulación/antiagregación en ' + h.num(v.anticoag_dias) + (Number(v.anticoag_dias) === 1 ? ' día' : ' días') + ', según indicación de médico tratante.');
             else if (v.anticoag === 'mantener') out.push('Mantener terapia anticoagulante/antiagregante sin cambios.');
-            else if (txRisk(ctx).length) out.push('Suspender o reiniciar terapia anticoagulante/antiagregante según indicación de médico tratante; en general (ESGE/BSG 2021): aspirina en prevención secundaria, continuar; clopidogrel/P2Y12, reiniciar hasta 5 días post-procedimiento según riesgo trombótico; warfarina/AVK, reiniciar la noche del procedimiento; ACOD, reiniciar 2 a 3 días después de terapéutica de alto riesgo hemorrágico (' + txRisk(ctx).slice(0, 2).join(' y ') + ').');
+            else if (v.anticoag !== 'reiniciar' && v.anticoag !== 'mantener' && ei && (ei.hda || ei.ulcHR || ei.varBleed)) out.push(atbHda(null));
+            else if (txRisk(ctx).length) out.push('Suspender o reiniciar terapia anticoagulante/antiagregante según indicación de médico tratante; en general (ESGE/BSG 2021): ' + (txRisk(ctx).some(function (x) { return x === 'disección submucosa' || x === 'mucosectomía' || x === 'papilectomía'; }) ? 'aspirina, evaluar suspensión transitoria según riesgo trombótico y reinicio según hemostasia' : 'aspirina en prevención secundaria, continuar') + '; clopidogrel/P2Y12, reiniciar hasta 5 días post-procedimiento según riesgo trombótico; warfarina/AVK, reiniciar la noche del procedimiento; ACOD, reiniciar 2 a 3 días después de terapéutica de alto riesgo hemorrágico (' + txRisk(ctx).slice(0, 2).join(' y ') + ').');
             else out.push('Suspender o reiniciar terapia anticoagulante/antiagregante según indicación de médico tratante.');
             break;
           case 'gep': out.push('Cuidados de gastrostomía: iniciar alimentación por sonda según protocolo (habitualmente a las 4-6 horas), curación diaria del sitio de inserción, girar la sonda y verificar la marca externa diariamente; consultar ante dolor, fiebre, filtración o enrojecimiento periostomal.'); break;
@@ -12300,6 +12396,9 @@ try{(function(){
       return h.join(s1, s2);
     },
     concl: function (v, h, ctx) {
+      // resultado distinto del esperado: la conclusión no puede quedar en "dilatada" a secas
+      var rs = ({ parcial: ', con mejoría parcial del calibre', sin: ', sin mejoría del calibre' }[v.resultado] || '') + (v.desgarro === 'profundo' ? ', con desgarro profundo sin evidencia de perforación' : '');
+      var base = (function () {
       var met = { tts: 'con balón TTS', savary: 'con bujías de Savary', neumatico: 'con balón neumático' }[v.metodo] || '';
       var hasta = h.has(v.d_fin) ? 'hasta ' + h.mm(v.d_fin) : '';
       if (!col && (v.metodo === 'neumatico' || v.etio === 'acalasia')) return h.join('Acalasia: dilatación del esfínter esofágico inferior', met, hasta);
@@ -12308,6 +12407,8 @@ try{(function(){
       if (ef.some(function (fi) { return fi && (fi.fid === 'eso_estenosis' || fi.fid === 'eso_schatzki'); })) return h.join('Dilatación endoscópica', met, hasta);
       if (v.etio === 'schatzki') return h.join('Anillo de Schatzki', en(v.loc), 'dilatado', met, hasta);
       return h.join(v.etio ? 'Estenosis ' + v.etio : 'Estenosis', en(v.loc), 'dilatada', met, hasta);
+      })();
+      return base + rs;
     },
     };
   }
@@ -12357,7 +12458,7 @@ try{(function(){
       var tipo = pick(CE_TIPO, v.tipo) || 'cuerpo extraño';
       var desc = h.has(v.desc) && v.tipo !== 'bolo' ? '(' + String(v.desc).trim() + ')' : '';
       if (desc && /\(/.test(tipo)) { tipo = tipo.replace(/\s*\(.*\)$/, ''); }
-      var dist = h.has(v.cm) ? 'a ' + h.cm(v.cm) + ' ' + refPunto(ctx) : '';
+      var dist = h.has(v.cm) ? ', a ' + h.cm(v.cm) + ' ' + refPunto(ctx) : '';
       var s1 = h.sent('Se observa', tipo, desc, en(v.loc), dist);
       var prot = arr(v.prot).map(function (p) { return p === 'capuchón' ? 'capuchón distal transparente' : p === 'campana' ? 'capuchón protector de látex' : p; });
       var protTxt = prot.length ? ', con protección de ' + h.list(prot) : '';
@@ -12367,7 +12468,7 @@ try{(function(){
       else if (v.resultado === 'fallida') s2 = h.sent('Se intenta extracción', disp ? 'con ' + disp : '', protTxt, ', sin lograrse');
       else if (v.resultado === 'fragmentada') s2 = h.sent('Se realiza extracción fragmentada', disp ? 'con ' + disp : '', protTxt);
       else s2 = h.sent('Se realiza extracción completa', disp ? 'con ' + disp : '', protTxt);
-      var muc = { indemne: 'mucosa subyacente indemne', erosiones: 'erosiones superficiales de la mucosa en el sitio de impactación', laceracion: 'laceración mucosa superficial, sin signos de perforación', ulcera: 'úlcera por decúbito en el sitio de impactación' }[v.mucosa] || '';
+      var muc = v.resultado === 'fallida' ? '' : { indemne: 'mucosa subyacente indemne', erosiones: 'erosiones superficiales de la mucosa en el sitio de impactación', laceracion: 'laceración mucosa superficial, sin signos de perforación', ulcera: 'úlcera por decúbito en el sitio de impactación' }[v.mucosa] || '';
       var sub = { ninguna: 'sin patología subyacente evidente', schatzki: 'se identifica anillo de Schatzki', estenosis: 'se identifica estenosis péptica', eoe: 'se aprecian anillos concéntricos y surcos longitudinales sugerentes de esofagitis eosinofílica', neoplasia: 'se aprecia lesión sospechosa de neoplasia como causa subyacente' }[v.subyacente] || '';
       var s3 = '';
       if (muc && sub) s3 = h.sent('Revisión posterior muestra', muc + (v.subyacente === 'ninguna' ? ', ' : '; ') + sub);
@@ -12381,7 +12482,11 @@ try{(function(){
       if (v.disp === 'push') r = 'avance al estómago';
       var d = (v.disp !== 'push' && v.resultado !== 'empuje' && v.resultado !== 'fallida') ? pick(CE_DISP, v.disp) : '';
       var t = h.join(c, en(v.loc));
-      return r ? t + ', ' + h.join(r, d ? 'con ' + d : '') : t;
+      t = r ? t + ', ' + h.join(r, d ? 'con ' + d : '') : t;
+      // lo que la revisión encontró: lesión mucosa relevante y patología subyacente
+      var ex = [{ laceracion: 'laceración mucosa superficial', ulcera: 'úlcera por decúbito en el sitio de impactación' }[v.mucosa] || '',
+        { schatzki: 'anillo de Schatzki', estenosis: 'estenosis de aspecto péptico', eoe: 'hallazgos sugerentes de esofagitis eosinofílica', neoplasia: 'lesión sospechosa de neoplasia subyacente' }[v.subyacente] || ''].filter(has);
+      return ex.length ? t + '; ' + ex.join('; ') : t;
     },
   });
 
@@ -12540,7 +12645,7 @@ try{(function(){
     concl: function (v, h, ctx) {
       var tipo = v.tipo || (col ? 'colónica' : 'esofágica');
       var medidas = h.has(v.diam) && h.has(v.largo) ? ' (' + h.mm(v.diam) + ' × ' + h.cm(v.largo) + ')' : '';
-      return 'Instalación de prótesis metálica autoexpandible ' + tipo + medidas + (v.loc ? ' ' + en(v.loc) : '');
+      return 'Instalación de prótesis metálica autoexpandible ' + tipo + medidas + (v.loc ? ' ' + en(v.loc) : '') + (v.result === 'malpos' ? ', en malposición' : '');
     },
     };
   }
@@ -13763,8 +13868,12 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
   function showOk(f, v, ctx) { if (!f) return false; if (typeof f.show !== 'function') return true; try { return !!f.show(v, ctx); } catch (e) { return true; } }
   // Texto editado a mano en la tarjeta: mantiene al día la numeración (#n)
   function ovTag(t, tag) { return tag ? String(t).replace(/\(#\d+\)/g, tag) : String(t); }
+  // Comparar textos automáticos sin la numeración (#n), que cambia al agregar o quitar hallazgos
+  function noNum(t) { return String(t).replace(/#\d+/g, '#'); }
+  var conclStale = []; // líneas de conclusión editadas cuyo texto automático cambió (último build)
   function build() {
     var exams = examList(state.exam), n = 0, out = { blocks: [], frascos: [], footer: [] };
+    conclStale = [];
     exams.forEach(function (ex) {
       var blk = { exam: ex, title: TITLES[ex], header: [], body: [], concl: [], hasFind: false, bodyConcl: 0, normals: [] };
       sectionsOf(ex).forEach(function (s) {
@@ -13799,7 +13908,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
         if (fs.length) blk.hasFind = true;
         var lines = [];
         sc.forEach(function (c, i) { lines.push({ key: s.id + ':' + i, text: c }); });
-        fs.forEach(function (x) { if (h.has(x.concl)) lines.push({ key: x.fi.uid, text: x.concl, rank: x.rank }); });
+        fs.forEach(function (x) { if (h.has(x.concl)) lines.push({ key: x.fi.uid, text: x.concl, rank: x.rank, tag: x.fi._tag, fi: x.fi }); });
         if (!fs.length && s.conclNormal) {
           var cn = call(s.conclNormal, [ss.v, h, ctx], s.id + '.conclNormal'); (Array.isArray(cn) ? cn : [cn]).filter(h.has).forEach(function (c, i) { blk.normals.push({ key: s.id + ':n' + i, text: c }); });
         }
@@ -13820,9 +13929,9 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       var NEGQ = /\b(sin|no se observa|no hay|descartar)\b[^.]{0,40}$/i;
       var RANK = [
         [0, /neopl[aá]si|lesi[oó]n tumoral|lesi[oó]n superficial|c[aá]ncer|carcinoma|borrmann|malign|linfoma|tumor neuroendocrino|adenoma|ampuloma|(?<!vigilancia de )displasia|nice 3|jnet 3|invasi[oó]n/i],
-        [1, /forrest\s+(ia|ib|iia|iib)\b|hemostasia|sangrado (activo|persistente)|sin fuente|(?<!sin )vaso visible|co[aá]gulo adherido|(?<!sin )estigmas? de sangrado|zargar (iiib|iv)\b|(?<!sin signos de )necro|v[oó]lvulo/i],
+        [1, /forrest\s+(ia|ib|iia|iib)\b|hemostasia|sangrado (activo|persistente)|sin fuente|(?<!sin )vaso visible|co[aá]gulo adherido|(?<!sin )estigmas? de sangrado|zargar (iiib|iv)\b|(?<!sin signos de )necro|v[oó]lvulo|sangrado diverticular/i],
         [4, /lipomatos|linfangioma/i], // "lesión subepitelial … de aspecto lipomatoso": benigna, va al final aunque diga "subepitelial"
-        [2, /[úu]lcera|barrett|v[aá]rices (?!esof[aá]gicas erradicadas)|atr[oó]fic|metaplasia|eggim|eosinof|los [aá]ngeles [cd]\b|estenosis|gave|enteropat|subepitelial|cuerpo extra|acalasia|portal hipertensiva grave|f[ií]stula|piecemeal|fragmentada|colitis|crohn|\b([1-9]\d) mm/i],
+        [2, /[úu]lcera|barrett|extensi[oó]n lateral|v[aá]rices (?!esof[aá]gicas erradicadas)|atr[oó]fic|metaplasia|eggim|eosinof|los [aá]ngeles [cd]\b|estenosis|gave|enteropat|subepitelial|cuerpo extra|acalasia|portal hipertensiva grave|f[ií]stula|piecemeal|fragmentada|colitis|crohn|\b([1-9]\d) mm/i],
         [4, /^(bypass|gastrectom|manga|funduplicatura|billroth|gastrostom|banda g|bal[oó]n|diverticulosis|enfermedad diverticular|hemorroides|plicomas?|melanosis|lipoma|papila anal|linfangioma|hiperplasia nodular)/i]
       ];
       var sev = function (c) {
@@ -13835,9 +13944,17 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       blk.concl = clinical.concat(procLike).concat(hdrConcl);
       state.conclExtra.filter(function (c) { return (c.exam || exams[0]) === ex; }).forEach(function (c) { blk.concl.push({ key: 'x:' + c.uid, text: c.text, extra: c, blank: !h.has(c.text) }); });
       blk.concl.forEach(function (c) {
-        c.text = upper(c.text).replace(/\.\s*$/, ''); c.auto = c.text; c.off = !!state.conclHidden[c.key];
-        var ov = state.conclOv[c.key];
-        if (!c.extra && typeof ov === 'string' && h.has(ov)) { c.text = ov.trim().replace(/\.\s*$/, ''); c.edited = true; }
+        c.text = upper(c.text).replace(/\.\s*$/, ''); c.auto = c.text;
+        // líneas de sección (clave "sección:posición"): la exclusión y la edición guardan el texto automático
+        // de ese momento y solo se aplican si la línea sigue siendo la misma (si no, se correrían a otra línea)
+        var byPos = c.key.indexOf(':') >= 0, hd = state.conclHidden[c.key];
+        c.off = !!hd && (typeof hd !== 'string' || !byPos || noNum(hd) === noNum(c.auto));
+        var ov = state.conclOv[c.key], ot = isObj(ov) ? ov.t : ov, oa = isObj(ov) ? ov.auto : null;
+        if (!c.extra && typeof ot === 'string' && h.has(ot)) {
+          var same = oa == null || noNum(oa) === noNum(c.auto);
+          if (same || !byPos) { c.text = ovTag(ot.trim(), c.tag).replace(/\.\s*$/, ''); c.edited = true; }
+          if (!same && !byPos) { c.stale = true; if (c.fi) conclStale.push({ fi: c.fi, concl: true, sid: '', label: ((FIND[c.fi.fid] || {}).label || c.fi.fid) + ' (conclusión)' }); }
+        }
       });
       blk.concl = applyOrder(blk.concl, state.conclOrder[ex]);
       out.blocks.push(blk);
@@ -14107,7 +14224,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
         }
         wrap.addEventListener('keydown', function (e) {
           if (e.ctrlKey || e.metaKey || e.altKey) return;
-          var bs = Array.prototype.slice.call(wrap.querySelectorAll('.chip')), i = bs.indexOf(document.activeElement); if (i < 0) return;
+          var bs = Array.prototype.slice.call(wrap.querySelectorAll('.chip')).filter(function (c) { return c.offsetParent !== null; }), i = bs.indexOf(document.activeElement); if (i < 0) return;
           if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); bs[Math.min(i + 1, bs.length - 1)].focus(); }
           else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); bs[Math.max(i - 1, 0)].focus(); }
           else if (/^[1-9]$/.test(e.key) && bs[+e.key - 1]) { e.preventDefault(); bs[+e.key - 1].click(); bs[+e.key - 1].focus(); }
@@ -14124,7 +14241,9 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
         var row = el('div', { class: 'numrow' });
         var inp = el('input', { type: 'number', value: v[f.id] === '' || v[f.id] == null ? '' : v[f.id], min: f.min, max: f.max, step: f.step || 'any', placeholder: f.placeholder || '' });
         var push = function () { var x = inp.value === '' ? '' : parseFloat(inp.value); set(isNaN(x) ? '' : x); if (calcUpd) calcUpd(); };
-        inp.oninput = push;
+        // Ctrl+Z: una foto del estado antes del primer cambio de cada foco (no borra el hallazgo entero)
+        inp.onfocus = function () { inp._snap = 0; };
+        inp.oninput = function () { if (!inp._snap) { snapshot(); inp._snap = 1; } push(); };
         var calcUpd = null;
         if (typeof f.calc === 'function') {
           var cb = el('span', { class: 'calcb' });
@@ -14142,13 +14261,13 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
         }
         var stepv = f.step || 1;
         if (t === 'num') {
-          row.appendChild(el('button', { class: 'step', type: 'button', text: '−', onclick: function () { var x = (parseFloat(inp.value) || 0) - stepv; if (f.min != null) x = Math.max(f.min, x); inp.value = +x.toFixed(2); push(); } }));
+          row.appendChild(el('button', { class: 'step', type: 'button', text: '−', onclick: function () { snapshot(); var x = (parseFloat(inp.value) || 0) - stepv; if (f.min != null) x = Math.max(f.min, x); inp.value = +x.toFixed(2); push(); } }));
           row.appendChild(inp);
-          row.appendChild(el('button', { class: 'step', type: 'button', text: '+', onclick: function () { var x = (parseFloat(inp.value) || 0) + stepv; if (f.max != null) x = Math.min(f.max, x); inp.value = +x.toFixed(2); push(); } }));
+          row.appendChild(el('button', { class: 'step', type: 'button', text: '+', onclick: function () { snapshot(); var x = (parseFloat(inp.value) || 0) + stepv; if (f.max != null) x = Math.min(f.max, x); inp.value = +x.toFixed(2); push(); } }));
           if (f.unit) row.appendChild(el('span', { class: 'u', text: f.unit }));
         } else {
           row.appendChild(inp); row.appendChild(el('span', { class: 'u', text: f.unit || 'mm' }));
-          (f.quick || [3, 5, 8, 10, 15, 20, 30]).forEach(function (q) { row.appendChild(el('button', { class: 'chip', type: 'button', text: String(q), onclick: function () { inp.value = q; push(); } })); });
+          (f.quick || [3, 5, 8, 10, 15, 20, 30]).forEach(function (q) { row.appendChild(el('button', { class: 'chip', type: 'button', text: String(q), onclick: function () { snapshot(); inp.value = q; push(); } })); });
         }
         box.appendChild(row); if (calcUpd) box.appendChild(cb);
       } else if (t === 'bool') {
@@ -14158,7 +14277,8 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
         box.appendChild(tg);
       } else {
         var ti = el('input', { type: 'text', value: v[f.id] || '', placeholder: f.placeholder || '' });
-        ti.oninput = function () { set(ti.value); };
+        ti.onfocus = function () { ti._snap = 0; };
+        ti.oninput = function () { if (!ti._snap) { snapshot(); ti._snap = 1; } set(ti.value); };
         box.appendChild(ti);
       }
       items.push({ f: f, box: box }); grid.appendChild(box);
@@ -14451,7 +14571,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       return card;
     }
     state.frascos.forEach(function (f, i) {
-      var inp = el('input', { class: 's', type: 'text', value: f.sitio || '', placeholder: 'Sitio / contenido del frasco' });
+      var inp = el('input', { class: 's', type: 'text', value: f.sitio || '', placeholder: 'Sitio del frasco' });
       inp.oninput = function () { f.sitio = inp.value; f.manual = true; refresh(); openFrDD(inp, f); var c = document.querySelector('#sec-frascos .bd'); if (c && c._updHints) c._updHints(); };
       inp.onfocus = function () { openFrDD(inp, f); }; inp.onclick = function () { if (!frDD) openFrDD(inp, f); }; inp.onblur = function () { inp._ddAll = false; setTimeout(closeFrDD, 120); };
       inp.onkeydown = function (e) { if (e.key === 'Escape') closeFrDD(); else navFrDD(e); };
@@ -14645,7 +14765,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       var val = inp.value.trim().replace(/\.\s*$/, '');
       if (ok && val !== c.text) {
         snapshot();
-        if (!val || val === c.auto) delete state.conclOv[c.key]; else state.conclOv[c.key] = val;
+        if (!val || val === c.auto) delete state.conclOv[c.key]; else state.conclOv[c.key] = { t: val, auto: c.auto };
       }
       inp.blur(); refresh();
     };
@@ -14660,7 +14780,9 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     bd.innerHTML = '';
     var mini = function (txt, title, fn, dis) { return el('button', { class: 'btn ghost sm', type: 'button', text: txt, title: title, disabled: dis ? true : null, style: 'padding:2px 6px;min-width:0', onclick: function (e) { e.stopPropagation(); fn(); } }); };
     m.blocks.forEach(function (b) {
-      if (m.blocks.length > 1) bd.appendChild(el('div', { class: 'muted', style: 'font-size:11.5px;font-weight:700', text: b.title }));
+      // EDA + colonoscopía: "+ Línea" en cada bloque (la línea libre queda bajo ese examen)
+      if (m.blocks.length > 1) bd.appendChild(el('div', { class: 'muted', style: 'font-size:11.5px;font-weight:700;display:flex;align-items:center;gap:6px' }, [el('span', { text: b.title }),
+        mini('+ Línea', 'Agregar una línea libre bajo ' + b.title, function () { snapshot(); var u = uid(); state.conclExtra.push({ uid: u, text: '', exam: b.exam }); renderAll(); var t = document.querySelector('#sec-concl [data-k="x:' + u + '"] input.cx'); if (t) t.focus(); })]));
       b.concl.forEach(function (c, i) {
         var mv = el('span', { class: 'cl-act', style: 'display:inline-flex;gap:0;opacity:.7;flex:0 0 auto' }, [
           mini('↑', 'Subir línea', function () { moveConcl(b, c.key, -1); }, i === 0),
@@ -14673,11 +14795,11 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
           return;
         }
         var line = el('div', { class: 'concl-line' + (c.off ? ' off' : '') + (c.edited ? ' edited' : ''), 'data-k': c.key, title: 'Clic: incluir/excluir · ✎: editar texto' }, [el('span', { class: 'ctext', text: c.text })]);
-        if (c.edited) line.appendChild(el('span', { class: 'badge', style: 'flex:0 0 auto', text: 'editada', title: 'Texto automático: ' + c.auto }));
+        if (c.edited) line.appendChild(el('span', { class: 'badge', style: 'flex:0 0 auto', text: c.stale ? '⚠ editada desactualizada' : 'editada', title: (c.stale ? 'Cambiaron los hallazgos después de editar: revisa. ' : '') + 'Texto automático: ' + c.auto }));
         line.appendChild(mini('✎', 'Editar el texto de esta línea (se conserva aunque cambies los campos)', function () { editConcl(line, c); }));
         if (c.edited) line.appendChild(mini('↺', 'Volver al texto automático', function () { snapshot(); delete state.conclOv[c.key]; refresh(); }));
         line.appendChild(mv);
-        line.onclick = function (e) { if (e.target.tagName === 'INPUT') return; if (state.conclHidden[c.key]) delete state.conclHidden[c.key]; else state.conclHidden[c.key] = 1; refresh(); };
+        line.onclick = function (e) { if (e.target.tagName === 'INPUT') return; snapshot(); if (c.off) delete state.conclHidden[c.key]; else state.conclHidden[c.key] = c.auto; refresh(); };
         bd.appendChild(line);
       });
     });
@@ -14792,7 +14914,10 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     var lab = frascoLabel(s, fi, ex), before = state.frascos.length;
     var rv = fi.v || {}, pieza = (h.has(rv.reseccion) && rv.reseccion !== 'no' && rv.reseccion !== 'pinza') || (h.has(rv.manejo) && rv.manejo !== 'no' && /EMR|ESD|asa/i.test(rv.manejo));
     if (rv.recup === 'no') pieza = false;
-    var i = addFrasco(lab, pieza ? Math.max(1, Number(rv.nfrag) || 1) : (rv.recup === 'no' ? '' : 2), false, true, ex);
+    var n0 = pieza ? Math.max(1, Number(rv.nfrag) || 1) : (rv.recup === 'no' ? '' : 2);
+    // "(8 muestras)" del rótulo va al n.º de muestras, igual que en el frasco automático (no "(8 muestras), 2 muestras")
+    var sp = splitLabel(lab, n0); if (sp.length === 1) { lab = sp[0][0]; if (!pieza) n0 = sp[0][1]; }
+    var i = addFrasco(lab, n0, false, true, ex);
     if (state.frascos.length > before) {
       // queda ligado al hallazgo: si lo borras, el frasco también se va
       var nf = state.frascos[i]; if (nf && !nf.src) { nf.src = fi.uid + '#b'; nf.btn = true; }
@@ -14814,7 +14939,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
   function autoWants(def, v, cx) {
     if (settings.autoFrasco === false || !v || !def) return null;
     if (typeof def.frascos === 'function') return null; // el módulo define sus propios frascos (EII: escalonadas)
-    if (typeof def.noAutoBx === 'function' && def.noAutoBx(v)) return null; // el hallazgo pide no crear frasco solo (ej. línea Z irregular)
+    if (typeof def.noAutoBx === 'function' && def.noAutoBx(v, cx)) return null; // cx: p. ej. Barrett no crea Seattle con esofagitis LA C/D (fix-eda) // el hallazgo pide no crear frasco solo (ej. línea Z irregular)
     var F = {}; (def.fields || []).forEach(function (f) { F[f.id] = f; });
     if (def.id === 'col_lst') return h.has(v.manejo) && v.manejo !== 'no' ? { kind: 'pieza' } : null;
     if (F.recup && fldOn(F.recup, v, cx) && (v.recup === 'sí' || v.recup === true || v.recup === 'todas' || v.recup === 'parcial') && (!h.has(v.reseccion) || v.reseccion !== 'no')) return { kind: 'pieza' };
@@ -14937,6 +15062,13 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       if (fr && (fr.join || 0) !== (L.join || 0)) { if (L.join) fr.join = L.join; else delete fr.join; changed = true; }
     });
     Object.keys(off).forEach(function (k) { if (!live[k]) delete off[k]; }); // si el hallazgo deja de pedirlo, se olvida el "no quiero"
+    // frasco del botón "Enviar a frasco" o editado a mano: el (#n) sigue al hallazgo ligado aunque cambie la numeración
+    var tagOf = {}; Object.keys(state.sections).forEach(function (k) { (state.sections[k].findings || []).forEach(function (fi) { tagOf[fi.uid] = fi._tag; }); });
+    state.frascos.forEach(function (f) {
+      if (!f.src || f.join || !(f.manual || f.btn)) return;
+      var tg = tagOf[String(f.src).split('#')[0]], ms = String(f.sitio || '').match(/\(#\d+\)/g);
+      if (tg && ms && ms.length === 1 && ms[0] !== tg) { f.sitio = String(f.sitio).replace(ms[0], tg); changed = true; }
+    });
     if (orderFrascos()) changed = true;
     return changed;
   }
@@ -15165,16 +15297,17 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     examList(state.exam).forEach(function (ex) {
       sectionsOf(ex).forEach(function (s) {
         ((state.sections[s.id] || {}).findings || []).forEach(function (fi) {
-          if ((fi.ot != null || fi.oc != null) && fi.ob != null && fi._at !== undefined && fi.ob !== fi._at + '\n' + fi._ac) out.push({ fi: fi, sid: s.id, label: (FIND[fi.fid] || {}).label || fi.fid, sec: s.title });
+          if ((fi.ot != null || fi.oc != null) && fi.ob != null && fi._at !== undefined && noNum(fi.ob) !== noNum(fi._at + '\n' + fi._ac)) out.push({ fi: fi, sid: s.id, label: (FIND[fi.fid] || {}).label || fi.fid, sec: s.title });
         });
       });
     });
+    conclStale.forEach(function (x) { if (!out.some(function (y) { return y.fi === x.fi; })) out.push(x); });
     return out;
   }
   function markStalePaper(paper) {
     Array.prototype.forEach.call(paper.querySelectorAll('.stale'), function (x) { x.classList.remove('stale'); x.removeAttribute('data-stale'); });
     staleFinds().forEach(function (x) {
-      var a = paper.querySelector('p[data-s="' + x.sid + '"]'), b = paper.querySelector('[data-k="' + x.fi.uid + '"]');
+      var a = x.concl ? null : paper.querySelector('p[data-s="' + x.sid + '"]'), b = paper.querySelector('[data-k="' + x.fi.uid + '"]');
       [a, b].forEach(function (e) { if (e) { e.classList.add('stale'); e.setAttribute('data-stale', '⚠ texto editado desactualizado'); e.title = 'Texto editado desactualizado (' + x.label + '): revisa la pre-nota'; } });
     });
   }
@@ -15192,7 +15325,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     bar.appendChild(el('button', { class: 'btn ghost sm', type: 'button', text: ed ? '✎ Editar' : '✎ Editar texto', title: 'Editar texto: ajustar la redacción de este hallazgo', 'aria-label': 'Editar texto', onclick: function (e) { e.stopPropagation(); liveEdit(L); } }));
     if (ed) bar.appendChild(el('button', { class: 'btn ghost sm', type: 'button', text: '↺ Volver al texto automático', onclick: function (e) { e.stopPropagation(); snapshot(); delete fi.ot; delete fi.oc; delete fi.ob; refresh(); toast('Texto automático restaurado · Ctrl+Z para deshacer'); } }));
     box.appendChild(bar);
-    var stale = ed && fi.ob != null && fi.ob !== t + '\n' + c, sig = stale ? t + '\n' + c : '';
+    var stale = ed && fi.ob != null && noNum(fi.ob) !== noNum(t + '\n' + c), sig = stale ? t + '\n' + c : '';
     var sb = L.fh && L.fh.querySelector('.stb');
     if (stale && !sb && L.fh) {
       sb = el('button', { class: 'stb', type: 'button', text: '⚠ texto editado desactualizado', title: 'Cambiaste opciones después de editar el texto: revisa la pre-nota', onclick: function (e) { e.stopPropagation(); fi._min = false; L.card.classList.remove('min'); var w = L.live.querySelector('.lvwarn'); (w || L.live).scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
@@ -15540,6 +15673,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     var ft = el('div', { class: 'ft' }, [el('span', { html: '<span class="kbd">↑↓</span> moverse' }), el('span', { html: '<span class="kbd">Enter</span> agregar' }), el('span', { html: '<span class="kbd">⇧ Enter</span> agregar y seguir' }), el('span', { html: '<span class="kbd">Esc</span> cerrar' }), info]);
     var pal = el('div', { class: 'pal', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Buscar y agregar hallazgo' }, [el('div', { class: 'q', html: SVG.search }), list, ft]);
     pal.firstChild.appendChild(inp); ov.appendChild(pal);
+    var prevFocus = document.activeElement; // Esc sin agregar: el foco vuelve a donde estaba
     var close = function () { ov.remove(); document.removeEventListener('keydown', key, true); };
     var applyVals = function (pv, secId, u) {
       if (!u || !pv || !Object.keys(pv.vals).length) return;
@@ -15603,7 +15737,8 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
             var cand = [String(x), ROMAN[x] || ''].filter(Boolean).map(norm);
             var co = optsOf(cf).filter(function (o) { var V = norm(o.v), L = norm(o.label); return cand.some(function (c) { return V === c || L === c || L.slice(-c.length - 1) === ' ' + c; }); })[0];
             if (co) { setOpt(cf, co, t); return; }
-            used[t] = 1; return; // "Forrest 2" es ambiguo (IIa/IIb): no se toma como tamaño
+            // "Forrest 2" es ambiguo (IIa/IIb): no se toma como tamaño; "LST 30" no es una opción: sigue como tamaño
+            if (optsOf(cf).some(function (o) { var V = norm(o.v), L = norm(o.label); return cand.some(function (c) { return V.indexOf(c) === 0 || L.split(/[\s()\/·,:-]+/).some(function (w) { return w.indexOf(c) === 0; }); }); })) { used[t] = 1; return; }
           }
           var nf = F.filter(function (f) { return (f.type === 'size' || f.type === 'num') && free(f); });
           var unitOf = function (f) { return f.type === 'size' ? (f.unit || 'mm') : (f.unit || ''); };
@@ -15626,6 +15761,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
           if (!free(f) || !/^(chips|multi|loc|locs|select)$/.test(f.type)) return false;
           var opts = optsFor(f);
           var o = opts.filter(function (o) { var L = norm(o.label), V = norm(o.v); return L === t || V === t || L.replace(/^(la|grado|tipo)\s+/, '') === t; })[0]
+            || (/\d/.test(t) ? opts.filter(function (o) { return norm(o.label).split(/[\s\/()-]+/).indexOf(t) >= 0; })[0] : null) // "f3" = "Grandes (F3)"
             || (t.length >= 4 ? opts.filter(function (o) { return norm(o.label).split(/[\s\/()-]+/).some(function (w) { return w.indexOf(t) === 0; }); })[0] : null);
           if (o) { hit = { f: f, o: o }; return true; } return false;
         });
@@ -15720,7 +15856,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       return sc;
     }
     function key(e) {
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); if (!added && prevFocus && prevFocus !== document.body && document.contains(prevFocus)) try { prevFocus.focus({ preventScroll: true }); } catch (x) { } }
       else if (e.key === 'ArrowDown') { e.preventDefault(); setSel(Math.min(sel + 1, shown.length - 1)); scrollSel(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); setSel(Math.max(sel - 1, 0)); scrollSel(); }
       else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); if (shown[sel]) pick(shown[sel], e.shiftKey || e.ctrlKey || e.metaKey); }
@@ -16013,8 +16149,11 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     var nx = Math.max(0, Math.min(secs.length - 1, cur + d)); if (cur < 0 && d < 0) nx = 0;
     goSection(secs[nx]);
   }
+  // móvil en la pestaña Informe: ir a un campo o hallazgo pasa antes a Editar (si no, no se ve)
+  function toEd() { if (window.matchMedia && window.matchMedia('(max-width: 820px)').matches && document.body.classList.contains('m-pv')) mview('ed'); }
   function goField(secId, fid) {
     var c = document.getElementById('sec-' + secId); if (!c) return;
+    toEd();
     if (state.sections[secId]) state.sections[secId]._min = false; c.classList.remove('collapsed');
     var b = c.querySelector('.fld[data-f="' + fid + '"]'); if (!b) return goSection(c);
     var d = b.closest('details'); if (d) d.open = true;
@@ -16024,6 +16163,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
   }
   function goSection(t) {
     if (!t) return;
+    toEd();
     if (t.classList.contains('collapsed')) { var sid = t.id.replace('sec-', ''); if (state.sections[sid]) state.sections[sid]._min = false; t.classList.remove('collapsed'); }
     t.scrollIntoView({ behavior: 'smooth', block: 'start' });
     var f = t.querySelector('.hd button'); if (f) try { f.focus({ preventScroll: true }); } catch (x) { }
@@ -16031,6 +16171,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
   }
   function goFinding(u) {
     var e = document.getElementById('f-' + u); if (!e) return false;
+    toEd();
     var sec = e.closest('.sec'); if (sec && sec.classList.contains('collapsed')) { var sid = sec.id.replace('sec-', ''); if (state.sections[sid]) state.sections[sid]._min = false; sec.classList.remove('collapsed'); }
     flashFind(u, false); return true;
   }
@@ -16156,7 +16297,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     var cu = findFi('eii_cu'), cd = findFi('eii_crohn'), ru = findFi('eii_rutgeerts');
     var W = {
       cu: Object.assign({ mayo: '', u_v: '', u_s: '', u_e: '', mclin: false, mc_frec: '', mc_sang: '', mc_pga: '' }, cu ? cu.fi.v : {}),
-      cd: Object.assign({}, cd ? cd.fi.v : { segs: [], noexpl: [] }),
+      cd: clone(cd ? cd.fi.v : { segs: [], noexpl: [] }), // copia profunda: cerrar sin volcar no cambia el hallazgo
       rut: Object.assign({ rut: '' }, ru ? ru.fi.v : {})
     };
     if (!cu) W.cu.mayo = ''; if (!cd) { W.cd.segs = []; W.cd.noexpl = []; }
@@ -16225,7 +16366,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
         body.appendChild(el('p', { class: 'muted', style: 'font-size:12px;margin:6px 0 0', text: 'Pasa el mouse por cada encabezado o número para ver la definición. Cada segmento 0-12 · total 0-56 (≤2 remisión, 3-6 leve, 7-15 moderada, ≥16 grave).' }));
         body.appendChild(res); cdRes();
       } else {
-        body.appendChild(pickRow('Rutgeerts (íleon neoterminal)', fOpts('eii_rutgeerts', 'rut'), W.rut.rut, function (x) { W.rut.rut = x; res.innerHTML = '<div><span>Rutgeerts</span><b>' + x + '</b><em>' + (/^i[34]$|^i2b$/.test(x) ? 'recurrencia endoscópica' : x === 'i0' || x === 'i1' ? 'sin recurrencia significativa' : 'revisar') + '</em></div>'; }));
+        body.appendChild(pickRow('Rutgeerts (íleon neoterminal)', fOpts('eii_rutgeerts', 'rut'), W.rut.rut, function (x) { W.rut.rut = x; res.innerHTML = '<div><span>Rutgeerts</span><b>' + x + '</b><em>' + (/^i[34]$|^i2b?$/.test(x) ? 'recurrencia endoscópica' : x === 'i0' || x === 'i1' ? 'sin recurrencia significativa' : x === 'i2a' ? 'lesiones confinadas a la anastomosis' : 'revisar') + '</em></div>'; }));
         body.appendChild(res); res.innerHTML = W.rut.rut ? '<div><span>Rutgeerts</span><b>' + W.rut.rut + '</b></div>' : '';
       }
       var exist = cur === 'cu' ? cu : cur === 'cd' ? cd : ru;
@@ -16367,7 +16508,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       var use = lsGet(LS.tplUse, {}); if (!isObj(use)) use = {};
       var list = fab.concat(own).map(function (q, i) { var rk = TPL_RANK.indexOf(q.key); return { q: q, u: Number(use[q.key]) || 0, r: rk < 0 ? 100 + i : rk }; })
         .sort(function (a, b) { return (b.u - a.u) || (a.r - b.r); }).map(function (x) { return x.q; });
-      list.forEach(function (q) { var run0 = q.run, ed0 = q.edit; if (ed0) q.edit = ed0; var run = function () { resetPatient(); run0(); }; q.run = function () { var U = lsGet(LS.tplUse, {}); if (!isObj(U)) U = {}; U[q.key] = (Number(U[q.key]) || 0) + 1; lsSet(LS.tplUse, U); run(); }; });
+      list.forEach(function (q) { var run0 = q.run, ed0 = q.edit; if (ed0) q.edit = ed0; var run = function () { snapshot(); var prev = undoStack.pop(); resetPatient(); run0(); if (prev && undoStack.length) undoStack[undoStack.length - 1] = prev; }; /* Ctrl+Z trae también el paciente, como loadFresh */ q.run = function () { var U = lsGet(LS.tplUse, {}); if (!isObj(U)) U = {}; U[q.key] = (Number(U[q.key]) || 0) + 1; lsSet(LS.tplUse, U); run(); }; });
       var CAP = 7;
       var hq = el('div', { class: 'hq' }, [el('button', { class: 'hnorm', type: 'button', 'data-normal': ex, html: '<span class="hnck">✓</span>' + esc(NORMAL_LABEL[ex]) + '<small>1 clic · todo normal</small>', title: 'Cargar ' + NORMAL_LABEL[ex] + ' completo y editar solo lo distinto', onclick: function (e) { e.stopPropagation(); loadNormal(ex); } }), el('span', { class: 'hql', text: 'Partir desde plantilla' })].concat(list.map(function (q, qi) {
         return el('span', { class: 'hqrow' + (qi >= CAP ? ' hqx' : '') }, [
@@ -18036,9 +18177,10 @@ function punct(raw, multiline) {
   var t = ' ' + String(raw || '').replace(/\s+/g, ' ') + ' ';
   t = t.replace(/\s(punto y aparte|punto aparte|nueva l[ií]nea|nuevo p[aá]rrafo)(?=\s)/gi, multiline ? '.\n' : '. ');
   t = t.replace(/\spunto y coma(?=\s)/gi, ';');
-  t = t.replace(/\sdos puntos(?=\s)/gi, ':');
+  var NOP = '(?!\\s+(?:rojos?|hemorr[aá]gicos?|blancos?|hem[aá]ticos?)\\b)'; // "puntos rojos", "punto hemorrágico": término clínico, no puntuación
+  t = t.replace(new RegExp('\\sdos puntos(?=\\s)' + NOP, 'gi'), ':');
   t = t.replace(/\spunto final(?=\s)/gi, '.');
-  t = t.replace(/\spunto(?=\s)/gi, '.');
+  t = t.replace(new RegExp('\\spunto(?=\\s)' + NOP, 'gi'), '.');
   t = t.replace(/\scoma(?=\s)/gi, ',');
   t = t.replace(/[ \t]+/g, ' ').replace(/ +([.,;:])/g, '$1').replace(/([.,;:])(?=[A-Za-zÁÉÍÓÚÑáéíóúñü])/g, '$1 ')
     .replace(/([,;:])\s*\./g, '.').replace(/\.{2,}/g, '.').replace(/ *\n */g, '\n').replace(/^ +| +$/g, '');
@@ -19695,7 +19837,7 @@ function locOf(def, fi) {
 }
 // hallazgos sin campo de ubicación: la región se expresa en un campo de opciones (distribución, extensión, tipo)
 var REGOPT = { eso_sup: ['tercio superior'], eso_med: ['tercio medio', 'tercios medio e inferior'], eso_inf: ['tercio inferior'], fondo: ['fúndica', 'fondo', 'corporal'], cuerpo: ['corporal', 'cuerpo'], antro: ['antral', 'antro'], bulbo: ['bulbar', 'bulbo'], d2: ['postbulbar', 'segunda porción'] };
-var REGFLD = ['distr', 'ext', 'tipo'];
+var REGFLD = ['distr', 'ext', 'tipo', 'segs']; // segs (Crohn por segmentos): no se toma del mapa → aviso
 function optVals(f) { return (f.options || []).map(function (o) { return typeof o === 'object' ? o.v : o; }); }
 function regOpt(def, r) {
   var want = REGOPT[r.id]; if (!want) return null;
@@ -20424,11 +20566,11 @@ function colItem(f, r) {
 }
 var MORD = ['m0', 'm1', 'm2', 'm3a', 'm3b', 'm3c'];
 // Resumen que lee modules/terapeutica.js (intervalo definitivo) y la carta
-function summary() {
+function summaryAll() {
   var p = P, s = st(); if (!p || !s || p.rid !== s._rid) return null;
-  var col = { items: [] }, eda = { eos: null, barrett: '', hp: '', olgim: '', mi: false, atrofia: false, gastritis: false, marsh: '' }, any = false, anyE = false;
+  var col = { items: [] }, eda = { eos: null, barrett: '', hp: '', olgim: '', mi: false, atrofia: false, gastritis: false, marsh: '' }, any = false, anyE = false, colPend = false;
   frascos().forEach(function (f) {
-    var r = p.fr[f.uid]; if (!resFilled(r)) return;
+    var r = p.fr[f.uid]; if (!resFilled(r)) { if (orgOf(f) === 'col') colPend = true; return; }
     var o = orgOf(f), d = r.dx;
     if (o === 'col') { var it = colItem(f, r); if (it) { col.items.push(it); any = true; } return; }
     if (o === 'eso') {
@@ -20445,7 +20587,14 @@ function summary() {
     if (o === 'duo') { MORD.forEach(function (k) { if (d.indexOf(k) >= 0 && MORD.indexOf(k) > MORD.indexOf('m' + eda.marsh)) eda.marsh = k.slice(1); }); if (d.length) anyE = true; }
   });
   if (!any && !anyE) return null;
-  return { col: any ? col : null, eda: anyE ? eda : null };
+  // un frasco de colon aún sin resultado puede cambiar el intervalo: el control sigue provisorio
+  return { col: any ? col : null, eda: anyE ? eda : null, colPend: colPend };
+}
+// para el intervalo de control (terapeutica.js): si queda un frasco de colon sin resultado, el control de colon sigue provisorio
+function summary() {
+  var S = summaryAll(); if (!S) return null;
+  var col = S.colPend ? null : S.col;
+  return col || S.eda ? { col: col, eda: S.eda } : null;
 }
 function nRes() { var p = cur(); return frascos().filter(function (f) { return resFilled(p.fr[f.uid]); }).length; }
 
@@ -20517,7 +20666,7 @@ function openResultado() {
 
 // =========================== 3) CARTA ===========================
 function plainResults() {
-  var S = summary() || {}, out = [], c = S.col, e = S.eda;
+  var S = summaryAll() || {}, out = [], c = S.col, e = S.eda;
   if (c) {
     var cls = function (k) { return c.items.filter(function (x) { return x.cls === k; }); };
     if (cls('ca').length) out.push('La biopsia del colon mostró un cáncer (adenocarcinoma). Sabemos que es una noticia difícil. Lo importante es que ya está diagnosticado y que hay un equipo especialista que lo evaluará pronto para indicarle el mejor tratamiento.');
@@ -20525,7 +20674,9 @@ function plainResults() {
     var nA = A.reduce(function (a, x) { return a + x.n; }, 0), nS = Sx.reduce(function (a, x) { return a + x.n; }, 0);
     if (nA) out.push((nA > 1 ? 'Los ' + nA + ' pólipos que le sacamos eran adenomas' : 'El pólipo que le sacamos era un adenoma') + ': un tipo de pólipo benigno (no es cáncer), pero que con los años podría transformarse en uno. Por eso fue muy bueno retirarlo' + (nA > 1 ? 's' : '') + '.' + (A.some(function (x) { return x.dag || x.vill; }) ? ' Tenía' + (nA > 1 ? 'n' : '') + ' algunas características de mayor riesgo, por lo que es importante no faltar a su próximo control.' : ''));
     if (nS) out.push((nS > 1 ? 'Además, ' + nS + ' pólipos eran' : (nA ? 'Además, un pólipo era' : 'El pólipo era')) + ' de tipo "serrado": también benigno, pero conviene vigilarlo con controles.');
-    if (Hp.length && !nA && !nS) out.push('El pólipo era hiperplásico: un pólipo benigno, sin riesgo relevante de transformarse en cáncer.');
+    var nH = Hp.reduce(function (a, x) { return a + x.n; }, 0);
+    if (nH && !nA && !nS) out.push((nH > 1 ? 'Los ' + nH + ' pólipos eran hiperplásicos: pólipos benignos' : 'El pólipo era hiperplásico: un pólipo benigno') + ', sin riesgo relevante de transformarse en cáncer.');
+    else if (nH) out.push('Además, ' + (nH > 1 ? nH + ' pólipos eran hiperplásicos' : 'un pólipo era hiperplásico') + ': benigno' + (nH > 1 ? 's' : '') + ', sin riesgo relevante de transformarse en cáncer.');
     if (cls('normal').length && !nA && !nS && !Hp.length && !cls('ca').length) out.push('Las muestras del colon no mostraron lesiones preocupantes.');
   }
   if (e) {
@@ -20535,7 +20686,8 @@ function plainResults() {
     if (e.hp === '+') out.push('Se encontró la bacteria Helicobacter pylori en el estómago. Es una infección frecuente que se trata con antibióticos; después del tratamiento hay que confirmar que se eliminó.');
     if (e.hp === '-') out.push('No se encontró la bacteria Helicobacter pylori.');
     if (e.olgim === 'III' || e.olgim === 'IV') out.push('El estómago presenta metaplasia intestinal extensa: un cambio en su mucosa que aumenta el riesgo de lesiones a futuro. Por eso se recomiendan endoscopías de control periódicas.');
-    else if (e.olgim || e.mi) out.push('El estómago presenta metaplasia intestinal leve o limitada: un cambio en su mucosa que, en general, no requiere controles especiales.');
+    else if (e.olgim) out.push('El estómago presenta metaplasia intestinal leve o limitada: un cambio en su mucosa que, en general, no requiere controles especiales.');
+    else if (e.mi) out.push('El estómago presenta metaplasia intestinal (un cambio en su mucosa); su médico le indicará si requiere endoscopías de control.'); // sin OLGIM no se conoce la extensión
     else if (e.atrofia) out.push('El estómago presenta gastritis atrófica (adelgazamiento de su mucosa).');
     else if (e.gastritis) out.push('El estómago presenta una gastritis crónica (inflamación de su mucosa).');
     if (e.marsh) out.push(/^3/.test(e.marsh) ? 'Las biopsias del duodeno muestran daño de las vellosidades del intestino, compatible con enfermedad celíaca (intolerancia al gluten), lo que se confirma junto con su examen de sangre.' : e.marsh === '0' ? 'Las biopsias del duodeno fueron normales.' : 'Las biopsias del duodeno muestran cambios leves e inespecíficos, que debemos interpretar junto con sus exámenes de sangre.');
@@ -20590,7 +20742,7 @@ function cartaText() {
   return L.join('\n');
 }
 function openCarta() {
-  if (!summary()) { toast('Primero ingresa el resultado de al menos un frasco'); openResultado(); return; }
+  if (!summaryAll()) { toast('Primero ingresa el resultado de al menos un frasco'); openResultado(); return; }
   var p = cur(), o = openOv('apcarta', 'Carta al paciente');
   var box = mk('div', 'apbox');
   var body;
@@ -20825,7 +20977,7 @@ function open() {
     var nm = name.value.trim() || 'Mi plantilla'; var st = toState(P);
     if (!saveTpl(nm, st)) return;
     close(); Array.prototype.forEach.call(document.querySelectorAll('.ov'), function (x) { if (x.querySelector('.modal h2') && /Plantillas/.test(x.querySelector('.modal h2').textContent)) x.remove(); });
-    if (use) { try { U.hideHome(); } catch (e) { } U.loadState(JSON.parse(JSON.stringify(st)), nm); }
+    if (use) { try { U.hideHome(); } catch (e) { } if (U.rapido && U.rapido.resetPatient) U.rapido.resetPatient(); /* plantilla = informe nuevo: sin el paciente anterior */ U.loadState(JSON.parse(JSON.stringify(st)), nm); }
     toast('Plantilla guardada: ' + nm + '. Queda en Plantillas y en el Inicio', 3800);
   }
   bSave.onclick = function () { go(false); }; bUse.onclick = function () { go(true); };
@@ -21034,6 +21186,8 @@ function section(m) {
     bD.onclick = function () {
       if (bD.dataset.sure !== '1') { bD.dataset.sure = '1'; bD.textContent = '¿Eliminar ' + (p.nombre || 'perfil') + '?'; setTimeout(function () { if (bD.isConnected) { bD.dataset.sure = ''; bD.textContent = 'Eliminar'; } }, 3500); return; }
       store.list = store.list.filter(function (x) { return x.id !== p.id; }); store.active = store.list[0] ? store.list[0].id : ''; syncFirma(); draw(); toast('Perfil eliminado');
+      // con claves personales, pasar a otro usuario siempre pide su clave (no se hereda su firma sin ella)
+      if (window.EndoAcceso && window.EndoAcceso.mode() === 'users') window.EndoAcceso.lock();
     };
     row.appendChild(bN); row.appendChild(bD); s.appendChild(row);
     // datos
@@ -21925,7 +22079,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611292151";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202611300213";window.ENDO_WEB_URL="";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
