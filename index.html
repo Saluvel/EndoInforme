@@ -4118,7 +4118,7 @@ try{(function(){
       { id: 'ssl', label: 'Sugerente de SSL', type: 'bool', default: false, hint: 'Lesión serrada sésil: ≥ 2 de 4 signos WASP' },
       { id: 'wasp', label: 'Signos WASP / SSL', type: 'multi', options: WASP, default: ['superficie nubosa (cloud-like)', 'bordes indistintos', 'capuchón mucoso (mucus cap)'], show: function (v) { return !!v.ssl; } },
       { id: 'reseccion', label: 'Resección', type: 'chips', default: 'asa fría', options: [
-        { v: 'pinza fría', label: 'Pinza fría', hint: 'Solo lesiones ≤ 3 mm (preferible asa fría si es posible)' },
+        { v: 'pinza fría', label: 'Pinza', hint: 'Solo lesiones ≤ 3 mm (preferible asa fría si es posible)' },
         { v: 'asa fría', label: 'Asa fría', hint: 'Técnica de elección en lesiones < 10 mm (y SSL no displásicas de mayor tamaño)' },
         { v: 'asa caliente', label: 'Asa caliente', hint: 'Pediculadas (cabeza ≥ 10 mm) y, según criterio, lesiones no pediculadas ≥ 20 mm (EMR)' },
         { v: 'EMR', label: 'EMR', hint: 'Mucosectomía con inyección submucosa' },
@@ -4180,7 +4180,7 @@ try{(function(){
         s4 = h.sent((pl ? 'No se resecan' : 'No se reseca') + ' en este procedimiento', has(v.motivo) ? 'por ' + v.motivo : '');
       } else if (has(r)) {
         var loop = v.endoloop && (paris === '0-Ip' || paris === '0-Isp') ? 'previa colocación de endoloop en el pedículo' : '';
-        var TP = { 'pinza fría': ['Se realiza resección', ' con pinza fría'], 'asa fría': ['Se realiza polipectomía', ' con asa fría'],
+        var TP = { 'pinza fría': ['Se realiza resección', ' con pinza'], 'asa fría': ['Se realiza polipectomía', ' con asa fría'],
           'asa caliente': ['Se realiza polipectomía', ' con asa caliente'], 'EMR': ['Se realiza mucosectomía (EMR)', ''],
           'UEMR': ['Se realiza mucosectomía bajo agua (underwater EMR)', ', sin inyección submucosa'], 'ESD': ['Se realiza disección submucosa endoscópica (ESD)', ''] }[r] || ['Se realiza resección', ' con ' + r];
         // "en bloque" junto al procedimiento; la fragmentada se detalla al final
@@ -4281,8 +4281,8 @@ try{(function(){
       { id: 'nice', key: true, label: 'NICE', type: 'chips', options: NICE, default: '' },
       { id: 'reseccion', label: 'Resección', type: 'chips', default: 'asa fría', options: [
         { v: 'asa fría', label: 'Asa fría' },
-        { v: 'pinza fría', label: 'Pinza fría', hint: 'Solo lesiones ≤ 3 mm' },
-        { v: 'asa fría y pinza fría', label: 'Asa + pinza fría' },
+        { v: 'pinza fría', label: 'Pinza', hint: 'Solo lesiones ≤ 3 mm' },
+        { v: 'asa fría y pinza fría', label: 'Asa fría + pinza' },
         { v: 'asa caliente', label: 'Asa caliente' },
         { v: 'no', label: 'No resecados' },
       ] },
@@ -10617,10 +10617,10 @@ try{(function(){
   // ---------------------------------------------------------------- bloque terapéutico
   var TX = {
     no: { label: 'Sin terapéutica' },
-    bx: { label: 'Biopsias', txt: 'se toman biopsias con pinza fría para estudio histológico', c: 'biopsiad' },
-    bxm: { label: 'Biopsias múltiples', txt: 'se toman biopsias múltiples con pinza fría, de los bordes y del área central, para estudio histológico', c: 'biopsiad' },
+    bx: { label: 'Biopsias', txt: 'se toman biopsias con pinza para estudio histológico', c: 'biopsiad' },
+    bxm: { label: 'Biopsias múltiples', txt: 'se toman biopsias múltiples con pinza, de los bordes y del área central, para estudio histológico', c: 'biopsiad' },
     bob: { label: 'Biopsia sobre biopsia', txt: 'se toman biopsias profundas con técnica de biopsia sobre biopsia (bite-on-bite)', c: 'biopsiad' },
-    pinza: { label: 'Pinza fría', txt: 'se realiza resección con pinza fría', how: 'con pinza fría', res: true },
+    pinza: { label: 'Pinza', txt: 'se realiza resección con pinza', how: 'con pinza', res: true },
     asaf: { label: 'Asa fría', txt: 'se realiza polipectomía con asa fría', how: 'con asa fría', res: true },
     asac: { label: 'Asa caliente', txt: 'se realiza polipectomía con asa caliente', how: 'con asa caliente', res: true },
     emr: { label: 'EMR', txt: 'se realiza mucosectomía endoscópica (EMR) con técnica de inyección y asa', how: 'mediante EMR', res: true },
@@ -14353,7 +14353,8 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     return t;
   }
   var UNIT_RE = /(\d)[ \u00a0]+(mg|mcg|µg|μg|ug|g|kg|ml|mL|L|cc|cm|mm|min|seg|UI|mEq|h)(?![A-Za-z0-9áéíóúñÁÉÍÓÚÑ])/g;
-  function unitTight(t) { return typeof t === 'string' ? unitConv(t.replace(UNIT_RE, '$1$2')) : t; }
+  // v1.2.43 (Lucho): «pinza», nunca «pinza fría»
+  function unitTight(t) { return typeof t === 'string' ? unitConv(t.replace(UNIT_RE, '$1$2')).replace(/(pinza) fr[íi]a/gi, '$1').replace(/asa fr[íi]a y pinza\b/g, 'asa fría y pinza') : t; }
   // Reordenamiento manual: las líneas con orden guardado ocupan, en ese orden, los lugares que ocupan
   // entre las líneas automáticas; las líneas nuevas quedan en su posición natural.
   function applyOrder(list, ord) {
@@ -14424,7 +14425,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     m.footer.forEach(function (f) { H.push('<div class="recblk"><h3>' + esc(upper(f.title)) + ':</h3><p data-s="' + f.id + '"' + (links ? ' style="cursor:pointer" title="Clic: editar recomendaciones"' : '') + '>' + esc(f.text) + '</p></div>'); });
     // hoja aparte para el médico: solo en la vista previa (no se copia ni se imprime con el informe)
     if (links && m.medrec) {
-      H.push('<div class="medrec"><div class="mrbar"><span>Hoja aparte para el médico · no va en el informe</span><button type="button" class="btn sm" data-mr="print">Imprimir hoja</button><button type="button" class="btn sm" data-mr="copy">Copiar</button></div>');
+      H.push('<div class="medrec"><div class="mrbar"><span>Hoja aparte para el médico · no va en el informe</span><button type="button" class="btn sm" data-mr="copy">Copiar</button></div>');
       H.push('<h1>' + esc(upper(m.medrec.title)) + '</h1><h3>CONCLUSIÓN DEL EXAMEN:</h3><div class="cc">');
       m.blocks.forEach(function (b) { noEcho(conclLines(b), multi).forEach(function (c, i) { H.push('<p>' + (settings.conclNum ? (i + 1) + '. ' : '') + esc(c.text) + '.</p>'); }); });
       H.push('</div><h3>RECOMENDACIONES SEGÚN HALLAZGOS:</h3><p data-s="' + m.medrec.id + '" style="cursor:pointer" title="Clic: editar">' + esc(m.medrec.text) + '</p>');
@@ -17209,6 +17210,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     // Imprimir y Guardar PDF a la vista, junto a Copiar informe (Lucho, v1.2.35)
     if (!window.ENDO_ARTIFACT) {
       bar.appendChild(el('button', { class: 'btn pvact', type: 'button', html: SVG.print + '<span>Imprimir</span>', title: 'Imprimir el informe (Ctrl+P)', onclick: function () { doPrint(); } }));
+      bar.appendChild(el('button', { class: 'btn pvact', type: 'button', html: SVG.print + '<span>Imprimir recomendaciones para médico tratante</span>', title: 'Imprime solo la hoja aparte con las recomendaciones según hallazgos para el médico tratante (no va en el informe)', onclick: function () { if (!lastModel || !lastModel.medrec) return toast('Sin recomendaciones para el médico en este informe'); printMed(); } }));
       bar.appendChild(el('button', { class: 'btn pvact', type: 'button', html: SVG.save + '<span>Guardar PDF</span>', title: 'Guardar el informe como PDF: en la ventana de impresión elige «Guardar como PDF» (o «Microsoft Print to PDF» en Windows)', onclick: function () { savePDF(); } }));
     }
     bar.appendChild(pvMenu);
@@ -17220,7 +17222,6 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     var mq = window.matchMedia ? window.matchMedia('(max-width: 820px)') : null;
     var fabVis = function () { fab.style.display = mq && mq.matches ? 'inline-flex' : 'none'; };
     fabVis(); if (mq) { if (mq.addEventListener) mq.addEventListener('change', fabVis); else if (mq.addListener) mq.addListener(fabVis); }
-    if (!window.ENDO_ARTIFACT) pvList.appendChild(el('button', { class: 'pvi', type: 'button', role: 'menuitem', html: SVG.print + 'Imprimir hoja para el médico', title: 'Imprime solo las recomendaciones según hallazgos para el médico tratante (no van en el informe)', onclick: function () { if (!lastModel || !lastModel.medrec) return toast('Sin recomendaciones para el médico en este informe'); printMed(); } }));
     document.addEventListener('keydown', function (e) {
       var inField = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '');
       if ($('#home:not(.out)')) return;
@@ -22689,7 +22690,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611301906";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202611301912";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
