@@ -1556,6 +1556,14 @@ body>.fopick{position:fixed;z-index:9700}
 .fogrid.c4 .fact button{width:26px}
 .fact button:disabled{opacity:.3;cursor:default;background:none!important}
 @media (max-width:560px){.fogrid.c3,.fogrid.c4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* v1.2.35: arrastre con puntero (también en la app de escritorio de Windows) */
+.foc .fimg{cursor:grab}
+body.fot-dragging,body.fot-dragging *{cursor:grabbing!important;user-select:none!important}
+.foghost{position:fixed;left:0;top:0;width:112px;height:84px;object-fit:cover;border-radius:9px;box-shadow:0 10px 28px rgba(0,0,0,.35);opacity:.92;pointer-events:none;z-index:99999}
+/* v1.2.35: imágenes siempre en página aparte al imprimir o guardar PDF */
+@media print{.paper .fotosblk{break-before:page;page-break-before:always;margin-top:0}}
+.paper .fotosblk{margin-top:22px;padding-top:12px;border-top:2px dashed var(--line,#cfd8df)}
+@media print{.paper .fotosblk{border-top:0;padding-top:0}}
 
 /* ===== hoja.css — "Hoja como documento real" + "Revisión final" ===== */
 /* Lienzo gris con una hoja carta blanca: membrete + informe + firma, tal como se imprime */
@@ -14064,6 +14072,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     return u;
   }
   var SVG = {
+    save: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>',
     search: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
     copy: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
     plus: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>',
@@ -16714,6 +16723,17 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     window.addEventListener('afterprint', done);
     setTimeout(function () { try { window.print(); } catch (e) { } setTimeout(done, 1500); }, 30);
   }
+  // Guardar PDF: abre la impresión con un nombre de archivo sugerido (el título del documento) y explica qué elegir
+  function savePDF() {
+    var ex = examList(state.exam).map(function (e) { return e === 'eda' ? 'EDA' : 'Colonoscopia'; }).join(' y ');
+    var f = String(patient.fecha || '').trim() || isoDay();
+    var old = document.title, set = function () { document.title = ('Informe ' + ex + ' ' + f).replace(/[\\/:*?"<>|]+/g, '-'); };
+    var back = function () { document.title = old; window.removeEventListener('afterprint', back); };
+    window.addEventListener('afterprint', back);
+    toast('En la ventana de impresión elige «Guardar como PDF»' + (/Windows/i.test(navigator.userAgent) ? ' o «Microsoft Print to PDF»' : '') + ' como impresora', 6000);
+    set(); setTimeout(back, 60000);
+    doPrint();
+  }
   function doPrint() {
     if (dcPending().length) return openDC(doPrint);
     if (!guardNeeded('print')) { logReg(); return window.print(); }
@@ -17142,6 +17162,11 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     pvList.addEventListener('click', function (e) { if (e.target.closest('button')) setTimeout(function () { pvToggle(false); }, 0); });
     pvList.appendChild(copyBtns.body = el('button', { class: 'pvi cpart', type: 'button', role: 'menuitem', html: SVG.copy + 'Copiar cuerpo', title: 'Copiar solo el cuerpo (sin datos ni conclusión)', onclick: function () { copy('body'); } }));
     pvList.appendChild(copyBtns.concl = el('button', { class: 'pvi cpart', type: 'button', role: 'menuitem', html: SVG.copy + 'Copiar conclusión', title: 'Copiar solo la conclusión', onclick: function () { copy('concl'); } }));
+    // Imprimir y Guardar PDF a la vista, junto a Copiar informe (Lucho, v1.2.35)
+    if (!window.ENDO_ARTIFACT) {
+      bar.appendChild(el('button', { class: 'btn pvact', type: 'button', html: SVG.print + '<span>Imprimir</span>', title: 'Imprimir el informe (Ctrl+P)', onclick: function () { doPrint(); } }));
+      bar.appendChild(el('button', { class: 'btn pvact', type: 'button', html: SVG.save + '<span>Guardar PDF</span>', title: 'Guardar el informe como PDF: en la ventana de impresión elige «Guardar como PDF» (o «Microsoft Print to PDF» en Windows)', onclick: function () { savePDF(); } }));
+    }
     bar.appendChild(pvMenu);
     // teléfono: botón flotante de copiar (la barra queda bajo el editor)
     var fab = copyBtns.fab = el('button', { class: 'btn primary fab', type: 'button', html: SVG.copy + 'Copiar informe', title: 'Copiar informe completo',
@@ -17151,7 +17176,6 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     var mq = window.matchMedia ? window.matchMedia('(max-width: 820px)') : null;
     var fabVis = function () { fab.style.display = mq && mq.matches ? 'inline-flex' : 'none'; };
     fabVis(); if (mq) { if (mq.addEventListener) mq.addEventListener('change', fabVis); else if (mq.addListener) mq.addListener(fabVis); }
-    if (!window.ENDO_ARTIFACT) pvList.appendChild(el('button', { class: 'pvi', type: 'button', role: 'menuitem', html: SVG.print + 'Imprimir', title: 'Imprimir (Ctrl+P)', onclick: function () { doPrint(); } }));
     if (!window.ENDO_ARTIFACT) pvList.appendChild(el('button', { class: 'pvi', type: 'button', role: 'menuitem', html: SVG.print + 'Imprimir hoja para el médico', title: 'Imprime solo las recomendaciones según hallazgos para el médico tratante (no van en el informe)', onclick: function () { if (!lastModel || !lastModel.medrec) return toast('Sin recomendaciones para el médico en este informe'); printMed(); } }));
     document.addEventListener('keydown', function (e) {
       var inField = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '');
@@ -19430,8 +19454,8 @@ function openGal() {
   ley.appendChild(chkY); ley.appendChild(mk('i')); ley.appendChild(mk('span', null, 'Leyenda')); tb.appendChild(ley);
   var pos = mk('select', 'fosel'); pos.setAttribute('aria-label', 'Ubicación en el informe');
   [['antes', 'Antes de la conclusión'], ['fin', 'Al final del informe']].forEach(function (o) { var op = mk('option', null, o[1]); op.value = o[0]; pos.appendChild(op); });
-  pos.value = CFG.pos; pos.onchange = function () { CFG.pos = pos.value; saveCfg(); syncBlock(); };
-  tb.appendChild(pos);
+  // las imágenes van siempre en página aparte, al final del informe (Lucho, v1.2.35)
+  void pos; tb.appendChild(mk('span', 'folbl fopg', 'En página aparte'));
   tb.appendChild(mk('span', 'sp'));
   var bSug = btn('btn sm fosug', ico(I.spark) + '<span>Aceptar sugerencias</span>', 'Etiquetar las fotos sin etiqueta con el sitio sugerido por el orden de captura', function () { var s = suggestions(), n = 0; P.forEach(function (p) { if (s[p.id]) { p.site = s[p.id]; n++; } }); renderGal(); syncBlock(); toast(n + ' etiqueta' + (n === 1 ? '' : 's') + ' aplicada' + (n === 1 ? '' : 's')); });
   tb.appendChild(bSug);
@@ -19505,10 +19529,10 @@ function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&
 function flashNew(list) { if (!G || rmo()) return; }
 function idx(id) { for (var i = 0; i < P.length; i++) if (P[i].id === id) return i; return -1; }
 function card(p) {
-  var c = mk('div', 'foc'); c.setAttribute('role', 'listitem'); c.addEventListener('animationend', function () { c.classList.remove('new'); }); c.draggable = true; c.setAttribute('data-id', p.id);
+  var c = mk('div', 'foc'); c.setAttribute('role', 'listitem'); c.addEventListener('animationend', function () { c.classList.remove('new'); }); c.draggable = false; c.setAttribute('data-id', p.id);
   var fi = mk('button', 'fimg'); fi.type = 'button';
   var im = mk('img'); im.alt = ''; im.decoding = 'async'; im.draggable = false; fi.appendChild(im);
-  fi.onclick = function () { openLB(idx(p.id)); };
+  fi.onclick = function () { if (c._noclick && Date.now() - c._noclick < 400) return; openLB(idx(p.id)); };
   var num = mk('span', 'fnum');
   var inc = btn('finc', ico(I.chk, 15), 'Incluir en el informe', function (e) { e.stopPropagation(); p.inf = !p.inf; renderGal(); syncBlock(); });
   var act = mk('div', 'fact');
@@ -19523,20 +19547,35 @@ function card(p) {
   var wrap = mk('div', 'fiw'); wrap.appendChild(fi); wrap.appendChild(num); wrap.appendChild(inc); wrap.appendChild(act);
   c.appendChild(wrap);
   var lb = mk('div', 'flab'); c.appendChild(lb);
-  // reordenar arrastrando
-  c.addEventListener('dragstart', function (e) { DRAG = p.id; c.classList.add('drag'); try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('application/x-endofoto', p.id); e.dataTransfer.setData('text/plain', ''); } catch (x) { } });
-  c.addEventListener('dragend', function () { DRAG = null; c.classList.remove('drag'); Array.prototype.forEach.call(document.querySelectorAll('.foc.dropb,.foc.dropa'), function (x) { x.classList.remove('dropb', 'dropa'); }); });
-  c.addEventListener('dragover', function (e) {
-    if (!DRAG || DRAG === p.id) return; e.preventDefault(); e.stopPropagation();
-    var r = c.getBoundingClientRect(), after = e.clientX > r.left + r.width / 2;
-    c.classList.toggle('dropa', after); c.classList.toggle('dropb', !after);
-  });
-  c.addEventListener('dragleave', function () { c.classList.remove('dropa', 'dropb'); });
-  c.addEventListener('drop', function (e) {
-    if (!DRAG) return; e.preventDefault(); e.stopPropagation();
-    var after = c.classList.contains('dropa'); c.classList.remove('dropa', 'dropb');
-    var from = idx(DRAG); if (from < 0) return; var mv = P.splice(from, 1)[0], to = idx(p.id) + (after ? 1 : 0);
-    P.splice(to, 0, mv); manual = true; renderGal(); syncBlock();
+  // reordenar arrastrando con el mouse (eventos de puntero: funciona también en la app de escritorio de Windows,
+  // donde el arrastrar y soltar HTML5 no llega a la página; Lucho, v1.2.35). En pantallas táctiles: flechas.
+  c.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch' || e.button !== 0 || (e.target.closest && e.target.closest('.fact,.finc,.flab'))) return;
+    var sx = e.clientX, sy = e.clientY, on = false, ghost = null, tgt = null, after = false, body = c.closest('.fobody'), raf = 0, lastY = 0;
+    var clr = function () { Array.prototype.forEach.call(document.querySelectorAll('.foc.dropb,.foc.dropa'), function (x) { x.classList.remove('dropb', 'dropa'); }); };
+    var scrollTick = function () { raf = 0; if (!on || !body) return; var r = body.getBoundingClientRect(), d = lastY < r.top + 50 ? -14 : lastY > r.bottom - 50 ? 14 : 0; if (d) { body.scrollTop += d; raf = requestAnimationFrame(scrollTick); } };
+    var mv = function (ev) {
+      if (!on) {
+        if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 7) return;
+        on = true; c.classList.add('drag'); document.body.classList.add('fot-dragging');
+        var im = c.querySelector('img'); ghost = mk('img', 'foghost'); ghost.src = im.src; ghost.alt = ''; document.body.appendChild(ghost);
+      }
+      ev.preventDefault();
+      ghost.style.transform = 'translate(' + (ev.clientX - 56) + 'px,' + (ev.clientY - 42) + 'px)';
+      lastY = ev.clientY; if (!raf) raf = requestAnimationFrame(scrollTick);
+      var el = document.elementFromPoint(ev.clientX, ev.clientY), t = el && el.closest ? el.closest('.foc') : null;
+      clr(); tgt = null;
+      if (t && t !== c) { var r = t.getBoundingClientRect(); after = ev.clientX > r.left + r.width / 2; t.classList.add(after ? 'dropa' : 'dropb'); tgt = t; }
+    };
+    var up = function () {
+      window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true);
+      if (raf) cancelAnimationFrame(raf);
+      if (!on) return;
+      if (ghost) ghost.remove(); c.classList.remove('drag'); document.body.classList.remove('fot-dragging'); clr();
+      c._noclick = Date.now();
+      if (tgt) { var from = idx(p.id); if (from < 0) return; var m = P.splice(from, 1)[0], to = idx(tgt.getAttribute('data-id')) + (after ? 1 : 0); P.splice(to, 0, m); manual = true; renderGal(); syncBlock(); }
+    };
+    window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
   });
   return c;
 }
@@ -19694,7 +19733,7 @@ function syncBlock(force) {
 }
 function place(paper) {
   if (!paper || !BLK) return;
-  var ref = CFG.pos === 'fin' ? null : paper.querySelector(':scope > .endblk');
+  var ref = paper.querySelector(':scope > .medrec'); // siempre al final del informe (antes de la hoja para el médico), en página aparte (v1.2.35)
   if (ref) { if (BLK.parentNode !== paper || BLK.nextSibling !== ref) paper.insertBefore(BLK, ref); }
   else if (BLK.parentNode !== paper || paper.lastChild !== BLK) paper.appendChild(BLK);
 }
@@ -19723,8 +19762,7 @@ function fillSet(s) {
   row.appendChild(seg); sub.appendChild(row);
   var row2 = mk('div', 'fsrow'); row2.appendChild(mk('span', null, 'Ubicación'));
   var sel = mk('select', 'fosel'); [['antes', 'Antes de la conclusión'], ['fin', 'Al final del informe']].forEach(function (o) { var op = mk('option', null, o[1]); op.value = o[0]; sel.appendChild(op); });
-  sel.value = CFG.pos; sel.onchange = function () { CFG.pos = sel.value; saveCfg(); syncBlock(); };
-  row2.appendChild(sel); sub.appendChild(row2);
+  void sel; row2.appendChild(mk('span', null, 'Siempre en página aparte, al final')); sub.appendChild(row2);
   s.appendChild(sub);
 }
 function setOn(v) {
@@ -22558,7 +22596,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611301617";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202611301658";window.ENDO_WEB_URL="";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>

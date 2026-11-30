@@ -313,6 +313,9 @@ fn main() {
                 .center()
                 .maximized(true)
                 .initialization_script(&js)
+                // sin el manejador nativo de arrastre de Tauri: en Windows bloquea el arrastrar y soltar de la página
+                // (fotos desde el Explorador y reordenar en la galería). La página maneja todo con eventos HTML.
+                .disable_drag_drop_handler()
                 .build()?;
             Ok(())
         })
