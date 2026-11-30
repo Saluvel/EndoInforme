@@ -764,6 +764,13 @@ details.params.fixed>summary{cursor:default}details.params.fixed>summary:hover{c
   a.scl.info{padding:10px 10px;margin:-10px -6px -10px -1px}
   .bxsw{min-height:44px}
 }
+/* «TEST DE UREASA: X» y «BIOPSIAS: Sí/No» (v1.2.32): rótulo como título de sección, valor normal */
+.paper .kvl{margin:16px 0 4px!important}.paper .kvl b{font-size:11.25px;font-weight:700;letter-spacing:.1em;color:var(--accentInk)}
+@media print{.paper .kvl{margin:11pt 0 2pt!important}.paper .kvl b{color:#000;font-size:9.5pt}}
+/* Doble chequeo EDA (v1.2.32) */
+.dcm .dcrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.dcm .dcrow>b{min-width:130px}
+.dcm .chip.cur:not(.on){box-shadow:inset 0 0 0 1.5px var(--accent)}
+.dcm .btn:disabled{opacity:.4;cursor:not-allowed}
 
 /* ===== ui2.css: ajustes de interacción (se carga después de core.css) ===== */
 
@@ -1782,6 +1789,8 @@ mark.rvmk.on,mark.rvmk:hover{background:#c5d7ee;box-shadow:0 0 0 2px #c5d7ee,0 0
   .paper .sig:not(.pf){margin-top:16mm!important}
   .paper .fotosblk .ff{aspect-ratio:16/11}
 }
+@media print{.paper .kvl{margin:10pt 0 2pt!important;break-after:avoid}.paper .kvl b{font-size:8.25pt;letter-spacing:.13em;color:var(--d-acc)!important}}
+.sheet .paper .kvl b{font-size:11.5px;letter-spacing:.13em;color:var(--d-acc)}
 
 .instwrap{display:flex;justify-content:center;margin-top:10px}
 .instbtn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;border-radius:999px;padding:9px 16px;border:1px solid var(--accent,#0f766e);background:transparent;color:var(--accent,#0f766e);transition:background-color .12s,color .12s,transform .08s}
@@ -6766,7 +6775,7 @@ try{(function(){
         h.sent('En el esófago distal, sobre la línea Z, se observa' + (pl || !(v.grado === 'A' || v.grado === 'B') ? 'n' : ''), desc + ext + cls),
         v.biopsia ? h.sent('Se toman biopsias del esófago distal') : '');
     },
-    concl: function (v) { return 'Esofagitis erosiva' + (v.grado ? ' Los Ángeles ' + v.grado : ''); },
+    concl: function (v) { return 'Esofagitis erosiva' + (v.grado ? ' grado ' + v.grado + ' de Los Ángeles' : ''); }, // orden pedido por Lucho (v1.2.32)
     biopsy: function () { return 'esófago distal'; },
   });
 
@@ -7499,6 +7508,47 @@ try{(function(){
     concl: function (v, h, ctx) {
       return 'Esófago post ' + (v.tipo || 'miotomía') + (v.ueg === 'resistencia' ? ', con resistencia en la unión esofagogástrica' : (v.lumen === 'normal' && v.ueg === 'abierta' ? ', unión esofagogástrica permeable' : '')) + (v.esofagitis && !laF(ctx) ? ', con signos de esofagitis por reflujo' : '');
     },
+  });
+
+  // =====================================================================
+  // SECCIÓN laringe (opcional, v1.2.32, Lucho): apagada por defecto; solo se informa si se activa
+  // =====================================================================
+  var LAR_SIG = [
+    { v: 'paquidermia interaritenoidea', label: 'Paquidermia interaritenoidea', hint: 'Engrosamiento de la mucosa de la comisura posterior (hipertrofia de comisura posterior, RFS)' },
+    { v: 'relieve en empedrado de la pared posterior', label: 'Empedrado pared posterior', hint: 'Mucosa de aspecto nodular («cobblestone») de la pared faríngea posterior' },
+    { v: 'edema interaritenoideo', label: 'Edema interaritenoideo' },
+    { v: 'eritema de aritenoides', label: 'Eritema de aritenoides', hint: 'Eritema/hiperemia limitado a aritenoides (RFS)' },
+    { v: 'eritema que se extiende sobre los ventrículos hasta alcanzar las cuerdas vocales', label: 'Eritema hasta cuerdas', hint: 'Eritema difuso que compromete ventrículos y cuerdas vocales' },
+    { v: 'obliteración ventricular', label: 'Obliteración ventricular', hint: 'Edema que borra parcial o totalmente el ventrículo laríngeo (RFS)' },
+    { v: 'edema de cuerdas vocales', label: 'Edema de cuerdas vocales' },
+    { v: 'pseudosulcus (edema subglótico)', label: 'Pseudosulcus', hint: 'Surco bajo la cuerda vocal por edema subglótico (RFS)' },
+    { v: 'edema laríngeo difuso', label: 'Edema laríngeo difuso' },
+    { v: 'moco endolaríngeo espeso', label: 'Moco endolaríngeo espeso' },
+    { v: 'granuloma de la apófisis vocal', label: 'Granuloma', hint: 'Granuloma de contacto en apófisis vocal del aritenoides' },
+  ];
+  function arr(x) { return Array.isArray(x) ? x : []; }
+  function larOn(v) { return !!v.informar; }
+  EndoApp.section({
+    id: 'laringe', exam: 'eda', order: 15, title: 'Laringe', kind: 'body',
+    fields: [
+      { id: 'informar', label: 'Informar laringe (opcional)', type: 'bool', default: false, pin: true, hint: 'Apagado: la laringe no aparece en el informe. Actívalo solo si quieres describirla.' },
+      { id: 'signos', label: 'Hallazgos', type: 'multi', default: [], wide: true, pin: true, show: larOn, options: LAR_SIG, hint: 'Sin marcar = hipofaringe y laringe de aspecto normal' },
+      { id: 'otro', label: 'Otro hallazgo (texto libre)', type: 'text', wide: true, pin: true, show: larOn, placeholder: 'ej. lesión exofítica en repliegue aritenoepiglótico derecho' },
+      { id: 'concl', label: 'Conclusión', type: 'chips', default: 'auto', pin: true, show: function (v) { return larOn(v) && (arr(v.signos).length > 0); }, options: [
+        { v: 'auto', label: 'Laringitis posterior', hint: 'Signos laríngeos compatibles con reflujo laringofaríngeo' },
+        { v: 'no', label: 'Sin línea en la conclusión' }] },
+    ],
+    text: function (v, h) {
+      if (!v.informar) return '';
+      var s = arr(v.signos), o = h.has(v.otro) ? String(v.otro).trim().replace(/\.$/, '') : '';
+      if (!s.length && !o) return 'Hipofaringe y laringe de aspecto normal.';
+      return h.join(s.length ? h.sent('El examen de la hipofaringe y laringe muestra ' + h.list(s)) : '', o ? h.sent(h.cap(o)) : '');
+    },
+    concl: function (v) {
+      if (!v.informar || !arr(v.signos).length || v.concl === 'no') return [];
+      return ['Laringitis posterior'];
+    },
+    conclNormal: function () { return null; },
   });
 })();
 
@@ -11919,12 +11969,7 @@ try{(function(){
     text: function (v, h) {
       var out = [];
       var u = v.ureasa;
-      if (u === 'pos' || u === 'neg') { // sin opción "en curso" (v1.2.7, Lucho)
-        var sitio = h.list(arr(v.ureasa_sitio));
-        var base = 'Se toman muestras' + (sitio ? ' de ' + sitio : '') + ' para test rápido de ureasa';
-        if (u === 'pos') out.push(h.sent(base + ', con resultado positivo'));
-        else out.push(h.sent(base + ', con resultado negativo'));
-      }
+      // test de ureasa: va en su propia línea «TEST DE UREASA: POSITIVO/NEGATIVO» después del cuerpo (core.js build, v1.2.32, Lucho)
       var l = v.lactasa;
       if (l && l !== 'no') {
         var res = { normal: 'normal (sin hipolactasia)', leve: 'compatible con hipolactasia leve', severa: 'compatible con hipolactasia severa' }[l];
@@ -14127,7 +14172,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
         [0, /neopl[aá]si|lesi[oó]n tumoral|lesi[oó]n superficial|c[aá]ncer|carcinoma|borrmann|malign|linfoma|tumor neuroendocrino|adenoma|ampuloma|(?<!vigilancia de )displasia|nice 3|jnet 3|invasi[oó]n/i],
         [1, /forrest\s+(ia|ib|iia|iib)\b|hemostasia|sangrado (activo|persistente)|sin fuente|(?<!sin )vaso visible|co[aá]gulo adherido|(?<!sin )estigmas? de sangrado|zargar (iiib|iv)\b|(?<!sin signos de )necro|v[oó]lvulo|sangrado diverticular/i],
         [4, /lipomatos|linfangioma/i], // "lesión subepitelial … de aspecto lipomatoso": benigna, va al final aunque diga "subepitelial"
-        [2, /[úu]lcera|barrett|extensi[oó]n lateral|v[aá]rices (?!esof[aá]gicas erradicadas)|atr[oó]fic|metaplasia|eggim|eosinof|los [aá]ngeles [cd]\b|estenosis|gave|enteropat|subepitelial|cuerpo extra|acalasia|portal hipertensiva grave|f[ií]stula|piecemeal|fragmentada|colitis|crohn|\b([1-9]\d) mm/i],
+        [2, /[úu]lcera|barrett|extensi[oó]n lateral|v[aá]rices (?!esof[aá]gicas erradicadas)|atr[oó]fic|metaplasia|eggim|eosinof|los [aá]ngeles [cd]\b|grado [cd] de los [aá]ngeles|estenosis|gave|enteropat|subepitelial|cuerpo extra|acalasia|portal hipertensiva grave|f[ií]stula|piecemeal|fragmentada|colitis|crohn|\b([1-9]\d) mm/i],
         [4, /^(bypass|gastrectom|manga|funduplicatura|billroth|gastrostom|banda g|bal[oó]n|diverticulosis|enfermedad diverticular|hemorroides|plicomas?|melanosis|lipoma|papila anal|linfangioma|hiperplasia nodular)/i]
       ];
       var sev = function (c) {
@@ -14160,12 +14205,11 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       var nn = parseInt(f.n, 10);
       out.frascos.push('Frasco ' + (i + 1) + ': ' + h.cap(f.sitio.trim().replace(/\.$/, '')) + (nn ? ', ' + nn + ' muestra' + (nn > 1 ? 's' : '') : '') + '.');
     });
-    // "Biopsias: Sí/No" siempre en el encabezado, junto al consentimiento (Lucho, v1.2.29)
-    if (out.blocks.length && out.blocks[0].header.length) {
-      var hb = out.blocks[0].header, bl = 'Biopsias: ' + (out.frascos.length ? 'Sí' : 'No');
-      var ci = -1; hb.forEach(function (l, i) { if (/^Consentimiento informado/i.test(l)) ci = i; });
-      if (ci >= 0) hb.splice(ci + 1, 0, bl); else hb.push(bl);
-    }
+    // test de ureasa en su propia línea tras el cuerpo de la EDA (v1.2.32, Lucho)
+    out.blocks.forEach(function (b) {
+      var ep = b.exam === 'eda' && state.sections.eda_proc, u = ep && ep.v && ep.v.ureasa;
+      b.ureasa = u === 'pos' ? 'POSITIVO' : u === 'neg' ? 'NEGATIVO' : '';
+    });
     footerSecs().forEach(function (s) {
       var ss = state.sections[s.id]; if (!ss || !ss.on) return;
       var fv = clone(ss.v);
@@ -14203,13 +14247,16 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     };
     if (part === 'concl') return conclOnly().join('\n');
     var body = function (b) { var B = []; b.body.forEach(function (s) { B.push(upper(s.title) + ':'); B.push(s.text); B.push(''); }); return B; };
-    if (part === 'body') { m.blocks.forEach(function (b) { if (multi) { L.push(b.title); L.push(''); } L = L.concat(body(b)); }); if (m.frascos.length) { L.push('BIOPSIAS:'); L = L.concat(m.frascos); } return L.join('\n').trim(); }
+    // «BIOPSIAS: Sí» con los frascos debajo, o «BIOPSIAS: No» (v1.2.32, Lucho)
+    var bxL = function () { return m.frascos.length ? ['BIOPSIAS: Sí'].concat(m.frascos, ['']) : ['BIOPSIAS: No', '']; };
+    if (part === 'body') { m.blocks.forEach(function (b) { if (multi) { L.push(b.title); L.push(''); } L = L.concat(body(b)); if (b.ureasa) { L.push('TEST DE UREASA: ' + b.ureasa); L.push(''); } }); L = L.concat(bxL()); return L.join('\n').trim(); }
     m.blocks.forEach(function (b) {
       if (settings.titles) { L.push(b.title); L.push(''); }
       if (b.header.length) { L = L.concat(b.header); L.push(''); }
       L = L.concat(body(b));
+      if (b.ureasa) { L.push('TEST DE UREASA: ' + b.ureasa); L.push(''); }
     });
-    if (m.frascos.length) { L.push('BIOPSIAS:'); L = L.concat(m.frascos); L.push(''); }
+    L = L.concat(bxL());
     L.push('CONCLUSIÓN:'); L = L.concat(conclOnly()); L.push('');
     m.footer.forEach(function (f) { L.push(upper(f.title) + ':'); L.push(f.text); L.push(''); });
     if (h.has(settings.firma)) L.push(settings.firma);
@@ -14223,8 +14270,11 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       if (settings.titles) H.push('<h1>' + esc(b.title) + '</h1>');
       if (b.header.length) H.push('<div class="hdr"' + (links ? ' data-go="' + b.exam + '"' : '') + '>' + b.header.map(function (l) { var i = l.indexOf(':'); return i > 0 && i < 60 ? '<b>' + esc(l.slice(0, i + 1)) + '</b>' + esc(l.slice(i + 1)) : esc(l); }).join('\n') + '</div>');
       b.body.forEach(function (s) { H.push('<h3>' + esc(upper(s.title)) + ':</h3><p data-s="' + s.id + '"' + (links ? ' title="Clic: ir a ' + esc(s.title) + ' en el editor" style="cursor:pointer"' : '') + '>' + tagify(esc(s.text)) + '</p>'); });
+      if (b.ureasa) H.push('<p class="kvl" data-s="eda_proc" style="margin:9pt 0 1pt' + (links ? ';cursor:pointer" title="Clic: ir a Procedimientos' : '') + '"><b>TEST DE UREASA:</b> ' + esc(b.ureasa) + '</p>');
     });
-    if (m.frascos.length) H.push('<h3>BIOPSIAS:</h3><p' + (links ? ' data-go="frascos" style="cursor:pointer" title="Clic: ir a Biopsias"' : '') + '>' + m.frascos.map(function (x) { return tagify(esc(x)); }).join('\n') + '</p>');
+    var bxGo = links ? ';cursor:pointer" data-go="frascos" title="Clic: ir a Biopsias' : '';
+    H.push('<p class="kvl" style="margin:9pt 0 1pt' + bxGo + '"><b>BIOPSIAS:</b> ' + (m.frascos.length ? 'Sí' : 'No') + '</p>');
+    if (m.frascos.length) H.push('<p' + (links ? ' data-go="frascos" style="cursor:pointer" title="Clic: ir a Biopsias"' : '') + '>' + m.frascos.map(function (x) { return tagify(esc(x)); }).join('\n') + '</p>');
     H.push('<div class="endblk"><h3>CONCLUSIÓN:</h3><div class="cc">');
     m.blocks.forEach(function (b) {
       var ls = noEcho(conclLines(b), multi); if (!ls.length) return;
@@ -14777,7 +14827,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     var card = el('div', { class: 'card sec' + (on ? '' : ' bxoff'), id: 'sec-frascos' });
     var nFill = state.frascos.filter(function (x) { return h.has(x.sitio); }).length;
     var badge = el('span', { class: 'badge' + (on && nFill ? ' f' : ' off'), text: !on ? 'no se tomaron' : nFill ? nFill + ' frasco' + (nFill > 1 ? 's' : '') : 'sin frascos aún' });
-    var sw = el('button', { class: 'bxsw' + (on ? ' on' : ''), type: 'button', role: 'switch', 'aria-checked': on ? 'true' : 'false', title: on ? 'Biopsias activadas: clic para apagar (no se tomaron)' : 'Biopsias apagadas: clic para activar', html: '<i></i><span>' + (on ? 'Sí' : 'No') + '</span>', onclick: function () { snapshot(); state.bxOn = !frOn(); renderAll(); if (state.bxOn) { var c = $('#sec-frascos'); if (c) scrollNear(c); } } });
+    var sw = el('button', { class: 'bxsw' + (on ? ' on' : ''), type: 'button', role: 'switch', 'aria-checked': on ? 'true' : 'false', title: on ? 'Biopsias activadas: clic para apagar (no se tomaron)' : 'Biopsias apagadas: clic para activar', html: '<i></i><span>' + (on ? 'Sí' : 'No') + '</span>', onclick: function () { snapshot(); state.bxOn = !frOn(); dcMark('bx'); renderAll(); if (state.bxOn) { var c = $('#sec-frascos'); if (c) scrollNear(c); } } });
     card.appendChild(el('div', { class: 'hd' }, [el('h2', { text: 'Biopsias' }), sw, badge, el('span', { class: 'sp' }), on ? el('button', { class: 'btn primary sm', type: 'button', html: SVG.plus + 'Frasco', onclick: function () { addFrasco('', 2); } }) : null]));
     var bd = el('div', { class: 'bd' }); card.appendChild(bd);
     if (!on) {
@@ -15101,6 +15151,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
   // Devuelve el índice del frasco (nuevo o ya existente con el mismo rótulo)
   function addFrasco(sitio, n, noRender, noScroll, ex) {
     var dup = findFrasco(sitio);
+    if (!noRender) dcMark('bx');
     if (dup >= 0) { if (!noRender) { toast('Ya existe: Frasco ' + (dup + 1) + ' (' + state.frascos[dup].sitio + ')'); flashFrasco(dup); } return dup; }
     if (!noRender) snapshot();
     if (state.bxOn === false) state.bxOn = true;
@@ -15695,6 +15746,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
   }
   function copy(part, srcBtn, force) {
     var gk = part ? 'part' : 'copy'; // cuerpo / conclusión solos: la indicación y los datos de calidad no van en ese texto
+    if (dcPending().length) return openDC(function () { copy(part, srcBtn, force); });
     if (!force && guardNeeded(gk)) return openGuard(gk, function () { copy(part, srcBtn, true); });
     var m = build(), txt = toText(m, part);
     var st = force ? [] : staleFinds();
@@ -16488,7 +16540,63 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     document.body.appendChild(ov);
     try { (bOk || bGo).focus(); } catch (e) { }
   }
+  // ---------- Doble chequeo EDA (v1.2.32, Lucho): no se copia ni imprime sin confirmar ureasa y biopsias ----------
+  function dcMark(k) { state._qc = state._qc || {}; state._qc['dc|' + k] = 1; save(); }
+  function dcPending() {
+    if (examList(state.exam).indexOf('eda') < 0 || !state.sections.eda_proc) return [];
+    var q = state._qc || {}, out = [];
+    if (!q['eda_proc|ureasa'] && !q['dc|ureasa']) out.push('ureasa');
+    if (!q['dc|bx']) out.push('bx');
+    return out;
+  }
+  function openDC(go) {
+    if ($('.ov.dcov')) return;
+    var ov = el('div', { class: 'ov dcov' }), done = {};
+    var close = function () { ov.remove(); document.removeEventListener('keydown', onK, true); };
+    var go2 = function () { close(); go(); };
+    var pend = dcPending();
+    var bGo = el('button', { class: 'btn primary', type: 'button', text: 'Continuar', disabled: true, onclick: function () { if (!bGo.disabled) go2(); } });
+    var upd = function () { bGo.disabled = pend.some(function (k) { return !done[k]; }); if (!bGo.disabled) setTimeout(function () { try { bGo.focus(); } catch (e) { } }, 0); };
+    var row = function (k, label, opts) {
+      var r = el('div', { class: 'dcrow' }, [el('b', { text: label })]);
+      opts.forEach(function (o) {
+        var b = el('button', { class: 'chip' + (o.on ? ' cur' : ''), type: 'button', text: o.label, title: o.on ? 'Valor actual: clic para confirmarlo' : '', onclick: function () {
+          Array.prototype.forEach.call(r.querySelectorAll('.chip'), function (x) { x.classList.remove('on'); }); b.classList.add('on');
+          o.fn(); done[k] = true; dcMark(k); upd();
+        } });
+        r.appendChild(b);
+      });
+      return r;
+    };
+    var ep = state.sections.eda_proc, u = ep.v.ureasa, nf = frActive().filter(function (f) { return h.has(f.sitio); }).length;
+    var setU = function (v) { return function () { snapshot(); ep.v.ureasa = v; state._qc = state._qc || {}; state._qc['eda_proc|ureasa'] = 1; save(); renderAll(); }; };
+    var rows = [];
+    if (pend.indexOf('ureasa') >= 0) rows.push(row('ureasa', 'Test de ureasa:', [
+      { label: 'Positivo', on: u === 'pos', fn: setU('pos') }, { label: 'Negativo', on: u === 'neg', fn: setU('neg') }, { label: 'No realizado', on: u === 'no' || !u, fn: setU('no') }]));
+    if (pend.indexOf('bx') >= 0) rows.push(row('bx', 'Biopsias:', [
+      { label: nf ? 'Sí (' + nf + (nf === 1 ? ' frasco)' : ' frascos)') : 'Sí, se tomaron', on: nf > 0, fn: function () {
+        if (nf) return;
+        // sin frascos: se activan las biopsias y se va a completarlos; el informe se copia después
+        snapshot(); state.bxOn = true; renderAll(); close(); var c = $('#sec-frascos'); if (c) scrollNear(c);
+        toast('Agrega los frascos y vuelve a copiar', 3500);
+      } },
+      { label: 'No', on: !nf, fn: function () { snapshot(); state.bxOn = false; renderAll(); } }]));
+    ov.onclick = function (e) { if (e.target === ov) close(); };
+    ov.appendChild(el('div', { class: 'modal dcm', role: 'alertdialog', 'aria-label': 'Doble chequeo' }, [
+      el('h2', { text: 'Doble chequeo' }),
+      el('div', { class: 'sub', text: 'Antes de copiar o imprimir, confirma con un clic:' })].concat(rows, [
+      el('div', { class: 'row', style: 'justify-content:flex-end;margin-top:14px' }, [
+        el('span', { class: 'muted gsm', style: 'margin-right:auto', text: 'Esc: volver al informe' }),
+        el('button', { class: 'btn', type: 'button', text: 'Volver', onclick: close }), bGo])])));
+    function onK(e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === 'Enter' && !bGo.disabled) { e.preventDefault(); e.stopPropagation(); go2(); }
+    }
+    document.addEventListener('keydown', onK, true);
+    document.body.appendChild(ov);
+  }
   function doPrint() {
+    if (dcPending().length) return openDC(doPrint);
     if (!guardNeeded('print')) { logReg(); return window.print(); }
     openGuard('print');
   }
@@ -22317,7 +22425,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611301446";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202611301518";window.ENDO_WEB_URL="";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
