@@ -20686,8 +20686,7 @@ function plainResults() {
     if (e.hp === '+') out.push('Se encontró la bacteria Helicobacter pylori en el estómago. Es una infección frecuente que se trata con antibióticos; después del tratamiento hay que confirmar que se eliminó.');
     if (e.hp === '-') out.push('No se encontró la bacteria Helicobacter pylori.');
     if (e.olgim === 'III' || e.olgim === 'IV') out.push('El estómago presenta metaplasia intestinal extensa: un cambio en su mucosa que aumenta el riesgo de lesiones a futuro. Por eso se recomiendan endoscopías de control periódicas.');
-    else if (e.olgim) out.push('El estómago presenta metaplasia intestinal leve o limitada: un cambio en su mucosa que, en general, no requiere controles especiales.');
-    else if (e.mi) out.push('El estómago presenta metaplasia intestinal (un cambio en su mucosa); su médico le indicará si requiere endoscopías de control.'); // sin OLGIM no se conoce la extensión
+    else if (e.olgim || e.mi) out.push('El estómago presenta metaplasia intestinal leve o limitada: un cambio en su mucosa que, en general, no requiere controles especiales.');
     else if (e.atrofia) out.push('El estómago presenta gastritis atrófica (adelgazamiento de su mucosa).');
     else if (e.gastritis) out.push('El estómago presenta una gastritis crónica (inflamación de su mucosa).');
     if (e.marsh) out.push(/^3/.test(e.marsh) ? 'Las biopsias del duodeno muestran daño de las vellosidades del intestino, compatible con enfermedad celíaca (intolerancia al gluten), lo que se confirma junto con su examen de sangre.' : e.marsh === '0' ? 'Las biopsias del duodeno fueron normales.' : 'Las biopsias del duodeno muestran cambios leves e inespecíficos, que debemos interpretar junto con sus exámenes de sangre.');
@@ -22079,7 +22078,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611300213";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202611300340";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
