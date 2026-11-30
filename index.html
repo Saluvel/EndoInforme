@@ -8343,23 +8343,31 @@ try{(function(){
 
   // --- Bezoar / contenido retenido
   EndoApp.finding({
-    id: 'est_bezoar', label: 'Bezoar / contenido alimentario retenido', group: G_OTROS, where: ['estomago'],
-    keywords: 'bezoar fitobezoar tricobezoar retencion gastroparesia restos alimentarios',
+    id: 'est_bezoar', label: 'Restos alimentarios / bezoar', group: G_OTROS, where: ['estomago'],
+    keywords: 'restos alimentarios comida contenido alimentario ayuno insuficiente bezoar fitobezoar tricobezoar retencion gastroparesia',
     fields: [
-      { id: 'tipo', label: 'Tipo', type: 'chips', default: 'retenido', options: [
+      { id: 'tipo', label: 'Tipo', type: 'chips', default: 'restos', options: [
+        { v: 'restos', label: 'Restos alimentarios', hint: 'Restos de comida en el lumen gástrico' },
         { v: 'retenido', label: 'Contenido retenido', hint: 'Restos alimentarios pese a ayuno adecuado' },
         { v: 'fito', label: 'Fitobezoar', hint: 'Material vegetal compactado' },
         { v: 'trico', label: 'Tricobezoar', hint: 'Cabello compactado' },
         { v: 'farmaco', label: 'Farmacobezoar' },
       ] },
       { id: 'cant', label: 'Cantidad', type: 'chips', default: 'abundante', options: ['moderada', 'abundante'], show: function (v) { return v.tipo === 'retenido'; } },
-      { id: 'size', label: 'Tamaño (cm)', type: 'num', unit: 'cm', default: '', show: function (v) { return v.tipo && v.tipo !== 'retenido'; } },
+      { id: 'rcant', label: 'Cantidad', type: 'chips', default: 'abundantes', options: ['escasos', 'moderados', 'abundantes'], show: function (v) { return v.tipo === 'restos'; } },
+      { id: 'size', label: 'Tamaño (cm)', type: 'num', unit: 'cm', default: '', show: function (v) { return v.tipo && v.tipo !== 'retenido' && v.tipo !== 'restos'; } },
       { id: 'manejo', label: 'Manejo', type: 'chips', default: 'ninguno', options: [
         { v: 'ninguno', label: 'Sin maniobras' }, { v: 'aspira', label: 'Aspiración/lavado' }, { v: 'fragmenta', label: 'Fragmentación con asa/canastillo' }] },
       { id: 'limita', label: 'Limita la evaluación', type: 'bool', default: true },
     ],
     text: function (v, h) {
       var B = { fito: 'fitobezoar', trico: 'tricobezoar', farmaco: 'farmacobezoar' };
+      if (v.tipo === 'restos') {
+        var rc = v.rcant || 'abundantes';
+        return h.join(h.sent('Se observan', rc === 'escasos' ? 'escasos restos alimentarios' : 'restos alimentarios ' + rc, 'en el lumen gástrico'),
+          { aspira: 'Se realiza aspiración y lavado parcial.' }[v.manejo] || '',
+          v.limita ? 'Lo anterior limita la evaluación completa de la mucosa gástrica.' : 'No impiden la evaluación de la mucosa.');
+      }
       var t = v.tipo === 'retenido' || !B[v.tipo]
         ? h.sent('Se observa', (v.cant ? v.cant + ' cantidad de ' : '') + 'contenido alimentario retenido en el lumen gástrico, pese a ayuno referido')
         : h.sent('Se observa en el lumen gástrico masa de material compactado', h.has(v.size) ? 'de aprox. ' + h.cm(v.size) : '', ', compatible con', B[v.tipo]);
@@ -8367,6 +8375,7 @@ try{(function(){
       return h.join(t, m, v.limita ? 'Lo anterior limita la evaluación completa de la mucosa gástrica.' : '');
     },
     concl: function (v) {
+      if (v.tipo === 'restos') return v.limita ? 'Restos alimentarios en estómago, que limitan la evaluación' : '';
       var B = { fito: 'Fitobezoar gástrico', trico: 'Tricobezoar gástrico', farmaco: 'Farmacobezoar gástrico' };
       return (B[v.tipo] || 'Contenido alimentario retenido en estómago') + (v.limita ? ', que limita la evaluación' : '');
     },
@@ -15677,6 +15686,8 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     Array.prototype.forEach.call(d.querySelectorAll('h1'), function (e) { rep(e, 'p', 'margin:0 0 8pt;text-align:center;font-size:12pt', true); });
     Array.prototype.forEach.call(d.querySelectorAll('h3'), function (e) { rep(e, 'p', 'margin:9pt 0 1pt', true); });
     Array.prototype.forEach.call(d.querySelectorAll('.cc p'), function (e) { e.setAttribute('style', 'margin:0 0 3pt;padding-left:1.1em;text-indent:-1.1em;font-weight:bold'); });
+    // recomendaciones en negrita al pegar en la ficha (como la conclusión; Lucho, v1.2.30)
+    Array.prototype.forEach.call(d.querySelectorAll('.recblk p[data-s]'), function (e) { e.setAttribute('style', 'margin:0;font-weight:bold'); });
     Array.prototype.forEach.call(d.querySelectorAll('p:not([style]), p[data-s], p[data-k], p[data-go]'), function (e) { if (!/font-weight:bold|text-align/.test(e.getAttribute('style') || '')) e.setAttribute('style', 'margin:0'); });
     Array.prototype.forEach.call(d.querySelectorAll('.hdr'), function (e) { e.setAttribute('style', 'margin:0 0 4pt'); });
     Array.prototype.forEach.call(d.querySelectorAll('*'), function (e) { Array.prototype.slice.call(e.attributes).forEach(function (a) { if (a.name !== 'style') e.removeAttribute(a.name); }); });
@@ -15691,7 +15702,10 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     // copiar el informe completo da por confirmados los valores asumidos (sin aviso extra)
     var asum = (part ? [] : qualityPending()).filter(function (x) { return !x.empty && !x.blank; });
     if (asum.length) { state._qc = state._qc || {}; asum.forEach(function (x) { state._qc[x.sec + '|' + x.fid] = 1; }); save(); renderQuality(); }
-    var html = part ? '<div style="font-family:Arial,sans-serif;font-size:11pt">' + esc(txt).replace(/\n/g, '<br>') + '</div>' : richHTML(m);
+    // cuerpo / conclusión solos: también con formato (títulos en negrita; la conclusión entera en negrita)
+    var html = part ? '<div style="font-family:Arial,Helvetica,sans-serif;font-size:11pt;line-height:1.4;color:#000">' + txt.split('\n').map(function (l) {
+      var e = esc(l); return part === 'concl' || /^[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ0-9 ,.\/()\-]*:$/.test(l.trim()) ? (e ? '<b>' + e + '</b>' : e) : e;
+    }).join('<br>') + '</div>' : richHTML(m);
     var label = { body: 'Cuerpo del informe', concl: 'Conclusión' }[part] || 'Informe completo';
     var btn = srcBtn || copyBtns[part || 'all'];
     var ok = function () {
@@ -22303,7 +22317,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611301435";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202611301446";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
