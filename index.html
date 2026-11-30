@@ -14325,8 +14325,11 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     return out;
   }
   // familias de unidades: [nombre, factor desde la unidad base]
-  var UNIT_FAM = { len: [['mm', 1], ['cm', 0.1]], fen: [['µg', 1], ['mcg', 1], ['mg', 0.001]] };
-  function unitFam(f) { if (f.type === 'size' && (!f.unit || f.unit === 'mm')) return 'len'; if (f.type === 'num' && f.unit === 'mm') return 'len'; if (f.type === 'num' && f.unit === 'µg') return 'fen'; return null; }
+  var UNIT_FAM = { len: [['mm', 1], ['cm', 0.1]], lcm: [['cm', 1], ['mm', 10]], fen: [['µg', 1], ['mcg', 1], ['mg', 0.001]] };
+  // medidas en cm de tamaño/extensión (no distancias desde la arcada o el margen anal, ni íleon explorado): cm ⇄ mm (v1.2.41)
+  var CM_FIX = /distancia|arcada|margen|desde|^l[íi]nea z|fin de pliegues|pinzamiento|islote|inserci[óo]n|explorad|tatuaje|reservorio|mu[ñn][óo]n|ADS|narina|torsi[óo]n|extremo proximal|anastomosis a|v[áa]lvula|praga/i, CM_FIXH = /cm desde|desde (la )?arcada|desde (el )?margen/i;
+  function unitFam(f) {
+    if (f.type === 'num' && f.unit === 'cm' && !CM_FIX.test(f.label || '') && !CM_FIXH.test(f.hint || '') && !(f.min >= 10)) return 'lcm'; if (f.type === 'size' && (!f.unit || f.unit === 'mm')) return 'len'; if (f.type === 'num' && f.unit === 'mm') return 'len'; if (f.type === 'num' && f.unit === 'µg') return 'fen'; return null; }
   function unitName(fam) { var u = (settings.units || {})[fam], L = UNIT_FAM[fam]; return L.some(function (x) { return x[0] === u; }) ? u : L[0][0]; }
   function unitK(fam) { var u = unitName(fam); return UNIT_FAM[fam].filter(function (x) { return x[0] === u; })[0][1]; }
   function numES(x) { return String(+x.toFixed(3)).replace('.', ','); }
@@ -14339,6 +14342,11 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       t = t.replace(new RegExp(UN + '(\\s*(?:×|x|a|-|y)\\s*)' + UN + '[ \\u00a0]?mm(?![A-Za-z])', 'g'), pair)
         .replace(new RegExp(UN + '[ \\u00a0]?mm(?![A-Za-z])', 'g'), function (m, a) { return c(a) + 'cm'; });
     }
+    if (unitName('lcm') === 'mm') // tamaños < 10 cm escritos en mm; no las distancias ni los umbrales de las guías («≥ 3 cm»)
+      t = t.replace(new RegExp(UN + '[ \\u00a0]?cm(?![A-Za-z])(?! del margen| de la arcada| de la l[íi]nea| del orificio)', 'g'), function (m, a, off, str) {
+        var x = parseFloat(a.replace(',', '.')), pv = str.slice(Math.max(0, off - 3), off);
+        return x < 10 && !/(?:[≥≤<>]\s*|\ba )$/.test(pv) ? numES(x * 10) + 'mm' : m;
+      });
     var fu = unitName('fen');
     if (fu === 'mcg') t = t.replace(/µg(?![A-Za-z])/g, 'mcg');
     if (fu === 'mg') t = t.replace(new RegExp(UN + '[ \\u00a0]?µg(?![A-Za-z])', 'g'), function (m, a) { return cv(0.001)(a) + 'mg'; });
@@ -22674,7 +22682,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611301753";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202611301819";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
