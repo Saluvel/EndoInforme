@@ -17669,6 +17669,15 @@ function pickAsset(rel, os) {
   var re = os === 'windows' ? /\.(exe|msi)$/i : os === 'macos' ? /\.dmg$/i : /\.(AppImage|deb)$/i;
   return as.filter(function (a) { return re.test(a.name); })[0] || null;
 }
+// Último release CON instalador para este sistema (v1.2.39): un release recién creado o de una compilación
+// cancelada puede quedar sin instaladores; en ese caso se ofrece el anterior que sí los tiene.
+var LIST = 'https://api.github.com/repos/Saluvel/EndoInforme/releases?per_page=15';
+function lastRel(os) {
+  return fetch(LIST, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (L) {
+    L = (Array.isArray(L) ? L : []).filter(function (x) { return x && !x.draft && !x.prerelease && x.tag_name; }).sort(function (a, b) { return cmp(b.tag_name, a.tag_name); });
+    return L.filter(function (x) { return pickAsset(x, os); })[0] || L[0] || null;
+  }).catch(function () { return fetch(API, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); });
+}
 function abrir(url) { return Promise.resolve(T.invoke('abrir_url', { url: url })); }
 function h(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -17676,7 +17685,8 @@ function check(box, quiet) {
   var st = box.querySelector('.updst'), btn = box.querySelector('[data-upd]');
   st.className = 'updst'; st.textContent = 'Buscando…'; btn.disabled = true;
   return getInfo().then(function (inf) {
-    return fetch(API, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (rel) {
+    return lastRel(inf.os).then(function (rel) {
+      if (!rel) throw new Error('sin releases');
       btn.disabled = false;
       var nueva = String(rel.tag_name || '').replace(/^v/, ''), act = inf.version || '';
       if (!nueva) throw new Error('sin versión');
@@ -17750,7 +17760,7 @@ inject();
 var bajando = false, bajaP = null; // bajaP: descarga en segundo plano en curso (Actualizar espera a que termine: no se bajan dos a la vez)
 function revisar() {
   getInfo().then(function (inf) {
-    return fetch(API, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rel) {
+    return lastRel(inf.os).catch(function () { return null; }).then(function (rel) {
       if (!rel || cmp(rel.tag_name, inf.version) <= 0) return;
       var v = String(rel.tag_name).replace(/^v/, '');
       if (v !== nuevaVer) { nuevaVer = v; lista = false; }
@@ -22664,7 +22674,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611301749";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202611301753";window.ENDO_WEB_URL="";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
