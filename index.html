@@ -960,6 +960,39 @@ details.params>summary .phint{font-weight:500;text-transform:none;letter-spacing
 .find .fh>b{flex:0 1 auto;min-width:0} /* puede achicarse con "…" (antes flex:none desbordaba el teléfono) */
 .fr .btn.frjoin{font-size:11.5px;font-weight:700;color:var(--accentInk);padding:3px 8px;white-space:nowrap}
 @media (max-width:820px){.find .fh>b{white-space:normal;overflow:visible}} /* teléfono: el título largo del hallazgo pasa a 2 líneas en vez de cortarse con "…" */
+/* Panel EII en Datos del examen (v1.2.44): calprotectina, tratamiento y scores plegables */
+.fld.eiipanel{grid-column:1/-1}
+details.eiibox{border:1px solid var(--accentSoft2);border-radius:12px;background:var(--accentSoft);padding:8px 12px}
+details.eiibox>summary,details.eiisc>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+details.eiibox>summary::-webkit-details-marker,details.eiisc>summary::-webkit-details-marker{display:none}
+details.eiibox>summary>b{font-size:13.5px;color:var(--accentInk)}
+details.eiibox>summary .chev,details.eiisc>summary .chev{display:inline-block;transition:transform .15s;color:var(--accentInk)}
+details.eiibox[open]>summary .chev,details.eiisc[open]>summary .chev{transform:rotate(90deg)}
+.eiisum{font-size:12px;color:var(--ink2)}
+details.eiibox[open]>summary{margin-bottom:8px}
+.eiiin>.fields{background:transparent}
+.eiiscores{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+details.eiisc{border:1px solid var(--line2);border-radius:10px;background:var(--panel);padding:7px 10px}
+details.eiisc>summary>b{font-size:13px}
+details.eiisc[open]>summary{margin-bottom:8px}
+.eiival{margin-left:auto;font-size:12.5px;color:var(--accentInk);font-weight:600}
+.eiival b{font-size:17px}.eiival small{color:var(--ink3);font-size:11px}.eiival em{font-style:normal;color:var(--ink3);font-weight:500}
+.eiihint{font-size:12px;color:var(--ink3);margin:4px 0}
+table.eiitbl{border-collapse:collapse;width:100%;font-size:12.5px}
+table.eiitbl th,table.eiitbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.eiitbl:not(.grid) tr{cursor:pointer}
+table.eiitbl:not(.grid) tr:hover{background:var(--panel3)}
+table.eiitbl:not(.grid) tr.on{background:var(--accentSoft)}
+table.eiitbl:not(.grid) tr.on th{color:var(--accentInk)}
+table.eiitbl:not(.grid) th{width:46px;font-size:15px}
+table.eiitbl.grid th.pt{text-align:center;color:var(--ink3);font-size:11.5px}
+table.eiitbl.grid td{padding:3px}
+table.eiitbl.grid td.na{background:var(--panel2)}
+.eiicell{display:flex;flex-direction:column;gap:2px;width:100%;min-height:44px;text-align:left;padding:5px 7px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.eiicell b{font-size:13px}.eiicell span{font-size:11px;color:var(--ink2);line-height:1.25}
+.eiicell:hover{border-color:var(--accent)}
+.eiicell.on{background:var(--accent);border-color:var(--accent);color:var(--onAccent)}.eiicell.on span{color:var(--onAccent)}
+@media (max-width:640px){table.eiitbl.grid .eiicell span{display:none}}
 
 /* Pantalla de bloqueo con clave numérica */
 .acclock{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;padding:16px;
@@ -2730,6 +2763,124 @@ try{(function(){
   }
 
   // =====================================================================
+  // EII en Datos del examen (v1.2.44, Lucho): calprotectina, tratamiento actual y scores interactivos.
+  // Se despliega solo si el examen es de EII (indicación, hallazgo EII o datos ya ingresados).
+  // =====================================================================
+  var EII_FIDS = { eii_cu: 'cu', eii_crohn: 'cd', eii_rutgeerts: 'cd', eii_ileitis: 'cd', eii_pouch: 'pouch', cb_pouch: 'pouch', eii_displasia: '', eii_vigilancia: '', eii_cmv: '', eii_hallazgos: '' };
+  function eiiFinds(ctx) {
+    var S = ctx && ctx.sections;
+    if (!S) { try { var st = typeof EndoUI !== 'undefined' && EndoUI.state && EndoUI.state(); S = (st && st.sections) || {}; } catch (e) { S = {}; } }
+    var out = [];
+    ['ileon', 'colon', 'recto'].forEach(function (k) { ((S[k] && S[k].findings) || []).forEach(function (f) { if (f && EII_FIDS[f.fid] !== undefined) out.push(f.fid); }); });
+    return out;
+  }
+  // tipo de EII: el elegido o, si no, el que se deduce de los hallazgos y la indicación
+  function eiiKind(v, ctx) {
+    v = v || {};
+    if (has(v.eii_tipo)) return v.eii_tipo;
+    var F = eiiFinds(ctx);
+    if (F.indexOf('eii_pouch') >= 0 || F.indexOf('cb_pouch') >= 0 || v.alcance === 'reservorio' || arr(v.indic).indexOf('Control de reservorio ileoanal') >= 0) return 'pouch';
+    if (F.indexOf('eii_crohn') >= 0 || F.indexOf('eii_rutgeerts') >= 0) return 'cd';
+    if (F.indexOf('eii_cu') >= 0) return 'cu';
+    if (F.indexOf('eii_ileitis') >= 0) return 'cd';
+    return '';
+  }
+  function eiiOn(v, ctx) {
+    v = v || {};
+    var ind = arr(v.indic).concat(arr(v.indic_txt)).join(' ');
+    return /inflamatoria intestinal|reservorio ileoanal|colitis ulcerosa|crohn|\bEII\b/i.test(ind) || eiiFinds(ctx).length > 0 ||
+      has(v.eii_tipo) || has(v.calpro) || has(v.tb) || arr(v.tconv).length > 0;
+  }
+  var EII_BIO = [
+    { v: 'sin', label: 'Sin terapia biológica ni avanzada' },
+    { v: 'infliximab endovenoso', label: 'Infliximab endovenoso', hint: 'Anti-TNF' },
+    { v: 'infliximab subcutáneo', label: 'Infliximab subcutáneo', hint: 'Anti-TNF' },
+    { v: 'adalimumab', label: 'Adalimumab', hint: 'Anti-TNF' },
+    { v: 'golimumab', label: 'Golimumab', hint: 'Anti-TNF' },
+    { v: 'certolizumab pegol', label: 'Certolizumab pegol', hint: 'Anti-TNF' },
+    { v: 'vedolizumab endovenoso', label: 'Vedolizumab endovenoso', hint: 'Anti-integrina α4β7' },
+    { v: 'vedolizumab subcutáneo', label: 'Vedolizumab subcutáneo', hint: 'Anti-integrina α4β7' },
+    { v: 'ustekinumab', label: 'Ustekinumab', hint: 'Anti-IL-12/23' },
+    { v: 'risankizumab', label: 'Risankizumab', hint: 'Anti-IL-23 p19' },
+    { v: 'mirikizumab', label: 'Mirikizumab', hint: 'Anti-IL-23 p19' },
+    { v: 'guselkumab', label: 'Guselkumab', hint: 'Anti-IL-23 p19' },
+    { v: 'tofacitinib', label: 'Tofacitinib', hint: 'Inhibidor JAK' },
+    { v: 'upadacitinib', label: 'Upadacitinib', hint: 'Inhibidor JAK1' },
+    { v: 'filgotinib', label: 'Filgotinib', hint: 'Inhibidor JAK1' },
+    { v: 'ozanimod', label: 'Ozanimod', hint: 'Modulador S1P' },
+    { v: 'etrasimod', label: 'Etrasimod', hint: 'Modulador S1P' },
+    { v: 'otro', label: 'Otro…' }];
+  var EII_FREC = ['diario', 'cada 12 horas', 'semanal', 'cada 2 semanas', 'cada 4 semanas', 'cada 6 semanas', 'cada 8 semanas', 'cada 12 semanas', 'en inducción', { v: 'otra', label: 'Otra…' }];
+  var EII_CONV = ['mesalazina oral', 'mesalazina tópica', 'corticoides sistémicos', 'budesonida', 'azatioprina', '6-mercaptopurina', 'metotrexato', 'tacrolimus', 'antibióticos'];
+  var HBI_B = ['Muy bueno', 'Levemente alterado', 'Malo', 'Muy malo', 'Pésimo'];
+  var HBI_D = ['Ninguno', 'Leve', 'Moderado', 'Intenso'];
+  var HBI_M = ['Ausente', 'Dudosa', 'Definida', 'Definida y dolorosa'];
+  var HBI_C = ['artralgias', 'uveítis', 'eritema nodoso', 'aftas orales', 'pioderma gangrenoso', 'fisura anal', 'fístula nueva', 'absceso'];
+  function c0n(L) { return L.map(function (t, i) { return { v: String(i), label: String(i), hint: t }; }); }
+  function bioOn(v) { return has(v.tb) && v.tb !== 'sin'; }
+  function eiiTb(v) { return v.tb === 'otro' ? (has(v.tb_otro) ? String(v.tb_otro).trim() : '') : v.tb; }
+  // resumen del tratamiento actual: «infliximab endovenoso 5 mg/kg cada 8 semanas y azatioprina»
+  function eiiTto(v) {
+    v = v || {};
+    var L = [];
+    if (bioOn(v) && has(eiiTb(v))) {
+      var fr = v.tb_frec === 'otra' ? (has(v.tb_frec_otra) ? String(v.tb_frec_otra).trim() : '') : (v.tb_frec || '');
+      L.push([eiiTb(v), has(v.tb_dosis) ? String(v.tb_dosis).trim() : '', fr].filter(has).join(' '));
+    }
+    if (has(v.tconv_det)) L.push(String(v.tconv_det).trim().replace(/[.;,]\s*$/, ''));
+    else arr(v.tconv).forEach(function (x) { L.push(x); });
+    if (!L.length) return v.tb === 'sin' ? 'sin' : '';
+    var last = L.pop();
+    return L.length ? L.join(', ') + (/^(i|hi)(?!e)/i.test(last) ? ' e ' : ' y ') + last : last;
+  }
+  function hbiOf(v) {
+    var k = ['hbi_bien', 'hbi_dolor', 'hbi_masa'];
+    if (!k.every(function (x) { return has(v[x]); }) || !has(v.hbi_dep)) return null;
+    var t = k.reduce(function (a, x) { return a + (+v[x] || 0); }, 0) + Math.round(+v.hbi_dep || 0) + arr(v.hbi_comp).length;
+    return { t: t, cat: t < 5 ? 'remisión clínica' : t <= 7 ? 'actividad clínica leve' : t <= 16 ? 'actividad clínica moderada' : 'actividad clínica grave' };
+  }
+  var eiiShow = function (v, ctx) { return eiiOn(v, ctx); };
+  var EII_HDR = [
+    // panel plegable: dentro van los campos con inBox:'eii' y los scores según el tipo de EII (lo dibuja el motor)
+    { id: 'eii_panel', label: '', type: 'eiipanel', wide: true, pin: true, show: eiiShow, kind: eiiKind, title: 'Enfermedad inflamatoria intestinal' },
+    { id: 'eii_tipo', inBox: 'eii', pin: true, wide: true, label: 'Tipo de EII (define los scores)', type: 'chips', default: '', show: eiiShow, options: [
+      { v: 'cu', label: 'Colitis ulcerosa', hint: 'Scores: Mayo endoscópico y UCEIS' },
+      { v: 'cd', label: 'Enfermedad de Crohn', hint: 'Scores: SES-CD y Harvey-Bradshaw (y Rutgeerts si hay resección ileocecal)' },
+      { v: 'pouch', label: 'Reservorio ileoanal (pouch)', hint: 'Score: PDAI (endoscópico y clínico)' },
+      { v: 'nc', label: 'EII no clasificada' }] },
+    { id: 'calpro', inBox: 'eii', pin: true, label: 'Calprotectina fecal reciente', type: 'num', unit: 'µg/g', min: 0, max: 10000, step: 10, placeholder: 'valor', show: eiiShow },
+    { id: 'calpro_f', inBox: 'eii', pin: true, label: 'Fecha de la calprotectina', type: 'text', placeholder: 'dd-mm-aaaa', show: eiiShow },
+    { id: 'tb', inBox: 'eii', pin: true, label: 'Tratamiento biológico / avanzado actual', type: 'select', default: '', options: EII_BIO, show: eiiShow },
+    { id: 'tb_otro', inBox: 'eii', pin: true, label: 'Otro tratamiento', type: 'text', placeholder: 'ej: ciclosporina', show: function (v) { return v.tb === 'otro'; } },
+    { id: 'tb_dosis', inBox: 'eii', pin: true, label: 'Dosis', type: 'text', placeholder: 'ej: 5 mg/kg · 40 mg · 90 mg', show: function (v) { return bioOn(v); } },
+    { id: 'tb_frec', inBox: 'eii', pin: true, label: 'Cada cuánto', type: 'select', default: '', options: EII_FREC, show: function (v) { return bioOn(v); } },
+    { id: 'tb_frec_otra', inBox: 'eii', pin: true, label: 'Frecuencia', type: 'text', placeholder: 'ej: cada 10 semanas', show: function (v) { return bioOn(v) && v.tb_frec === 'otra'; } },
+    { id: 'tconv', inBox: 'eii', pin: true, label: 'Otros tratamientos', type: 'multi', wide: true, default: [], options: EII_CONV, show: eiiShow },
+    { id: 'tconv_det', inBox: 'eii', pin: true, label: 'Dosis de otros tratamientos (opcional, reemplaza la lista)', type: 'text', wide: true, placeholder: 'ej: azatioprina 150 mg/día y mesalazina 4 g/día', show: function (v) { return arr(v.tconv).length > 0; } },
+    // Harvey-Bradshaw (Crohn): se llena dentro de su recuadro de scores
+    { id: 'hbi_bien', inBox: 'eii_hbi', pin: true, label: 'Estado general', type: 'chips', default: '', options: c0n(HBI_B) },
+    { id: 'hbi_dolor', inBox: 'eii_hbi', pin: true, label: 'Dolor abdominal', type: 'chips', default: '', options: c0n(HBI_D) },
+    { id: 'hbi_dep', inBox: 'eii_hbi', pin: true, label: 'Deposiciones líquidas o blandas', type: 'num', unit: 'por día', min: 0, max: 40, step: 1, placeholder: 'n.º', hint: 'Promedio diario (1 punto cada una)' },
+    { id: 'hbi_masa', inBox: 'eii_hbi', pin: true, label: 'Masa abdominal', type: 'chips', default: '', options: c0n(HBI_M) },
+    { id: 'hbi_comp', inBox: 'eii_hbi', pin: true, label: 'Complicaciones (1 punto c/u)', type: 'multi', wide: true, default: [], options: HBI_C }
+  ];
+  function eiiHdrLines(v, ctx) {
+    var L = [];
+    if (!eiiOn(v, ctx)) return L;
+    if (has(v.calpro)) L.push('Calprotectina fecal: ' + n(v.calpro) + ' µg/g' + (has(v.calpro_f) ? ' (' + String(v.calpro_f).trim() + ')' : ''));
+    var hb = eiiKind(v, ctx) === 'cd' ? hbiOf(v) : null;
+    if (hb) L.push('Índice de Harvey-Bradshaw: ' + hb.t + ' (' + hb.cat + ')');
+    return L;
+  }
+  function eiiConcl(v, ctx) {
+    if (!eiiOn(v, ctx)) return '';
+    var t = eiiTto(v);
+    if (t === 'sin') return 'Estudio realizado sin tratamiento actual para la enfermedad inflamatoria intestinal';
+    // unidades pegadas al número (5mg/kg), también en la conclusión en mayúsculas
+    return t ? 'Estudio realizado bajo tratamiento con: ' + t.replace(/(\d)[ \u00a0]+(?=(mg|mcg|µg|g|kg|UI|ml)\b)/gi, '$1') : '';
+  }
+
+  // =====================================================================
   // SECCIÓN: Datos del examen (header)
   // =====================================================================
   EndoApp.section({
@@ -2755,15 +2906,16 @@ try{(function(){
       { id: 'indic_txt', label: 'Otra indicación', type: 'text', placeholder: 'texto libre', wide: true },
       // médico(a) que deriva (opcional; vacío = no se escribe) (Lucho, v1.2.33)
       { id: 'derivante', label: 'Médico(a) que deriva (opcional)', type: 'text', placeholder: 'ej. Dr. Soto, Gastroenterología', wide: true },
-      { id: 'premed', quality: true, pref: 'sed', prefHead: true, label: 'Premedicación / sedación', type: 'multi', wide: true, show: function (v, ctx) { return !comboExam(ctx); }, hint: 'En examen combinado (EDA + colonoscopia) la sedación se registra una sola vez en Datos del examen de la EDA', default: ['Lidocaína gel', 'Midazolam', 'Fentanilo'], options: [
+    ].concat(EII_HDR).concat([
+      { id: 'premed', pin: true, quality: true, pref: 'sed', prefHead: true, label: 'Premedicación / sedación', type: 'multi', wide: true, show: function (v, ctx) { return !comboExam(ctx); }, hint: 'En examen combinado (EDA + colonoscopia) la sedación se registra una sola vez en Datos del examen de la EDA', default: ['Lidocaína gel', 'Midazolam', 'Fentanilo'], options: [
         { v: 'Lidocaína gel', label: 'Lidocaína gel' },
         { v: 'Midazolam', label: 'Midazolam' },
         { v: 'Fentanilo', label: 'Fentanilo' },
         { v: 'Propofol', label: 'Propofol (anestesista)', hint: 'Sedación profunda administrada por anestesiólogo' },
         { v: 'Sin sedación', label: 'Sin sedación' }
       ] },
-      { id: 'midaz', quality: true, qsoft: true, pref: 'sed', label: 'Midazolam', type: 'num', unit: 'mg', min: 0, max: 15, step: 0.5, placeholder: 'dosis', show: function (v) { return sedOn(v, 'Midazolam'); } },
-      { id: 'fenta', quality: true, qsoft: true, pref: 'sed', label: 'Fentanilo', type: 'num', unit: 'µg', min: 0, max: 300, step: 25, placeholder: 'dosis', show: function (v) { return sedOn(v, 'Fentanilo'); } },
+      { id: 'midaz', pin: true, quality: true, qsoft: true, pref: 'sed', label: 'Midazolam', type: 'num', unit: 'mg', min: 0, max: 15, step: 0.5, placeholder: 'dosis', show: function (v) { return sedOn(v, 'Midazolam'); } },
+      { id: 'fenta', pin: true, quality: true, qsoft: true, pref: 'sed', label: 'Fentanilo', type: 'num', unit: 'µg', min: 0, max: 300, step: 25, placeholder: 'dosis', show: function (v) { return sedOn(v, 'Fentanilo'); } },
       { id: 'propo', quality: true, qsoft: true, pref: 'sed', placeholder: 'dosis', label: 'Propofol', type: 'num', unit: 'mg', min: 0, max: 1000, step: 10, show: function (v) { return sedOn(v, 'Propofol'); } },
       { id: 'consent', label: 'Consentimiento informado', type: 'chips', default: 'true', options: [{ v: 'true', label: 'Sí' }, { v: 'false', label: 'No' }], show: function (v, ctx) { return !comboExam(ctx); }, hint: 'Viene marcado Sí: en la clínica no se realiza el examen sin consentimiento. Cámbialo a No si corresponde' },
       { id: 'equipo', label: 'Equipo (opcional)', type: 'text', placeholder: 'ej. colonoscopio HD' },
@@ -2839,7 +2991,8 @@ try{(function(){
       { id: 'eventos', label: 'Eventos adversos (opcional)', type: 'multi', default: [], hint: 'Opcional: si no marcas nada, no se escribe en el informe', options: EVENTOS, wide: true, show: function (v, ctx) { return !comboExam(ctx); } },
       { id: 'eventos_txt', label: 'Otro evento adverso', type: 'text', placeholder: 'ej. reacción vagal', show: function (v, ctx) { return arr(v.eventos).indexOf('otro') >= 0 && !comboExam(ctx); } },
       { id: 'fotos_sitios', label: 'Fotos de reparos', type: 'multi', default: [], options: FOTO_SITIOS, hint: 'Reparos anatómicos fotodocumentados (indicador de calidad de intubación cecal)' }
-    ],
+
+    ]),
     text: function (v, h, ctx) {
       v = v || {};
       var L = [];
@@ -2851,6 +3004,7 @@ try{(function(){
       var edaInd = both && (arr(eh.indicacion).length || has(eh.indicacion_otra));
       if (ind.length && !edaInd) L.push('Indicación: ' + h.cap(h.list(ind.map(function (x, i) { return i ? h.lc(x.charAt(0)) + x.slice(1) : x; }))));
       if (!both && has(v.derivante)) L.push('Médico(a) que deriva: ' + String(v.derivante).trim());
+      L = L.concat(eiiHdrLines(v, ctx)); // calprotectina y Harvey-Bradshaw (EII)
       if (!both && CTX_TXT[v.contexto]) L.push('Contexto: ' + CTX_TXT[v.contexto] + (urgOn(v) && v.intubado ? ', bajo intubación orotraqueal y ventilación mecánica' : ''));
       var pml = arr(v.premed);
       if (pml.indexOf('Sin sedación') >= 0) pml = pml.filter(function (x) { return SED_COL.indexOf(x) < 0; });
@@ -2935,6 +3089,8 @@ try{(function(){
         var inPie = /repetir/.test(sug) ? /Repetir colonoscop/.test(pie) : /colonograf/.test(pie);
         out.push('Colonoscopia incompleta' + (has(sc.hasta) ? ', hasta ' + sc.hasta : '') + (has(sc.motivo) ? ', por ' + sc.motivo : '') + (inPie ? '' : '; ' + sug));
       }
+      // al final de la conclusión, tras los diagnósticos: «Estudio realizado bajo tratamiento con: …» (EII, v1.2.44)
+      var tto = eiiConcl(v, ctx); if (tto) out.push(tto);
       return out;
     },
     conclNormal: function () { return null; }
@@ -2954,7 +3110,7 @@ try{(function(){
     'unión rectosigmoidea': ['colon sigmoides']
   };
   // Hallazgos que comprometen difusamente la mucosa del segmento (no corresponde decir "mucosa normal")
-  var DIFFUSE = { eii_cu: 1, eii_crohn: 1, eii_rutgeerts: 1, eii_ileitis: 1, eii_pouch: 1, eii_vigilancia: 1,
+  var DIFFUSE = { eii_cu: 1, eii_crohn: 1, eii_rutgeerts: 1, eii_ileitis: 1, eii_pouch: 1, eii_vigilancia: 1, eii_hallazgos: 1,
     cb_isquemica: 1, cb_colitis: 1, cb_actinica: 1, hem_actinica: 1, cb_melanosis: 1, cb_hnl: 1, cb_neumatosis: 0,
     col_poliposis: 1, hem_restos_colon: 1, cb_hartmann: 1, cb_pouch: 1, cb_ileostomia: 1 };
   // Patología anal/perianal: no compromete la mucosa rectal
@@ -2996,6 +3152,15 @@ try{(function(){
       r.ne = ne.filter(function (x) { return sg.indexOf(x) < 0; });
       r.ileon = sg.indexOf('íleon') >= 0 || ne.indexOf('íleon') >= 0; r.recto = sg.indexOf('recto') >= 0 || ne.indexOf('recto') >= 0;
       add(sg.concat(ne).filter(function (x) { return /colon/.test(x); }));
+      return r;
+    }
+    // hallazgos de EII seleccionables: compromete los segmentos marcados (vacío = no compromete nada)
+    if (f.fid === 'eii_hallazgos') {
+      var any = ['act', 'ulc', 'cro', 'com'].some(function (k) { return arr(v[k]).length > 0; });
+      if (!any) return { col: [], recto: false, ileon: false, active: false, kind: 'eiih' };
+      r.kind = 'eiih';
+      if (sec === 'colon') { if (has(v.locs)) add(v.locs); else r.col = null; } else r.col = [];
+      r.recto = sec === 'recto'; r.ileon = sec === 'ileon';
       return r;
     }
     if (f.fid === 'cb_isquemica') { r.kind = 'isq'; if (v.dist === 'pancolónica') add(['colon derecho', 'colon transverso', 'colon izquierdo']); else add(v.locs); r.recto = !v.recto_resp; return r; }
@@ -5678,7 +5843,9 @@ try{(function(){
     return ({ debut: 'Examen en estudio de sospecha de enfermedad inflamatoria intestinal.', control: '', brote: 'Evaluación en contexto de brote de ' + dz + '.', respuesta: 'Evaluación de respuesta a tratamiento de ' + dz + '.' })[c] || '';
   }
 
-  var TTO = { id: 'tto', label: 'Tratamiento actual', type: 'multi', wide: true, default: [], options: [
+  // v1.2.44: el tratamiento actual se registra en Datos del examen (biológico, dosis y frecuencia) y va al final de la
+  // conclusión. Este campo queda solo para informes o plantillas antiguas que ya lo tenían marcado.
+  var TTO = { id: 'tto', label: 'Tratamiento actual (antiguo: usar Datos del examen)', type: 'multi', wide: true, default: [], show: function (v) { return has(v.tto); }, options: [
     { v: 'sin tratamiento', label: 'Sin tratamiento' },
     { v: 'mesalazina', label: 'Mesalazina', hint: '5-ASA oral y/o tópico' },
     { v: 'corticoides sistémicos', label: 'Corticoides' },
@@ -5697,7 +5864,7 @@ try{(function(){
     { v: 'filgotinib', label: 'Filgotinib', hint: 'Inhibidor JAK1' },
     { v: 'ozanimod', label: 'Ozanimod', hint: 'Modulador S1P' },
     { v: 'etrasimod', label: 'Etrasimod', hint: 'Modulador S1P' }] };
-  var TTO_OTRO = { id: 'tto_otro', label: 'Otro tratamiento', type: 'text', placeholder: 'ej: tacrolimus' };
+  var TTO_OTRO = { id: 'tto_otro', label: 'Otro tratamiento', type: 'text', placeholder: 'ej: tacrolimus', show: function (v) { return has(v.tto_otro); } };
   function ttoTxt(v) {
     var t = (v.tto || []).slice(); if (has(v.tto_otro)) t.push(String(v.tto_otro).trim());
     if (!t.length) return '';
@@ -6300,6 +6467,51 @@ try{(function(){
     // un frasco por segmento, como dice el texto (n.º de muestras según longitud: lo indica el médico)
     frascos: function (v) { return v && v.aleat ? [['ciego y colon ascendente', ''], ['colon transverso', ''], ['colon descendente', ''], ['colon sigmoides', ''], ['recto', '']] : []; },
     recPie: function (v) { return v.act === 'limita' ? 'Repetir la colonoscopia de vigilancia de displasia con la enfermedad en remisión (la actividad inflamatoria limitó la evaluación).' : ''; },
+  });
+
+  // =====================================================================
+  // Hallazgos endoscópicos de EII (v1.2.44, Lucho): ítem desplegable en la descripción del colon (también íleon y recto)
+  // con los hallazgos posibles para seleccionar. Vacío no escribe nada.
+  // =====================================================================
+  var EIIH = {
+    act: ['eritema', 'edema', 'pérdida del patrón vascular', 'disminución del patrón vascular', 'granularidad', 'friabilidad', 'sangrado al roce', 'sangrado espontáneo', 'exudado mucopurulento', 'erosiones'],
+    ulc: ['úlceras aftoides', 'úlceras superficiales', 'úlceras profundas', 'úlceras longitudinales', 'úlceras serpiginosas', 'úlceras en sacabocado', 'úlceras con fibrina', 'patrón en empedrado (cobblestone)'],
+    cro: ['patrón vascular distorsionado', 'cicatrices mucosas', 'pseudopólipos inflamatorios', 'puentes mucosos', 'pérdida de haustras (colon tubular)', 'acortamiento del colon'],
+    com: ['estenosis franqueable', 'estenosis infranqueable', 'orificio fistuloso']
+  };
+  function eiihAll(v) { return [].concat(v.act || [], v.ulc || [], v.cro || [], v.com || []).filter(has); }
+  EndoApp.finding({
+    id: 'eii_hallazgos', label: 'Hallazgos endoscópicos de EII (seleccionar)', group: 'Enfermedad inflamatoria intestinal',
+    where: ['colon', 'ileon', 'recto'], prio: 9,
+    keywords: 'eii hallazgos enfermedad inflamatoria eritema friabilidad ulceras aftoides empedrado cobblestone pseudopolipos puentes mucosos haustras patron vascular erosiones fibrina exudado',
+    // sube a los botones rápidos cuando el examen es de EII
+    boost: function (ctx) { var H = (ctx && ctx.header) || {}; return /inflamatoria intestinal|reservorio/i.test([].concat(H.indic || []).join(' ')) || !!H.eii_tipo; },
+    fields: [
+      { id: 'locs', label: 'Segmentos', type: 'locs', default: [] },
+      { id: 'distr', label: 'Distribución', type: 'chips', default: '', options: [{ v: '', label: 'No consignar' }, { v: 'continua', label: 'Continua', hint: 'Compromiso continuo desde el recto' }, { v: 'en parches', label: 'En parches' }, { v: 'segmentaria', label: 'Segmentaria', hint: 'Con áreas de mucosa respetada (skip lesions)' }] },
+      { id: 'act', label: 'Actividad inflamatoria', type: 'multi', wide: true, default: [], options: EIIH.act },
+      { id: 'ulc', label: 'Úlceras', type: 'multi', wide: true, default: [], options: EIIH.ulc },
+      { id: 'cro', label: 'Cronicidad / cicatrización', type: 'multi', wide: true, default: [], options: EIIH.cro },
+      { id: 'com', label: 'Complicaciones', type: 'multi', wide: true, default: [], options: EIIH.com },
+      { id: 'biop', label: 'Biopsias de estas áreas', type: 'bool', default: false },
+    ],
+    text: function (v, h, ctx) {
+      var all = eiihAll(v); if (!all.length) return '';
+      var where = has(v.locs) ? listY(v.locs) : secName(ctx);
+      var many = all.length > 1 || /^(úlceras|cicatrices|pseudopólipos|puentes)/.test(all[0]);
+      var s = [h.sent('En', where, many ? 'se observan' : 'se observa', listY(all), v.distr === 'continua' ? ', con distribución continua' : v.distr === 'en parches' ? ', con distribución en parches' : v.distr === 'segmentaria' ? ', con distribución segmentaria y áreas de mucosa respetada' : '')];
+      if (v.biop) s.push('Se toman biopsias de estas áreas.');
+      return h.join.apply(null, s);
+    },
+    // con otro hallazgo de EII que ya concluye (CU, Crohn, pouch…) no se agrega otra línea
+    concl: function (v, h, ctx) {
+      var all = eiihAll(v); if (!all.length) return '';
+      var S = (ctx && ctx.sections) || {};
+      var other = ['ileon', 'colon', 'recto'].some(function (k) { return ((S[k] || {}).findings || []).some(function (f) { return f && /^eii_(cu|crohn|rutgeerts|pouch|ileitis)$/.test(f.fid); }); });
+      if (other) return '';
+      return 'Hallazgos endoscópicos inflamatorios en ' + (has(v.locs) ? listY(v.locs) : secName(ctx));
+    },
+    biopsy: function (v, h, ctx) { return 'áreas inflamatorias en ' + (has(v.locs) ? listY(v.locs) : secName(ctx)); },
   });
 })();
 
@@ -11813,7 +12025,7 @@ try{(function(){
     id: 'pre_col_pouch', label: 'Reservorio ileoanal / pouch (PDAI, cuff, asa aferente)', exam: 'colono',
     state: {
       sections: {
-        col_datos: { v: { indic: ['Control de reservorio ileoanal'], alcance: 'reservorio' } },
+        col_datos: { v: { indic: ['Control de reservorio ileoanal'], alcance: 'reservorio', eii_tipo: 'pouch' } },
         recto: { title: 'Reservorio ileoanal', v: {}, findings: [{ fid: 'eii_pouch', v: {} }] },
         colon: { hide: true, v: {} }, ileon: { hide: true, v: {} }
       },
@@ -11879,10 +12091,11 @@ try{(function(){
     id: 'pre_col_cu_control', label: 'Colitis ulcerosa (Mayo, UCEIS, biopsias)', exam: 'colono',
     state: {
       sections: {
-        col_datos: { v: { indic: ['Control de enfermedad inflamatoria intestinal'] } },
+        col_datos: { v: { indic: ['Control de enfermedad inflamatoria intestinal'], eii_tipo: 'cu' } },
         colon: {
           v: {},
-          findings: [{ fid: 'eii_cu', v: { hasta: 'colon sigmoides', hasta_cm: 35, mayo: '2', uceis: true, u_v: '2', u_s: '1', u_e: '1', montreal: 'auto', contexto: 'control', continuo: true, limite: 'nítido', biop: 'tomadas' } }]
+          findings: [{ fid: 'eii_cu', v: { hasta: 'colon sigmoides', hasta_cm: 35, mayo: '2', uceis: true, u_v: '2', u_s: '1', u_e: '1', montreal: 'auto', contexto: 'control', continuo: true, limite: 'nítido', biop: 'tomadas' } },
+            { fid: 'eii_hallazgos', v: {}, _min: true }]
         },
         alta: ALTA_COL
       },
@@ -11902,7 +12115,8 @@ try{(function(){
     id: 'pre_col_crohn_sescd', label: 'Enfermedad de Crohn (SES-CD, Rutgeerts)', exam: 'colono',
     state: {
       sections: {
-        col_datos: { v: { indic: ['Control de enfermedad inflamatoria intestinal'] } },
+        col_datos: { v: { indic: ['Control de enfermedad inflamatoria intestinal'], eii_tipo: 'cd' } },
+        colon: { v: {}, findings: [{ fid: 'eii_hallazgos', v: {}, _min: true }] },
         ileon: {
           v: {},
           findings: [{ fid: 'eii_crohn', v: {
@@ -14349,7 +14563,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       });
     var fu = unitName('fen');
     if (fu === 'mcg') t = t.replace(/µg(?![A-Za-z])/g, 'mcg');
-    if (fu === 'mg') t = t.replace(new RegExp(UN + '[ \\u00a0]?µg(?![A-Za-z])', 'g'), function (m, a) { return cv(0.001)(a) + 'mg'; });
+    if (fu === 'mg') t = t.replace(new RegExp(UN + '[ \\u00a0]?µg(?![A-Za-z\\/])', 'g'), function (m, a) { return cv(0.001)(a) + 'mg'; });
     return t;
   }
   var UNIT_RE = /(\d)[ \u00a0]+(mg|mcg|µg|μg|ug|g|kg|ml|mL|L|cc|cm|mm|min|seg|UI|mEq|h)(?![A-Za-z0-9áéíóúñÁÉÍÓÚÑ])/g;
@@ -14549,6 +14763,186 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     row.appendChild(tot); box.appendChild(row); upd();
     return box;
   }
+  // ---------- Panel EII en Datos del examen (v1.2.44, Lucho): calprotectina, tratamiento y scores interactivos ----------
+  // Los scores se despliegan según el tipo de EII y se pueden minimizar; lo que se marca va al hallazgo del informe.
+  var eiiOpen = {}, eiiLive = [];
+  function eiiEnsure(fid, secs) {
+    var r = findFi(fid); if (r) return r;
+    var sec = secs.filter(function (k) { return state.sections[k] && SEC[k]; })[0]; if (!sec || !FIND[fid]) return null;
+    var ss = state.sections[sec], fi = { uid: uid(), fid: fid, v: initVals(sec, fid) };
+    ss.findings.forEach(function (o) { o._min = true; }); ss.findings.push(fi); ss._min = false;
+    toast('+ ' + FIND[fid].label + ' en ' + SEC[sec].title);
+    return { sec: sec, fi: fi, fresh: true };
+  }
+  // cambia valores de un hallazgo desde el panel (lo crea si no existe) y actualiza su tarjeta y el informe
+  function eiiSet(fid, secs, mut) {
+    snapshot();
+    var r = eiiEnsure(fid, secs); if (!r) return;
+    mut(r.fi.v);
+    if (r.fresh) { renderAll(); return; }
+    var le = liveEls[r.fi.uid];
+    if (le && le.card && le.card.isConnected) le.card.replaceWith(findingCard(le.s, r.fi, le.ex));
+    refresh();
+  }
+  var EII_SIG = { eii_cu: /^(mayo|uceis|u_[vse])$/, eii_crohn: /^(segs|noexpl|s_[a-z]+_[usae])$/, eii_rutgeerts: /^rut$/, eii_pouch: /^(pdai|clin|c_[a-z]+)$/ };
+  function eiiSig(kind) {
+    var o = { k: kind };
+    Object.keys(EII_SIG).forEach(function (fid) { var r = findFi(fid); if (!r) return; var x = {}; Object.keys(r.fi.v).forEach(function (k) { if (EII_SIG[fid].test(k)) x[k] = r.fi.v[k]; }); o[fid] = x; });
+    return JSON.stringify(o);
+  }
+  function eiiPanel(fields, v, locs, onChange, ctxFn, pf) {
+    var box = el('div', { 'data-f': pf.id, class: 'fld wide eiipanel' });
+    var det = el('details', { class: 'eiibox' }); det.open = eiiOpen._box !== false;
+    det.addEventListener('toggle', function () { eiiOpen._box = det.open; });
+    var sumEl = el('span', { class: 'eiisum' });
+    det.appendChild(el('summary', { title: 'Clic para desplegar o minimizar' }, [el('span', { class: 'chev', html: '&#9656;' }), el('b', { text: pf.title || 'Enfermedad inflamatoria intestinal' }), sumEl]));
+    box.appendChild(det);
+    var inner = el('div', { class: 'eiiin' }); det.appendChild(inner);
+    var subF = fields.filter(function (f) { return f.inBox === 'eii'; }), hbiF = fields.filter(function (f) { return f.inBox === 'eii_hbi'; });
+    var kindOf = function () { try { return pf.kind(v, typeof ctxFn === 'function' ? ctxFn() : undefined) || ''; } catch (e) { return ''; } };
+    var subVis = null, sig = null;
+    var sc = el('div', { class: 'eiiscores' });
+    var onSub = function (f) { onChange(f); if (subVis) subVis(); upd(); };
+    subVis = renderFields(inner, subF, v, locs, onSub, ctxFn, true);
+    inner.appendChild(sc);
+    var lab = function (fid, id, val) { var o = fOpts(fid, id).filter(function (x) { return x.v === String(val); })[0]; return o ? o.label : String(val); };
+    var MAYO_C = ['remisión', 'actividad leve', 'actividad moderada', 'actividad grave'];
+    function hbiOf() { var k = ['hbi_bien', 'hbi_dolor', 'hbi_masa']; if (!k.every(function (x) { return h.has(v[x]); }) || !h.has(v.hbi_dep)) return null; var t = k.reduce(function (a, x) { return a + (+v[x] || 0); }, 0) + Math.round(+v.hbi_dep || 0) + (Array.isArray(v.hbi_comp) ? v.hbi_comp.length : 0); return { t: t, c: t < 5 ? 'remisión clínica' : t <= 7 ? 'leve' : t <= 16 ? 'moderada' : 'grave' }; }
+    var SEGS = [['il', 'íleon', 'Íleon'], ['cd', 'colon derecho', 'Colon derecho'], ['tr', 'colon transverso', 'Transverso'], ['ci', 'colon izquierdo', 'Colon izquierdo'], ['re', 'recto', 'Recto']];
+    var VARS = [['u', 'Tamaño de úlceras'], ['s', 'Superficie ulcerada'], ['a', 'Superficie afectada'], ['e', 'Estenosis']];
+    function sesOf(w) {
+      var t = 0, any = false;
+      SEGS.forEach(function (g) { if ((w.noexpl || []).indexOf(g[1]) >= 0 || (w.segs || []).indexOf(g[1]) < 0) return; VARS.forEach(function (x) { var q = w['s_' + g[0] + '_' + x[0]]; if (q !== '' && q != null) { t += +q; any = true; } }); });
+      return { t: any ? t : 0, c: !any ? 'sin lesiones' : t <= 2 ? 'remisión' : t <= 6 ? 'actividad leve' : t <= 15 ? 'actividad moderada' : 'actividad grave' };
+    }
+    // fila de opciones con su definición a la vista (tabla interactiva)
+    function optTable(fid, id, val, onPick) {
+      var t = el('table', { class: 'eiitbl' });
+      fOpts(fid, id).forEach(function (o) {
+        var tr = el('tr', { class: String(val) === o.v ? 'on' : '', tabindex: '0', title: 'Clic para elegir' }, [el('th', { text: o.label }), el('td', { text: o.hint || '' })]);
+        tr.onclick = function () { onPick(o.v); }; tr.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(o.v); } };
+        t.appendChild(tr);
+      });
+      return t;
+    }
+    // tabla descriptor × puntaje (UCEIS, PDAI clínico): cada celda es un botón con su definición
+    function gridTable(fid, rows, w, onPick) {
+      var max = 0; rows.forEach(function (r) { max = Math.max(max, fOpts(fid, r[0]).length); });
+      var t = el('table', { class: 'eiitbl grid' });
+      t.appendChild(el('tr', {}, [el('th', { text: 'Descriptor' })].concat(Array.apply(null, Array(max)).map(function (_, i) { return el('th', { class: 'pt', text: String(i) }); }))));
+      rows.forEach(function (r) {
+        var tr = el('tr', {}, [el('th', { text: r[1] })]), O = fOpts(fid, r[0]);
+        for (var i = 0; i < max; i++) {
+          var o = O[i];
+          if (!o) { tr.appendChild(el('td', { class: 'na' })); continue; }
+          var b = el('button', { type: 'button', class: 'eiicell' + (String(w[r[0]]) === o.v ? ' on' : ''), title: o.hint || '' }, [el('b', { text: o.label }), el('span', { text: o.hint || '' })]);
+          (function (o) { b.onclick = function () { onPick(r[0], o.v); }; })(o);
+          tr.appendChild(el('td', {}, [b]));
+        }
+        t.appendChild(tr);
+      });
+      return el('div', { class: 'cscroll' }, [t]);
+    }
+    function scoreBox(key, title, badge, body) {
+      var d = el('details', { class: 'eiisc' }); d.open = eiiOpen[key] !== false;
+      d.addEventListener('toggle', function () { eiiOpen[key] = d.open; });
+      var bd = el('span', { class: 'eiival' }); bd.innerHTML = badge;
+      d.appendChild(el('summary', { title: 'Clic para desplegar o minimizar' }, [el('span', { class: 'chev', html: '&#9656;' }), el('b', { text: title }), bd]));
+      var c = el('div', { class: 'eiiscb' }); d.appendChild(c); body(c, bd);
+      return d;
+    }
+    function drawScores() {
+      sc.innerHTML = '';
+      var k = kindOf(); sig = eiiSig(k);
+      if (!k || k === 'nc') { sc.appendChild(el('p', { class: 'eiihint', text: 'Elige el tipo de EII y se despliegan sus scores: Mayo endoscópico y UCEIS (colitis ulcerosa), SES-CD y Harvey-Bradshaw (Crohn) o PDAI (pouch).' })); return; }
+      var note = function (fid, name) { return findFi(fid) ? null : el('p', { class: 'eiihint', text: 'Al marcar un puntaje se agrega el hallazgo «' + name + '» al informe.' }); };
+      if (k === 'cu') {
+        var cu = (findFi('eii_cu') || { fi: { v: {} } }).fi.v, has = !!findFi('eii_cu');
+        var m = has && h.has(cu.mayo) ? cu.mayo : '';
+        sc.appendChild(scoreBox('mayo', 'Mayo endoscópico', m !== '' ? '<b>' + m + '</b><small>/3</small> ' + MAYO_C[+m] : '<em>sin calcular</em>', function (c) {
+          var n = note('eii_cu', 'Colitis ulcerosa'); if (n) c.appendChild(n);
+          c.appendChild(optTable('eii_cu', 'mayo', m, function (x) { eiiSet('eii_cu', ['colon', 'recto'], function (w) { w.mayo = x; }); }));
+        }));
+        var u = [cu.u_v, cu.u_s, cu.u_e], uk = has && cu.uceis !== false && u.every(function (x) { return x !== '' && x != null; }), ut = uk ? u.reduce(function (a, b) { return a + (+b); }, 0) : null;
+        sc.appendChild(scoreBox('uceis', 'UCEIS (peor área)', ut !== null ? '<b>' + ut + '</b><small>/8</small> ' + (ut <= 1 ? 'remisión' : ut <= 4 ? 'actividad leve' : ut <= 6 ? 'actividad moderada' : 'actividad grave') : '<em>' + (has && u.some(function (x) { return x !== '' && x != null; }) ? 'faltan descriptores' : 'sin calcular') + '</em>', function (c) {
+          var n = note('eii_cu', 'Colitis ulcerosa'); if (n) c.appendChild(n);
+          c.appendChild(gridTable('eii_cu', [['u_v', 'Patrón vascular'], ['u_s', 'Sangrado'], ['u_e', 'Erosiones y úlceras']], has && cu.uceis !== false ? cu : {}, function (id, x) { eiiSet('eii_cu', ['colon', 'recto'], function (w) { w.uceis = true; w[id] = x; }); }));
+        }));
+      } else if (k === 'cd') {
+        var cdr = findFi('eii_crohn'), w2 = clone(cdr ? cdr.fi.v : { segs: [], noexpl: [] }); w2.segs = w2.segs || []; w2.noexpl = w2.noexpl || [];
+        var ses = sesOf(w2);
+        sc.appendChild(scoreBox('sescd', 'SES-CD', cdr ? '<b>' + ses.t + '</b><small>/56</small> ' + ses.c : '<em>sin calcular</em>', function (c) {
+          var n = note('eii_crohn', 'Enfermedad de Crohn'); if (n) c.appendChild(n);
+          var tbl = el('table', { class: 'sestbl' });
+          tbl.appendChild(el('tr', {}, [el('th', { text: 'Segmento' })].concat(VARS.map(function (x) { return el('th', { text: x[1], title: fOpts('eii_crohn', 's_il_' + x[0]).map(function (o) { return o.label + ': ' + (o.hint || ''); }).join('\n') }); })).concat([el('th', { text: 'Subtotal' }), el('th', { text: 'No explorado' })])));
+          var apply = function (fn) { eiiSet('eii_crohn', ['ileon', 'colon'], function (w) { w.segs = (w.segs || []).slice(); w.noexpl = (w.noexpl || []).slice(); fn(w); }); };
+          SEGS.forEach(function (g) {
+            var ne = w2.noexpl.indexOf(g[1]) >= 0, on = w2.segs.indexOf(g[1]) >= 0, sub = 0;
+            var tr = el('tr', { class: ne ? 'ne' : '' }, [el('th', { text: g[2] })]);
+            VARS.forEach(function (x) {
+              var key = 's_' + g[0] + '_' + x[0], val = on ? String(w2[key] == null ? '' : w2[key]) : '0'; if (on && val !== '') sub += +val;
+              var cb = el('div', { class: 'cbs sm' });
+              fOpts('eii_crohn', key).forEach(function (o) {
+                var b = el('button', { type: 'button', class: 'cv' + (val === o.v ? ' on' : ''), text: o.label, title: o.hint || '', disabled: ne });
+                b.onclick = function () { apply(function (w) {
+                  w[key] = o.v;
+                  if (w.segs.indexOf(g[1]) < 0) { w.segs.push(g[1]); VARS.forEach(function (y) { var k2 = 's_' + g[0] + '_' + y[0]; if (k2 !== key) w[k2] = '0'; }); }
+                  if (!VARS.some(function (y) { return +(w['s_' + g[0] + '_' + y[0]] || 0) > 0; })) w.segs = w.segs.filter(function (z) { return z !== g[1]; });
+                }); };
+                cb.appendChild(b);
+              });
+              tr.appendChild(el('td', {}, [cb]));
+            });
+            tr.appendChild(el('td', { class: 'nec', text: ne ? '–' : String(sub) }));
+            var nc = el('input', { type: 'checkbox', 'aria-label': 'No explorado: ' + g[2] }); nc.checked = ne;
+            nc.onchange = function () { var chk = nc.checked; apply(function (w) { if (chk) { if (w.noexpl.indexOf(g[1]) < 0) w.noexpl.push(g[1]); w.segs = w.segs.filter(function (z) { return z !== g[1]; }); } else w.noexpl = w.noexpl.filter(function (z) { return z !== g[1]; }); }); };
+            tr.appendChild(el('td', { class: 'nec' }, [nc])); tbl.appendChild(tr);
+          });
+          c.appendChild(el('div', { class: 'cscroll' }, [tbl]));
+          c.appendChild(el('p', { class: 'eiihint', text: 'Cada segmento 0-12 · total 0-56: ≤2 remisión, 3-6 leve, 7-15 moderada, ≥16 grave. Pasa el mouse por cada número para ver su definición.' }));
+        }));
+        var hb = hbiOf();
+        sc.appendChild(scoreBox('hbi', 'Harvey-Bradshaw (clínico)', hb ? '<b>' + hb.t + '</b> ' + hb.c : '<em>sin calcular</em>', function (c, bd) {
+          renderFields(c, hbiF, v, locs, function (f) { onChange(f); var x = hbiOf(); bd.innerHTML = x ? '<b>' + x.t + '</b> ' + x.c : '<em>sin calcular</em>'; upd(); }, ctxFn, true);
+          c.appendChild(el('p', { class: 'eiihint', text: '<5 remisión · 5-7 leve · 8-16 moderada · >16 grave. Va en Datos del examen del informe.' }));
+        }));
+        var ru = findFi('eii_rutgeerts');
+        if (ru) sc.appendChild(scoreBox('rut', 'Rutgeerts (íleon neoterminal)', ru.fi.v.rut ? '<b>' + ru.fi.v.rut + '</b>' : '<em>sin elegir</em>', function (c) {
+          c.appendChild(optTable('eii_rutgeerts', 'rut', ru.fi.v.rut, function (x) { eiiSet('eii_rutgeerts', ['ileon', 'colon'], function (w) { w.rut = x; }); }));
+        }));
+      } else if (k === 'pouch') {
+        var pr = findFi('eii_pouch'), pv = pr ? pr.fi.v : {}, sel = pv.pdai || [];
+        var pe = fOpts('eii_pouch', 'pdai').filter(function (o) { return sel.indexOf(o.v) >= 0; }).length;
+        var cl = ['c_frec', 'c_sang', 'c_urg', 'c_fiebre'], ck = pr && pv.clin && cl.every(function (x) { return h.has(pv[x]); }), ct = ck ? cl.reduce(function (a, x) { return a + (+pv[x] || 0); }, 0) : null;
+        var badge = pr ? 'endoscópico <b>' + pe + '</b><small>/6</small>' + (ct !== null ? ' · clínico <b>' + ct + '</b><small>/6</small> · mPDAI <b>' + (pe + ct) + '</b> ' + (pe + ct >= 5 ? 'reservoritis' : 'sin reservoritis') : '') : '<em>sin calcular</em>';
+        sc.appendChild(scoreBox('pdai', 'PDAI (reservorio)', badge, function (c) {
+          var n = note('eii_pouch', 'Reservorio ileoanal'); if (n) c.appendChild(n);
+          c.appendChild(el('div', { class: 'csep', text: 'Endoscópico (1 punto c/u)' }));
+          var wrap = el('div', { class: 'chips' });
+          fOpts('eii_pouch', 'pdai').forEach(function (o) {
+            var on = sel.indexOf(o.v) >= 0;
+            var b = el('button', { type: 'button', class: 'chip' + (on ? ' on' : ''), text: o.label, title: o.hint || '' });
+            b.onclick = function () { eiiSet('eii_pouch', ['recto'], function (w) { var a = (w.pdai || []).slice(), i = a.indexOf(o.v); if (i >= 0) a.splice(i, 1); else a.push(o.v); var ord = fOpts('eii_pouch', 'pdai').map(function (x) { return x.v; }); w.pdai = a.sort(function (p, q) { return ord.indexOf(p) - ord.indexOf(q); }); }); };
+            wrap.appendChild(b);
+          });
+          c.appendChild(wrap);
+          c.appendChild(el('div', { class: 'csep', text: 'Clínico (mPDAI = clínico + endoscópico; ≥5 = reservoritis)' }));
+          c.appendChild(gridTable('eii_pouch', [['c_frec', 'Deposiciones'], ['c_sang', 'Sangrado rectal'], ['c_urg', 'Urgencia o dolor'], ['c_fiebre', 'Fiebre >37,8 °C']], pv.clin ? pv : {}, function (id, x) { eiiSet('eii_pouch', ['recto'], function (w) { w.clin = true; w[id] = x; }); }));
+        }));
+      }
+    }
+    function upd() {
+      var x = []; if (h.has(v.calpro)) x.push('Calprotectina ' + String(v.calpro).replace('.', ',') + ' µg/g');
+      if (h.has(v.tb) && v.tb !== 'sin') x.push(v.tb === 'otro' ? (v.tb_otro || 'otro tratamiento') : v.tb);
+      var k = kindOf(); x.unshift({ cu: 'Colitis ulcerosa', cd: 'Crohn', pouch: 'Pouch', nc: 'EII no clasificada' }[k] || '');
+      sumEl.textContent = x.filter(h.has).join(' · ');
+      if (eiiSig(k) !== sig) drawScores();
+    }
+    box._eiiUpd = upd;
+    eiiLive = eiiLive.filter(function (b) { return b.isConnected; }); eiiLive.push(box);
+    drawScores(); upd();
+    return box;
+  }
   // ---------- opciones más usadas (aprende del uso de cada médico: se cuenta al copiar el informe) ----------
   var USO_KEY = 'endoinforme.v1.uso', topOpen = {};
   function usoWho() { try { return (window.EndoPerfil && EndoPerfil.active() && EndoPerfil.active().id) || '_'; } catch (e) { return '_'; } }
@@ -14567,13 +14961,15 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       if (n) lsSet(USO_KEY, all);
     } catch (e) { }
   }
-  function renderFields(host, fields, v, locs, onChange, ctxFn) {
+  function renderFields(host, fields, v, locs, onChange, ctxFn, boxed) {
     var grid = el('div', { class: 'fields' }), items = [];
     var ids = (fields || []).map(function (f) { return f.id; });
     var egOK = ['eg_ame', 'eg_ama', 'eg_inc', 'eg_cme', 'eg_cma'].every(function (k) { return ids.indexOf(k) >= 0; });
     var bostOK = ids.indexOf('bost_d') >= 0 && ids.indexOf('bost_t') >= 0 && ids.indexOf('bost_i') >= 0;
     (fields || []).forEach(function (f) {
       if (bostOK && (f.id === 'bost_t' || f.id === 'bost_i')) return;
+      if (f.inBox && !boxed) return; // campos que dibuja un panel (EII)
+      if (f.type === 'eiipanel') { var ep = eiiPanel(fields, v, locs, onChange, ctxFn, f); items.push({ f: f, box: ep }); grid.appendChild(ep); return; }
       if (egOK && /^eg_(ama|inc|cme|cma)$/.test(f.id)) return;
       if (egOK && f.id === 'eg_ame') { var eb = eggimBox(fields, v, onChange); items.push({ f: f, box: eb }); grid.appendChild(eb); return; }
       if (bostOK && f.id === 'bost_d') { var bb = bostonBox(fields, v, onChange); items.push({ f: f, box: bb }); grid.appendChild(bb); return; }
@@ -15646,6 +16042,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     if (syncAutoFrascos()) { var oc = $('#sec-frascos'); if (oc) oc.replaceWith(frascosCard()); m = build(); }
     var bxc = $('#sec-frascos'); if (bxc && bxc.classList.contains('bxoff') === frOn()) { bxc.replaceWith(frascosCard()); m = build(); }
     lastModel = m; mcount();
+    eiiLive = eiiLive.filter(function (b) { return b.isConnected; }); eiiLive.forEach(function (b) { try { b._eiiUpd(); } catch (e) { } });
     // preview
     var paper = $('#paper');
     var scroll = paper.scrollTop, html = toHTML(m, true); if (html !== lastHTML) { paper.innerHTML = html; paper.scrollTop = scroll; lastHTML = html; }
@@ -22690,7 +23087,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202611301912";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202612010228";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
