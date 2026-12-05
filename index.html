@@ -9428,6 +9428,8 @@ try{(function(){
       if (name) return 'Fístula ' + name + causa;
       return 'Orificio fistuloso' + l + (destT ? ' con comunicación hacia ' + destT : '') + (causa ? ',' + causa.replace(' posquirúrgica', ' posquirúrgico').replace(' litiásica', ' litiásico') : '');
     },
+    // el texto escribe «Se toman biopsias de los bordes» con bordes infiltrados: crear su frasco (auditoría v1.2.45)
+    wantsBx: function (v) { return arr(v.signos).indexOf('infiltrados') >= 0; },
     biopsy: function (v) { return 'Bordes de orificio fistuloso' + (has(v.loc) ? ' de ' + sinArt(v.loc) : ''); },
     };
   }
@@ -11848,15 +11850,16 @@ try{(function(){
 
   // EDA. Anemia / sospecha de enfermedad celíaca
   EndoApp.preset({
-    id: 'pre_eda_anemia_celiaca', label: 'Anemia o sospecha celíaca (biopsias duodenales)', exam: 'eda',
+    id: 'pre_eda_anemia_celiaca', label: 'Anemia o sospecha celíaca (Sydney, biopsias duodenales)', exam: 'eda',
     state: {
       sections: {
         eda_datos: { v: { indicacion: ['anemia', 'celiaca'] } }
       },
-      frascos: [
+      // v1.2.45 (Lucho): también Sydney (orden del recorrido: estómago antes que duodeno)
+      frascos: SYDNEY.concat([
         { sitio: 'bulbo duodenal', n: 2 },
         { sitio: 'segunda porción duodenal', n: 4 }
-      ]
+      ])
     }
   });
 
@@ -11980,7 +11983,7 @@ try{(function(){
         eda_datos: { v: { indicacion: ['causticos'] } },
         esofago: { v: {}, findings: [{ fid: 'eso_caustica', v: { grado: 'IIa', locs: ['tercio medio', 'tercio inferior'] } }] },
         estomago: { v: {}, findings: [{ fid: 'est_caustica', v: { grado: 'I', locs: ['antro'] } }] },
-        alta: { on: true, v: { paciente: 'hosp', ind: ['urgencia'] } }
+        alta: { on: true, v: { paciente: 'hosp', ind: ['urgencia', 'control'] } }
       },
       frascos: []
     }
@@ -12562,6 +12565,8 @@ try{(function(){
       else if (f.fid === 'les_polipo_gastrico' && v.tipo === 'ad' && (!has(v.tx) || v.tx === 'no' || v.tx === 'bx')) o.recs.push('Pólipo gástrico' + (f.tag ? ' ' + f.tag : '') + ': se sugiere resección endoscópica completa, idealmente en bloque.');
       else if (f.fid === 'tx_dilatacion') o.dil = true;
       else if ((f.fid === 'eso_caustica' || f.fid === 'est_caustica') && /^(IIb|III|IV)/.test(v.grado || '')) o.caust = v.grado;
+      // v1.2.45 (Lucho): Zargar 0-IIa (bajo riesgo de estenosis) también tiene su indicación de dieta y control
+      else if ((f.fid === 'eso_caustica' || f.fid === 'est_caustica') && /^(0|I|IIa)$/.test(v.grado || '') && !o.caust) o.caustLow = (o.caustLow && o.caustLow > v.grado) ? o.caustLow : v.grado;
       // recomendaciones que el hallazgo deja para el pie (def.recPie): seguimiento, ecoendoscopia, etapificación…
       var def = findDef(f.fid);
       if (def && typeof def.recPie === 'function') {
@@ -12641,7 +12646,7 @@ try{(function(){
     // Aparte explicativo (pedido de Lucho): la conclusión no lleva "leve/grave" ni "alto riesgo"; aquí se explica qué miden las escalas
     var nota = escNota(e);
     if (nota) out.push(nota);
-    if (ei.caust) out.push('EDA o esofagograma de control a las 3 a 4 semanas por riesgo de estenosis cáustica (Zargar ' + ei.caust + ').');
+    if (ei.caust) out.push('EDA o esofagograma de control a las 3 a 6 semanas por riesgo de estenosis cáustica (Zargar ' + ei.caust + ').');
     out = out.concat(edaPat(P, ei));
     return out.concat(ei.recs || []);
   }
@@ -12710,12 +12715,13 @@ try{(function(){
   var HP_POS = 'Tratamiento de erradicación de Helicobacter pylori (test de ureasa positivo en este examen) y confirmación de la erradicación con test de urea en aire espirado o antígeno fecal, al menos 4 semanas post-tratamiento y 2 semanas sin IBP (Maastricht VI 2022).';
   function ligLines(varHDA, ulc, withCtrl, sinLig) {
     var out = [];
-    if (!ulc) out.push('Régimen líquido frío durante 24 horas post-ligadura; luego progresar a régimen liviano.');
+    // auditoría v1.2.45: el aviso de dolor retroesternal/disfagia va con la ligadura, no con el betabloqueo
+    if (!ulc) out.push('Régimen líquido frío durante 24 horas post-ligadura; luego progresar a régimen liviano.' + (varHDA ? '' : ' Puede presentar dolor retroesternal o disfagia leve transitoria.'));
     if (varHDA) {
       out.push('Profilaxis antibiótica: ceftriaxona 1 g EV cada 24 horas, hasta por 7 días.');
       out.push('Mantener fármaco vasoactivo (terlipresina, somatostatina u octreótido) por 2 a 5 días.');
       out.push('Al suspender el vasoactivo, betabloqueo no selectivo (propranolol) o carvedilol según indicación de equipo tratante, asociado a ' + (sinLig ? 'terapia endoscópica' : 'ligadura') + ' (profilaxis secundaria). Evaluar TIPS preventivo si Child-Pugh C < 14 puntos o B > 7 con sangrado activo en la endoscopia.');
-    } else out.push('Betabloqueo no selectivo (propranolol) o carvedilol según indicación de médico tratante. Puede presentar dolor retroesternal o disfagia leve transitoria.');
+    } else out.push('Betabloqueo no selectivo (propranolol) o carvedilol según indicación de médico tratante.' + (ulc ? ' Puede presentar dolor retroesternal o disfagia leve transitoria.' : ''));
     if (withCtrl) out.push('Nueva EDA con ligadura en 2 a 4 semanas, hasta la erradicación de las várices.');
     return out;
   }
@@ -12784,6 +12790,7 @@ try{(function(){
       // cáusticos Zargar ≥ IIb y post-dilatación (EDA): indicaciones propias que reemplazan la dieta genérica
       var caustTx = !!(ei && autoTx && ei.caust), dilTx = !!(ei && autoTx && ei.dil);
       if (caustTx) out.push('Ingesta de cáusticos con lesión Zargar ' + ei.caust + ': hospitalización para observación; régimen cero inicial y realimentación según evolución y tolerancia (considerar sonda nasoenteral bajo visión endoscópica si no tolera vía oral); inhibidor de bomba de protones EV; vigilar signos de perforación (dolor torácico o abdominal intenso, fiebre, enfisema subcutáneo).');
+      else if (ei && autoTx && ei.caustLow) out.push('Ingesta de cáusticos con lesión Zargar ' + ei.caustLow + ' (bajo riesgo de estenosis): realimentación precoz con régimen líquido y progresión a régimen blando según tolerancia; EDA de control solo si aparece disfagia u odinofagia persistente.');
       else if (dilTx) out.push('Post-dilatación: régimen cero durante 2 horas, luego líquidos y régimen blando por 24 horas; consultar de inmediato ante dolor torácico o abdominal intenso, fiebre, dificultad respiratoria o enfisema subcutáneo (sospecha de perforación).');
       // recomendaciones según hallazgos (hoja para el médico): siempre se calculan, aunque "Control" no esté marcado
       var ctrlFix = (col && !eda ? 'Colonoscopia de control en ' : col && eda ? 'EDA y colonoscopia de control en ' : 'EDA de control en ') + v.control + '.';
@@ -12796,7 +12803,7 @@ try{(function(){
       }
       if (ei && (ctrlEd || (has_('control') && !ctrlAuto)) && escNota(ei.est)) med.push(escNota(ei.est));
       med = med.filter(function (x, i) { return has(x) && x !== 'Control con médico tratante.' && med.indexOf(x) === i; });
-      var dietTx = has_('ulcera_ar') || has_('varices_lig') || caustTx || dilTx || has_('gep') || (((ctx && ctx.sections && ctx.sections.eda_proc) || {}).findings || []).some(function (f) { return f.fid === 'tx_sny'; }); // la dieta va en la indicación específica
+      var dietTx = has_('ulcera_ar') || has_('varices_lig') || caustTx || !!(ei && autoTx && ei.caustLow) || dilTx || has_('gep') || (((ctx && ctx.sections && ctx.sections.eda_proc) || {}).findings || []).some(function (f) { return f.fid === 'tx_sny'; }); // la dieta va en la indicación específica
       ALTA.forEach(function (o) {
         if (!has_(o.v)) return;
         if (!eda && ALTA_EDA[o.v]) return;
@@ -15766,7 +15773,10 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     if (typeof def.frascos === 'function') return null; // el módulo define sus propios frascos (EII: escalonadas)
     if (typeof def.noAutoBx === 'function' && def.noAutoBx(v, cx)) return null; // cx: p. ej. Barrett no crea Seattle con esofagitis LA C/D (fix-eda) // el hallazgo pide no crear frasco solo (ej. línea Z irregular)
     var F = {}; (def.fields || []).forEach(function (f) { F[f.id] = f; });
-    if (def.id === 'col_lst') return h.has(v.manejo) && v.manejo !== 'no' ? { kind: 'pieza' } : null;
+    // LST: pieza si se resecó; si no se resecó pero se tomaron biopsias dirigidas, frasco de biopsias (auditoría v1.2.45)
+    if (def.id === 'col_lst') return h.has(v.manejo) && v.manejo !== 'no' ? { kind: 'pieza' } : (v.biopsias === true ? { kind: 'bx', n: 2 } : null);
+    // hallazgos cuyo texto escribe «Se toman biopsias» según otra opción (p. ej. fístula con bordes infiltrados)
+    if (typeof def.wantsBx === 'function' && def.wantsBx(v, cx)) return { kind: 'bx', n: 2 };
     if (F.recup && fldOn(F.recup, v, cx) && (v.recup === 'sí' || v.recup === true || v.recup === 'todas' || v.recup === 'parcial') && (!h.has(v.reseccion) || v.reseccion !== 'no')) return { kind: 'pieza' };
     var bf = null;
     BX_IDS.some(function (id) {
@@ -23087,7 +23097,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202612010228";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202612051033";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
