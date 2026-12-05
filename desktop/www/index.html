@@ -9428,6 +9428,8 @@ try{(function(){
       if (name) return 'Fístula ' + name + causa;
       return 'Orificio fistuloso' + l + (destT ? ' con comunicación hacia ' + destT : '') + (causa ? ',' + causa.replace(' posquirúrgica', ' posquirúrgico').replace(' litiásica', ' litiásico') : '');
     },
+    // el texto escribe «Se toman biopsias de los bordes» con bordes infiltrados: crear su frasco (auditoría v1.2.45)
+    wantsBx: function (v) { return arr(v.signos).indexOf('infiltrados') >= 0; },
     biopsy: function (v) { return 'Bordes de orificio fistuloso' + (has(v.loc) ? ' de ' + sinArt(v.loc) : ''); },
     };
   }
@@ -12710,12 +12712,13 @@ try{(function(){
   var HP_POS = 'Tratamiento de erradicación de Helicobacter pylori (test de ureasa positivo en este examen) y confirmación de la erradicación con test de urea en aire espirado o antígeno fecal, al menos 4 semanas post-tratamiento y 2 semanas sin IBP (Maastricht VI 2022).';
   function ligLines(varHDA, ulc, withCtrl, sinLig) {
     var out = [];
-    if (!ulc) out.push('Régimen líquido frío durante 24 horas post-ligadura; luego progresar a régimen liviano.');
+    // auditoría v1.2.45: el aviso de dolor retroesternal/disfagia va con la ligadura, no con el betabloqueo
+    if (!ulc) out.push('Régimen líquido frío durante 24 horas post-ligadura; luego progresar a régimen liviano.' + (varHDA ? '' : ' Puede presentar dolor retroesternal o disfagia leve transitoria.'));
     if (varHDA) {
       out.push('Profilaxis antibiótica: ceftriaxona 1 g EV cada 24 horas, hasta por 7 días.');
       out.push('Mantener fármaco vasoactivo (terlipresina, somatostatina u octreótido) por 2 a 5 días.');
       out.push('Al suspender el vasoactivo, betabloqueo no selectivo (propranolol) o carvedilol según indicación de equipo tratante, asociado a ' + (sinLig ? 'terapia endoscópica' : 'ligadura') + ' (profilaxis secundaria). Evaluar TIPS preventivo si Child-Pugh C < 14 puntos o B > 7 con sangrado activo en la endoscopia.');
-    } else out.push('Betabloqueo no selectivo (propranolol) o carvedilol según indicación de médico tratante. Puede presentar dolor retroesternal o disfagia leve transitoria.');
+    } else out.push('Betabloqueo no selectivo (propranolol) o carvedilol según indicación de médico tratante.' + (ulc ? ' Puede presentar dolor retroesternal o disfagia leve transitoria.' : ''));
     if (withCtrl) out.push('Nueva EDA con ligadura en 2 a 4 semanas, hasta la erradicación de las várices.');
     return out;
   }
@@ -15766,7 +15769,10 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     if (typeof def.frascos === 'function') return null; // el módulo define sus propios frascos (EII: escalonadas)
     if (typeof def.noAutoBx === 'function' && def.noAutoBx(v, cx)) return null; // cx: p. ej. Barrett no crea Seattle con esofagitis LA C/D (fix-eda) // el hallazgo pide no crear frasco solo (ej. línea Z irregular)
     var F = {}; (def.fields || []).forEach(function (f) { F[f.id] = f; });
-    if (def.id === 'col_lst') return h.has(v.manejo) && v.manejo !== 'no' ? { kind: 'pieza' } : null;
+    // LST: pieza si se resecó; si no se resecó pero se tomaron biopsias dirigidas, frasco de biopsias (auditoría v1.2.45)
+    if (def.id === 'col_lst') return h.has(v.manejo) && v.manejo !== 'no' ? { kind: 'pieza' } : (v.biopsias === true ? { kind: 'bx', n: 2 } : null);
+    // hallazgos cuyo texto escribe «Se toman biopsias» según otra opción (p. ej. fístula con bordes infiltrados)
+    if (typeof def.wantsBx === 'function' && def.wantsBx(v, cx)) return { kind: 'bx', n: 2 };
     if (F.recup && fldOn(F.recup, v, cx) && (v.recup === 'sí' || v.recup === true || v.recup === 'todas' || v.recup === 'parcial') && (!h.has(v.reseccion) || v.reseccion !== 'no')) return { kind: 'pieza' };
     var bf = null;
     BX_IDS.some(function (id) {
@@ -23087,7 +23093,7 @@ document.addEventListener('endo:settings', function (e) { try { section(e.detail
 window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshacer, resumen: function () { return resumen(snapshotAll()); }, validar: function (x) { var v = validar(x); return v.error ? { error: v.error } : { ok: true, resumen: v.res }; } };
 
 })();}catch(e){console.error("Feature respaldo.js",e);}
-window.ENDO_VERSION="202612010228";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202612050416";window.ENDO_WEB_URL="";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
