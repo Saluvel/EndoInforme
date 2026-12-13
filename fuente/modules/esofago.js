@@ -179,13 +179,16 @@
       { id: 'sedacion', quality: true, pref: 'sed', prefHead: true, label: 'Premedicación / sedación', type: 'multi', wide: true,
         options: [
           { v: 'lidocaina', label: 'Lidocaína tópica', hint: 'Lidocaína en spray faríngeo' },
+          { v: 'lidocaina_gel', label: 'Lidocaína gel', hint: 'Lidocaína gel (colonoscopia, en el examen combinado)' },
           { v: 'midazolam', label: 'Midazolam' },
           { v: 'fentanilo', label: 'Fentanilo' },
           { v: 'propofol', label: 'Propofol' },
           { v: 'anestesista', label: 'Anestesista', hint: 'Sedación administrada por anestesiólogo' },
           { v: 'simeticona', label: 'Simeticona VO', hint: 'Simeticona oral previo al examen' },
           { v: 'sin', label: 'Sin sedación' },
-        ], default: ['lidocaina', 'midazolam'] },
+        ], default: ['lidocaina', 'midazolam'],
+        // UX-4 (Lucho): en EDA + colonoscopia, la suma de ambas premedicaciones (la de colonoscopia trae lidocaína gel y fentanilo)
+        defaultCombo: ['lidocaina', 'lidocaina_gel', 'midazolam', 'fentanilo'] },
       { id: 'midazolam_mg', quality: true, qsoft: true, pref: 'sed', label: 'Midazolam', type: 'num', unit: 'mg', min: 0, max: 15, step: 0.5, placeholder: 'dosis',
         show: function (v) { return sedOn(v, 'midazolam'); } },
       { id: 'fentanilo_ug', quality: true, qsoft: true, pref: 'sed', label: 'Fentanilo', type: 'num', unit: 'µg', min: 0, max: 200, step: 25, placeholder: 'dosis',
@@ -240,6 +243,7 @@
       if (sin) s = s.filter(function (x) { return SEDANTES.indexOf(x) < 0; });
       var sp = [];
       if (s.indexOf('lidocaina') >= 0) sp.push('lidocaína tópica en spray faríngeo');
+      if (s.indexOf('lidocaina_gel') >= 0) sp.push('lidocaína gel');
       if (s.indexOf('simeticona') >= 0) sp.push('simeticona oral');
       if (sin) sp.push('sin sedación');
       if (s.indexOf('midazolam') >= 0) sp.push('midazolam' + (h.has(v.midazolam_mg) ? ' ' + n(h, v.midazolam_mg) + ' mg EV' : ' EV'));

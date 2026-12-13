@@ -158,4 +158,23 @@ module.exports = [
       t.ok(!/Mayo endoscópico|UCEIS|SES-CD/.test(await avisos()), 'avisos que no se van al puntuar');
     }
   },
+  {
+    n: 95, nombre: 'UX-4 premedicación por defecto de EDA + colonoscopia = suma de ambas (con fentanilo); EDA sola sin cambios', run: async function (t) {
+      var SUMA = /^Premedicación y sedación \(ambos exámenes\): Lidocaína tópica en spray faríngeo, lidocaína gel, midazolam EV y fentanilo EV$/m;
+      await t.normalBtn('ambos'); t.exam = 'ambos';
+      await t.text();
+      t.must(SUMA, 'botón «EDA + colonoscopia normales»: suma de premedicaciones');
+      // tarjeta «EDA + Colonoscopia» del inicio (informe vacío)
+      await t.st(function () { EndoUI.showHome(); });
+      await t.page.locator('#home .hboth').first().click();
+      await t.page.waitForTimeout(200);
+      var ex = await t.st(function () { return EndoUI.state().exam; });
+      t.ok(ex === 'ambos', 'UI: la tarjeta EDA + Colonoscopia no abrió el combinado (' + ex + ')');
+      await t.text(); t.must(SUMA, 'tarjeta EDA + Colonoscopia: suma de premedicaciones');
+      await t.normal('eda'); t.exam = 'eda';
+      await t.text();
+      t.must(/^Premedicación y sedación: Lidocaína tópica en spray faríngeo y midazolam EV$/m, 'EDA sola conserva su premedicación');
+      t.mustNot(/lidocaína gel|fentanilo/i, 'gel o fentanilo en la EDA sola');
+    }
+  },
 ];

@@ -64,7 +64,8 @@
     if (s.kind === 'header') return false;
     try { return JSON.stringify(ss.v) !== JSON.stringify(Object.assign({}, ss.v, secDefaults(s))); } catch (e) { return false; }
   }
-  function secDefaults(s) { var v = defaults(s.fields), p = prefOf(s.id); (s.fields || []).forEach(function (f) { if (f.pref && p[f.id] !== undefined) v[f.id] = coerce(f, clone(p[f.id])); }); return v; }
+  // ex = 'ambos': f.defaultCombo es el valor por defecto del examen combinado (UX-4: premedicación EDA + colonoscopia); la preferencia propia manda
+  function secDefaults(s, ex) { var v = defaults(s.fields), p = prefOf(s.id); (s.fields || []).forEach(function (f) { if (f.pref && p[f.id] !== undefined) v[f.id] = coerce(f, clone(p[f.id])); else if (ex === 'ambos' && f.defaultCombo !== undefined) v[f.id] = clone(f.defaultCombo); }); return v; }
   function isPrefVal(secId, f, val) { if (!f.pref) return false; var p = prefOf(secId); return p[f.id] !== undefined && JSON.stringify(coerce(f, p[f.id])) === JSON.stringify(val); }
   var errSeen = {};
   function call(fn, args, where) {
@@ -193,7 +194,7 @@
     Object.keys(st.sections).forEach(function (k) { if (!SEC[k]) delete st.sections[k]; });
     R.sections.forEach(function (s) {
       var ss = st.sections[s.id] = isObj(st.sections[s.id]) ? st.sections[s.id] : {};
-      ss.v = isObj(ss.v) ? sanitize(s.fields, ss.v) : secDefaults(s);
+      ss.v = isObj(ss.v) ? sanitize(s.fields, ss.v) : secDefaults(s, st.exam);
       var mig = FID_MIG[s.id] || {};
       (Array.isArray(ss.findings) ? ss.findings : []).forEach(function (fi) { if (isObj(fi) && mig[fi.fid] && FIND[mig[fi.fid]]) fi.fid = mig[fi.fid]; });
       ss.findings = (Array.isArray(ss.findings) ? ss.findings : []).filter(function (fi) { return isObj(fi) && FIND[fi.fid]; });
@@ -1047,7 +1048,7 @@
     } else {
       var fsAvail = findingsFor(s.id);
       // "Normal" solo cuando hay algo que volver a normal (hallazgos, datos cambiados o nota); se actualiza en refresh()
-      var nrm = el('button', { class: 'btn sm nrmbtn', type: 'button', html: SVG.reset + 'Normal', title: 'Quitar hallazgos y volver a valores normales', onclick: function () { snapshot(); ss.findings = []; ss.v = secDefaults(s); ss.note = ''; renderAll(); toast(s.title + ': normal'); } });
+      var nrm = el('button', { class: 'btn sm nrmbtn', type: 'button', html: SVG.reset + 'Normal', title: 'Quitar hallazgos y volver a valores normales', onclick: function () { snapshot(); ss.findings = []; ss.v = secDefaults(s, state.exam); ss.note = ''; renderAll(); toast(s.title + ': normal'); } });
       nrm.style.display = secChanged(s, ss) ? '' : 'none'; hd.appendChild(nrm);
       if (fsAvail.length) hd.appendChild(el('button', { class: 'btn primary sm', type: 'button', html: SVG.plus + 'Hallazgo', onclick: function () { openPalette(s.id); } }));
     }
@@ -2652,7 +2653,7 @@
         var src = s.sections[k]; if (!Object.prototype.hasOwnProperty.call(SEC, k) || !isObj(src)) return;
         (Array.isArray(src.findings) ? src.findings : []).forEach(function (fi) { if (!fi || !(FIND[fi.fid] || FIND[(FID_MIG[k] || {})[fi.fid]])) lost++; });
         base.sections[k] = Object.assign(base.sections[k] || {}, src);
-        if (isObj(src.v)) base.sections[k].v = Object.assign(secDefaults(SEC[k]), src.v);
+        if (isObj(src.v)) base.sections[k].v = Object.assign(secDefaults(SEC[k], base.exam), src.v);
       });
       ['frascos', 'conclExtra'].forEach(function (k) { if (Array.isArray(s[k])) base[k] = s[k]; });
       if (EXAMS[s.exam]) base.frascos.forEach(function (f) { if (isObj(f) && !f.ex) f.ex = s.exam; });
@@ -3294,7 +3295,7 @@
     // sin hallazgos ni frascos, igual es un informe en curso si hay algo escrito o editado (nota, indicación, conclusión propia…)
     var ed = !n && !fr && ((st.conclExtra || []).some(function (c) { return c && h.has(c.text); }) || Object.keys(st.conclOv || {}).length > 0 || Object.keys(st.sections).some(function (k) {
       var s = SEC[k], ss = st.sections[k]; if (!s || !ss) return false; if (h.has(ss.note)) return true;
-      try { return JSON.stringify(ss.v) !== JSON.stringify(Object.assign({}, ss.v, secDefaults(s))); } catch (e) { return false; }
+      try { return JSON.stringify(ss.v) !== JSON.stringify(Object.assign({}, ss.v, secDefaults(s, st.exam))); } catch (e) { return false; }
     }));
     return (n || fr || ed) ? { n: n, fr: fr, exam: st.exam, ed: ed } : null;
   }
@@ -3304,7 +3305,7 @@
   var NORMAL_LABEL = { eda: 'EDA normal', colono: 'Colonoscopia normal (Boston 9)', ambos: 'EDA + colonoscopia normales' };
   function normalState(ex) {
     var st = { exam: ex, sections: {}, frascos: [] };
-    examList(ex).forEach(function (e) { sectionsOf(e).forEach(function (s) { st.sections[s.id] = { v: secDefaults(s), findings: [], note: '' }; }); });
+    examList(ex).forEach(function (e) { sectionsOf(e).forEach(function (s) { st.sections[s.id] = { v: secDefaults(s, ex), findings: [], note: '' }; }); });
     footerSecs().forEach(function (s) { st.sections[s.id] = { v: secDefaults(s), findings: [], note: '', on: true }; });
     if (examList(ex).indexOf('colono') >= 0 && st.sections.col_datos) {
       var cv = st.sections.col_datos.v, has = function (id) { return (SEC.col_datos.fields || []).some(function (f) { return f.id === id; }); };
