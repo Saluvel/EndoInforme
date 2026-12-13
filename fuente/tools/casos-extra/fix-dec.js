@@ -122,4 +122,15 @@ module.exports = [
       t.must(/^BIOPSIAS: S[íi]$/m, '«BIOPSIAS: Sí» con frasco');
     }
   },
+  {
+    n: 93, nombre: 'EII-16 Montreal: unión rectosigmoidea sigue siendo E1 y la ayuda dice «hasta la unión rectosigmoidea»', run: async function (t) {
+      await t.normal('colono');
+      await t.add('recto', 'eii_cu', { hasta: 'unión rectosigmoidea', mayo: '1' });
+      await t.text();
+      t.must(/E1 \(proctitis ulcerosa\)|PROCTITIS ULCEROSA/i, 'unión rectosigmoidea = E1');
+      var ui = await t.page.evaluate(function () { return document.body.innerHTML; });
+      t.ok(/limitado al recto \(hasta la unión rectosigmoidea\)/.test(ui), 'ayuda del chip E1 con «hasta la unión rectosigmoidea»');
+      t.ok(!/distal a la unión rectosigmoidea/.test(ui), 'la ayuda aún dice «distal a la unión rectosigmoidea»');
+    }
+  },
 ];

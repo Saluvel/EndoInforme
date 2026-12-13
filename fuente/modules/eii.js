@@ -153,7 +153,7 @@
         'Úlcera profunda: excavada, con borde ligeramente elevado']) },
       { id: 'montreal', label: 'Montreal', type: 'chips', default: 'auto', options: [
         { v: 'auto', label: 'Auto', hint: 'Se calcula según el límite proximal elegido' },
-        { v: 'E1', label: 'E1', hint: 'Proctitis: compromiso limitado al recto (distal a la unión rectosigmoidea)' },
+        { v: 'E1', label: 'E1', hint: 'Proctitis: compromiso limitado al recto (hasta la unión rectosigmoidea)' },
         { v: 'E2', label: 'E2', hint: 'Colitis izquierda: compromiso distal al ángulo esplénico' },
         { v: 'E3', label: 'E3', hint: 'Colitis extensa: compromiso proximal al ángulo esplénico (incluye pancolitis)' }] },
       CONTEXTO,
