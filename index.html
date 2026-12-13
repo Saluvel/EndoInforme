@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-uXCIO2Q1sYuGKexK9I8bNM/Sx6WwH4gxJLTSOy3WCig=' 'sha256-azKjnutdP5PpvK4l5InfzmAxSYjPB2QUeqbG+zaYwIk=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-uXCIO2Q1sYuGKexK9I8bNM/Sx6WwH4gxJLTSOy3WCig=' 'sha256-ddBbzb76DiUd6mAAA6J0qudBXNDUmEnLnlsKLLHEugA=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>EndoInforme</title>
 <meta name="description" content="Redacción de informes de endoscopia digestiva alta y colonoscopia en clics.">
 <meta name="theme-color" content="#0d7480">
@@ -5835,7 +5835,7 @@ try{(function(){
 
   // ---- Sospecha de parásitos
   EndoApp.finding({
-    id: 'duo_parasitos', label: 'Sospecha de parasitosis (biopsias)', group: G_ENT, where: ['duodeno'],
+    id: 'duo_parasitos', label: 'Sospecha de parasitosis (± biopsias)', group: G_ENT, where: ['duodeno'],
     keywords: 'giardia giardiasis estrongiloides strongyloides parasitos diarrea cronica',
     fields: [
       { id: 'agente', label: 'Sospecha', type: 'chips', default: 'giardiasis', options: [
@@ -5854,7 +5854,7 @@ try{(function(){
     text: function (v, h) {
       var muc = { 'normal': '', 'eritema leve': 'Mucosa duodenal con eritema leve inespecífico', 'nodularidad': 'Mucosa duodenal con fina nodularidad' }[v.mucosa] || '';
       var proc = [];
-      if (v.biopsia !== false) proc.push('biopsias de segunda porción duodenal');
+      if (v.biopsia === true) proc.push('biopsias de segunda porción duodenal'); // EDA-14 (Lucho): sin biopsias marcadas no se afirman
       if (v.aspirado) proc.push('aspirado de jugo duodenal');
       var ag = v.agente || 'parasitosis intestinal';
       return h.join(h.sent(muc),
@@ -5863,7 +5863,7 @@ try{(function(){
     concl: function (v, h) {
       var ag = v.agente || 'parasitosis intestinal';
       var proc = [];
-      if (v.biopsia !== false) proc.push('biopsias');
+      if (v.biopsia === true) proc.push('biopsias');
       if (v.aspirado) proc.push('aspirado');
       return 'Sospecha de ' + ag + (proc.length ? ': se toman ' + h.list(proc) + ' duodenales' : '');
     },
@@ -6045,14 +6045,18 @@ try{(function(){
   EndoApp.finding({
     id: 'eii_cu', label: 'Colitis ulcerosa (Mayo / UCEIS / Montreal)', group: 'Enfermedad inflamatoria intestinal',
     // aviso en la app (hook warn de core), no en el informe (EII-5)
-    warn: function (v) { return cuDiscord(v) ? { text: 'Mayo endoscópico ' + v.mayo + ' y UCEIS ' + cuUceis(v) + ' discordantes', field: 'mayo', soft: true } : ''; },
+    // EII-11: Mayo sin marcar = «Falta por llenar»; UCEIS activo sin puntuar = «por confirmar»
+    warn: function (v) {
+      return [!has(v.mayo) ? { text: 'Mayo endoscópico', field: 'mayo' } : cuDiscord(v) ? { text: 'Mayo endoscópico ' + v.mayo + ' y UCEIS ' + cuUceis(v) + ' discordantes', field: 'mayo', soft: true } : '',
+        v.uceis && [v.u_v, v.u_s, v.u_e].every(function (x) { return num(x) === null; }) ? { text: 'UCEIS sin puntuar', field: 'u_v', soft: true } : ''];
+    },
     // CU es colónica: se ofrece en colon y recto (la ileítis por reflujo se marca con «Backwash ileitis»)
     where: ['colon', 'recto'], prio: 10,
     keywords: 'colitis ulcerosa cu eii mayo uceis montreal proctitis pancolitis rectocolitis backwash pseudopolipos',
     fields: [
       { id: 'hasta', label: 'Extensión desde margen anal hasta', type: 'select', default: 'colon sigmoides', options: HASTA.map(function (s) { return { v: s, label: s === 'ciego' ? 'ciego (pancolitis)' : s }; }) },
       { id: 'hasta_cm', label: 'Límite proximal a', type: 'num', unit: 'cm del margen anal', min: 1, max: 200, step: 1 },
-      { id: 'mayo', label: 'Mayo endoscópico', type: 'chips', default: '2', options: [
+      { id: 'mayo', label: 'Mayo endoscópico', type: 'chips', default: '', options: [ // EII-11 (Lucho): sin puntaje de fábrica
         { v: '0', label: '0', hint: 'Normal o enfermedad inactiva' },
         { v: '1', label: '1', hint: 'Leve: eritema, disminución del patrón vascular, friabilidad leve (en Mayo modificado, cualquier friabilidad = Mayo 2)' },
         { v: '2', label: '2', hint: 'Moderada: eritema marcado, ausencia de patrón vascular, friabilidad, erosiones' },
@@ -6074,7 +6078,7 @@ try{(function(){
         'Úlcera profunda: excavada, con borde ligeramente elevado']) },
       { id: 'montreal', label: 'Montreal', type: 'chips', default: 'auto', options: [
         { v: 'auto', label: 'Auto', hint: 'Se calcula según el límite proximal elegido' },
-        { v: 'E1', label: 'E1', hint: 'Proctitis: compromiso limitado al recto (distal a la unión rectosigmoidea)' },
+        { v: 'E1', label: 'E1', hint: 'Proctitis: compromiso limitado al recto (hasta la unión rectosigmoidea)' },
         { v: 'E2', label: 'E2', hint: 'Colitis izquierda: compromiso distal al ángulo esplénico' },
         { v: 'E3', label: 'E3', hint: 'Colitis extensa: compromiso proximal al ángulo esplénico (incluye pancolitis)' }] },
       CONTEXTO,
@@ -6188,15 +6192,16 @@ try{(function(){
     return null;
   }
   var crohnFields = [
-    { id: 'segs', label: 'Segmentos comprometidos (SES-CD)', type: 'multi', wide: true, default: ['íleon'], options: SEGS.map(function (s) { return s.n; }), hint: 'Elija los segmentos con lesiones; solo esos despliegan sus 4 variables' },
+    // EII-11 (Lucho): SES-CD sin segmento ni puntaje de fábrica
+    { id: 'segs', label: 'Segmentos comprometidos (SES-CD)', type: 'multi', wide: true, default: [], options: SEGS.map(function (s) { return s.n; }), hint: 'Elija los segmentos con lesiones; solo esos despliegan sus 4 variables' },
   ];
   SEGS.forEach(function (s) {
     var sh = function (v) { return (v.segs || []).indexOf(s.n) >= 0; };
     var L = s.n.charAt(0).toUpperCase() + s.n.slice(1);
-    crohnFields.push({ id: 's_' + s.k + '_u', label: L + ' · tamaño de úlceras', type: 'chips', default: '1', show: sh, options: C0123(SES_U) });
-    crohnFields.push({ id: 's_' + s.k + '_s', label: L + ' · superficie ulcerada', type: 'chips', default: '1', show: sh, options: C0123(SES_S) });
-    crohnFields.push({ id: 's_' + s.k + '_a', label: L + ' · superficie afectada', type: 'chips', default: '1', show: sh, options: C0123(SES_A) });
-    crohnFields.push({ id: 's_' + s.k + '_e', label: L + ' · estenosis', type: 'chips', default: '0', show: sh, options: C0123(SES_E) });
+    crohnFields.push({ id: 's_' + s.k + '_u', label: L + ' · tamaño de úlceras', type: 'chips', default: '', show: sh, options: C0123(SES_U) });
+    crohnFields.push({ id: 's_' + s.k + '_s', label: L + ' · superficie ulcerada', type: 'chips', default: '', show: sh, options: C0123(SES_S) });
+    crohnFields.push({ id: 's_' + s.k + '_a', label: L + ' · superficie afectada', type: 'chips', default: '', show: sh, options: C0123(SES_A) });
+    crohnFields.push({ id: 's_' + s.k + '_e', label: L + ' · estenosis', type: 'chips', default: '', show: sh, options: C0123(SES_E) });
   });
   crohnFields = crohnFields.concat([
     { id: 'lesiones', label: 'Descripción de lesiones', type: 'multi', wide: true, default: ['úlceras aftoides', 'áreas de mucosa respetada (skip lesions)'], options: [
@@ -6233,9 +6238,10 @@ try{(function(){
     warn: function (v, ctx) {
       return sesSegs(v, ctx).filter(function (sg) {
         var q = [v['s_' + sg.k + '_u'], v['s_' + sg.k + '_s'], v['s_' + sg.k + '_a'], v['s_' + sg.k + '_e']];
-        return q.some(function (y) { return num(y) !== null; }) && q.some(function (y) { return num(y) === null; });
+        return q.some(function (y) { return num(y) === null; }); // incompletos o sin marcar (EII-11: ya no vienen de fábrica)
       }).map(function (sg) { return { text: 'SES-CD: descriptores incompletos en ' + (sg.n || sg.k), field: 's_' + sg.k + '_u' }; })
         // estenosis registrada que no suma en la variable de estenosis del SES-CD (EII-13)
+        .concat(!(v.segs || []).length ? [{ text: 'SES-CD sin segmentos puntuados', field: 'segs', soft: true }] : []) // EII-11
         .concat(has(v.est) && v.est !== 'no' && sesSegs(v, ctx).length && !sesSegs(v, ctx).some(function (sg) { return (num(v['s_' + sg.k + '_e']) || 0) > 0; }) ? [{ text: 'estenosis registrada sin puntaje de estenosis en el SES-CD', field: 'est', soft: true }] : []);
     },
     text: function (v, h, ctx) {
@@ -6864,13 +6870,16 @@ try{(function(){
       { id: 'sedacion', quality: true, pref: 'sed', prefHead: true, label: 'Premedicación / sedación', type: 'multi', wide: true,
         options: [
           { v: 'lidocaina', label: 'Lidocaína tópica', hint: 'Lidocaína en spray faríngeo' },
+          { v: 'lidocaina_gel', label: 'Lidocaína gel', hint: 'Lidocaína gel (colonoscopia, en el examen combinado)' },
           { v: 'midazolam', label: 'Midazolam' },
           { v: 'fentanilo', label: 'Fentanilo' },
           { v: 'propofol', label: 'Propofol' },
           { v: 'anestesista', label: 'Anestesista', hint: 'Sedación administrada por anestesiólogo' },
           { v: 'simeticona', label: 'Simeticona VO', hint: 'Simeticona oral previo al examen' },
           { v: 'sin', label: 'Sin sedación' },
-        ], default: ['lidocaina', 'midazolam'] },
+        ], default: ['lidocaina', 'midazolam'],
+        // UX-4 (Lucho): en EDA + colonoscopia, la suma de ambas premedicaciones (la de colonoscopia trae lidocaína gel y fentanilo)
+        defaultCombo: ['lidocaina', 'lidocaina_gel', 'midazolam', 'fentanilo'] },
       { id: 'midazolam_mg', quality: true, qsoft: true, pref: 'sed', label: 'Midazolam', type: 'num', unit: 'mg', min: 0, max: 15, step: 0.5, placeholder: 'dosis',
         show: function (v) { return sedOn(v, 'midazolam'); } },
       { id: 'fentanilo_ug', quality: true, qsoft: true, pref: 'sed', label: 'Fentanilo', type: 'num', unit: 'µg', min: 0, max: 200, step: 25, placeholder: 'dosis',
@@ -6925,6 +6934,7 @@ try{(function(){
       if (sin) s = s.filter(function (x) { return SEDANTES.indexOf(x) < 0; });
       var sp = [];
       if (s.indexOf('lidocaina') >= 0) sp.push('lidocaína tópica en spray faríngeo');
+      if (s.indexOf('lidocaina_gel') >= 0) sp.push('lidocaína gel');
       if (s.indexOf('simeticona') >= 0) sp.push('simeticona oral');
       if (sin) sp.push('sin sedación');
       if (s.indexOf('midazolam') >= 0) sp.push('midazolam' + (h.has(v.midazolam_mg) ? ' ' + n(h, v.midazolam_mg) + ' mg EV' : ' EV'));
@@ -8804,6 +8814,11 @@ try{(function(){
   EndoApp.finding({
     id: 'est_autoinmune', label: 'Gastritis atrófica autoinmune (patrón corporal)', group: G_MI, where: ['estomago'],
     keywords: 'autoinmune atrofia corporal inversa anemia perniciosa antro respetado',
+    // EDA-10 (Lucho): Kimura-Takemoto (atrofia que avanza desde el antro) contradice «antro respetado/sin atrofia»; aviso en pantalla, el informe no cambia
+    warn: function (v, ctx) {
+      var k = ((ctx && ctx.values && ctx.values.estomago) || {}).kimura;
+      return k && k !== 'C-0' && KIMURA[k] ? { text: 'Kimura-Takemoto ' + k + ' (atrofia que parte del antro) y gastritis autoinmune con ' + (v.antro === 'eritema' ? 'antro sin atrofia' : 'antro respetado') + ' se contradicen', field: 'antro', soft: true } : '';
+    },
     fields: [
       { id: 'sev', label: 'Atrofia corporal', type: 'chips', default: 'grave', options: SEV },
       { id: 'remanente', label: 'Islotes de mucosa oxíntica remanente', type: 'bool', default: false, hint: 'Pseudopólipos de mucosa oxíntica residual' },
@@ -12353,7 +12368,7 @@ try{(function(){
         col_datos: { v: { indic: ['Control de enfermedad inflamatoria intestinal'], eii_tipo: 'cu' } },
         colon: {
           v: {},
-          findings: [{ fid: 'eii_cu', v: { hasta: 'colon sigmoides', hasta_cm: 35, mayo: '2', uceis: true, u_v: '2', u_s: '1', u_e: '1', montreal: 'auto', contexto: 'control', continuo: true, limite: 'nítido', biop: 'tomadas' } },
+          findings: [{ fid: 'eii_cu', v: { hasta: 'colon sigmoides', mayo: '', uceis: true, montreal: 'auto', contexto: 'control', continuo: true, limite: 'nítido', biop: 'tomadas' } },
             { fid: 'eii_hallazgos', v: {}, _min: true }]
         },
         alta: ALTA_COL
@@ -12512,7 +12527,7 @@ try{(function(){
   // SECCIÓN alta (footer)
   // =====================================================================
   var ALTA = [
-    { v: 'ulcera_ar', label: 'Úlcera alto riesgo tratada (IBP EV 72 h)', hint: 'Forrest Ia-IIb: IBP 80 mg EV en bolo y luego infusión o dosis altas intermitentes por 72 h, régimen cero 6 h, control de Hb. Se agrega solo si hay úlcera Forrest Ia-IIb en el informe' },
+    { v: 'ulcera_ar', label: 'Úlcera alto riesgo tratada (IBP EV 72 h)', hint: 'Forrest Ia-IIb: IBP 80 mg EV en bolo y luego infusión o dosis altas intermitentes por 72 h, régimen cero 6 h, control de Hb (esquema EV y umbral transfusional en la hoja para el médico). Se agrega solo si hay úlcera Forrest Ia-IIb en el informe' },
     { v: 'varices_lig', label: 'Post-ligadura de várices', hint: 'Régimen líquido 24 h; en HDA variceal: ceftriaxona, vasoactivo 2-5 días, betabloqueo/carvedilol; EDA en 2-4 semanas hasta erradicación. Se agrega solo si hay ligadura de várices en el informe' },
     { v: 'liviano', label: 'Régimen liviano 8 h' },
     { v: 'liquido', label: 'Régimen líquido 24 h post-terapia' },
@@ -12532,6 +12547,11 @@ try{(function(){
   var CONTROL = [
     { v: 'auto', label: 'Sugerido', hint: 'Redactado según hallazgos y guías (ESGE, USMSTF, MAPS II)' },
     { v: 'editar', label: 'Editar', hint: 'Escribir el intervalo a mano (reemplaza el sugerido)' },
+    '3 meses', '6 meses', '1 año', '3 años', '5 años', '10 años'];
+  // TERAP-18 (Lucho): en EDA + colonoscopia, control propio de la colonoscopia; el chip «Control» queda para la EDA
+  var CONTROL_COL = [
+    { v: '', label: 'Igual', hint: 'El control elegido arriba vale para la EDA y la colonoscopia' },
+    { v: 'auto', label: 'Sugerido', hint: 'Colonoscopia según hallazgos y guías; el chip de arriba queda solo para la EDA' },
     '3 meses', '6 meses', '1 año', '3 años', '5 años', '10 años'];
 
   // ---- análisis del informe para las indicaciones ----
@@ -12799,7 +12819,9 @@ try{(function(){
       }
       if ((f.fid === 'hem_dieulafoy' || f.fid === 'hem_dieulafoy_eso') || (f.fid === 'hem_mallory' && /^(jet|napa|vaso|coagulo)$/.test(v.estado || '')) || (/^hem_(gave|angiectasia|cameron)$/.test(f.fid) && has(v.sangrado) && v.sangrado !== 'no')) o.stig = true;
       if (f.fid === 'hem_ulcera' || f.fid === 'est_ulcera_marginal' || f.fid === 'eso_ulcera') {
-        if (/^(Ia|Ib|IIa|IIb)$/.test(v.forrest || '')) o.ulcHR = true;
+        // HEM-9b (Lucho): úlcera post-ligadura con sangrado o estigma = hemorragia por hipertensión portal, no úlcera péptica
+        if (f.fid === 'eso_ulcera' && v.causa === 'post-ligadura' && /^(Ia|Ib|IIa|IIb)$/.test(v.forrest || '')) { o.varBleed = true; o.pli = true; }
+        else if (/^(Ia|Ib|IIa|IIb)$/.test(v.forrest || '')) o.ulcHR = true;
         else if (/^(IIc|III)$/.test(v.forrest || '')) o.ulcLR = true;
         if (f.fid === 'hem_ulcera' && f.sec === 'estomago' && v.sakita !== 'S1' && v.sakita !== 'S2') o.ulcGas = true;
       } else if (f.fid === 'eso_esofagitis_la') {
@@ -12830,6 +12852,8 @@ try{(function(){
       // pólipo gástrico de aspecto adenomatoso no resecado: resección
       else if (f.fid === 'les_polipo_gastrico' && v.tipo === 'ad' && (!has(v.tx) || v.tx === 'no' || v.tx === 'bx')) o.recs.push('Pólipo gástrico' + (f.tag ? ' ' + f.tag : '') + ': se sugiere resección endoscópica completa, idealmente en bloque.');
       else if (f.fid === 'tx_dilatacion') o.dil = true;
+      // TERAP-11 (Lucho): pila de botón en el esófago con lesión de la mucosa: régimen y seguimiento según profundidad (úlcera > erosión/laceración)
+      else if ((f.fid === 'tx_cuerpo_extrano' || f.fid === 'eso_cuerpo_extrano') && v.tipo === 'pila' && (f.fid === 'eso_cuerpo_extrano' || !has(v.loc) || /es[oó]fag/i.test(v.loc)) && /^(ulcera|laceracion|erosiones)$/.test(v.mucosa || '') && v.resultado !== 'fallida' && v.manejo !== 'no') { if (v.mucosa === 'ulcera') o.pila = 'ulcera'; else if (!o.pila) o.pila = 'sup'; }
       else if ((f.fid === 'eso_caustica' || f.fid === 'est_caustica') && /^(IIb|III|IV)/.test(v.grado || '')) o.caust = v.grado;
       // v1.2.45 (Lucho): Zargar 0-IIa (bajo riesgo de estenosis) también tiene su indicación de dieta y control
       else if ((f.fid === 'eso_caustica' || f.fid === 'est_caustica') && /^(0|I|IIa)$/.test(v.grado || '') && !o.caust) o.caustLow = (o.caustLow && o.caustLow > v.grado) ? o.caustLow : v.grado;
@@ -12867,10 +12891,13 @@ try{(function(){
     if (ei.barrett && P && P.barrett && !ei.barrett.histo) ei = Object.assign({}, ei, { barrett: Object.assign({}, ei.barrett, { histo: P.barrett }) });
     // la línea del hallazgo (etapificación / comité oncológico) ya dice la conducta: no repetirla (EDA-9)
     if (ei.neo && !(ei.recs || []).some(function (x) { return /etapificación|comité oncológico/i.test(x); })) out.push('Evaluación por equipo de cirugía digestiva / oncología con resultado de biopsias y estudio de etapificación.');
-    if (ei.varErr) out.push('Várices erradicadas: EDA de control en 3 a 6 meses y luego cada 6 a 12 meses, para pesquisa de recurrencia.');
+    if (ei.varErr) out.push(VAR_ERR);
     else if (ei.lig) out.push('Nueva EDA con ligadura en 2 a 4 semanas, hasta la erradicación de las várices.');
+    else if (ei.varNoTx && ei.pli) out.push('Úlcera post-ligadura con sangrado o estigma de sangrado reciente: manejo como hemorragia por hipertensión portal (vasoactivo y profilaxis antibiótica), sin esquema de úlcera péptica; ante resangrado, definir con equipo tratante nueva terapia endoscópica o rescate (balón/prótesis esofágica, TIPS).');
     else if (ei.varNoTx) out.push('Sangrado variceal sin terapia endoscópica en este examen: definir con equipo tratante terapia endoscópica o rescate (balón/prótesis esofágica, TIPS) según evolución.');
     else if (ei.varHDA) out.push('Nueva EDA para continuar el tratamiento endoscópico de las várices, según equipo tratante.');
+    if (ei.pila === 'ulcera') out.push('Pila de botón esofágica con úlcera por decúbito: observación hospitalaria y vigilancia de complicaciones tardías (perforación, mediastinitis, fístula traqueoesofágica o aortoesofágica), que pueden aparecer días a semanas después de la extracción; considerar estudio de imagen (TC de tórax o esofagograma) antes de progresar la vía oral, y realizarlo ante dolor torácico, fiebre, hematemesis o dificultad respiratoria; EDA o esofagograma de control según evolución (habitualmente a las 3 a 4 semanas), o antes si aparece disfagia, para pesquisa de estenosis (ESGE 2016, cuerpos extraños; ESPGHAN/NASPGHAN 2021, pilas de botón).');
+    else if (ei.pila === 'sup') out.push('Pila de botón esofágica con lesión superficial de la mucosa (erosiones o laceración): vigilancia clínica de dolor torácico, fiebre, hematemesis o disfagia, por riesgo de complicaciones tardías; ante cualquiera de ellos, estudio de imagen y nueva EDA (ESGE 2016, cuerpos extraños).');
     if (ei.laCD) out.push('Esofagitis Los Ángeles ' + ei.laCD + ': IBP en dosis doble por 8 semanas y EDA de control para evaluar cicatrización y ' + (ei.barrett ? 'reevaluar el segmento de Barrett, con biopsias según protocolo de Seattle.' : 'descartar esófago de Barrett.'));
     if (ei.ulcLR && !ei.ulcHR) out.push('Úlcera péptica: IBP en dosis estándar por 4 a 8 semanas, suspender AINE (p. ej., ibuprofeno, diclofenaco, naproxeno, ketoprofeno, ketorolaco)' + (ei.ureasa === 'pos' ? '. ' + HP_POS : ' y estudio de Helicobacter pylori, con erradicación según resultado.'));
     // test de ureasa positivo sin úlcera: todo H. pylori positivo se trata y se confirma la erradicación (Maastricht VI 2022)
@@ -13023,20 +13050,28 @@ try{(function(){
   function rescueLine(vari) {
     return 'Hemostasia endoscópica incompleta (sangrado persistente o hemostasia parcial): régimen cero, reanimación y evaluación inmediata con equipo tratante de ' + (vari ? 'taponamiento con balón o prótesis esofágica como puente a TIPS de rescate.' : 'nueva terapia endoscópica, angiografía con embolización transarterial o cirugía.');
   }
+  // HEM-15 (Lucho): en el pie solo las órdenes (régimen, IBP, ceftriaxona, vasoactivo); umbral transfusional, esquema de IBP EV
+  // y criterios de TIPS preventivo van a la hoja para el médico (ulcMed y la línea de TIPS en altaLines)
   function ulcLines(hosp, ure, fail) {
     if (fail) return [
-      'Inhibidor de bomba de protones: bolo de 80 mg EV, seguido de infusión continua de 8 mg/h.',
-      'Control seriado de hemoglobina (umbral transfusional restrictivo: Hb < 7 g/dL, < 8 g/dL en cardiopatía) y vigilancia hemodinámica.',
+      'Inhibidor de bomba de protones en dosis altas endovenoso.',
+      'Control seriado de hemoglobina y vigilancia hemodinámica.',
     ];
     return [
-      'Inhibidor de bomba de protones en dosis altas por 72 horas: bolo de 80 mg EV, seguido de infusión continua de 8 mg/h o de dosis altas intermitentes (40 mg EV cada 12 horas o más frecuente); luego IBP oral cada 12 horas hasta completar 14 días y posteriormente una vez al día según etiología.',
+      'Inhibidor de bomba de protones en dosis altas endovenoso por 72 horas; luego oral cada 12 horas hasta completar 14 días y posteriormente una vez al día según etiología.',
       'Régimen cero durante 6 horas; luego, sin signos de resangrado, régimen líquido y progresar según tolerancia.',
-      'Control seriado de hemoglobina (umbral transfusional restrictivo: Hb < 7 g/dL, < 8 g/dL en cardiopatía) y vigilancia de signos de resangrado (hematemesis, melena, inestabilidad hemodinámica)' + (hosp ? '; ante resangrado, avisar para nueva EDA.' : '.'),
-      'Suspender AINE (p. ej., ibuprofeno, diclofenaco, naproxeno, ketoprofeno, ketorolaco). ' + (ure === 'pos' ? HP_POS : 'Estudio de Helicobacter pylori si no se realizó; un resultado negativo durante la hemorragia aguda debe confirmarse en forma diferida.'),
+      'Control seriado de hemoglobina y vigilancia de signos de resangrado (hematemesis, melena, inestabilidad hemodinámica)' + (hosp ? '; ante resangrado, avisar para nueva EDA.' : '.'),
+      'Suspender AINE (p. ej., ibuprofeno, diclofenaco, naproxeno, ketoprofeno, ketorolaco).' + (ure === 'pos' ? ' ' + HP_POS : ''),
     ];
   }
+  function ulcMed(ure, fail) {
+    if (fail) return ['Úlcera con hemostasia endoscópica incompleta: inhibidor de bomba de protones (IBP) en bolo de 80 mg EV, seguido de infusión continua de 8 mg/h; umbral transfusional restrictivo: Hb < 7 g/dL (< 8 g/dL en cardiopatía) (ESGE 2021).'];
+    return ['Úlcera de alto riesgo: inhibidor de bomba de protones (IBP) en dosis altas por 72 horas, bolo de 80 mg EV seguido de infusión continua de 8 mg/h o de dosis altas intermitentes (40 mg EV cada 12 horas o más frecuente); luego IBP oral cada 12 horas hasta completar 14 días y posteriormente una vez al día según etiología. Umbral transfusional restrictivo: Hb < 7 g/dL (< 8 g/dL en cardiopatía) (ESGE 2021).' +
+      (ure === 'pos' ? '' : ' Estudio de Helicobacter pylori si no se realizó; un resultado negativo durante la hemorragia aguda debe confirmarse en forma diferida.')];
+  }
   var HP_POS = 'Tratamiento de erradicación de Helicobacter pylori (test de ureasa positivo en este examen) y confirmación de la erradicación con test de urea en aire espirado o antígeno fecal, al menos 4 semanas post-tratamiento y 2 semanas sin IBP (Maastricht VI 2022).';
-  function ligLines(varHDA, ulc, withCtrl, sinLig, fail) {
+  var VAR_ERR = 'Várices erradicadas: EDA de control en 3 a 6 meses y luego cada 6 a 12 meses, para pesquisa de recurrencia.';
+  function ligLines(varHDA, ulc, withCtrl, sinLig, fail, err) {
     var out = [];
     if (fail) return ['Profilaxis antibiótica: ceftriaxona 1 g EV cada 24 horas, hasta por 7 días.', 'Mantener fármaco vasoactivo (terlipresina, somatostatina u octreótido).'];
     // auditoría v1.2.45: el aviso de dolor retroesternal/disfagia va con la ligadura, no con el betabloqueo
@@ -13044,9 +13079,9 @@ try{(function(){
     if (varHDA) {
       out.push('Profilaxis antibiótica: ceftriaxona 1 g EV cada 24 horas, hasta por 7 días.');
       out.push('Mantener fármaco vasoactivo (terlipresina, somatostatina u octreótido) por 2 a 5 días.');
-      out.push('Al suspender el vasoactivo, betabloqueo no selectivo (propranolol) o carvedilol según indicación de equipo tratante, asociado a ' + (sinLig ? 'terapia endoscópica' : 'ligadura') + ' (profilaxis secundaria). Evaluar TIPS preventivo si Child-Pugh C < 14 puntos o B > 7 con sangrado activo en la endoscopia.');
+      out.push('Al suspender el vasoactivo, betabloqueo no selectivo (propranolol) o carvedilol según indicación de equipo tratante, asociado a ' + (sinLig ? 'terapia endoscópica' : 'ligadura') + ' (profilaxis secundaria).');
     } else out.push('Betabloqueo no selectivo (propranolol) o carvedilol según indicación de médico tratante.' + (ulc ? ' Puede presentar dolor retroesternal o disfagia leve transitoria.' : ''));
-    if (withCtrl) out.push(sinLig ? 'Nueva EDA para continuar el tratamiento endoscópico de las várices, según equipo tratante.' : 'Nueva EDA con ligadura en 2 a 4 semanas, hasta la erradicación de las várices.');
+    if (withCtrl) out.push(err ? VAR_ERR : sinLig ? 'Nueva EDA para continuar el tratamiento endoscópico de las várices, según equipo tratante.' : 'Nueva EDA con ligadura en 2 a 4 semanas, hasta la erradicación de las várices.');
     return out;
   }
 
@@ -13080,6 +13115,9 @@ try{(function(){
       { id: 'control_txt', label: 'Intervalo editado', type: 'text', wide: true, placeholder: 'ej. Colonoscopia de control en 3 años por antecedente familiar de cáncer colorrectal',
         hint: 'Reemplaza el intervalo sugerido; vacío = se mantiene el sugerido',
         show: function (v) { return arr(v.ind).indexOf('control') >= 0 && v.control === 'editar'; } },
+      { id: 'control_col', label: 'Control de la colonoscopia', type: 'chips', options: CONTROL_COL, default: '',
+        hint: 'Solo en EDA + colonoscopia: «Igual» = un control para ambos; otro valor = el chip de arriba queda para la EDA y este para la colonoscopia',
+        show: function (v, ctx) { return arr(v.ind).indexOf('control') >= 0 && v.control !== 'editar' && ((ctx && ctx.combined) || curExam() === 'ambos'); } },
       { id: 'otra', label: 'Otra indicación', type: 'text', placeholder: 'texto libre', wide: true },
     ],
     text: function (v, h, ctx) { return altaLines(v, h, ctx).pac; },
@@ -13106,7 +13144,7 @@ try{(function(){
       // contexto hospitalizado / urgencia / UCI / pabellón marcado en Datos del examen
       var cxv = (ctx && ctx.values) || {}, cxe = ((eda && cxv.eda_datos) || {}).contexto, cxc = ((col && cxv.col_datos) || {}).contexto;
       var cx = (cxe && cxe !== 'ambulatorio') ? cxe : (cxc || cxe);
-      var hosp = v.paciente === 'hosp' || (v.paciente !== 'amb' && ((!!cx && cx !== 'ambulatorio') || (!!ei && (ei.hda || ei.ulcHR || ei.varHDA || ei.caust || ei.stig))));
+      var hosp = v.paciente === 'hosp' || (v.paciente !== 'amb' && ((!!cx && cx !== 'ambulatorio') || (!!ei && (ei.hda || ei.ulcHR || ei.varHDA || ei.caust || ei.stig || ei.pila === 'ulcera'))));
       // perforación o sangrado inmediato no controlado: paciente hospitalizado, sin dieta ambulatoria (ESGE 2020, perforaciones iatrogénicas)
       var sev = sevInfo(ctx), sevComp = sev.perf || sev.bleedNC;
       if ((sevComp || sev.fail || sev.hdb || sev.descomp) && v.paciente !== 'amb') hosp = true;
@@ -13115,24 +13153,30 @@ try{(function(){
       var ctrlEd = v.control === 'editar' && h.has(v.control_txt);
       var ctrlAuto = has_('control') && (!h.has(v.control) || v.control === 'auto' || (v.control === 'editar' && !ctrlEd));
       // cáusticos Zargar ≥ IIb y post-dilatación (EDA): indicaciones propias que reemplazan la dieta genérica
-      var caustTx = !!(ei && autoTx && ei.caust), dilTx = !!(ei && autoTx && ei.dil) && !sevComp;
+      var caustTx = !!(ei && autoTx && ei.caust), dilTx = !!(ei && autoTx && ei.dil) && !sevComp, pilaTx = !!(ei && autoTx && ei.pila) && !sevComp && !sev.fail;
       if (sev.fail) out.push(rescueLine(sev.failVar));
       else if (sevComp) out.push('Régimen cero hasta evaluación por equipo tratante.');
       if (caustTx) out.push('Ingesta de cáusticos con lesión Zargar ' + ei.caust + ': hospitalización para observación; régimen cero inicial y realimentación según evolución y tolerancia (considerar sonda nasoenteral bajo visión endoscópica si no tolera vía oral); inhibidor de bomba de protones EV; vigilar signos de perforación (dolor torácico o abdominal intenso, fiebre, enfisema subcutáneo).');
       else if (ei && autoTx && ei.caustLow) out.push('Ingesta de cáusticos con lesión Zargar ' + ei.caustLow + ' (bajo riesgo de estenosis): realimentación precoz con régimen líquido y progresión a régimen blando según tolerancia; EDA de control solo si aparece disfagia u odinofagia persistente.');
+      else if (pilaTx) out.push(ei.pila === 'ulcera' ? 'Pila de botón con úlcera esofágica: hospitalización para observación; régimen cero inicial y realimentación con régimen líquido según evolución y tolerancia, indicada por equipo tratante.' : 'Pila de botón con lesión superficial del esófago: régimen líquido durante 24 horas y luego régimen blando según tolerancia; consultar de inmediato ante dolor torácico, fiebre, vómitos con sangre o dificultad para tragar.');
       else if (sev.stentEso && autoTx && !sevComp && !sev.fail) out.push('Prótesis esofágica: régimen líquido durante el primer día y luego progresar a régimen blando; comer sentado, en porciones pequeñas, masticar bien, evitar alimentos fibrosos o en trozos grandes y beber líquido durante y después de las comidas. Es esperable dolor torácico o sensación de cuerpo extraño durante los primeros días; consultar ante dolor intenso, fiebre, vómitos con sangre o reaparición de la dificultad para tragar.');
       else if (sev.rfa && autoTx && !sevComp && !sev.fail) out.push('Post-ablación por radiofrecuencia: régimen líquido durante 24 horas y luego régimen blando por algunos días; inhibidor de bomba de protones en dosis doble (cada 12 horas) y analgesia según indicación. Es esperable dolor torácico o dolor al tragar durante algunos días; consultar ante fiebre, dolor intenso, vómitos con sangre o dificultad progresiva para tragar.');
       else if (dilTx) out.push('Post-dilatación: régimen cero durante 2 horas, luego líquidos y régimen blando por 24 horas; consultar de inmediato ante dolor torácico o abdominal intenso, fiebre, dificultad respiratoria o enfisema subcutáneo (sospecha de perforación).');
       // recomendaciones según hallazgos (hoja para el médico): siempre se calculan, aunque "Control" no esté marcado
-      var ctrlFix = (col && !eda ? 'Colonoscopia de control en ' : col && eda ? 'EDA y colonoscopia de control en ' : 'EDA de control en ') + v.control + '.';
+      // TERAP-18: en el combinado, «Control de la colonoscopia» distinto de «Igual» separa los controles (el chip «Control» queda para la EDA)
+      var ctrlCol = col && eda && has_('control') && !ctrlEd && h.has(v.control_col) ? String(v.control_col) : '';
+      var ctrlFix = (ctrlCol ? 'EDA de control en ' : col && !eda ? 'Colonoscopia de control en ' : col && eda ? 'EDA y colonoscopia de control en ' : 'EDA de control en ') + v.control + '.';
+      var ctrlFixCol = ctrlCol && ctrlCol !== 'auto' ? 'Colonoscopia de control en ' + ctrlCol + '.' : '';
       var med = [];
       // intervalo manual (fijo o editado): reemplaza solo las líneas de intervalo; se mantienen las conductas de los hallazgos
       var ctrlMan = ctrlEd || (has_('control') && !ctrlAuto);
+      var colMan = ctrlCol ? !!ctrlFixCol : ctrlMan;
       var IVL = /^(Próxima colonoscopia|Pieza no recuperada|Intervalo|Próximo control|Según histología(?!.*coloproctología)|Control endoscópico del sitio|Repetir colonoscopia|Vigilancia de lesiones gástricas|Vigilancia endoscópica|Metaplasia intestinal limitada|Atrofia\/metaplasia leve|TNE gástrico tipo 1|Barrett sin displasia|Segmento columnar|Nueva EDA con ligadura|Várices erradicadas|Resección incompleta)/;
       if (ctrlEd) med.push(h.sent(String(v.control_txt).trim()));
       else if (ctrlMan) med.push(ctrlFix);
+      if (ctrlFixCol) med.push(ctrlFixCol);
       if (ei) med.push.apply(med, edaControl(ei).filter(function (x) { return !ctrlMan || !IVL.test(x); }));
-      if (col) { var cc = colControl(ci); if (cc && !(ctrlMan && IVL.test(cc))) med.push(cc); med.push.apply(med, ci.recs); }
+      if (col) { var cc = colControl(ci); if (cc && !(colMan && IVL.test(cc))) med.push(cc); med.push.apply(med, ci.recs); }
 
       if (sev.perf) med.unshift('Perforación iatrogénica' + (sev.perfOpen ? ' no cerrada endoscópicamente: evaluación quirúrgica de urgencia' : ' cerrada endoscópicamente: hospitalización, régimen cero, antibióticos endovenosos, estudio de imagen (TC) y evaluación por cirugía') + ' (ESGE 2020, perforaciones iatrogénicas).');
       if (sev.bleedNC) med.unshift('Sangrado inmediato post-procedimiento no controlado endoscópicamente: hospitalización, reanimación y evaluación urgente de nueva terapia endoscópica, angiografía con embolización o cirugía, con equipo tratante.');
@@ -13142,7 +13186,9 @@ try{(function(){
       if (sev.rfa) med.push('Ablación por radiofrecuencia de Barrett: nueva sesión en 2 a 3 meses hasta la erradicación completa de la metaplasia intestinal; luego vigilancia endoscópica post-ablación (ESGE 2023).');
       if (sev.stentPuente) med.push('Prótesis colónica como puente a cirugía: resección quirúrgica electiva en aproximadamente 2 semanas (ESGE 2020, prótesis colónicas).');
       if (sev.descomp && sev.descomp.dx !== 'ogilvie') med.unshift(sev.descomp.mucosa === 'isquemia' || sev.descomp.mucosa === 'necrosis' || !sev.descomp.logrado || sev.descomp.dx === 'ciego' ? 'Vólvulo ' + (sev.descomp.dx === 'ciego' ? 'de ciego' : 'de sigmoides') + (sev.descomp.mucosa === 'isquemia' || sev.descomp.mucosa === 'necrosis' ? ' con signos de isquemia/necrosis' : !sev.descomp.logrado ? ' sin descompresión efectiva' : '') + ': evaluación quirúrgica urgente (ASCRS 2021).' : 'Vólvulo de sigmoides descomprimido endoscópicamente: mantener hospitalizado y evaluar sigmoidectomía electiva en la misma hospitalización, por el alto riesgo de recurrencia (ASCRS 2021).');
-      var dietTx = sevComp || sev.fail || ((sev.stentEso || sev.rfa) && autoTx) || has_('ulcera_ar') || has_('varices_lig') || caustTx || !!(ei && autoTx && ei.caustLow) || dilTx || has_('gep') || (((ctx && ctx.sections && ctx.sections.eda_proc) || {}).findings || []).some(function (f) { return f.fid === 'tx_sny'; }); // la dieta va en la indicación específica
+      // TERAP-14 (Lucho): la re-ligadura / control de várices va solo en el pie (ligLines) y no se repite en la hoja para el médico
+      if (eda && has_('varices_lig') && !sev.failVar) med = med.filter(function (x) { return !/^(Nueva EDA (con ligadura|para continuar el tratamiento endoscópico)|Várices erradicadas:)/.test(x); });
+      var dietTx = sevComp || sev.fail || ((sev.stentEso || sev.rfa) && autoTx) || has_('ulcera_ar') || has_('varices_lig') || caustTx || !!(ei && autoTx && ei.caustLow) || dilTx || pilaTx || has_('gep') || (((ctx && ctx.sections && ctx.sections.eda_proc) || {}).findings || []).some(function (f) { return f.fid === 'tx_sny'; }); // la dieta va en la indicación específica
       // antitrombóticos: el pie del paciente sin citas de guías; la versión con guías va a la hoja médica (TERAP-15)
       var atbOut = function (line) {
         if (!has(line)) return;
@@ -13153,8 +13199,11 @@ try{(function(){
         if (!has_(o.v)) return;
         if (!eda && ALTA_EDA[o.v]) return;
         switch (o.v) {
-          case 'ulcera_ar': out.push.apply(out, ulcLines(hosp, ei && ei.ureasa, sev.fail && !sev.failVar)); break;
-          case 'varices_lig': out.push.apply(out, ligLines(!!(ei && ei.varHDA) || (hosp && !(ei && ei.lig)), has_('ulcera_ar') || !!(ei && !ei.lig && (ei.varTx || ei.varNoTx)), true, !!(ei && !ei.lig && (ei.varTx || ei.varNoTx)), sev.failVar)); break;
+          case 'ulcera_ar': out.push.apply(out, ulcLines(hosp, ei && ei.ureasa, sev.fail && !sev.failVar)); med.push.apply(med, ulcMed(ei && ei.ureasa, sev.fail && !sev.failVar)); break;
+          case 'varices_lig':
+            out.push.apply(out, ligLines(!!(ei && ei.varHDA) || (hosp && !(ei && ei.lig)), has_('ulcera_ar') || !!(ei && !ei.lig && (ei.varTx || ei.varNoTx)), true, !!(ei && !ei.lig && (ei.varTx || ei.varNoTx)), sev.failVar, !!(ei && ei.varErr)));
+            if ((!!(ei && ei.varHDA) || (hosp && !(ei && ei.lig))) && !sev.failVar) med.push('Hemorragia variceal: evaluar TIPS preventivo (idealmente dentro de 72 horas) si Child-Pugh C < 14 puntos o B > 7 con sangrado activo en la endoscopia.');
+            break;
           case 'liviano':
             if (dietTx) break;
             if (hosp && ei && ei.stig) { out.push('Régimen cero hasta evaluación por equipo tratante.'); break; }
@@ -13191,8 +13240,8 @@ try{(function(){
           case 'control':
             // el intervalo y la conducta según hallazgos van en la hoja aparte para el médico (med)
             if (ctrlEd) out.push(h.sent(String(v.control_txt).trim()));
-            else if (ctrlAuto) { if (sev.fail) break; if (patSum() || (!has_('biopsias') && !nFr)) out.push(med.length ? 'Control con médico tratante, con este informe y la hoja de recomendaciones para el médico.' : 'Control con médico tratante.'); }
-            else out.push(ctrlFix);
+            else if (ctrlAuto) { if (ctrlFixCol) out.push(ctrlFixCol); if (sev.fail) break; if (patSum() || (!has_('biopsias') && !nFr)) out.push(med.length ? 'Control con médico tratante, con este informe y la hoja de recomendaciones para el médico.' : 'Control con médico tratante.'); }
+            else { out.push(ctrlFix); if (ctrlFixCol) out.push(ctrlFixCol); }
             break;
         }
       });
@@ -14502,7 +14551,7 @@ var EndoScales = [
   { k: 'Goligher', re: /goligher/i, t: 'Clasificación de Goligher (hemorroides internas)', rows: [['I', 'Sangran, no prolapsan'], ['II', 'Prolapsan con el pujo y se reducen espontáneamente'], ['III', 'Prolapsan y requieren reducción manual'], ['IV', 'Prolapso permanente, irreductible']] },
   { k: 'Mayo', re: /\bmayo\b/i, t: 'Subpuntaje endoscópico de Mayo (colitis ulcerosa)', rows: [['0', 'Normal o enfermedad inactiva'], ['1', 'Leve: eritema, disminución del patrón vascular, friabilidad leve'], ['2', 'Moderada: eritema marcado, ausencia de patrón vascular, friabilidad, erosiones'], ['3', 'Grave: sangrado espontáneo, ulceraciones']] },
   { k: 'UCEIS', re: /uceis/i, t: 'UCEIS (colitis ulcerosa, 0-8)', d: 'Se puntúa el área más afectada.', rows: [['Patrón vascular', '0 normal · 1 borramiento parcial · 2 obliteración completa'], ['Sangrado', '0 ausente · 1 mucoso · 2 luminal leve · 3 luminal moderado/grave'], ['Erosiones/úlceras', '0 ausentes · 1 erosiones · 2 úlcera superficial · 3 úlcera profunda']] },
-  { k: 'Montreal', re: /montreal/i, t: 'Clasificación de Montreal', rows: [['E1', 'Proctitis (distal a la unión rectosigmoidea)'], ['E2', 'Colitis izquierda (distal al ángulo esplénico)'], ['E3', 'Colitis extensa (proximal al ángulo esplénico)'], ['Crohn L', 'L1 ileal · L2 colónica · L3 ileocolónica · L4 tracto alto'], ['Crohn B', 'B1 inflamatorio · B2 estenosante · B3 penetrante · p perianal']] },
+  { k: 'Montreal', re: /montreal/i, t: 'Clasificación de Montreal', rows: [['E1', 'Proctitis (hasta la unión rectosigmoidea)'], ['E2', 'Colitis izquierda (distal al ángulo esplénico)'], ['E3', 'Colitis extensa (proximal al ángulo esplénico)'], ['Crohn L', 'L1 ileal · L2 colónica · L3 ileocolónica · L4 tracto alto'], ['Crohn B', 'B1 inflamatorio · B2 estenosante · B3 penetrante · p perianal']] },
   { k: 'SES-CD', re: /ses-?cd/i, t: 'SES-CD (enfermedad de Crohn)', d: '5 segmentos (íleon, colon derecho, transverso, izquierdo, recto) × 4 variables (0-3). 0-2 remisión · 3-6 leve · 7-15 moderada · > 15 grave.', rows: [['Tamaño de úlceras', '0 ninguna · 1 aftoides 0,1-0,5 cm · 2 grandes 0,5-2 cm · 3 muy grandes > 2 cm'], ['Superficie ulcerada', '0 · 1 < 10 % · 2 10-30 % · 3 > 30 %'], ['Superficie afectada', '0 · 1 < 50 % · 2 50-75 % · 3 > 75 %'], ['Estenosis', '0 · 1 única franqueable · 2 múltiples franqueables · 3 infranqueable']] },
   { k: 'Rutgeerts', re: /rutgeerts/i, t: 'Score de Rutgeerts (recurrencia postoperatoria de Crohn)', rows: [['i0', 'Sin lesiones'], ['i1', '≤ 5 lesiones aftoides'], ['i2a', 'Lesiones confinadas a la anastomosis'], ['i2b', '> 5 aftas con mucosa normal entre ellas, o lesiones mayores salteadas'], ['i3', 'Ileítis aftoide difusa con mucosa difusamente inflamada'], ['i4', 'Inflamación difusa con úlceras grandes, nódulos y/o estenosis']] },
   { k: 'Sarin', re: /sarin/i, t: 'Clasificación de Sarin (várices gástricas)', rows: [['GOV1', 'Continuación de várices esofágicas por la curvatura menor'], ['GOV2', 'Continuación hacia el fondo gástrico'], ['IGV1', 'Várices aisladas del fondo'], ['IGV2', 'Várices aisladas en otras zonas (cuerpo, antro, píloro)']] },
@@ -14584,7 +14633,8 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     if (s.kind === 'header') return false;
     try { return JSON.stringify(ss.v) !== JSON.stringify(Object.assign({}, ss.v, secDefaults(s))); } catch (e) { return false; }
   }
-  function secDefaults(s) { var v = defaults(s.fields), p = prefOf(s.id); (s.fields || []).forEach(function (f) { if (f.pref && p[f.id] !== undefined) v[f.id] = coerce(f, clone(p[f.id])); }); return v; }
+  // ex = 'ambos': f.defaultCombo es el valor por defecto del examen combinado (UX-4: premedicación EDA + colonoscopia); la preferencia propia manda
+  function secDefaults(s, ex) { var v = defaults(s.fields), p = prefOf(s.id); (s.fields || []).forEach(function (f) { if (f.pref && p[f.id] !== undefined) v[f.id] = coerce(f, clone(p[f.id])); else if (ex === 'ambos' && f.defaultCombo !== undefined) v[f.id] = clone(f.defaultCombo); }); return v; }
   function isPrefVal(secId, f, val) { if (!f.pref) return false; var p = prefOf(secId); return p[f.id] !== undefined && JSON.stringify(coerce(f, p[f.id])) === JSON.stringify(val); }
   var errSeen = {};
   function call(fn, args, where) {
@@ -14713,7 +14763,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     Object.keys(st.sections).forEach(function (k) { if (!SEC[k]) delete st.sections[k]; });
     R.sections.forEach(function (s) {
       var ss = st.sections[s.id] = isObj(st.sections[s.id]) ? st.sections[s.id] : {};
-      ss.v = isObj(ss.v) ? sanitize(s.fields, ss.v) : secDefaults(s);
+      ss.v = isObj(ss.v) ? sanitize(s.fields, ss.v) : secDefaults(s, st.exam);
       var mig = FID_MIG[s.id] || {};
       (Array.isArray(ss.findings) ? ss.findings : []).forEach(function (fi) { if (isObj(fi) && mig[fi.fid] && FIND[mig[fi.fid]]) fi.fid = mig[fi.fid]; });
       ss.findings = (Array.isArray(ss.findings) ? ss.findings : []).filter(function (fi) { return isObj(fi) && FIND[fi.fid]; });
@@ -15567,7 +15617,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     } else {
       var fsAvail = findingsFor(s.id);
       // "Normal" solo cuando hay algo que volver a normal (hallazgos, datos cambiados o nota); se actualiza en refresh()
-      var nrm = el('button', { class: 'btn sm nrmbtn', type: 'button', html: SVG.reset + 'Normal', title: 'Quitar hallazgos y volver a valores normales', onclick: function () { snapshot(); ss.findings = []; ss.v = secDefaults(s); ss.note = ''; renderAll(); toast(s.title + ': normal'); } });
+      var nrm = el('button', { class: 'btn sm nrmbtn', type: 'button', html: SVG.reset + 'Normal', title: 'Quitar hallazgos y volver a valores normales', onclick: function () { snapshot(); ss.findings = []; ss.v = secDefaults(s, state.exam); ss.note = ''; renderAll(); toast(s.title + ': normal'); } });
       nrm.style.display = secChanged(s, ss) ? '' : 'none'; hd.appendChild(nrm);
       if (fsAvail.length) hd.appendChild(el('button', { class: 'btn primary sm', type: 'button', html: SVG.plus + 'Hallazgo', onclick: function () { openPalette(s.id); } }));
     }
@@ -17172,7 +17222,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
         var src = s.sections[k]; if (!Object.prototype.hasOwnProperty.call(SEC, k) || !isObj(src)) return;
         (Array.isArray(src.findings) ? src.findings : []).forEach(function (fi) { if (!fi || !(FIND[fi.fid] || FIND[(FID_MIG[k] || {})[fi.fid]])) lost++; });
         base.sections[k] = Object.assign(base.sections[k] || {}, src);
-        if (isObj(src.v)) base.sections[k].v = Object.assign(secDefaults(SEC[k]), src.v);
+        if (isObj(src.v)) base.sections[k].v = Object.assign(secDefaults(SEC[k], base.exam), src.v);
       });
       ['frascos', 'conclExtra'].forEach(function (k) { if (Array.isArray(s[k])) base[k] = s[k]; });
       if (EXAMS[s.exam]) base.frascos.forEach(function (f) { if (isObj(f) && !f.ex) f.ex = s.exam; });
@@ -17814,7 +17864,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     // sin hallazgos ni frascos, igual es un informe en curso si hay algo escrito o editado (nota, indicación, conclusión propia…)
     var ed = !n && !fr && ((st.conclExtra || []).some(function (c) { return c && h.has(c.text); }) || Object.keys(st.conclOv || {}).length > 0 || Object.keys(st.sections).some(function (k) {
       var s = SEC[k], ss = st.sections[k]; if (!s || !ss) return false; if (h.has(ss.note)) return true;
-      try { return JSON.stringify(ss.v) !== JSON.stringify(Object.assign({}, ss.v, secDefaults(s))); } catch (e) { return false; }
+      try { return JSON.stringify(ss.v) !== JSON.stringify(Object.assign({}, ss.v, secDefaults(s, st.exam))); } catch (e) { return false; }
     }));
     return (n || fr || ed) ? { n: n, fr: fr, exam: st.exam, ed: ed } : null;
   }
@@ -17824,7 +17874,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
   var NORMAL_LABEL = { eda: 'EDA normal', colono: 'Colonoscopia normal (Boston 9)', ambos: 'EDA + colonoscopia normales' };
   function normalState(ex) {
     var st = { exam: ex, sections: {}, frascos: [] };
-    examList(ex).forEach(function (e) { sectionsOf(e).forEach(function (s) { st.sections[s.id] = { v: secDefaults(s), findings: [], note: '' }; }); });
+    examList(ex).forEach(function (e) { sectionsOf(e).forEach(function (s) { st.sections[s.id] = { v: secDefaults(s, ex), findings: [], note: '' }; }); });
     footerSecs().forEach(function (s) { st.sections[s.id] = { v: secDefaults(s), findings: [], note: '', on: true }; });
     if (examList(ex).indexOf('colono') >= 0 && st.sections.col_datos) {
       var cv = st.sections.col_datos.v, has = function (id) { return (SEC.col_datos.fields || []).some(function (f) { return f.id === id; }); };
@@ -23803,7 +23853,7 @@ setInterval(revisar, 6 * 3600e3);
 window.EndoUI = window.EndoUI || {}; window.EndoUI.versionWeb = { revisar: revisar, estado: function () { return { estado: estado, nueva: nueva, mia: mia(), miaV: window.ENDO_APPVER || '' }; } };
 
 })();}catch(e){console.error("Feature versionweb.js",e);}
-window.ENDO_VERSION="202612131727";window.ENDO_APPVER="1.2.47";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202612131743";window.ENDO_APPVER="1.2.47";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0 && !window.ENDO_DESKTOP) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
