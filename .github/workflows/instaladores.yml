@@ -24,6 +24,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      # Antes de compilar: la clave privada (secreto ENDO_SIGN_KEY) debe corresponder a la pública del código
+      # (desktop/src-tauri/clave-publica.txt). Si no, falla aquí y no se publica nada. Ver desktop/firma/LEEME.md
+      - name: Comprobar clave de firma
+        env:
+          ENDO_SIGN_KEY: ${{ secrets.ENDO_SIGN_KEY }}
+        run: node desktop/firma/firmar.js comprobar
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
@@ -40,7 +46,28 @@ jobs:
           projectPath: desktop
           tagName: v__VERSION__
           releaseName: 'EndoInforme v__VERSION__'
-          releaseBody: 'Descarga EndoInforme-Setup (Windows) o el .dmg (Mac). Ver instrucciones en el README.'
+          releaseBody: 'Descarga EndoInforme-Setup (Windows) o el .dmg (Mac). Ver instrucciones en el README. Cada instalador va con su firma (.sig): la app la verifica antes de actualizarse sola.'
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
+      # Firma ed25519 de cada instalador (.exe / .dmg) y sube el .sig al mismo release. Las apps v1.2.48+ solo se
+      # actualizan solas si el .sig calza con la clave pública que traen compilada.
+      - name: Firmar instaladores y subir las firmas (.sig)
+        shell: bash
+        env:
+          ENDO_SIGN_KEY: ${{ secrets.ENDO_SIGN_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          VER=$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")
+          node desktop/firma/firmar.js buscar desktop/src-tauri/target > instaladores.txt
+          cat instaladores.txt
+          gh release view "v$VER" --json assets -q '.assets[].name' > publicados.txt
+          while IFS= read -r f; do
+            n=$(node -p "require('path').basename(process.argv[1])" "$f")
+            # la firma va sobre el NOMBRE publicado: si GitHub/tauri-action lo cambiara, la app rechazaría la actualización
+            grep -Fxq "$n" publicados.txt || { echo "ERROR: $n no está en el release v$VER con ese nombre"; cat publicados.txt; exit 1; }
+            node desktop/firma/firmar.js firmar "$f"
+            node desktop/firma/firmar.js verificar "$f"
+            gh release upload "v$VER" "$f.sig" --clobber
+          done < instaladores.txt

@@ -12,6 +12,8 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 serde_json = "1"
 sha2 = "0.10"
+# verificación de la firma de las actualizaciones (src/firma.rs)
+ed25519-dalek = "2"
 
 [profile.release]
 strip = true
