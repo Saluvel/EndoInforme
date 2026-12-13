@@ -1,0 +1,37 @@
+/* ===== reportar.css — Reportar problema (features/reportar.js) ===== */
+.replink{display:inline-flex;align-items:center;gap:5px;border:0;background:none;padding:4px 6px;border-radius:6px;font:inherit;font-size:12px;color:var(--ink3);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}
+.replink:hover{color:var(--accentInk);text-decoration-color:currentColor}
+.replink:focus-visible{outline:none;box-shadow:0 0 0 3px var(--ring)}
+.replink.rephome{display:flex;margin:6px auto 0}
+.replink.repstat{display:flex;margin:2px 0 0 auto;font-size:11.5px}
+.repset{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+.repsi{width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center;color:var(--accentInk);background:var(--accentSoft)}
+.repst{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.repst b{font-size:14px;color:var(--ink)}
+.repst small{font-size:12px;color:var(--ink3);line-height:1.4}
+
+.repov{position:fixed;inset:0;z-index:9500;display:flex;align-items:flex-start;justify-content:center;overflow:auto;overscroll-behavior:contain;
+  padding:clamp(12px,6vh,64px) 16px calc(24px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,#0a1622 46%,transparent);
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);animation:repFade .15s ease}
+.repbox{width:min(560px,100%);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+  padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px;animation:repPop .2s var(--ease);box-sizing:border-box}
+.rephd{display:flex;align-items:flex-start;gap:12px}
+.repic{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;color:var(--onAccent);background:var(--accent)}
+.repht{flex:1;min-width:0}
+.repht h3{margin:0;font-size:17px;line-height:1.25}
+.repht small{display:block;margin-top:2px;font-size:12.5px;color:var(--ink3);line-height:1.4}
+.repx{width:34px;height:34px;padding:0;flex:none;border-radius:9px}
+.repwarn{margin:0;font-size:12.5px;line-height:1.45;padding:8px 10px;border-radius:8px;background:var(--warnSoft);color:var(--warn)}
+.repwarn b{color:inherit}
+.repfld{display:flex;flex-direction:column;gap:4px}
+.repfld>span{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.repfld textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.45;padding:8px 10px;border:1px solid var(--line2);border-radius:9px;background:var(--panel);color:var(--ink);resize:vertical;min-height:44px}
+.repfld textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
+.repdet{border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
+.repdet summary{cursor:pointer;padding:8px 10px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.reppre{margin:0;padding:0 10px 10px;font:11.5px/1.5 var(--mono);color:var(--ink2);white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto}
+.repbtns{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:520px){.repbtns .btn{flex:1 1 calc(50% - 8px)}}
+@keyframes repFade{from{opacity:0}to{opacity:1}}
+@keyframes repPop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media print{.replink,.repset,.repov{display:none!important}}

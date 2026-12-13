@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-uXCIO2Q1sYuGKexK9I8bNM/Sx6WwH4gxJLTSOy3WCig=' 'sha256-azKjnutdP5PpvK4l5InfzmAxSYjPB2QUeqbG+zaYwIk=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>EndoInforme</title>
 <meta name="description" content="Redacción de informes de endoscopia digestiva alta y colonoscopia en clics.">
 <meta name="theme-color" content="#0d7480">
@@ -14732,7 +14733,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
   // el paciente solo vuelve si se deshace hacia otro informe: dentro del mismo, Ctrl+Z no borra lo escrito
   function popUndo(peek) { var x = JSON.parse(peek ? undoStack[undoStack.length - 1] : undoStack.pop()); if (isObj(x) && isObj(x.s) && 's' in x && 'p' in x) { if (isObj(x.p) && x.s._rid !== state._rid) { patient = x.p; renderMemb(); } return x.s; } return x; }
   function undo() { if (!undoStack.length) return toast('Nada que deshacer'); if (tplEdit && undoStack.length <= (tplEdit.u0 || 0)) return toast('Nada que deshacer en la plantilla'); state = ensure(popUndo()); renderAll(); toast('Deshecho'); }
-  var DRAFT_MAX = 12 * 3600e3; function putDraft() { lsSet(LS.draft, state); try { localStorage.setItem(LS.draft + 'T', String(Date.now())); } catch (e) { } } // el borrador vence a las 12 h
+  var DRAFT_MAX = 24 * 3600e3; function putDraft() { lsSet(LS.draft, state); try { localStorage.setItem(LS.draft + 'T', String(Date.now())); } catch (e) { } } // el borrador vence a las 24 h (Lucho, 2026-12-13)
   var saveT; function save() { clearTimeout(saveT); saveT = setTimeout(function () { saveT = null; if (!(tplEdit && tplEdit.keep)) putDraft(); }, 250); }
   // al cerrar u ocultar la pestaña, guardar lo pendiente de inmediato (no perder el último clic)
   function flushSave() { if (saveT) { clearTimeout(saveT); saveT = null; if (!(tplEdit && tplEdit.keep)) putDraft(); } }
@@ -17250,6 +17251,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     var txt = function (sid, fid) { return vis(sid, fid) ? valTxt(fldOf(sid, fid), V(sid)[fid]) : ''; };
     var r = { id: state._rid, fecha: isoDay(), examen: { eda: 'EDA', colono: 'Colonoscopia', ambos: 'EDA + Colonoscopia' }[state.exam] || state.exam, ex: exs.slice(), endo: String(settings.firma || '').trim() };
     try { if (window.EndoPerfil && EndoPerfil.active()) r.endoId = EndoPerfil.active().id; } catch (e) {}
+    r.ver = window.ENDO_APPVER ? 'v' + window.ENDO_APPVER : String(window.ENDO_VERSION || ''); // versión de la app que generó el informe (trazabilidad; no va en el informe)
     // indicaciones
     var ind = [];
     if (hasE) { ind.push(txt('eda_datos', 'indicacion')); ind.push(String(V('eda_datos').indicacion_otra || '').trim() ? 'Otra' : ''); } // texto libre: no se guarda (puede traer nombre/RUT)
@@ -17333,7 +17335,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     ['sed', 'Sedación'], ['hallEda', 'Hallazgos EDA'], ['sydney', 'Biopsias Sydney'], ['ureasa', 'Test de ureasa'], ['nFr', 'N° frascos'],
     ['cecal', 'Intubación cecal'], ['alcance', 'Alcance'], ['bD', 'Boston derecho'], ['bT', 'Boston transverso'], ['bI', 'Boston izquierdo'], ['bTot', 'Boston total'], ['bOk', 'Preparación adecuada'],
     ['retiro', 'Tiempo de retiro (min)'], ['ileo', 'Ileoscopia'], ['nPol', 'N° pólipos'], ['nRes', 'N° lesiones resecadas'], ['adeno', 'Adenoma sospechado (NICE 2 / JNET 2A-3 / LST)'], ['hallCol', 'Hallazgos colonoscopia'],
-    ['fotos', 'N° fotos'], ['eventos', 'Eventos adversos']];
+    ['fotos', 'N° fotos'], ['eventos', 'Eventos adversos'], ['ver', 'Versión app']];
   function regCSV(sep) {
     var cell = function (x) {
       var t = x == null ? '' : (typeof x === 'number' ? String(x).replace('.', ',') : String(x));
@@ -18043,7 +18045,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     applyTheme();
     var d = lsGet(LS.draft, null), dT = 0; try { dT = +localStorage.getItem(LS.draft + 'T') || 0; } catch (e) { }
     if (d && !dT) { dT = Date.now(); try { localStorage.setItem(LS.draft + 'T', String(dT)); } catch (e) { } } // borrador de una versión anterior (sin fecha): se conserva y empieza a contar desde ahora
-    if (d && !(Date.now() - dT < DRAFT_MAX)) { d = null; try { localStorage.removeItem(LS.draft); localStorage.removeItem(LS.draft + 'T'); } catch (e) { } } // vencido (12 h)
+    if (d && !(Date.now() - dT < DRAFT_MAX)) { d = null; try { localStorage.removeItem(LS.draft); localStorage.removeItem(LS.draft + 'T'); } catch (e) { } } // vencido (24 h)
     try { state = d && d.sections ? ensure(d) : freshState('eda'); } catch (e) { state = freshState('eda'); }
     var top = $('#top');
     top.innerHTML = '';
@@ -18543,6 +18545,9 @@ try{(function(){
 // (Saluvel/EndoInforme), compara versiones y descarga el instalador correcto (Windows .exe / Mac .dmg).
 // Las preferencias, usuarios, plantillas y clave viven en la carpeta de datos de la app: sobreviven a la actualización.
 // En navegador/web no hace nada (la web ya se actualiza sola).
+// Firma (PRIVSEC-5, v1.2.48): cada instalador del release trae su «.sig» (ed25519). La app de escritorio verifica
+// la firma en Rust (src-tauri/src/firma.rs) antes de instalar; si falta o no calza no instala nada, y aquí se
+// muestra el error y se ofrece la página de descargas (sin abrir sola la descarga de un archivo no verificado).
 var T = window.__TAURI_INTERNALS__;
 if (!T || typeof T.invoke !== 'function') return;
 var API = 'https://api.github.com/repos/Saluvel/EndoInforme/releases/latest';
@@ -18564,6 +18569,8 @@ function lastRel(os) {
     return L.filter(function (x) { return pickAsset(x, os); })[0] || L[0] || null;
   }).catch(function () { return fetch(API, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); });
 }
+// .sig publicado junto al instalador (lo sube el workflow «Instaladores de escritorio»)
+function sigOf(rel, a) { if (!a) return null; return (rel.assets || []).filter(function (x) { return x && x.name === a.name + '.sig' && x.browser_download_url; })[0] || null; }
 function abrir(url) { return Promise.resolve(T.invoke('abrir_url', { url: url })); }
 function h(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -18579,8 +18586,10 @@ function check(box, quiet) {
       if (cmp(nueva, act) <= 0) { st.className = 'updst ok'; st.textContent = 'Tienes la última versión (' + act + ') ✓'; return; }
       var a = pickAsset(rel, inf.os);
       st.className = 'updst new';
-      st.innerHTML = '<b>Nueva versión ' + esc(nueva) + ' disponible</b> (tienes ' + esc(act) + ')' + (lista && nueva === nuevaVer ? ', ya descargada y verificada: se instala en segundos, o sola al cerrar EndoInforme.' : '.');
-      var auto = a && /^sha256:[0-9a-f]{64}$/i.test(a.digest || '') && (inf.os === 'macos' || inf.os === 'windows') && inf.auto;
+      st.innerHTML = '<b>Nueva versión ' + esc(nueva) + ' disponible</b> (tienes ' + esc(act) + ')' + (lista && nueva === nuevaVer ? ', ya descargada y con firma verificada: se instala en segundos, o sola al cerrar EndoInforme.' : '.');
+      var plat = (inf.os === 'macos' || inf.os === 'windows') && inf.auto, firmada = !!sigOf(rel, a);
+      var auto = a && firmada && /^sha256:[0-9a-f]{64}$/i.test(a.digest || '') && plat;
+      if (a && plat && !firmada) st.appendChild(h('span', 'updsig', '<br>Esta versión no trae firma de seguridad (.sig): no se instala sola. Puedes descargarla a mano.'));
       if (auto) {
         var up = h('button', 'btn sm primary', 'Actualizar y reiniciar'); up.type = 'button';
         up.onclick = function () {
@@ -18592,6 +18601,15 @@ function check(box, quiet) {
           Promise.resolve(bajaP).catch(function () { }).then(function () { return T.invoke('actualizar', { url: a.browser_download_url, sha256: a.digest }); }).catch(function (e) {
             up.disabled = false; go.disabled = false;
             st.className = 'updst err';
+            var msg = String(e && e.message || e || '');
+            if (/^FIRMA:/.test(msg)) {
+              // firma ausente o que no calza: no se instaló nada y NO se abre sola la descarga del mismo archivo
+              st.innerHTML = '<b>No se instaló la actualización.</b> ' + esc(msg.replace(/^FIRMA:\s*/, '')) + '<br>Por seguridad no se descarga sola. Si quieres, descárgala a mano desde la página oficial de EndoInforme. ';
+              var pg = h('button', 'btn sm', 'Abrir página de descargas'); pg.type = 'button';
+              pg.onclick = function () { abrir(REL).catch(function () { st.textContent = 'No se pudo abrir. Entra a github.com/Saluvel/EndoInforme/releases'; }); };
+              st.appendChild(pg);
+              return;
+            }
             st.innerHTML = 'No se pudo actualizar automáticamente: ' + esc(e && e.message || e) + '<br>Abriendo la descarga del instalador para que lo instales a mano… ';
             st.appendChild(go);
             setTimeout(function () { abrir(a.browser_download_url).catch(function () { }); }, 1200); // plan B automático: abre la descarga del instalador (el error queda a la vista)
@@ -18642,7 +18660,7 @@ function pill() {
 new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 // Al abrir (y cada 6 h con la app abierta): revisa si hay versión nueva, muestra el aviso en el inicio y
-// descarga el instalador en segundo plano (verificado con SHA-256), así "Actualizar y reiniciar" es inmediato.
+// descarga el instalador en segundo plano (verificado con SHA-256 y firma ed25519), así "Actualizar y reiniciar" es inmediato.
 var bajando = false, bajaP = null; // bajaP: descarga en segundo plano en curso (Actualizar espera a que termine: no se bajan dos a la vez)
 function revisar() {
   getInfo().then(function (inf) {
@@ -18652,7 +18670,7 @@ function revisar() {
       if (v !== nuevaVer) { nuevaVer = v; lista = false; }
       pill();
       var a = pickAsset(rel, inf.os);
-      if (lista || bajando || !a || !inf.auto || !/^sha256:[0-9a-f]{64}$/i.test(a.digest || '') || !(inf.os === 'macos' || inf.os === 'windows')) return;
+      if (lista || bajando || !a || !sigOf(rel, a) || !inf.auto || !/^sha256:[0-9a-f]{64}$/i.test(a.digest || '') || !(inf.os === 'macos' || inf.os === 'windows')) return;
       bajando = true;
       bajaP = Promise.resolve(T.invoke('descargar', { url: a.browser_download_url, sha256: a.digest })).then(function () { lista = true; pill(); }).catch(function () { }).then(function () { bajando = false; });
     });
@@ -19587,12 +19605,14 @@ var UI = window.EndoUI;
 if (!UI) return;
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 var IS_MAC = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent || '');
-// app de escritorio en Mac: sin los permisos de micrófono/voz en Info.plist, macOS cierra la app al usar el micrófono
+// app de escritorio en Mac: desde v1.2.48 trae en Info.plist los permisos de micrófono y de reconocimiento de voz
+// (desktop/src-tauri/Info.plist), así que el dictado ya no se bloquea ahí. Si el WebView de macOS no trae
+// SpeechRecognition, igual se muestra «no disponible» (SR vacío) y el error service-not-allowed lo apaga.
 var TAURI_MAC = !!window.__TAURI_INTERNALS__ && IS_MAC;
 var KEY = 'endoinforme.v1.dictado';
 var ON = false; try { ON = localStorage.getItem(KEY) === '1'; } catch (e) { }
-var avail = !!SR && !TAURI_MAC;
-var off = !avail || !ON; // sin soporte (Firefox; WebView de Tauri en macOS) o apagado: sin botones
+var avail = !!SR;
+var off = !avail || !ON; // sin soporte (Firefox, o un WebView sin SpeechRecognition) o apagado: sin botones
 var NA_TXT = TAURI_MAC ? 'Dictado no disponible en la app de escritorio para Mac' : 'Dictado no disponible en este navegador';
 var WARN = 'El dictado usa el reconocimiento de voz del navegador/sistema, que puede enviar el audio a servidores de Google, Apple o Microsoft. No dictes nombres ni RUT.';
 var KEYTXT = IS_MAC ? '⌃M' : 'Ctrl+M'; // en Mac, Cmd+M es "Minimizar"
@@ -19661,7 +19681,7 @@ function start(target, btn, lang) {
     if (er === 'language-not-supported' && rec.lang !== 'es-ES' && !retried) { retried = true; rec.onend = null; cur = null; setBtn(btn, false); start(target, btn, 'es-ES'); return; }
     if (er === 'service-not-allowed') { toast(NA_TXT, 4000); disableAll(); }
     else if (er === 'network') toast('Dictado no disponible sin internet en este navegador', 5000);
-    else if (er === 'not-allowed') toast('Micrófono bloqueado: permite el acceso en el navegador');
+    else if (er === 'not-allowed') toast(TAURI_MAC ? 'Micrófono bloqueado: permítelo en Ajustes del Sistema → Privacidad y seguridad → Micrófono (y Reconocimiento de voz)' : 'Micrófono bloqueado: permite el acceso en el navegador', TAURI_MAC ? 5000 : undefined);
     else if (er === 'no-speech') toast('No se escuchó nada');
     else if (er && er !== 'aborted') toast('Dictado interrumpido');
   };
@@ -23783,9 +23803,9 @@ setInterval(revisar, 6 * 3600e3);
 window.EndoUI = window.EndoUI || {}; window.EndoUI.versionWeb = { revisar: revisar, estado: function () { return { estado: estado, nueva: nueva, mia: mia(), miaV: window.ENDO_APPVER || '' }; } };
 
 })();}catch(e){console.error("Feature versionweb.js",e);}
-window.ENDO_VERSION="202612122157";window.ENDO_APPVER="1.2.47";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202612131727";window.ENDO_APPVER="1.2.47";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
-if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0 && !window.ENDO_DESKTOP) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
 </body>
 </html>

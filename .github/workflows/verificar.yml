@@ -1,0 +1,51 @@
+name: Verificar fuente
+
+# En cada PR (y en cada push a main): construye EndoInforme desde fuente/, corre los casos clínicos de regresión
+# (Playwright) y comprueba que index.html y desktop/www/index.html del repositorio salen de esa fuente.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+      - name: Instalar Playwright (Chromium)
+        working-directory: fuente
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Construir la web y compararla con index.html
+        working-directory: fuente
+        run: |
+          PUBLIC=1 WEB_URL=https://saluvel.github.io/EndoInforme/ node tools/build.js
+          cp dist/index.html "$RUNNER_TEMP/web.html"
+          node tools/comparar.js "$RUNNER_TEMP/web.html" ../index.html
+      - name: Casos clínicos (regresión)
+        working-directory: fuente
+        run: node tools/casos.js "$RUNNER_TEMP/web.html"
+      - name: Construir el escritorio y compararlo con desktop/www/index.html
+        working-directory: fuente
+        run: |
+          DESKTOP=1 PUBLIC=1 node tools/build.js
+          node tools/comparar.js dist/index.html ../desktop/www/index.html
+      - name: Pruebas de la verificación de firmas (Node)
+        run: |
+          set -e
+          T="$RUNNER_TEMP/firma"; mkdir -p "$T/firma" "$T/src-tauri"
+          cp desktop/firma/*.js "$T/firma/"; echo PEGAR_AQUI_LA_CLAVE_PUBLICA > "$T/src-tauri/clave-publica.txt"
+          ENDO_KEY_OUT="$T/priv.txt" node "$T/firma/generar-clave.js"
+          head -c 100000 /dev/urandom > "$T/EndoInforme_9.9.9_x64-setup.exe"
+          ENDO_SIGN_KEY=$(grep -v '^#' "$T/priv.txt") node "$T/firma/firmar.js" firmar "$T/EndoInforme_9.9.9_x64-setup.exe"
+          node "$T/firma/firmar.js" verificar "$T/EndoInforme_9.9.9_x64-setup.exe"
+          printf x >> "$T/EndoInforme_9.9.9_x64-setup.exe"
+          if node "$T/firma/firmar.js" verificar "$T/EndoInforme_9.9.9_x64-setup.exe"; then echo "aceptó un archivo alterado"; exit 1; fi

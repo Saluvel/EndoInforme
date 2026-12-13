@@ -1,0 +1,173 @@
+/* ===== calidad.css — Panel de calidad por endoscopista (features/calidad.js) ===== */
+.calov{position:fixed;inset:0;z-index:9000;overflow:auto;overscroll-behavior:contain;display:flex;align-items:flex-start;justify-content:center;
+  padding:clamp(12px,4vh,44px) 16px calc(28px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,#0a1622 46%,transparent);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:calFade .18s ease}
+.calov.out{opacity:0;transition:opacity .15s}
+.calbox{width:min(1080px,100%);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadowPop);
+  padding:20px 22px 18px;display:flex;flex-direction:column;gap:14px;animation:calPop .24s var(--ease)}
+@keyframes calFade{from{opacity:0}to{opacity:1}}
+@keyframes calPop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes calUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes calGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+/* encabezado */
+.calhd{display:flex;align-items:center;gap:12px}
+.calic{width:44px;height:44px;flex:none;border-radius:13px;display:grid;place-items:center;color:var(--onAccent);
+  background:linear-gradient(140deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#3b4fa0));box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 30%,transparent)}
+.calht{flex:1;min-width:0}
+.calht h2{margin:0;font-size:20px;line-height:1.2;letter-spacing:-.01em}
+.calht p{margin:2px 0 0;color:var(--ink3);font-size:12.5px}
+.calx{font-size:16px;width:36px;height:36px;padding:0;border-radius:10px;flex:none}
+
+/* filtros */
+.calfb{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.calsel{display:flex;flex-direction:column;gap:3px;min-width:0;flex:0 1 280px}
+.calsel span{font-size:11.5px;font-weight:650;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em}
+.calsel select{font-size:13.5px;padding:7px 10px;border-radius:9px;width:100%;min-width:0}
+.calseg{display:inline-flex;padding:3px;border-radius:10px;background:var(--panel3);border:1px solid var(--line)}
+.calseg button{border:0;background:none;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--ink2)}
+.calseg button:hover{color:var(--ink)}
+.calseg button.on{background:var(--panel);color:var(--accentInk);box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px var(--line)}
+.calsp{flex:1}
+.calfb .btn svg{flex:none}
+.calfb .btn[disabled]{opacity:.5;cursor:default}
+.calpr{display:none}
+
+/* resumen */
+.calsum{display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:16px;border:1px solid var(--line);
+  background:linear-gradient(120deg,var(--panel) 40%,color-mix(in srgb,var(--accentSoft) 70%,var(--panel)));animation:calUp .3s var(--ease) both}
+.calring{position:relative;width:64px;height:64px;flex:none;--c:var(--ink3)}
+.calring.ok{--c:var(--ok)}.calring.warn{--c:var(--warn)}.calring.bad{--c:var(--bad)}
+.calring svg{width:64px;height:64px;transform:rotate(-90deg)}
+.calring circle{fill:none;stroke-width:6}
+.calring .trk{stroke:var(--line)}
+.calring .val{stroke:var(--c);stroke-linecap:round;transition:stroke-dashoffset .8s var(--ease)}
+.calring b{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:750;color:var(--ink);font-variant-numeric:tabular-nums}
+.calring b small{font-size:12px;font-weight:600;color:var(--ink3)}
+.calring b{display:flex;align-items:center;justify-content:center}
+.calsumt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.calsumt b{font-size:16px}
+.calsumt span{font-size:13.5px;color:var(--ink2)}
+.calsumt small{font-size:12px;color:var(--ink3)}
+
+/* tarjetas */
+.calgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.calcard{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px 13px;box-shadow:var(--shadow);overflow:hidden}
+.calcard.kpi{display:flex;flex-direction:column;gap:4px;--c:var(--ink3);--cs:var(--panel3);animation:calUp .35s var(--ease) both;animation-delay:calc(var(--i,0) * 45ms)}
+.calcard.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c);opacity:.9}
+.calcard.lv-ok{--c:var(--ok);--cs:var(--okSoft)}
+.calcard.lv-warn{--c:var(--warn);--cs:var(--warnSoft)}
+.calcard.lv-bad{--c:var(--bad);--cs:var(--badSoft)}
+.calcard.lv-info{--c:var(--accent);--cs:var(--accentSoft)}
+.calcard.lv-na{--c:var(--line2)}
+.calk{display:flex;align-items:center;gap:7px;min-width:0}
+.calk b{font-size:13.5px;font-weight:700;color:var(--ink);min-width:0}
+.caldot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--c);box-shadow:0 0 0 3px var(--cs)}
+.calpill{margin-left:auto;flex:none;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;color:var(--c);background:var(--cs);white-space:nowrap}
+.lv-ok .calpill{color:var(--ok)}
+.lv-na .calpill{color:var(--ink3);background:var(--panel3)}
+.caltag{font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:1px 6px;border-radius:5px;color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 40%,transparent)}
+.calsub{font-size:11.5px;color:var(--ink3);line-height:1.35}
+.calv{font-size:40px;line-height:1.05;font-weight:750;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums;margin:6px 0 2px}
+.lv-ok .calv,.lv-warn .calv,.lv-bad .calv{color:color-mix(in srgb,var(--c) 75%,var(--ink))}
+.calv.na{font-size:22px;font-weight:650;color:var(--ink3);margin:14px 0 8px}
+.calbar{position:relative;height:8px;border-radius:99px;background:var(--panel3);margin:4px 0 4px;overflow:visible}
+.calbar i{position:absolute;left:0;top:0;bottom:0;width:var(--w);border-radius:99px;background:var(--c);transform-origin:left;animation:calBar .8s var(--ease) both;animation-delay:calc(var(--i,0) * 45ms + 120ms)}
+@keyframes calBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.calbar em{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:2px;background:var(--ink)}
+.calbar em.id{background:none;border-left:2px dotted var(--ink3);width:0}
+.calgoal{font-size:12.5px;font-weight:650;color:var(--ink2)}
+.caln{font-size:12px;color:var(--ink3);line-height:1.35}
+.calsrc{margin-top:auto;padding-top:6px;font-size:10.5px;color:var(--ink3);letter-spacing:.02em;text-transform:uppercase}
+
+/* gráfico */
+.calchart{padding:14px 16px 8px;animation:calUp .4s var(--ease) both;animation-delay:.3s}
+.calch{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-bottom:4px}
+.calch b{font-size:13.5px}
+.calleg{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3);margin-left:auto}
+.calleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:6px}
+.calleg i.c{background:var(--accent)}.calleg i.e{background:color-mix(in srgb,var(--accent) 35%,var(--panel3))}
+.calsvgw{width:100%;overflow:hidden}
+.calsvg{display:block;width:100%;height:auto}
+.calsvg .gl{stroke:var(--line);stroke-width:1}
+.calsvg .ax{fill:var(--ink3);font-size:10.5px;font-family:var(--font)}
+.calsvg .vl{fill:var(--ink2);font-size:10.5px;font-weight:700;font-family:var(--font)}
+.calsvg rect.c{fill:var(--accent)}
+.calsvg rect.e{fill:color-mix(in srgb,var(--accent) 35%,var(--panel3))}
+.calsvg .mb{transform-box:fill-box}
+.calsvg .mb rect{transform-box:fill-box;transform-origin:bottom;animation:calGrow .6s var(--ease) both;animation-delay:calc(var(--i,0) * 25ms + 250ms)}
+.calsvg .mb.out{opacity:.32}
+
+/* notas */
+.calnote{font-size:12px;color:var(--ink3);line-height:1.5;padding:0 4px}
+.calnote p{margin:0 0 6px}
+.calnote b{color:var(--ink2)}
+.calref{font-size:11px}
+
+/* estado vacío */
+.calempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:34px 18px 26px;background:var(--panel);border:1px dashed var(--line2);border-radius:16px;animation:calUp .3s var(--ease) both}
+.calempty svg{width:132px;height:auto;margin-bottom:4px}
+.calempty svg .b{fill:var(--line2)}.calempty svg .s{fill:var(--accentSoft2)}.calempty svg .a{fill:var(--accent)}
+.calempty h3{margin:0;font-size:18px}
+.calempty p{margin:0;max-width:520px;color:var(--ink2);font-size:13.5px;line-height:1.5}
+.calerow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+
+/* entradas: Ajustes e inicio */
+.modal .calset{display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));
+  background:linear-gradient(120deg,var(--accentSoft),var(--panel2))}
+.calset .calsi{width:36px;height:36px;flex:none;border-radius:10px;display:grid;place-items:center;color:var(--onAccent);background:var(--accent)}
+.calset .calst{flex:1;min-width:0;display:flex;flex-direction:column}
+.calset .calst b{font-size:14px}
+.calset .calst small{font-size:12px;color:var(--ink3);line-height:1.35}
+.home .calhome{display:flex;align-items:center;gap:10px;margin:14px auto 0;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:13.5px;font-weight:650;box-shadow:var(--shadow);transition:border-color .15s,background .15s}
+.home .calhome svg{color:var(--accent)}
+.home .calhome small{font-weight:500;color:var(--ink3);font-size:12px}
+.home .calhome:hover{border-color:var(--accent);background:var(--accentSoft)}
+
+/* teléfono */
+@media (max-width:640px){
+  .calov{padding:0;align-items:stretch}
+  .calbox{border-radius:0;border:0;min-height:100%;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));gap:12px}
+  .calht h2{font-size:18px}
+  .calic{width:38px;height:38px;border-radius:11px}
+  .calsel{flex:1 1 100%}
+  .calseg{flex:1 1 100%}.calseg button{flex:1}
+  .calsp{display:none}
+  .calfb .btn{flex:1}
+  .calgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .calcard{padding:12px 12px 11px;border-radius:14px}
+  .calv{font-size:30px}
+  .calpill{display:none}
+  .calk b{font-size:12.5px}
+  .calsum{padding:12px 14px;gap:12px}
+  .calsvg .ax,.calsvg .vl{font-size:13px}
+}
+@media (max-width:370px){.calgrid{grid-template-columns:minmax(0,1fr)}.calpill{display:inline}}
+@media (prefers-reduced-motion:reduce){.calbox,.calov,.calcard,.calsum,.calbar i,.calsvg .mb rect,.calempty{animation:none!important}}
+
+/* impresión: solo el panel, en una hoja */
+@media print{
+  html.calprint body>*:not(.calov){display:none!important}
+  html.calprint body{background:#fff!important}
+  html.calprint .calov{position:static;display:block!important;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible}
+  html.calprint .calbox{width:auto;border:0;box-shadow:none;padding:0;background:#fff;color:#000;gap:10pt;animation:none}
+  html.calprint .calhd,html.calprint .calfb,html.calprint .calempty .calerow{display:none!important}
+  html.calprint .calpr{display:flex;flex-direction:column;gap:2pt;padding-bottom:6pt;border-bottom:1.25pt solid #0b5f69}
+  html.calprint .calpr b{font-size:15pt}
+  html.calprint .calpr span{font-size:9pt;color:#444}
+  html.calprint *{animation:none!important;transition:none!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  html.calprint .calsum{background:#fff;border:.75pt solid #ccd;break-inside:avoid}
+  html.calprint .calgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8pt}
+  html.calprint .calcard{box-shadow:none;border:.75pt solid #ccd;break-inside:avoid;background:#fff}
+  html.calprint .calv{font-size:24pt}
+  html.calprint .calpill{display:inline}
+  html.calprint .calchart{break-inside:avoid}
+  html.calprint .calnote{color:#333}
+  /* página con nombre: sin el encabezado del informe (paciente · examen) que core.js pone en @page @top-left desde la hoja 2 */
+  html.calprint body,html.calprint .calov{page:calpanel}
+}
+@page calpanel{@top-left{content:none!important}}
+@media print{
+  :root.calprint,:root.calprint[data-theme="dark"]{--bg:#fff;--panel:#fff;--panel2:#f6f8fa;--panel3:#eef2f5;--ink:#13202c;--ink2:#45566a;--ink3:#5e6e81;--line:#d5dde5;--line2:#cbd4dd;
+    --accent:#0d7480;--accentSoft:#e5f2f3;--accentSoft2:#cfe8ea;--accentInk:#0a5a62;--ok:#237a4e;--okSoft:#e6f4ec;--warn:#9a5413;--warnSoft:#fcf0e2;--bad:#b4303f;--badSoft:#fdecef;color-scheme:light}
+}

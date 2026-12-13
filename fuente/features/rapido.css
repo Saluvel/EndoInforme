@@ -1,0 +1,33 @@
+/* ===== rapido: varios comandos, combos, dictado ===== */
+.pal .ft:has(.rp-tip){flex-wrap:wrap;row-gap:5px}
+.pal .ft:has(.rp-tip)>span{white-space:nowrap}
+.pal .ft .rp-tip{color:var(--ink3);white-space:nowrap}
+.pal .ft .rp-tip .kbd{font-weight:800}
+@media (max-width:760px){.pal .ft .rp-tip{display:none}}
+.pal .rp-it{cursor:default}
+.pal .rp-it:hover{background:transparent}
+.pal .rp-n{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:800;background:var(--accentSoft);color:var(--accentInk)}
+.pal .rp-n.bad{background:var(--badSoft);color:var(--bad)}
+.pal .rp-bad .rp-t{color:var(--bad);font-weight:600}
+.pal .rp-pv{font-size:11.5px;line-height:1.35;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.pal .rp-bad .rp-pv{opacity:.9;color:var(--bad)}
+.pal .rp-mic{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:var(--panel);color:var(--ink2);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.pal .rp-mic:hover{border-color:var(--accent);color:var(--accentInk);background:var(--accentSoft)}
+.pal .rp-mic.on{background:var(--bad);border-color:var(--bad);color:#fff;animation:rpPulse 1.3s ease-in-out infinite}
+@keyframes rpPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--bad) 45%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--bad) 0%,transparent)}}
+@media (prefers-reduced-motion:reduce){.pal .rp-mic.on{animation:none}}
+/* Tus combos (inicio) */
+.home .rp-combos{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-12px 0 18px}
+.home .rp-cl{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;font-weight:700;color:var(--ink3);margin-right:2px}
+.home .rp-cw{display:inline-flex;align-items:stretch;max-width:100%;border:1px solid var(--line2);border-radius:999px;background:var(--panel);overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.home .rp-cw:hover{border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
+.home .rp-cb{display:inline-flex;align-items:center;gap:7px;min-width:0;border:0;background:transparent;padding:6px 6px 6px 7px;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
+.home .rp-cb:hover .rp-ct{color:var(--accentInk)}
+.home .rp-ct{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px}
+.home .rp-cn{font-size:11px;font-weight:700;color:var(--ink3)}
+.home .rp-x{flex:none;font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:3px 7px;background:var(--accentSoft);color:var(--accentInk)}
+.home .rp-x.colono{background:color-mix(in srgb,#8b5cf6 16%,transparent);color:#6d3fd6}
+:root[data-theme="dark"] .home .rp-x.colono{color:#c4b1fb}
+.home .rp-rm{border:0;border-left:1px solid var(--line);background:transparent;color:var(--ink3);padding:0 10px;font-size:15px;line-height:1;cursor:pointer}
+.home .rp-rm:hover{color:var(--bad);background:var(--badSoft)}
+@media (max-width:600px){.home .rp-ct{max-width:200px}}
