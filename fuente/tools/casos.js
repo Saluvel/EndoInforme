@@ -310,7 +310,11 @@ var CASOS = [
 
   { n: 12, nombre: 'Colitis ulcerosa (Mayo/UCEIS) con biopsias escalonadas', run: async function (t) {
     await t.plantilla(/Colitis ulcerosa/); t.exam = 'colono';
+    // EII-11 (Lucho, v1.2.47): la plantilla no trae puntajes ni cm de fábrica; el médico los elige
     var x = await t.text();
+    t.mustNot(/Mayo endosc[óo]pico \d|UCEIS \d|35cm/i, 'puntaje o cm de fábrica');
+    await t.setF('colon', 'eii_cu', { mayo: '2', u_v: '2', u_s: '1', u_e: '1' });
+    x = await t.text();
     t.must(/Mayo\s*(endosc[óo]pico\s*)?2|Mayo 2/i, 'Mayo 2');
     t.must(/UCEIS\s*\d|UCEIS[^\n.]*=\s*\d/i, 'UCEIS con puntaje');
     t.must(/COLITIS ULCEROSA/i, 'CU en conclusión', block(x, 'CONCLUSIÓN'));

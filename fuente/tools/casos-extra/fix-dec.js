@@ -133,4 +133,29 @@ module.exports = [
       t.ok(!/distal a la unión rectosigmoidea/.test(ui), 'la ayuda aún dice «distal a la unión rectosigmoidea»');
     }
   },
+  {
+    n: 94, nombre: 'EII-11 scores EII sin valor de fábrica: CU sin Mayo/UCEIS/cm y Crohn sin SES-CD; avisos en pantalla', run: async function (t) {
+      var avisos = function () { return t.page.evaluate(function () { return EndoUI.hoja.qualityItems().filter(function (x) { return x.warn; }).map(function (x) { return x.label; }).join(' | '); }); };
+      await t.normal('colono');
+      await t.add('colon', 'eii_cu', {});
+      await t.add('ileon', 'eii_crohn', {});
+      var x = await t.text();
+      t.mustNot(/Mayo endosc[óo]pico \d|\(Mayo \d|UCEIS \d|SES-CD|\d+cm del margen anal/i, 'puntaje de fábrica en el informe', x);
+      var q = await avisos();
+      t.ok(/Mayo endoscópico/.test(q), 'falta el aviso «Mayo endoscópico» (avisos: ' + q + ')');
+      t.ok(/UCEIS sin puntuar/.test(q), 'falta el aviso «UCEIS sin puntuar» (avisos: ' + q + ')');
+      t.ok(/SES-CD sin segmentos puntuados/.test(q), 'falta el aviso de SES-CD sin puntuar (avisos: ' + q + ')');
+      // al marcar un segmento sus 4 variables parten vacías (aviso), y con los 4 valores el total sale
+      await t.setF('ileon', 'eii_crohn', { segs: ['íleon'] });
+      await t.text();
+      t.mustNot(/SES-CD total/, 'SES-CD total con el segmento sin puntuar');
+      t.ok(/descriptores incompletos en íleon/.test(await avisos()), 'falta aviso de íleon sin puntuar');
+      await t.setF('ileon', 'eii_crohn', { s_il_u: '1', s_il_s: '1', s_il_a: '1', s_il_e: '0' });
+      await t.setF('colon', 'eii_cu', { mayo: '1', uceis: false });
+      x = await t.text();
+      t.must(/SES-CD total 3/, 'SES-CD con los puntajes elegidos', x);
+      t.must(/Mayo endoscópico 1/, 'Mayo elegido', x);
+      t.ok(!/Mayo endoscópico|UCEIS|SES-CD/.test(await avisos()), 'avisos que no se van al puntuar');
+    }
+  },
 ];

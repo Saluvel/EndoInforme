@@ -294,7 +294,7 @@
         col_datos: { v: { indic: ['Control de enfermedad inflamatoria intestinal'], eii_tipo: 'cu' } },
         colon: {
           v: {},
-          findings: [{ fid: 'eii_cu', v: { hasta: 'colon sigmoides', hasta_cm: 35, mayo: '2', uceis: true, u_v: '2', u_s: '1', u_e: '1', montreal: 'auto', contexto: 'control', continuo: true, limite: 'nítido', biop: 'tomadas' } },
+          findings: [{ fid: 'eii_cu', v: { hasta: 'colon sigmoides', mayo: '', uceis: true, montreal: 'auto', contexto: 'control', continuo: true, limite: 'nítido', biop: 'tomadas' } },
             { fid: 'eii_hallazgos', v: {}, _min: true }]
         },
         alta: ALTA_COL

@@ -124,14 +124,18 @@
   EndoApp.finding({
     id: 'eii_cu', label: 'Colitis ulcerosa (Mayo / UCEIS / Montreal)', group: 'Enfermedad inflamatoria intestinal',
     // aviso en la app (hook warn de core), no en el informe (EII-5)
-    warn: function (v) { return cuDiscord(v) ? { text: 'Mayo endoscópico ' + v.mayo + ' y UCEIS ' + cuUceis(v) + ' discordantes', field: 'mayo', soft: true } : ''; },
+    // EII-11: Mayo sin marcar = «Falta por llenar»; UCEIS activo sin puntuar = «por confirmar»
+    warn: function (v) {
+      return [!has(v.mayo) ? { text: 'Mayo endoscópico', field: 'mayo' } : cuDiscord(v) ? { text: 'Mayo endoscópico ' + v.mayo + ' y UCEIS ' + cuUceis(v) + ' discordantes', field: 'mayo', soft: true } : '',
+        v.uceis && [v.u_v, v.u_s, v.u_e].every(function (x) { return num(x) === null; }) ? { text: 'UCEIS sin puntuar', field: 'u_v', soft: true } : ''];
+    },
     // CU es colónica: se ofrece en colon y recto (la ileítis por reflujo se marca con «Backwash ileitis»)
     where: ['colon', 'recto'], prio: 10,
     keywords: 'colitis ulcerosa cu eii mayo uceis montreal proctitis pancolitis rectocolitis backwash pseudopolipos',
     fields: [
       { id: 'hasta', label: 'Extensión desde margen anal hasta', type: 'select', default: 'colon sigmoides', options: HASTA.map(function (s) { return { v: s, label: s === 'ciego' ? 'ciego (pancolitis)' : s }; }) },
       { id: 'hasta_cm', label: 'Límite proximal a', type: 'num', unit: 'cm del margen anal', min: 1, max: 200, step: 1 },
-      { id: 'mayo', label: 'Mayo endoscópico', type: 'chips', default: '2', options: [
+      { id: 'mayo', label: 'Mayo endoscópico', type: 'chips', default: '', options: [ // EII-11 (Lucho): sin puntaje de fábrica
         { v: '0', label: '0', hint: 'Normal o enfermedad inactiva' },
         { v: '1', label: '1', hint: 'Leve: eritema, disminución del patrón vascular, friabilidad leve (en Mayo modificado, cualquier friabilidad = Mayo 2)' },
         { v: '2', label: '2', hint: 'Moderada: eritema marcado, ausencia de patrón vascular, friabilidad, erosiones' },
@@ -267,15 +271,16 @@
     return null;
   }
   var crohnFields = [
-    { id: 'segs', label: 'Segmentos comprometidos (SES-CD)', type: 'multi', wide: true, default: ['íleon'], options: SEGS.map(function (s) { return s.n; }), hint: 'Elija los segmentos con lesiones; solo esos despliegan sus 4 variables' },
+    // EII-11 (Lucho): SES-CD sin segmento ni puntaje de fábrica
+    { id: 'segs', label: 'Segmentos comprometidos (SES-CD)', type: 'multi', wide: true, default: [], options: SEGS.map(function (s) { return s.n; }), hint: 'Elija los segmentos con lesiones; solo esos despliegan sus 4 variables' },
   ];
   SEGS.forEach(function (s) {
     var sh = function (v) { return (v.segs || []).indexOf(s.n) >= 0; };
     var L = s.n.charAt(0).toUpperCase() + s.n.slice(1);
-    crohnFields.push({ id: 's_' + s.k + '_u', label: L + ' · tamaño de úlceras', type: 'chips', default: '1', show: sh, options: C0123(SES_U) });
-    crohnFields.push({ id: 's_' + s.k + '_s', label: L + ' · superficie ulcerada', type: 'chips', default: '1', show: sh, options: C0123(SES_S) });
-    crohnFields.push({ id: 's_' + s.k + '_a', label: L + ' · superficie afectada', type: 'chips', default: '1', show: sh, options: C0123(SES_A) });
-    crohnFields.push({ id: 's_' + s.k + '_e', label: L + ' · estenosis', type: 'chips', default: '0', show: sh, options: C0123(SES_E) });
+    crohnFields.push({ id: 's_' + s.k + '_u', label: L + ' · tamaño de úlceras', type: 'chips', default: '', show: sh, options: C0123(SES_U) });
+    crohnFields.push({ id: 's_' + s.k + '_s', label: L + ' · superficie ulcerada', type: 'chips', default: '', show: sh, options: C0123(SES_S) });
+    crohnFields.push({ id: 's_' + s.k + '_a', label: L + ' · superficie afectada', type: 'chips', default: '', show: sh, options: C0123(SES_A) });
+    crohnFields.push({ id: 's_' + s.k + '_e', label: L + ' · estenosis', type: 'chips', default: '', show: sh, options: C0123(SES_E) });
   });
   crohnFields = crohnFields.concat([
     { id: 'lesiones', label: 'Descripción de lesiones', type: 'multi', wide: true, default: ['úlceras aftoides', 'áreas de mucosa respetada (skip lesions)'], options: [
@@ -312,9 +317,10 @@
     warn: function (v, ctx) {
       return sesSegs(v, ctx).filter(function (sg) {
         var q = [v['s_' + sg.k + '_u'], v['s_' + sg.k + '_s'], v['s_' + sg.k + '_a'], v['s_' + sg.k + '_e']];
-        return q.some(function (y) { return num(y) !== null; }) && q.some(function (y) { return num(y) === null; });
+        return q.some(function (y) { return num(y) === null; }); // incompletos o sin marcar (EII-11: ya no vienen de fábrica)
       }).map(function (sg) { return { text: 'SES-CD: descriptores incompletos en ' + (sg.n || sg.k), field: 's_' + sg.k + '_u' }; })
         // estenosis registrada que no suma en la variable de estenosis del SES-CD (EII-13)
+        .concat(!(v.segs || []).length ? [{ text: 'SES-CD sin segmentos puntuados', field: 'segs', soft: true }] : []) // EII-11
         .concat(has(v.est) && v.est !== 'no' && sesSegs(v, ctx).length && !sesSegs(v, ctx).some(function (sg) { return (num(v['s_' + sg.k + '_e']) || 0) > 0; }) ? [{ text: 'estenosis registrada sin puntaje de estenosis en el SES-CD', field: 'est', soft: true }] : []);
     },
     text: function (v, h, ctx) {
