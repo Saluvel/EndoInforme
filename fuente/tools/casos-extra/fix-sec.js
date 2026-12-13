@@ -97,6 +97,7 @@ module.exports = [
   } },
 
   { n: 102, nombre: 'CSP web: meta presente, sin unsafe-inline/eval en scripts, y cada <script> en línea calza con su hash', run: async function (t) {
+    if (await t.st(function () { return !!window.ENDO_DESKTOP; })) return; // escritorio: la CSP va en tauri.conf.json, no en el HTML
     var html = fs.readFileSync(decodeURIComponent(t.page.url().replace(/^file:\/\//, '')), 'utf8');
     var m = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/);
     if (!t.ok(!!m, 'el index.html no trae la meta CSP')) return;
@@ -155,6 +156,7 @@ module.exports = [
   } },
 
   { n: 104, nombre: 'CSP web: bloquea un script inyectado y un <img onerror> (control positivo)', run: async function (t) {
+    if (await t.st(function () { return !!window.ENDO_DESKTOP; })) return; // escritorio: la CSP va en tauri.conf.json, no en el HTML
     await t.normal('eda');
     var r = await t.st(function () {
       window.__x = 0; window.__y = 0;
