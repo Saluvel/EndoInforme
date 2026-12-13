@@ -22,4 +22,28 @@ module.exports = [
       t.mustNot(/ceftriaxona/, 'ceftriaxona en úlcera péptica', t.block('RECOMENDACIONES'));
     }
   },
+  {
+    n: 88, nombre: 'TERAP-11 pila de botón esofágica con úlcera: hospitalizado, régimen propio y conducta en la hoja médica', run: async function (t) {
+      await t.normal('eda');
+      await t.add('eda_proc', 'tx_cuerpo_extrano', { tipo: 'pila', loc: 'tercio superior del esófago', mucosa: 'ulcera' });
+      await t.text();
+      var pie = t.block('RECOMENDACIONES');
+      t.must(/Pila de botón con úlcera esofágica: hospitalización[^\n]*régimen cero inicial/, 'pie: hospitalización y régimen cero inicial', pie);
+      t.mustNot(/Régimen liviano durante las próximas 8 horas|No conducir/, 'alta ambulatoria estándar', pie);
+      var med = await t.med();
+      t.must(/Pila de botón esofágica con úlcera por decúbito: observación hospitalaria[^\n]*fístula traqueoesofágica o aortoesofágica[^\n]*estenosis/, 'hoja médica: vigilancia de complicaciones tardías y control por estenosis', med);
+      // lesión superficial (hallazgo esofágico): régimen líquido 24 h, ambulatorio, línea de vigilancia en la hoja
+      await t.normal('eda');
+      await t.add('esofago', 'eso_cuerpo_extrano', { tipo: 'pila', manejo: 'red', mucosa: 'erosiones' });
+      await t.text();
+      t.must(/Pila de botón con lesión superficial del esófago: régimen líquido durante 24 horas/, 'pie: régimen líquido 24 h', t.block('RECOMENDACIONES'));
+      t.mustNot(/Régimen liviano durante las próximas 8 horas/, 'régimen liviano estándar', t.block('RECOMENDACIONES'));
+      t.must(/lesión superficial de la mucosa[^\n]*vigilancia clínica/, 'hoja médica: vigilancia', await t.med());
+      // mucosa indemne: alta estándar, sin indicación de pila
+      await t.normal('eda');
+      await t.add('eda_proc', 'tx_cuerpo_extrano', { tipo: 'pila', loc: 'tercio superior del esófago', mucosa: 'indemne' });
+      await t.text();
+      t.mustNot(/Pila de botón/, 'indicación de pila con mucosa indemne', t.block('RECOMENDACIONES'));
+    }
+  },
 ];

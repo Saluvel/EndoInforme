@@ -415,6 +415,8 @@
       // pólipo gástrico de aspecto adenomatoso no resecado: resección
       else if (f.fid === 'les_polipo_gastrico' && v.tipo === 'ad' && (!has(v.tx) || v.tx === 'no' || v.tx === 'bx')) o.recs.push('Pólipo gástrico' + (f.tag ? ' ' + f.tag : '') + ': se sugiere resección endoscópica completa, idealmente en bloque.');
       else if (f.fid === 'tx_dilatacion') o.dil = true;
+      // TERAP-11 (Lucho): pila de botón en el esófago con lesión de la mucosa: régimen y seguimiento según profundidad (úlcera > erosión/laceración)
+      else if ((f.fid === 'tx_cuerpo_extrano' || f.fid === 'eso_cuerpo_extrano') && v.tipo === 'pila' && (f.fid === 'eso_cuerpo_extrano' || !has(v.loc) || /es[oó]fag/i.test(v.loc)) && /^(ulcera|laceracion|erosiones)$/.test(v.mucosa || '') && v.resultado !== 'fallida' && v.manejo !== 'no') { if (v.mucosa === 'ulcera') o.pila = 'ulcera'; else if (!o.pila) o.pila = 'sup'; }
       else if ((f.fid === 'eso_caustica' || f.fid === 'est_caustica') && /^(IIb|III|IV)/.test(v.grado || '')) o.caust = v.grado;
       // v1.2.45 (Lucho): Zargar 0-IIa (bajo riesgo de estenosis) también tiene su indicación de dieta y control
       else if ((f.fid === 'eso_caustica' || f.fid === 'est_caustica') && /^(0|I|IIa)$/.test(v.grado || '') && !o.caust) o.caustLow = (o.caustLow && o.caustLow > v.grado) ? o.caustLow : v.grado;
@@ -457,6 +459,8 @@
     else if (ei.varNoTx && ei.pli) out.push('Úlcera post-ligadura con sangrado o estigma de sangrado reciente: manejo como hemorragia por hipertensión portal (vasoactivo y profilaxis antibiótica), sin esquema de úlcera péptica; ante resangrado, definir con equipo tratante nueva terapia endoscópica o rescate (balón/prótesis esofágica, TIPS).');
     else if (ei.varNoTx) out.push('Sangrado variceal sin terapia endoscópica en este examen: definir con equipo tratante terapia endoscópica o rescate (balón/prótesis esofágica, TIPS) según evolución.');
     else if (ei.varHDA) out.push('Nueva EDA para continuar el tratamiento endoscópico de las várices, según equipo tratante.');
+    if (ei.pila === 'ulcera') out.push('Pila de botón esofágica con úlcera por decúbito: observación hospitalaria y vigilancia de complicaciones tardías (perforación, mediastinitis, fístula traqueoesofágica o aortoesofágica), que pueden aparecer días a semanas después de la extracción; considerar estudio de imagen (TC de tórax o esofagograma) antes de progresar la vía oral, y realizarlo ante dolor torácico, fiebre, hematemesis o dificultad respiratoria; EDA o esofagograma de control según evolución (habitualmente a las 3 a 4 semanas), o antes si aparece disfagia, para pesquisa de estenosis (ESGE 2016, cuerpos extraños; ESPGHAN/NASPGHAN 2021, pilas de botón).');
+    else if (ei.pila === 'sup') out.push('Pila de botón esofágica con lesión superficial de la mucosa (erosiones o laceración): vigilancia clínica de dolor torácico, fiebre, hematemesis o disfagia, por riesgo de complicaciones tardías; ante cualquiera de ellos, estudio de imagen y nueva EDA (ESGE 2016, cuerpos extraños).');
     if (ei.laCD) out.push('Esofagitis Los Ángeles ' + ei.laCD + ': IBP en dosis doble por 8 semanas y EDA de control para evaluar cicatrización y ' + (ei.barrett ? 'reevaluar el segmento de Barrett, con biopsias según protocolo de Seattle.' : 'descartar esófago de Barrett.'));
     if (ei.ulcLR && !ei.ulcHR) out.push('Úlcera péptica: IBP en dosis estándar por 4 a 8 semanas, suspender AINE (p. ej., ibuprofeno, diclofenaco, naproxeno, ketoprofeno, ketorolaco)' + (ei.ureasa === 'pos' ? '. ' + HP_POS : ' y estudio de Helicobacter pylori, con erradicación según resultado.'));
     // test de ureasa positivo sin úlcera: todo H. pylori positivo se trata y se confirma la erradicación (Maastricht VI 2022)
@@ -692,7 +696,7 @@
       // contexto hospitalizado / urgencia / UCI / pabellón marcado en Datos del examen
       var cxv = (ctx && ctx.values) || {}, cxe = ((eda && cxv.eda_datos) || {}).contexto, cxc = ((col && cxv.col_datos) || {}).contexto;
       var cx = (cxe && cxe !== 'ambulatorio') ? cxe : (cxc || cxe);
-      var hosp = v.paciente === 'hosp' || (v.paciente !== 'amb' && ((!!cx && cx !== 'ambulatorio') || (!!ei && (ei.hda || ei.ulcHR || ei.varHDA || ei.caust || ei.stig))));
+      var hosp = v.paciente === 'hosp' || (v.paciente !== 'amb' && ((!!cx && cx !== 'ambulatorio') || (!!ei && (ei.hda || ei.ulcHR || ei.varHDA || ei.caust || ei.stig || ei.pila === 'ulcera'))));
       // perforación o sangrado inmediato no controlado: paciente hospitalizado, sin dieta ambulatoria (ESGE 2020, perforaciones iatrogénicas)
       var sev = sevInfo(ctx), sevComp = sev.perf || sev.bleedNC;
       if ((sevComp || sev.fail || sev.hdb || sev.descomp) && v.paciente !== 'amb') hosp = true;
@@ -701,11 +705,12 @@
       var ctrlEd = v.control === 'editar' && h.has(v.control_txt);
       var ctrlAuto = has_('control') && (!h.has(v.control) || v.control === 'auto' || (v.control === 'editar' && !ctrlEd));
       // cáusticos Zargar ≥ IIb y post-dilatación (EDA): indicaciones propias que reemplazan la dieta genérica
-      var caustTx = !!(ei && autoTx && ei.caust), dilTx = !!(ei && autoTx && ei.dil) && !sevComp;
+      var caustTx = !!(ei && autoTx && ei.caust), dilTx = !!(ei && autoTx && ei.dil) && !sevComp, pilaTx = !!(ei && autoTx && ei.pila) && !sevComp && !sev.fail;
       if (sev.fail) out.push(rescueLine(sev.failVar));
       else if (sevComp) out.push('Régimen cero hasta evaluación por equipo tratante.');
       if (caustTx) out.push('Ingesta de cáusticos con lesión Zargar ' + ei.caust + ': hospitalización para observación; régimen cero inicial y realimentación según evolución y tolerancia (considerar sonda nasoenteral bajo visión endoscópica si no tolera vía oral); inhibidor de bomba de protones EV; vigilar signos de perforación (dolor torácico o abdominal intenso, fiebre, enfisema subcutáneo).');
       else if (ei && autoTx && ei.caustLow) out.push('Ingesta de cáusticos con lesión Zargar ' + ei.caustLow + ' (bajo riesgo de estenosis): realimentación precoz con régimen líquido y progresión a régimen blando según tolerancia; EDA de control solo si aparece disfagia u odinofagia persistente.');
+      else if (pilaTx) out.push(ei.pila === 'ulcera' ? 'Pila de botón con úlcera esofágica: hospitalización para observación; régimen cero inicial y realimentación con régimen líquido según evolución y tolerancia, indicada por equipo tratante.' : 'Pila de botón con lesión superficial del esófago: régimen líquido durante 24 horas y luego régimen blando según tolerancia; consultar de inmediato ante dolor torácico, fiebre, vómitos con sangre o dificultad para tragar.');
       else if (sev.stentEso && autoTx && !sevComp && !sev.fail) out.push('Prótesis esofágica: régimen líquido durante el primer día y luego progresar a régimen blando; comer sentado, en porciones pequeñas, masticar bien, evitar alimentos fibrosos o en trozos grandes y beber líquido durante y después de las comidas. Es esperable dolor torácico o sensación de cuerpo extraño durante los primeros días; consultar ante dolor intenso, fiebre, vómitos con sangre o reaparición de la dificultad para tragar.');
       else if (sev.rfa && autoTx && !sevComp && !sev.fail) out.push('Post-ablación por radiofrecuencia: régimen líquido durante 24 horas y luego régimen blando por algunos días; inhibidor de bomba de protones en dosis doble (cada 12 horas) y analgesia según indicación. Es esperable dolor torácico o dolor al tragar durante algunos días; consultar ante fiebre, dolor intenso, vómitos con sangre o dificultad progresiva para tragar.');
       else if (dilTx) out.push('Post-dilatación: régimen cero durante 2 horas, luego líquidos y régimen blando por 24 horas; consultar de inmediato ante dolor torácico o abdominal intenso, fiebre, dificultad respiratoria o enfisema subcutáneo (sospecha de perforación).');
@@ -728,7 +733,7 @@
       if (sev.rfa) med.push('Ablación por radiofrecuencia de Barrett: nueva sesión en 2 a 3 meses hasta la erradicación completa de la metaplasia intestinal; luego vigilancia endoscópica post-ablación (ESGE 2023).');
       if (sev.stentPuente) med.push('Prótesis colónica como puente a cirugía: resección quirúrgica electiva en aproximadamente 2 semanas (ESGE 2020, prótesis colónicas).');
       if (sev.descomp && sev.descomp.dx !== 'ogilvie') med.unshift(sev.descomp.mucosa === 'isquemia' || sev.descomp.mucosa === 'necrosis' || !sev.descomp.logrado || sev.descomp.dx === 'ciego' ? 'Vólvulo ' + (sev.descomp.dx === 'ciego' ? 'de ciego' : 'de sigmoides') + (sev.descomp.mucosa === 'isquemia' || sev.descomp.mucosa === 'necrosis' ? ' con signos de isquemia/necrosis' : !sev.descomp.logrado ? ' sin descompresión efectiva' : '') + ': evaluación quirúrgica urgente (ASCRS 2021).' : 'Vólvulo de sigmoides descomprimido endoscópicamente: mantener hospitalizado y evaluar sigmoidectomía electiva en la misma hospitalización, por el alto riesgo de recurrencia (ASCRS 2021).');
-      var dietTx = sevComp || sev.fail || ((sev.stentEso || sev.rfa) && autoTx) || has_('ulcera_ar') || has_('varices_lig') || caustTx || !!(ei && autoTx && ei.caustLow) || dilTx || has_('gep') || (((ctx && ctx.sections && ctx.sections.eda_proc) || {}).findings || []).some(function (f) { return f.fid === 'tx_sny'; }); // la dieta va en la indicación específica
+      var dietTx = sevComp || sev.fail || ((sev.stentEso || sev.rfa) && autoTx) || has_('ulcera_ar') || has_('varices_lig') || caustTx || !!(ei && autoTx && ei.caustLow) || dilTx || pilaTx || has_('gep') || (((ctx && ctx.sections && ctx.sections.eda_proc) || {}).findings || []).some(function (f) { return f.fid === 'tx_sny'; }); // la dieta va en la indicación específica
       // antitrombóticos: el pie del paciente sin citas de guías; la versión con guías va a la hoja médica (TERAP-15)
       var atbOut = function (line) {
         if (!has(line)) return;
