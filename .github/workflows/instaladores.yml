@@ -20,8 +20,10 @@ jobs:
             args: '--target universal-apple-darwin --bundles dmg'
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # Acciones de terceros fijadas por commit (SHA), no por etiqueta: una etiqueta se puede mover a otro código.
+      # Para actualizarlas: git ls-remote https://github.com/<acción> refs/tags/<versión> y pegar el SHA nuevo.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 20
       # Antes de compilar: la clave privada (secreto ENDO_SIGN_KEY) debe corresponder a la pública del código
@@ -30,16 +32,16 @@ jobs:
         env:
           ENDO_SIGN_KEY: ${{ secrets.ENDO_SIGN_KEY }}
         run: node desktop/firma/firmar.js comprobar
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # rama stable (instala el Rust estable del día)
         with:
           targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
-      - name: Instalar Tauri CLI
+      - name: Instalar Tauri CLI (versión fijada en package-lock.json)
         working-directory: desktop
-        run: npm install
+        run: npm ci
       - name: Generar íconos
         working-directory: desktop
         run: npx tauri icon app-icon.png -o src-tauri/icons
-      - uses: tauri-apps/tauri-action@v0
+      - uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0.6.2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
