@@ -786,6 +786,11 @@
   EndoApp.finding({
     id: 'est_autoinmune', label: 'Gastritis atrófica autoinmune (patrón corporal)', group: G_MI, where: ['estomago'],
     keywords: 'autoinmune atrofia corporal inversa anemia perniciosa antro respetado',
+    // EDA-10 (Lucho): Kimura-Takemoto (atrofia que avanza desde el antro) contradice «antro respetado/sin atrofia»; aviso en pantalla, el informe no cambia
+    warn: function (v, ctx) {
+      var k = ((ctx && ctx.values && ctx.values.estomago) || {}).kimura;
+      return k && k !== 'C-0' && KIMURA[k] ? { text: 'Kimura-Takemoto ' + k + ' (atrofia que parte del antro) y gastritis autoinmune con ' + (v.antro === 'eritema' ? 'antro sin atrofia' : 'antro respetado') + ' se contradicen', field: 'antro', soft: true } : '';
+    },
     fields: [
       { id: 'sev', label: 'Atrofia corporal', type: 'chips', default: 'grave', options: SEV },
       { id: 'remanente', label: 'Islotes de mucosa oxíntica remanente', type: 'bool', default: false, hint: 'Pseudopólipos de mucosa oxíntica residual' },

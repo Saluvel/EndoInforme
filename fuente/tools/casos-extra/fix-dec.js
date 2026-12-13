@@ -86,4 +86,22 @@ module.exports = [
       t.must(/Nueva EDA con ligadura/, 'hoja: re-ligadura cuando el pie no la trae', await t.med());
     }
   },
+  {
+    n: 91, nombre: 'EDA-10 Kimura O-3 + gastritis autoinmune con antro respetado: aviso en pantalla, el informe no cambia', run: async function (t) {
+      var avisos = function () { return t.page.evaluate(function () { return EndoUI.hoja.qualityItems().map(function (x) { return x.label; }).join(' | '); }); };
+      await t.normal('eda');
+      await t.add('estomago', 'est_autoinmune', {});
+      await t.text();
+      var antes = t.last;
+      t.ok(!/se contradicen/.test(await avisos()), 'aviso sin Kimura');
+      await t.setV('estomago', { kimura: 'O-3' });
+      var x = await t.text();
+      var q = await avisos();
+      t.ok(/Kimura-Takemoto O-3[^|]*antro respetado se contradicen/.test(q), 'falta el aviso Kimura/antro respetado (avisos: ' + q + ')');
+      t.mustNot(/se contradicen/, 'aviso dentro del informe', x);
+      t.must(/KIMURA-TAKEMOTO O-3/, 'el informe conserva el Kimura elegido', t.block('CONCLUSIÓN'));
+      t.must(/CON ANTRO RESPETADO, SUGERENTE DE GASTRITIS ATRÓFICA AUTOINMUNE/, 'el informe conserva la línea autoinmune', t.block('CONCLUSIÓN'));
+      t.ok(antes !== x, 'control: el Kimura cambia el texto');
+    }
+  },
 ];
