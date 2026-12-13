@@ -382,7 +382,9 @@
       }
       if ((f.fid === 'hem_dieulafoy' || f.fid === 'hem_dieulafoy_eso') || (f.fid === 'hem_mallory' && /^(jet|napa|vaso|coagulo)$/.test(v.estado || '')) || (/^hem_(gave|angiectasia|cameron)$/.test(f.fid) && has(v.sangrado) && v.sangrado !== 'no')) o.stig = true;
       if (f.fid === 'hem_ulcera' || f.fid === 'est_ulcera_marginal' || f.fid === 'eso_ulcera') {
-        if (/^(Ia|Ib|IIa|IIb)$/.test(v.forrest || '')) o.ulcHR = true;
+        // HEM-9b (Lucho): úlcera post-ligadura con sangrado o estigma = hemorragia por hipertensión portal, no úlcera péptica
+        if (f.fid === 'eso_ulcera' && v.causa === 'post-ligadura' && /^(Ia|Ib|IIa|IIb)$/.test(v.forrest || '')) { o.varBleed = true; o.pli = true; }
+        else if (/^(Ia|Ib|IIa|IIb)$/.test(v.forrest || '')) o.ulcHR = true;
         else if (/^(IIc|III)$/.test(v.forrest || '')) o.ulcLR = true;
         if (f.fid === 'hem_ulcera' && f.sec === 'estomago' && v.sakita !== 'S1' && v.sakita !== 'S2') o.ulcGas = true;
       } else if (f.fid === 'eso_esofagitis_la') {
@@ -452,6 +454,7 @@
     if (ei.neo && !(ei.recs || []).some(function (x) { return /etapificación|comité oncológico/i.test(x); })) out.push('Evaluación por equipo de cirugía digestiva / oncología con resultado de biopsias y estudio de etapificación.');
     if (ei.varErr) out.push('Várices erradicadas: EDA de control en 3 a 6 meses y luego cada 6 a 12 meses, para pesquisa de recurrencia.');
     else if (ei.lig) out.push('Nueva EDA con ligadura en 2 a 4 semanas, hasta la erradicación de las várices.');
+    else if (ei.varNoTx && ei.pli) out.push('Úlcera post-ligadura con sangrado o estigma de sangrado reciente: manejo como hemorragia por hipertensión portal (vasoactivo y profilaxis antibiótica), sin esquema de úlcera péptica; ante resangrado, definir con equipo tratante nueva terapia endoscópica o rescate (balón/prótesis esofágica, TIPS).');
     else if (ei.varNoTx) out.push('Sangrado variceal sin terapia endoscópica en este examen: definir con equipo tratante terapia endoscópica o rescate (balón/prótesis esofágica, TIPS) según evolución.');
     else if (ei.varHDA) out.push('Nueva EDA para continuar el tratamiento endoscópico de las várices, según equipo tratante.');
     if (ei.laCD) out.push('Esofagitis Los Ángeles ' + ei.laCD + ': IBP en dosis doble por 8 semanas y EDA de control para evaluar cicatrización y ' + (ei.barrett ? 'reevaluar el segmento de Barrett, con biopsias según protocolo de Seattle.' : 'descartar esófago de Barrett.'));
