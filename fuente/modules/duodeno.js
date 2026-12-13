@@ -793,7 +793,7 @@
 
   // ---- Sospecha de parásitos
   EndoApp.finding({
-    id: 'duo_parasitos', label: 'Sospecha de parasitosis (biopsias)', group: G_ENT, where: ['duodeno'],
+    id: 'duo_parasitos', label: 'Sospecha de parasitosis (± biopsias)', group: G_ENT, where: ['duodeno'],
     keywords: 'giardia giardiasis estrongiloides strongyloides parasitos diarrea cronica',
     fields: [
       { id: 'agente', label: 'Sospecha', type: 'chips', default: 'giardiasis', options: [
@@ -812,7 +812,7 @@
     text: function (v, h) {
       var muc = { 'normal': '', 'eritema leve': 'Mucosa duodenal con eritema leve inespecífico', 'nodularidad': 'Mucosa duodenal con fina nodularidad' }[v.mucosa] || '';
       var proc = [];
-      if (v.biopsia !== false) proc.push('biopsias de segunda porción duodenal');
+      if (v.biopsia === true) proc.push('biopsias de segunda porción duodenal'); // EDA-14 (Lucho): sin biopsias marcadas no se afirman
       if (v.aspirado) proc.push('aspirado de jugo duodenal');
       var ag = v.agente || 'parasitosis intestinal';
       return h.join(h.sent(muc),
@@ -821,7 +821,7 @@
     concl: function (v, h) {
       var ag = v.agente || 'parasitosis intestinal';
       var proc = [];
-      if (v.biopsia !== false) proc.push('biopsias');
+      if (v.biopsia === true) proc.push('biopsias');
       if (v.aspirado) proc.push('aspirado');
       return 'Sospecha de ' + ag + (proc.length ? ': se toman ' + h.list(proc) + ' duodenales' : '');
     },

@@ -104,4 +104,22 @@ module.exports = [
       t.ok(antes !== x, 'control: el Kimura cambia el texto');
     }
   },
+  {
+    n: 92, nombre: 'EDA-14 «Sospecha de parasitosis» sin biopsias marcadas: el texto no afirma biopsias; con biopsias, sí y con frasco', run: async function (t) {
+      await t.normal('eda');
+      await t.add('duodeno', 'duo_parasitos', {});
+      await t.text();
+      t.mustNot(/biopsias/i, 'biopsias afirmadas sin marcarlas', t.block('DUODENO') + '\n' + t.block('CONCLUSIÓN'));
+      t.must(/^BIOPSIAS: No$/m, '«BIOPSIAS: No»');
+      // estado sin el campo (informe guardado o pegado de una versión anterior): tampoco se afirman
+      await t.st(function () { var f = EndoUI.state().sections.duodeno.findings.filter(function (x) { return x.fid === 'duo_parasitos'; })[0]; delete f.v.biopsia; EndoUI.rapido.renderAll(); });
+      await t.text();
+      t.mustNot(/biopsias/i, 'biopsias afirmadas con el campo vacío', t.block('DUODENO') + '\n' + t.block('CONCLUSIÓN'));
+      await t.setF('duodeno', 'duo_parasitos', { biopsia: true });
+      await t.text();
+      t.must(/se toman biopsias de segunda porción duodenal/, 'biopsias marcadas en el cuerpo', t.block('DUODENO'));
+      t.must(/SE TOMAN BIOPSIAS DUODENALES/, 'biopsias en la conclusión', t.block('CONCLUSIÓN'));
+      t.must(/^BIOPSIAS: S[íi]$/m, '«BIOPSIAS: Sí» con frasco');
+    }
+  },
 ];
