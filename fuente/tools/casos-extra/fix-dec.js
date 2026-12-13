@@ -177,4 +177,35 @@ module.exports = [
       t.mustNot(/lidocaína gel|fentanilo/i, 'gel o fentanilo en la EDA sola');
     }
   },
+  {
+    n: 96, nombre: 'TERAP-18 EDA + colonoscopia: control manual por examen (EDA 1 año, colonoscopia 3 años)', run: async function (t) {
+      await t.normal('ambos'); t.exam = 'ambos';
+      await t.add('colon', 'col_polipo', { size: 6, reseccion: 'asa fría', loc: 'colon sigmoides' });
+      await t.add('estomago', 'est_gastropatia', { tipo: 'atrofica', distr: 'pangastritis' });
+      // sin tocar el control de la colonoscopia: igual que antes (un control para ambos)
+      await t.setAlta({ control: '1 año' });
+      await t.text();
+      t.must(/EDA y colonoscopia de control en 1 año\./, 'un solo control para ambos con «Igual»', t.block('RECOMENDACIONES'));
+      // chip propio de la colonoscopia (clic real)
+      await t.chip('alta', 'control_col', /^3 años$/);
+      await t.text();
+      var pie = t.block('RECOMENDACIONES');
+      t.must(/EDA de control en 1 año\./, 'pie: control de la EDA', pie);
+      t.must(/Colonoscopia de control en 3 años\./, 'pie: control de la colonoscopia', pie);
+      t.mustNot(/EDA y colonoscopia de control/, 'control único con controles separados', pie);
+      var med = await t.med();
+      t.must(/EDA de control en 1 año\.[\s\S]*Colonoscopia de control en 3 años\./, 'hoja: ambos controles', med);
+      t.mustNot(/Próxima colonoscopia|Intervalo provisorio/, 'intervalos sugeridos junto a los fijados', med);
+      // EDA sugerida + colonoscopia fija: se mantiene el intervalo sugerido de la EDA
+      await t.setAlta({ control: 'auto' });
+      await t.text();
+      med = await t.med();
+      t.must(/Colonoscopia de control en 3 años\./, 'colonoscopia fija con EDA sugerida', med);
+      t.must(/Intervalo provisorio[^\n]*EDA de alta calidad/, 'EDA conserva su intervalo sugerido', med);
+      t.mustNot(/Próxima colonoscopia/, 'intervalo sugerido de colonoscopia junto al fijado', med);
+      // colonoscopia sola: no aparece el chip
+      await t.normal('colono'); t.exam = 'colono';
+      t.ok(!(await t.page.locator('#sec-alta .fld[data-f="control_col"]').isVisible().catch(function () { return false; })), 'UI: chip de control de colonoscopia visible fuera del combinado');
+    }
+  },
 ];

@@ -116,6 +116,11 @@
     { v: 'auto', label: 'Sugerido', hint: 'Redactado según hallazgos y guías (ESGE, USMSTF, MAPS II)' },
     { v: 'editar', label: 'Editar', hint: 'Escribir el intervalo a mano (reemplaza el sugerido)' },
     '3 meses', '6 meses', '1 año', '3 años', '5 años', '10 años'];
+  // TERAP-18 (Lucho): en EDA + colonoscopia, control propio de la colonoscopia; el chip «Control» queda para la EDA
+  var CONTROL_COL = [
+    { v: '', label: 'Igual', hint: 'El control elegido arriba vale para la EDA y la colonoscopia' },
+    { v: 'auto', label: 'Sugerido', hint: 'Colonoscopia según hallazgos y guías; el chip de arriba queda solo para la EDA' },
+    '3 meses', '6 meses', '1 año', '3 años', '5 años', '10 años'];
 
   // ---- análisis del informe para las indicaciones ----
   function examsNow(ctx) {
@@ -678,6 +683,9 @@
       { id: 'control_txt', label: 'Intervalo editado', type: 'text', wide: true, placeholder: 'ej. Colonoscopia de control en 3 años por antecedente familiar de cáncer colorrectal',
         hint: 'Reemplaza el intervalo sugerido; vacío = se mantiene el sugerido',
         show: function (v) { return arr(v.ind).indexOf('control') >= 0 && v.control === 'editar'; } },
+      { id: 'control_col', label: 'Control de la colonoscopia', type: 'chips', options: CONTROL_COL, default: '',
+        hint: 'Solo en EDA + colonoscopia: «Igual» = un control para ambos; otro valor = el chip de arriba queda para la EDA y este para la colonoscopia',
+        show: function (v, ctx) { return arr(v.ind).indexOf('control') >= 0 && v.control !== 'editar' && ((ctx && ctx.combined) || curExam() === 'ambos'); } },
       { id: 'otra', label: 'Otra indicación', type: 'text', placeholder: 'texto libre', wide: true },
     ],
     text: function (v, h, ctx) { return altaLines(v, h, ctx).pac; },
@@ -723,15 +731,20 @@
       else if (sev.rfa && autoTx && !sevComp && !sev.fail) out.push('Post-ablación por radiofrecuencia: régimen líquido durante 24 horas y luego régimen blando por algunos días; inhibidor de bomba de protones en dosis doble (cada 12 horas) y analgesia según indicación. Es esperable dolor torácico o dolor al tragar durante algunos días; consultar ante fiebre, dolor intenso, vómitos con sangre o dificultad progresiva para tragar.');
       else if (dilTx) out.push('Post-dilatación: régimen cero durante 2 horas, luego líquidos y régimen blando por 24 horas; consultar de inmediato ante dolor torácico o abdominal intenso, fiebre, dificultad respiratoria o enfisema subcutáneo (sospecha de perforación).');
       // recomendaciones según hallazgos (hoja para el médico): siempre se calculan, aunque "Control" no esté marcado
-      var ctrlFix = (col && !eda ? 'Colonoscopia de control en ' : col && eda ? 'EDA y colonoscopia de control en ' : 'EDA de control en ') + v.control + '.';
+      // TERAP-18: en el combinado, «Control de la colonoscopia» distinto de «Igual» separa los controles (el chip «Control» queda para la EDA)
+      var ctrlCol = col && eda && has_('control') && !ctrlEd && h.has(v.control_col) ? String(v.control_col) : '';
+      var ctrlFix = (ctrlCol ? 'EDA de control en ' : col && !eda ? 'Colonoscopia de control en ' : col && eda ? 'EDA y colonoscopia de control en ' : 'EDA de control en ') + v.control + '.';
+      var ctrlFixCol = ctrlCol && ctrlCol !== 'auto' ? 'Colonoscopia de control en ' + ctrlCol + '.' : '';
       var med = [];
       // intervalo manual (fijo o editado): reemplaza solo las líneas de intervalo; se mantienen las conductas de los hallazgos
       var ctrlMan = ctrlEd || (has_('control') && !ctrlAuto);
+      var colMan = ctrlCol ? !!ctrlFixCol : ctrlMan;
       var IVL = /^(Próxima colonoscopia|Pieza no recuperada|Intervalo|Próximo control|Según histología(?!.*coloproctología)|Control endoscópico del sitio|Repetir colonoscopia|Vigilancia de lesiones gástricas|Vigilancia endoscópica|Metaplasia intestinal limitada|Atrofia\/metaplasia leve|TNE gástrico tipo 1|Barrett sin displasia|Segmento columnar|Nueva EDA con ligadura|Várices erradicadas|Resección incompleta)/;
       if (ctrlEd) med.push(h.sent(String(v.control_txt).trim()));
       else if (ctrlMan) med.push(ctrlFix);
+      if (ctrlFixCol) med.push(ctrlFixCol);
       if (ei) med.push.apply(med, edaControl(ei).filter(function (x) { return !ctrlMan || !IVL.test(x); }));
-      if (col) { var cc = colControl(ci); if (cc && !(ctrlMan && IVL.test(cc))) med.push(cc); med.push.apply(med, ci.recs); }
+      if (col) { var cc = colControl(ci); if (cc && !(colMan && IVL.test(cc))) med.push(cc); med.push.apply(med, ci.recs); }
 
       if (sev.perf) med.unshift('Perforación iatrogénica' + (sev.perfOpen ? ' no cerrada endoscópicamente: evaluación quirúrgica de urgencia' : ' cerrada endoscópicamente: hospitalización, régimen cero, antibióticos endovenosos, estudio de imagen (TC) y evaluación por cirugía') + ' (ESGE 2020, perforaciones iatrogénicas).');
       if (sev.bleedNC) med.unshift('Sangrado inmediato post-procedimiento no controlado endoscópicamente: hospitalización, reanimación y evaluación urgente de nueva terapia endoscópica, angiografía con embolización o cirugía, con equipo tratante.');
@@ -795,8 +808,8 @@
           case 'control':
             // el intervalo y la conducta según hallazgos van en la hoja aparte para el médico (med)
             if (ctrlEd) out.push(h.sent(String(v.control_txt).trim()));
-            else if (ctrlAuto) { if (sev.fail) break; if (patSum() || (!has_('biopsias') && !nFr)) out.push(med.length ? 'Control con médico tratante, con este informe y la hoja de recomendaciones para el médico.' : 'Control con médico tratante.'); }
-            else out.push(ctrlFix);
+            else if (ctrlAuto) { if (ctrlFixCol) out.push(ctrlFixCol); if (sev.fail) break; if (patSum() || (!has_('biopsias') && !nFr)) out.push(med.length ? 'Control con médico tratante, con este informe y la hoja de recomendaciones para el médico.' : 'Control con médico tratante.'); }
+            else { out.push(ctrlFix); if (ctrlFixCol) out.push(ctrlFixCol); }
             break;
         }
       });
