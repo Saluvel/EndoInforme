@@ -46,4 +46,22 @@ module.exports = [
       t.mustNot(/Pila de botón/, 'indicación de pila con mucosa indemne', t.block('RECOMENDACIONES'));
     }
   },
+  {
+    n: 89, nombre: 'HEM-15 umbral transfusional, esquema de IBP EV y TIPS preventivo en la hoja; en el pie solo las órdenes', run: async function (t) {
+      await t.normal('eda');
+      await t.add('estomago', 'hem_ulcera', { forrest: 'IIa', tx: ['adrenalina', 'clips'], resultado: 'lograda' });
+      await t.add('esofago', 'hem_varices_eso', { tam: 'grandes', txv: ['ligadura'], sangrado: 'activo' });
+      await t.text();
+      var pie = t.block('RECOMENDACIONES');
+      t.must(/Inhibidor de bomba de protones en dosis altas endovenoso por 72 horas/, 'pie: IBP (orden)', pie);
+      t.must(/Régimen cero durante 6 horas/, 'pie: régimen', pie);
+      t.must(/ceftriaxona/, 'pie: ceftriaxona', pie);
+      t.must(/vasoactivo/, 'pie: vasoactivo', pie);
+      t.mustNot(/Hb <|umbral transfusional|80\s?mg|8\s?mg\/h|TIPS|Child-Pugh/, 'umbral, esquema EV o TIPS en el pie', pie);
+      var med = await t.med();
+      t.must(/bolo de 80\s?mg EV seguido de infusión continua de 8\s?mg\/h/, 'hoja: esquema de IBP EV', med);
+      t.must(/Umbral transfusional restrictivo: Hb < 7\s?g\/dL/, 'hoja: umbral transfusional', med);
+      t.must(/TIPS preventivo[^\n]*Child-Pugh C < 14/, 'hoja: criterios de TIPS preventivo', med);
+    }
+  },
 ];

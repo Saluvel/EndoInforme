@@ -95,7 +95,7 @@
   // SECCIÓN alta (footer)
   // =====================================================================
   var ALTA = [
-    { v: 'ulcera_ar', label: 'Úlcera alto riesgo tratada (IBP EV 72 h)', hint: 'Forrest Ia-IIb: IBP 80 mg EV en bolo y luego infusión o dosis altas intermitentes por 72 h, régimen cero 6 h, control de Hb. Se agrega solo si hay úlcera Forrest Ia-IIb en el informe' },
+    { v: 'ulcera_ar', label: 'Úlcera alto riesgo tratada (IBP EV 72 h)', hint: 'Forrest Ia-IIb: IBP 80 mg EV en bolo y luego infusión o dosis altas intermitentes por 72 h, régimen cero 6 h, control de Hb (esquema EV y umbral transfusional en la hoja para el médico). Se agrega solo si hay úlcera Forrest Ia-IIb en el informe' },
     { v: 'varices_lig', label: 'Post-ligadura de várices', hint: 'Régimen líquido 24 h; en HDA variceal: ceftriaxona, vasoactivo 2-5 días, betabloqueo/carvedilol; EDA en 2-4 semanas hasta erradicación. Se agrega solo si hay ligadura de várices en el informe' },
     { v: 'liviano', label: 'Régimen liviano 8 h' },
     { v: 'liquido', label: 'Régimen líquido 24 h post-terapia' },
@@ -613,17 +613,24 @@
   function rescueLine(vari) {
     return 'Hemostasia endoscópica incompleta (sangrado persistente o hemostasia parcial): régimen cero, reanimación y evaluación inmediata con equipo tratante de ' + (vari ? 'taponamiento con balón o prótesis esofágica como puente a TIPS de rescate.' : 'nueva terapia endoscópica, angiografía con embolización transarterial o cirugía.');
   }
+  // HEM-15 (Lucho): en el pie solo las órdenes (régimen, IBP, ceftriaxona, vasoactivo); umbral transfusional, esquema de IBP EV
+  // y criterios de TIPS preventivo van a la hoja para el médico (ulcMed y la línea de TIPS en altaLines)
   function ulcLines(hosp, ure, fail) {
     if (fail) return [
-      'Inhibidor de bomba de protones: bolo de 80 mg EV, seguido de infusión continua de 8 mg/h.',
-      'Control seriado de hemoglobina (umbral transfusional restrictivo: Hb < 7 g/dL, < 8 g/dL en cardiopatía) y vigilancia hemodinámica.',
+      'Inhibidor de bomba de protones en dosis altas endovenoso.',
+      'Control seriado de hemoglobina y vigilancia hemodinámica.',
     ];
     return [
-      'Inhibidor de bomba de protones en dosis altas por 72 horas: bolo de 80 mg EV, seguido de infusión continua de 8 mg/h o de dosis altas intermitentes (40 mg EV cada 12 horas o más frecuente); luego IBP oral cada 12 horas hasta completar 14 días y posteriormente una vez al día según etiología.',
+      'Inhibidor de bomba de protones en dosis altas endovenoso por 72 horas; luego oral cada 12 horas hasta completar 14 días y posteriormente una vez al día según etiología.',
       'Régimen cero durante 6 horas; luego, sin signos de resangrado, régimen líquido y progresar según tolerancia.',
-      'Control seriado de hemoglobina (umbral transfusional restrictivo: Hb < 7 g/dL, < 8 g/dL en cardiopatía) y vigilancia de signos de resangrado (hematemesis, melena, inestabilidad hemodinámica)' + (hosp ? '; ante resangrado, avisar para nueva EDA.' : '.'),
-      'Suspender AINE (p. ej., ibuprofeno, diclofenaco, naproxeno, ketoprofeno, ketorolaco). ' + (ure === 'pos' ? HP_POS : 'Estudio de Helicobacter pylori si no se realizó; un resultado negativo durante la hemorragia aguda debe confirmarse en forma diferida.'),
+      'Control seriado de hemoglobina y vigilancia de signos de resangrado (hematemesis, melena, inestabilidad hemodinámica)' + (hosp ? '; ante resangrado, avisar para nueva EDA.' : '.'),
+      'Suspender AINE (p. ej., ibuprofeno, diclofenaco, naproxeno, ketoprofeno, ketorolaco).' + (ure === 'pos' ? ' ' + HP_POS : ''),
     ];
+  }
+  function ulcMed(ure, fail) {
+    if (fail) return ['Úlcera con hemostasia endoscópica incompleta: inhibidor de bomba de protones (IBP) en bolo de 80 mg EV, seguido de infusión continua de 8 mg/h; umbral transfusional restrictivo: Hb < 7 g/dL (< 8 g/dL en cardiopatía) (ESGE 2021).'];
+    return ['Úlcera de alto riesgo: inhibidor de bomba de protones (IBP) en dosis altas por 72 horas, bolo de 80 mg EV seguido de infusión continua de 8 mg/h o de dosis altas intermitentes (40 mg EV cada 12 horas o más frecuente); luego IBP oral cada 12 horas hasta completar 14 días y posteriormente una vez al día según etiología. Umbral transfusional restrictivo: Hb < 7 g/dL (< 8 g/dL en cardiopatía) (ESGE 2021).' +
+      (ure === 'pos' ? '' : ' Estudio de Helicobacter pylori si no se realizó; un resultado negativo durante la hemorragia aguda debe confirmarse en forma diferida.')];
   }
   var HP_POS = 'Tratamiento de erradicación de Helicobacter pylori (test de ureasa positivo en este examen) y confirmación de la erradicación con test de urea en aire espirado o antígeno fecal, al menos 4 semanas post-tratamiento y 2 semanas sin IBP (Maastricht VI 2022).';
   function ligLines(varHDA, ulc, withCtrl, sinLig, fail) {
@@ -634,7 +641,7 @@
     if (varHDA) {
       out.push('Profilaxis antibiótica: ceftriaxona 1 g EV cada 24 horas, hasta por 7 días.');
       out.push('Mantener fármaco vasoactivo (terlipresina, somatostatina u octreótido) por 2 a 5 días.');
-      out.push('Al suspender el vasoactivo, betabloqueo no selectivo (propranolol) o carvedilol según indicación de equipo tratante, asociado a ' + (sinLig ? 'terapia endoscópica' : 'ligadura') + ' (profilaxis secundaria). Evaluar TIPS preventivo si Child-Pugh C < 14 puntos o B > 7 con sangrado activo en la endoscopia.');
+      out.push('Al suspender el vasoactivo, betabloqueo no selectivo (propranolol) o carvedilol según indicación de equipo tratante, asociado a ' + (sinLig ? 'terapia endoscópica' : 'ligadura') + ' (profilaxis secundaria).');
     } else out.push('Betabloqueo no selectivo (propranolol) o carvedilol según indicación de médico tratante.' + (ulc ? ' Puede presentar dolor retroesternal o disfagia leve transitoria.' : ''));
     if (withCtrl) out.push(sinLig ? 'Nueva EDA para continuar el tratamiento endoscópico de las várices, según equipo tratante.' : 'Nueva EDA con ligadura en 2 a 4 semanas, hasta la erradicación de las várices.');
     return out;
@@ -744,8 +751,11 @@
         if (!has_(o.v)) return;
         if (!eda && ALTA_EDA[o.v]) return;
         switch (o.v) {
-          case 'ulcera_ar': out.push.apply(out, ulcLines(hosp, ei && ei.ureasa, sev.fail && !sev.failVar)); break;
-          case 'varices_lig': out.push.apply(out, ligLines(!!(ei && ei.varHDA) || (hosp && !(ei && ei.lig)), has_('ulcera_ar') || !!(ei && !ei.lig && (ei.varTx || ei.varNoTx)), true, !!(ei && !ei.lig && (ei.varTx || ei.varNoTx)), sev.failVar)); break;
+          case 'ulcera_ar': out.push.apply(out, ulcLines(hosp, ei && ei.ureasa, sev.fail && !sev.failVar)); med.push.apply(med, ulcMed(ei && ei.ureasa, sev.fail && !sev.failVar)); break;
+          case 'varices_lig':
+            out.push.apply(out, ligLines(!!(ei && ei.varHDA) || (hosp && !(ei && ei.lig)), has_('ulcera_ar') || !!(ei && !ei.lig && (ei.varTx || ei.varNoTx)), true, !!(ei && !ei.lig && (ei.varTx || ei.varNoTx)), sev.failVar));
+            if ((!!(ei && ei.varHDA) || (hosp && !(ei && ei.lig))) && !sev.failVar) med.push('Hemorragia variceal: evaluar TIPS preventivo (idealmente dentro de 72 horas) si Child-Pugh C < 14 puntos o B > 7 con sangrado activo en la endoscopia.');
+            break;
           case 'liviano':
             if (dietTx) break;
             if (hosp && ei && ei.stig) { out.push('Régimen cero hasta evaluación por equipo tratante.'); break; }
