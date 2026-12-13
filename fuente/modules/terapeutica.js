@@ -454,7 +454,7 @@
     if (ei.barrett && P && P.barrett && !ei.barrett.histo) ei = Object.assign({}, ei, { barrett: Object.assign({}, ei.barrett, { histo: P.barrett }) });
     // la línea del hallazgo (etapificación / comité oncológico) ya dice la conducta: no repetirla (EDA-9)
     if (ei.neo && !(ei.recs || []).some(function (x) { return /etapificación|comité oncológico/i.test(x); })) out.push('Evaluación por equipo de cirugía digestiva / oncología con resultado de biopsias y estudio de etapificación.');
-    if (ei.varErr) out.push('Várices erradicadas: EDA de control en 3 a 6 meses y luego cada 6 a 12 meses, para pesquisa de recurrencia.');
+    if (ei.varErr) out.push(VAR_ERR);
     else if (ei.lig) out.push('Nueva EDA con ligadura en 2 a 4 semanas, hasta la erradicación de las várices.');
     else if (ei.varNoTx && ei.pli) out.push('Úlcera post-ligadura con sangrado o estigma de sangrado reciente: manejo como hemorragia por hipertensión portal (vasoactivo y profilaxis antibiótica), sin esquema de úlcera péptica; ante resangrado, definir con equipo tratante nueva terapia endoscópica o rescate (balón/prótesis esofágica, TIPS).');
     else if (ei.varNoTx) out.push('Sangrado variceal sin terapia endoscópica en este examen: definir con equipo tratante terapia endoscópica o rescate (balón/prótesis esofágica, TIPS) según evolución.');
@@ -633,7 +633,8 @@
       (ure === 'pos' ? '' : ' Estudio de Helicobacter pylori si no se realizó; un resultado negativo durante la hemorragia aguda debe confirmarse en forma diferida.')];
   }
   var HP_POS = 'Tratamiento de erradicación de Helicobacter pylori (test de ureasa positivo en este examen) y confirmación de la erradicación con test de urea en aire espirado o antígeno fecal, al menos 4 semanas post-tratamiento y 2 semanas sin IBP (Maastricht VI 2022).';
-  function ligLines(varHDA, ulc, withCtrl, sinLig, fail) {
+  var VAR_ERR = 'Várices erradicadas: EDA de control en 3 a 6 meses y luego cada 6 a 12 meses, para pesquisa de recurrencia.';
+  function ligLines(varHDA, ulc, withCtrl, sinLig, fail, err) {
     var out = [];
     if (fail) return ['Profilaxis antibiótica: ceftriaxona 1 g EV cada 24 horas, hasta por 7 días.', 'Mantener fármaco vasoactivo (terlipresina, somatostatina u octreótido).'];
     // auditoría v1.2.45: el aviso de dolor retroesternal/disfagia va con la ligadura, no con el betabloqueo
@@ -643,7 +644,7 @@
       out.push('Mantener fármaco vasoactivo (terlipresina, somatostatina u octreótido) por 2 a 5 días.');
       out.push('Al suspender el vasoactivo, betabloqueo no selectivo (propranolol) o carvedilol según indicación de equipo tratante, asociado a ' + (sinLig ? 'terapia endoscópica' : 'ligadura') + ' (profilaxis secundaria).');
     } else out.push('Betabloqueo no selectivo (propranolol) o carvedilol según indicación de médico tratante.' + (ulc ? ' Puede presentar dolor retroesternal o disfagia leve transitoria.' : ''));
-    if (withCtrl) out.push(sinLig ? 'Nueva EDA para continuar el tratamiento endoscópico de las várices, según equipo tratante.' : 'Nueva EDA con ligadura en 2 a 4 semanas, hasta la erradicación de las várices.');
+    if (withCtrl) out.push(err ? VAR_ERR : sinLig ? 'Nueva EDA para continuar el tratamiento endoscópico de las várices, según equipo tratante.' : 'Nueva EDA con ligadura en 2 a 4 semanas, hasta la erradicación de las várices.');
     return out;
   }
 
@@ -740,6 +741,8 @@
       if (sev.rfa) med.push('Ablación por radiofrecuencia de Barrett: nueva sesión en 2 a 3 meses hasta la erradicación completa de la metaplasia intestinal; luego vigilancia endoscópica post-ablación (ESGE 2023).');
       if (sev.stentPuente) med.push('Prótesis colónica como puente a cirugía: resección quirúrgica electiva en aproximadamente 2 semanas (ESGE 2020, prótesis colónicas).');
       if (sev.descomp && sev.descomp.dx !== 'ogilvie') med.unshift(sev.descomp.mucosa === 'isquemia' || sev.descomp.mucosa === 'necrosis' || !sev.descomp.logrado || sev.descomp.dx === 'ciego' ? 'Vólvulo ' + (sev.descomp.dx === 'ciego' ? 'de ciego' : 'de sigmoides') + (sev.descomp.mucosa === 'isquemia' || sev.descomp.mucosa === 'necrosis' ? ' con signos de isquemia/necrosis' : !sev.descomp.logrado ? ' sin descompresión efectiva' : '') + ': evaluación quirúrgica urgente (ASCRS 2021).' : 'Vólvulo de sigmoides descomprimido endoscópicamente: mantener hospitalizado y evaluar sigmoidectomía electiva en la misma hospitalización, por el alto riesgo de recurrencia (ASCRS 2021).');
+      // TERAP-14 (Lucho): la re-ligadura / control de várices va solo en el pie (ligLines) y no se repite en la hoja para el médico
+      if (eda && has_('varices_lig') && !sev.failVar) med = med.filter(function (x) { return !/^(Nueva EDA (con ligadura|para continuar el tratamiento endoscópico)|Várices erradicadas:)/.test(x); });
       var dietTx = sevComp || sev.fail || ((sev.stentEso || sev.rfa) && autoTx) || has_('ulcera_ar') || has_('varices_lig') || caustTx || !!(ei && autoTx && ei.caustLow) || dilTx || pilaTx || has_('gep') || (((ctx && ctx.sections && ctx.sections.eda_proc) || {}).findings || []).some(function (f) { return f.fid === 'tx_sny'; }); // la dieta va en la indicación específica
       // antitrombóticos: el pie del paciente sin citas de guías; la versión con guías va a la hoja médica (TERAP-15)
       var atbOut = function (line) {
@@ -753,7 +756,7 @@
         switch (o.v) {
           case 'ulcera_ar': out.push.apply(out, ulcLines(hosp, ei && ei.ureasa, sev.fail && !sev.failVar)); med.push.apply(med, ulcMed(ei && ei.ureasa, sev.fail && !sev.failVar)); break;
           case 'varices_lig':
-            out.push.apply(out, ligLines(!!(ei && ei.varHDA) || (hosp && !(ei && ei.lig)), has_('ulcera_ar') || !!(ei && !ei.lig && (ei.varTx || ei.varNoTx)), true, !!(ei && !ei.lig && (ei.varTx || ei.varNoTx)), sev.failVar));
+            out.push.apply(out, ligLines(!!(ei && ei.varHDA) || (hosp && !(ei && ei.lig)), has_('ulcera_ar') || !!(ei && !ei.lig && (ei.varTx || ei.varNoTx)), true, !!(ei && !ei.lig && (ei.varTx || ei.varNoTx)), sev.failVar, !!(ei && ei.varErr)));
             if ((!!(ei && ei.varHDA) || (hosp && !(ei && ei.lig))) && !sev.failVar) med.push('Hemorragia variceal: evaluar TIPS preventivo (idealmente dentro de 72 horas) si Child-Pugh C < 14 puntos o B > 7 con sangrado activo en la endoscopia.');
             break;
           case 'liviano':

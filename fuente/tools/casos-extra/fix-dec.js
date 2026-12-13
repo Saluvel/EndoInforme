@@ -64,4 +64,26 @@ module.exports = [
       t.must(/TIPS preventivo[^\n]*Child-Pugh C < 14/, 'hoja: criterios de TIPS preventivo', med);
     }
   },
+  {
+    n: 90, nombre: 'TERAP-14 re-ligadura y control de várices solo en el pie (no repetidos en la hoja)', run: async function (t) {
+      await t.normal('eda');
+      await t.add('esofago', 'hem_varices_eso', { tam: 'medianas', txv: ['ligadura'] });
+      await t.text();
+      t.must(/Nueva EDA con ligadura en 2 a 4 semanas/, 'pie: re-ligadura', t.block('RECOMENDACIONES'));
+      t.mustNot(/Nueva EDA con ligadura|Várices erradicadas/, 're-ligadura repetida en la hoja', await t.med());
+      // erradicadas con ligadura de consolidación: el pie dice el control de erradicación (no «nueva ligadura en 2 a 4 semanas»)
+      await t.normal('eda');
+      await t.add('esofago', 'hem_varices_eso', { estado: 'erradicadas', txv: ['ligadura'] });
+      await t.text();
+      t.must(/Várices erradicadas: EDA de control en 3 a 6 meses/, 'pie: control de várices erradicadas', t.block('RECOMENDACIONES'));
+      t.mustNot(/Nueva EDA con ligadura/, '«nueva ligadura» con várices erradicadas', t.block('RECOMENDACIONES'));
+      t.mustNot(/Várices erradicadas/, 'control de erradicación repetido en la hoja', await t.med());
+      // sin «Sugerir indicaciones según terapia» el control no se pierde: queda en la hoja
+      await t.normal('eda');
+      await t.add('esofago', 'hem_varices_eso', { tam: 'medianas', txv: ['ligadura'] });
+      await t.setAlta({ auto_tx: false });
+      await t.text();
+      t.must(/Nueva EDA con ligadura/, 'hoja: re-ligadura cuando el pie no la trae', await t.med());
+    }
+  },
 ];
