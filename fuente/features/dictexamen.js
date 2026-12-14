@@ -36,6 +36,9 @@ function words2num(q) {
 }
 // frases habladas → como se escriben en el buscador
 var PHR = [
+  // lo que el reconocedor de voz suele oír mal en nombres de escalas ("Gil tipo 2" = Hill II, "Quimura" = Kimura)
+  [/\b(?:gil|jill|jil|hil|hills|yil)\b(?= (?:(?:tipo|grado|clase) )?(?:[1-4]|i{1,3}|iv)\b)/g, 'hill'], [/\b(?:quimura|kimora|kimura)(?: ta[kc]a?[e]?moto| takemoto)?\b/g, 'kimura'],
+  [/\b(?:la )?clasificacion (?:de )?(hill|kimura|forrest|goligher|boston|praga|paris|los angeles)\b/g, '$1'],
   [/\b(\d+(?:[.,]\d+)?) ?(milimetros?|mm)\b/g, '$1mm'], [/\b(\d+(?:[.,]\d+)?) ?(centimetros?|cm)\b/g, '$1cm'], [/\b(\d+) ?(minutos?|min)\b/g, '$1min'],
   [/\b(\d+(?:[.,]\d+)?) por (\d+(?:[.,]\d+)?) ?(mm|cm)\b/g, '$1$3'], // "10 por 8 mm": se toma el mayor diámetro dictado primero
   [/\b([a-z])-(\d)\b/g, '$1$2'], [/\b(praga|kimura(?: takemoto)?|clase|tipo)\s+c\s?(\d)\b/g, '$1 c$2'], [/\bc(\d) m(\d)\b/g, 'c$1 m$2'], [/\bc (\d) m (\d)\b/g, 'c$1 m$2'],
@@ -45,9 +48,13 @@ var PHR = [
   [/\bhelicobacter( pylori)?\b/g, 'pylori'], [/\bh pylori\b/g, 'pylori'],
   [/\beritema(?:tosa|toso)? (?:en |del |de )?(?:el |la )?(antro|antral|cuerpo|corporal|fondo|difuso|parcelar)(?: (?:y (?:en )?|del |de )?(?:el )?(cuerpo|antro))?\b/g, function (m, a, b) { var D = { antro: 'antral', antral: 'antral', cuerpo: 'corporal', corporal: 'corporal', fondo: 'corporal', difuso: 'pangastritis', parcelar: '' }; var d = b && D[b] && D[b] !== D[a] ? 'pangastritis' : D[a]; return 'gastropatia eritematosa' + (d ? ' ' + d : ''); }],
   [/\b(?:de|desde) (?:la )?arcada(?: dentaria| dental)?\b/g, ' '], [/\b(?:de|desde) (?:los )?incisivos\b/g, ' '], [/\bpreparacion (?:de )?(?:escala )?(?:de )?boston\b/g, 'boston'],
+  [/\bgastropatia (?:de )?(?:aspecto |tipo )?(erosiv|eritematos|nodular|atrofic|congestiv|hemorragic)[oa]s?\b/g, 'gastropatia $1a'],
+  [/\bgastropatia (erosiva|nodular|congestiva|hemorragica|atrofica) (?:en |del |de )?(?:el |la )?(antro|cuerpo|fondo)\b/g, function (m, a, b) { return 'gastropatia ' + a + ' ' + (b === 'antro' ? 'antral' : 'corporal'); }],
+  [/\b(los angeles [abcd]) (?:de|segun) (?:la )?(?:clasificacion )?(?:de )?los angeles\b/g, '$1'],
   [/\blinea z\b/g, 'linea'], [/\bunion escamocolumnar\b/g, 'linea'],
   [/\b(hemorroides( internas)?)(?: grado| goligher)? (\d)\b/g, '$1 goligher $3'],
   [/\b(varices( esofagicas| gastricas)?)(?: grado| de grado)? (\d)\b/g, '$1 f$3'],
+  [/\b(hill|kimura|goligher|forrest|boston) (?:tipo|grado|clase) (?=[1-4co])/g, '$1 '],
   [/\b(no) (recuperad[oa]s?)\b/g, 'norecup'], [/\b(resecad[oa]s?|extraid[oa]s?|tratad[oa]s?|realizad[oa]s?|efectuad[oa]s?)\b/g, ' '], [/\brecuperad[oa]s?\b/g, 'recup']
 ];
 // muletillas del dictado: no aportan al hallazgo
@@ -66,7 +73,7 @@ var SEC_W = [
 var NORMAL = /^(es |se ve |de aspecto |sin )?(normal(es)?|sin (lesiones|hallazgos|alteraciones|particularidades)( patologicas| significativas)?|aspecto normal|de caracteristicas normales|indemne|sin hallazgos patologicos)$/;
 var MID_SEC = /\s(?=(esofago|estomago|piloro|duodeno|laringe|ileon|colon|recto)\b)/g; // sin "punto": cortar antes de un órgano nombrado como título
 // el reconocedor de voz casi nunca pone puntos: se corta también antes de las palabras con que empieza un hallazgo
-var START = /\s(?=(volviendo|regresando|de vuelta|retomando|hernia|esofagitis|linea z|eritema[a-z]*|erosion[a-z]*|polipos?|kimura|biopsias?|ulceras?|test de ureasa|ureasa|diverticul[a-z]*|hemorroides|tiempo de retiro|boston|varices|angiodisplasias?|hill|praga|barrett|gastropatia|atrofia|metaplasia|lesion|lesiones|estenosis|mucosa)\b)/g;
+var START = /\s(?=(volviendo|regresando|de vuelta|retomando|hernia|esofagitis|linea z|eritema[a-z]*|erosion[a-z]*|polipos?|kimura|quimura|gil|jill|biopsias?|ulceras?|test de ureasa|ureasa|diverticul[a-z]*|hemorroides|tiempo de retiro|boston|varices|angiodisplasias?|hill|praga|barrett|gastropatia|atrofia|metaplasia|lesion|lesiones|estenosis|mucosa)\b)/g;
 // frase que solo sigue a la anterior tras una pausa ("… pólipo de 15 mm en transverso | resecado con asa caliente")
 var LINE_CONT = /^(sesil|pediculad|semipediculad|resecad|extraid|recuperad|no recuperad|con (asa|pinza|clip|argon)|tratad|enviad|forrest|paris|grado|tipo|clase)/;
 var BACK = /^(un|una|unos|unas|se|observa|observan|observo|aprecia|aprecian|visualiza|visualizan|evidencia|evidencian|hay|toma|toman|tomaron|tomamos|tambien|ademas|preparacion|escala)$/;
@@ -170,6 +177,14 @@ function resolveLoose(sec, q) {
   }
   return null;
 }
+var NOISE = { paciente: 1, quien: 1, cual: 1, encuentra: 1, se: 1, el: 1, la: 1 };
+// escala → [sección del mapa, región]: Kimura C1 antro, C2-C3 ángulo, O cuerpo; Hill, Praga, línea Z en la UEG
+function scaleReg(label) {
+  var l = norm(label || '');
+  if (/kimura/.test(l)) return /c-?1\b/.test(l) ? ['estomago', 'antro'] : /c-?[23]\b/.test(l) ? ['estomago', 'angulo'] : /o-?[123]\b/.test(l) ? ['estomago', 'cuerpo'] : null;
+  if (/\bhill\b|praga|linea z|barrett/.test(l)) return ['esofago', 'ueg'];
+  return null;
+}
 function anchored(res, q) {
   if (!res) return false;
   var top = res.r[0]; if (top.it.act) return true;
@@ -256,6 +271,9 @@ function parse(raw) {
     });
     groups.forEach(function (g) {
       var src = g.join(', '), q = prep(src);
+      // relleno al comienzo sin vocabulario clínico ("paciente con…", "quien se encuentra con…", ruido del reconocedor): se ignora
+      var lead = q.match(/^((?:\S+ ){1,4}?)(?:con|tiene|presenta|cursa con) (.+)$/);
+      if (lead && !lead[1].trim().split(' ').some(function (w) { return (vocab()[w] && !NOISE[w]) || /^\d/.test(w); })) q = lead[2];
       if (!q) return;
       var rc = /\bnorecup\b/.test(q) ? 'no' : /\brecup\b/.test(q) ? 'si' : '';
       q = q.replace(/\b(no)?recup\b/g, ' ').replace(/\s+/g, ' ').trim();
@@ -274,7 +292,8 @@ function parse(raw) {
       var asec = sec;
       if (top.it.act) { var wt = String(top.it.w || '').replace(/^Campo · /, ''), ws = RG.sections.filter(function (s) { return s.title === wt && secOk(s.id); })[0]; if (ws) asec = ws.id; else if (/ureasa|sydney/i.test(top.label)) asec = 'eda_proc'; }
       if (learned) { alts = []; res.drop = []; res.guess = []; }
-      items.push({ kind: top.it.act ? 'act' : 'find', r: top, alts: alts, guess: res.guess || [], src: src, q: res.q, lk: lk, learned: learned, drop: res.drop.filter(function (w) { return w.length > 2; }), sec: top.it.act ? asec : top.it.s.id });
+      if (top.it.act && res.drop.length && res.drop.every(function (w) { return isLoc(w); })) res.drop = [];
+      items.push({ kind: top.it.act ? 'act' : 'find', anch: anchored(res, q), r: top, alts: alts, guess: res.guess || [], src: src, q: res.q, lk: lk, learned: learned, drop: res.drop.filter(function (w) { return w.length > 2; }), sec: top.it.act ? asec : top.it.s.id });
     });
   });
   items.forEach(function (it, i) {
@@ -283,6 +302,8 @@ function parse(raw) {
       it.status = it.alts && it.alts.length || it.drop && it.drop.length || it.guess && it.guess.length ? 'warn' : 'ok';
       // se adivinó con pocas palabras de lo dictado: queda sin marcar (hay que confirmarlo con un clic)
       if (it.drop && (it.drop.length >= 2 || it.drop.length >= it.q.split(' ').length)) it.low = true;
+      // el hallazgo propuesto no comparte ninguna palabra con lo dictado y además sobró algo: no se fuerza, queda por confirmar
+      if (it.kind === 'find' && !it.anch && it.drop && it.drop.length) it.low = true;
     }
     else if (it.kind === 'bad') it.status = 'bad';
     else if (it.kind === 'frasco') it.status = it.ok ? 'ok' : 'warn';
@@ -585,8 +606,10 @@ function open(initial) {
     var list = [], nrm = {}, k = 0, seenNow = {};
     model.items.forEach(function (it) {
       if (it.kind === 'normal') nrm[it.sec] = 1;
-      if (it.kind !== 'find') return;
       var c = choice[it.key] || {}, on = c.on != null ? c.on : !it.low; if (!on) return;
+      // escalas dictadas (campos): se marcan donde corresponden en la anatomía
+      if (it.kind === 'act') { var sc = scaleReg(it.r.label); if (sc) { k++; seenNow[it.key] = 1; list.push({ uid: 'dx' + k, sec: sc[0], fid: '', reg: sc[1], label: it.r.label.replace(/\s*→\s*/, ' '), v: {}, n: k, fresh: !mapSeen[it.key] }); } return; }
+      if (it.kind !== 'find') return;
       var r = c.alt != null && it.alts[c.alt] ? it.alts[c.alt] : it.r; if (!r.it.f || !r.it.s) return;
       k++; seenNow[it.key] = 1;
       list.push({ uid: 'dx' + k, sec: r.it.s.id, fid: r.it.f.id, v: r.it.pv && r.it.pv.vals || {}, n: k, fresh: !mapSeen[it.key] });

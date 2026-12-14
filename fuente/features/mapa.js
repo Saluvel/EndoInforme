@@ -66,6 +66,7 @@ function regOpt(def, r) {
   return null;
 }
 function regionFor(secId, fi) {
+  if (fi.reg && BYID[fi.reg] && BYID[fi.reg].sec === secId) return BYID[fi.reg]; // región fija (escalas dictadas: Kimura en antro, Hill en la UEG)
   var def = M.FIND[fi.fid] || {}, loc = M.norm(locOf(def, fi));
   if (!loc) { // la región donde ese valor es más propio (corporal: cuerpo antes que fondo)
     var rr = ALL.filter(function (r) { return r.sec === secId; }), best = null, bi = 99;
@@ -91,7 +92,7 @@ function markers(regs) {
       var r = regionFor(sid, fi); if (!r || per[r.id] === undefined) return;
       var k = per[r.id]++, def = M.FIND[fi.fid] || {}, o = OFF[k % OFF.length];
       var n = /\d+/.exec(fi._tag || ''); n = n ? n[0] : '';
-      out.push({ uid: fi.uid, fresh: fi._fresh, x: r.m[0] + o[0], y: r.m[1] + o[1] + Math.floor(k / OFF.length) * 4, n: n, label: (def.label || '') + (locOf(def, fi) ? ' · ' + locOf(def, fi) : '') });
+      out.push({ uid: fi.uid, fresh: fi._fresh, x: r.m[0] + o[0], y: r.m[1] + o[1] + Math.floor(k / OFF.length) * 4, n: n, label: fi.label || (def.label || '') + (locOf(def, fi) ? ' · ' + locOf(def, fi) : '') });
     });
   });
   return out;
@@ -556,7 +557,7 @@ startPaper();
 // vista previa para «Dictar examen»: el mapa se ilumina con lo dictado antes de aplicarlo.
 // list: [{ uid, sec, fid, v, n, fresh }] · nrm: { secId: 1 } secciones dictadas como normales
 function preview(kind, list, nrm) {
-  var by = {}; (list || []).forEach(function (x) { (by[x.sec] = by[x.sec] || []).push({ uid: x.uid, fid: x.fid, v: x.v || {}, _tag: x.n ? '(#' + x.n + ')' : '', _fresh: x.fresh }); });
+  var by = {}; (list || []).forEach(function (x) { (by[x.sec] = by[x.sec] || []).push({ uid: x.uid, fid: x.fid, v: x.v || {}, _tag: x.n ? '(#' + x.n + ')' : '', _fresh: x.fresh, reg: x.reg, label: x.label }); });
   SRC = function (sid) { return by[sid]; }; SRC.nrm = nrm || {};
   try { return svgFor(kind, true); } finally { SRC = null; }
 }
