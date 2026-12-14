@@ -2352,11 +2352,14 @@
     o.fr.forEach(function (x) { addFrasco(x[0], x[1], true, false, 'eda'); });
     renderAll(); toast(hadSy ? 'Sydney reemplazado por ' + o.label : 'Sydney en ' + o.label + ' agregado');
   }
-  function openPalette(scopeSec) {
-    if ($('.ov')) return;
-    var tr = $('.tour'); if (tr && tr._end) tr._end(); // el tutorial nunca tapa el buscador
+  // opts.headless (features/dictexamen.js): mismo motor de búsqueda sin dibujar nada, para interpretar un dictado;
+  // opts.sec = sección de la que se está hablando (pesa más en el puntaje: opts.boost)
+  function openPalette(scopeSec, opts) {
+    var HL = !!(opts && opts.headless);
+    if (!HL && $('.ov')) return;
+    var tr = HL ? null : $('.tour'); if (tr && tr._end) tr._end(); // el tutorial nunca tapa el buscador
     var exams = examList(state.exam), items = [], idx = palItemsBase(), multiEx = exams.length > 1;
-    var cSec = scopeSec || ctxSection(), cEx = cSec && SEC[cSec] && EXAMS[SEC[cSec].exam] ? SEC[cSec].exam : '';
+    var cSec = (HL ? opts.sec : '') || scopeSec || (HL ? '' : ctxSection()), cBoost = HL && opts.boost || 15, cEx = cSec && SEC[cSec] && EXAMS[SEC[cSec].exam] ? SEC[cSec].exam : '';
     exams.forEach(function (ex) {
       sectionsOf(ex).forEach(function (s) {
         findingsFor(s.id).forEach(function (f) { var I = idx[f.id]; items.push({ out: !!(scopeSec && s.id !== scopeSec), f: f, s: s, ex: ex, hay: I.base + ' ' + norm(s.title) + ' ' + I.acr.join(' '), base: I.base, acr: I.acr, ini: I.ini, lab: norm(f.label) }); });
@@ -2453,7 +2456,7 @@
       toks.forEach(function (t, ti) {
         if (took[ti]) return;
         var prev = ti ? toks[ti - 1] : '';
-        if (SECW[t] && SECW[t] === it.s.id) return; // "gástrica" en estómago: ya dice la sección
+        if (SECW[t] && SECW[t] === it.s.id && !F.some(function (f) { return free(f) && /^(chips|multi|select)$/.test(f.type) && optsOf(f).some(function (o) { return norm(o.label) === t; }); })) return; // "gástrica" en estómago: ya dice la sección (salvo que sea una opción: Distribución «Antral»)
         if (it.lab.indexOf(t) >= 0 && t.length > 1 && !/^\d/.test(t) && !VALSYN[t]) return;
         var cl = t.match(/^(\d)([a-c])$/), cf0 = cl && classField(prev); // "forrest 2a" = Forrest IIa
         if (cf0) { var c2 = norm((ROMAN[+cl[1]] || '') + cl[2]), o2 = optsOf(cf0).filter(function (o) { return norm(o.v) === c2 || norm(o.label) === c2; })[0]; if (o2) { setOpt(cf0, o2, t); return; } }
@@ -2618,7 +2621,7 @@
       sc += (COMMON[it.f.id] || 0) + Math.min(usage[it.s.id + '|' + it.f.id] || 0, 20) * 5 - wi(it);
       if (toks.length === 1 && q.length <= 5) { var am = !!(ACR[q] && it.base.indexOf(ACR[q]) >= 0), im = it.ini.indexOf(q) >= 0; sc += (am ? 240 : 0) + (im ? 120 : 0) + (!am && !im && it.acr.indexOf(q) >= 0 ? 200 : 0); } // sigla exacta (LA, GAVE, LST, CU…)
       if (scopeSec && it.s.id === scopeSec) sc += 30;
-      else if (cSec && it.s.id === cSec) sc += 15;
+      else if (cSec && it.s.id === cSec) sc += cBoost;
       if (multiEx && cEx && it.ex === cEx) sc += 70;
       return sc;
     }
@@ -2633,8 +2636,9 @@
     ov.onclick = function (e) { if (e.target === ov) close(); };
     document.addEventListener('keydown', key, true);
     ov._endo = { inp: inp, list: list, ft: ft, info: info, close: close, draw: function () { draw(); },
-      resolve: function (q) { var keep = shown, r = draw(q).slice(0, 3).map(function (it) { return { it: it, pv: it.pv, label: it.act ? it.label : it.f.label, text: it.act ? '' : preview(it) }; }); shown = keep; return r; },
+      resolve: function (q) { var keep = shown, r = draw(q).slice(0, 3).map(function (it) { return { it: it, pv: it.pv, sc: it._sc, label: it.act ? it.label : it.f.label, text: it.act ? '' : preview(it) }; }); shown = keep; return r; },
       apply: function (r) { if (r.it.act) { r.it.act(); return null; } var u = addFinding(r.it.s.id, r.it.f.id, true, true); applyVals(r.pv, r.it.s.id, u); return u; } };
+    if (HL) { document.removeEventListener('keydown', key, true); return ov._endo; }
     document.body.appendChild(ov); draw(); if (!coarse()) inp.focus();
     document.dispatchEvent(new CustomEvent('endo:palette', { detail: ov._endo }));
   }
@@ -3628,7 +3632,7 @@
   }
   window.addEventListener('beforeprint', function () { logReg(); });
   window.EndoUI = { openSettings: function () { openSettings(); }, showHome: showHome, hideHome: hideHome, state: function () { return state; }, build: build, toText: function (p) { return toText(build(), p); }, addFinding: addFinding, loadState: loadState, loadNormal: loadNormal };
-  window.EndoUI.rapido = { snapshot: snapshot, renderAll: renderAll, copy: function (p) { copy(p); }, addSydney: addSydney, SYDNEY: SYDNEY, newReport: function (ex) { if (tplEdit) endTplEdit(); snapshot(); state = freshState(ex); resetPatient(); hideHome(); renderAll(); }, undoGroup: function (fn) { snapshot(); var top = undoStack[undoStack.length - 1]; try { fn(); } finally { var i = undoStack.lastIndexOf(top); if (i >= 0) undoStack.splice(i + 1); } }, templates: function () { return templates(); }, resetPatient: function () { resetPatient(); }, toast: function (m, ms, a) { toast(m, ms, a); } };
+  window.EndoUI.rapido = { snapshot: snapshot, renderAll: renderAll, copy: function (p) { copy(p); }, addSydney: addSydney, SYDNEY: SYDNEY, newReport: function (ex) { if (tplEdit) endTplEdit(); snapshot(); state = freshState(ex); resetPatient(); hideHome(); renderAll(); }, undoGroup: function (fn) { snapshot(); var top = undoStack[undoStack.length - 1]; try { fn(); } finally { var i = undoStack.lastIndexOf(top); if (i >= 0) undoStack.splice(i + 1); } }, templates: function () { return templates(); }, resolver: function (o) { return openPalette(null, Object.assign({ headless: true }, o || {})); }, palQuery: function (q) { return palQuery(q); }, addFrasco: function (sitio, n, ex) { return addFrasco(sitio, n, true, true, ex); }, resetPatient: function () { resetPatient(); }, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.mapa = { SEC: SEC, FIND: FIND, findingsFor: findingsFor, useCmp: useCmp, locChoices: locChoices, goFinding: goFinding, goSection: goSection, flashFind: flashFind, renderAll: renderAll, snapshot: snapshot, mview: mview, norm: norm, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.ctx = { SEC: SEC, FIND: FIND, secDefaults: secDefaults, initVals: initVals, addFinding: addFinding, snapshot: snapshot, renderAll: renderAll, flashFind: flashFind, goSection: goSection, examList: examList, norm: norm, undoGroup: function (fn) { window.EndoUI.rapido.undoGroup(fn); }, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.hoja = { qualityItems: qualityItems, qconfirm: function (x) { state._qc = state._qc || {}; state._qc[x.sec + '|' + x.fid] = 1; save(); renderQuality(); }, copy: function () { copy(); }, print: function () { doPrint(); }, goField: goField, refresh: function () { refresh(); }, settings: function () { return settings; }, staleFinds: staleFinds };
