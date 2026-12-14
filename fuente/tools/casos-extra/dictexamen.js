@@ -45,5 +45,29 @@ module.exports = [
     t.ok(/hernia hiatal por deslizamiento de 3cm/.test(x) && /Los Ángeles B/.test(x) && /Kimura-Takemoto C-2/.test(x) && /Forrest III/.test(x) && /SÍ \(NEGATIVO\)/.test(x) && /Protocolo Sydney/.test(x), 'EDA sin puntuación incompleta');
     t.ok(!/neoplasia/i.test(x), '«línea Z … de la arcada» se tomó como otro hallazgo');
     t.ok(r.kinds.every(function (k) { return /^ok:/.test(k); }), 'quedaron frases dudosas: ' + r.kinds.join(' '));
+  } },
+  { n: 113, nombre: 'Dictar examen: relato en cualquier orden, copiloto (lo que falta), «sin biopsias», lo aprendido y el mapa de lo dictado', run: async function (t) {
+    await t.normal('colono');
+    var c = await t.st(function (txt) {
+      try { localStorage.removeItem('endoinforme.v1.dxaprende'); } catch (e) { }
+      var D = EndoUI.dictexamen, m = D.parse(txt), cop = D.copilot(m).map(function (x) { return x.lvl + ':' + x.text; });
+      var m2 = D.parse(txt + '. sin biopsias. tiempo de retiro 9 minutos'), cop2 = D.copilot(m2).filter(function (x) { return x.lvl === 'falta'; }).map(function (x) { return x.text; });
+      var L = D.learn.get(); L.alias[D.learn.key('la cosa rara del recto')] = 'hemorroides internas goligher 3'; D.learn.set(L);
+      var m3 = D.parse('la cosa rara del recto'), it3 = m3.items[0] || {};
+      var r = D.apply(m2.items, {});
+      D.open(''); var ta = document.querySelector('.dx-ta'); ta.value = txt; ta.dispatchEvent(new Event('input'));
+      return { cop: cop, cop2: cop2, sec0: m.items.map(function (x) { return x.sec; }), l3: it3.learned + '|' + (it3.r && it3.r.label) + '|' + it3.status, bx: EndoUI.state().bxOn, n: r.n };
+    }, 'recto hemorroides internas grado 2. volviendo al colon pólipo de 5 mm en ciego sésil. boston 3 3 3');
+    t.ok(c.sec0.join(',') === 'recto,colon,col_datos', 'relato libre: secciones ' + c.sec0.join(','));
+    t.ok(c.cop.some(function (x) { return /^falta:Tiempo de retiro/.test(x); }), 'copiloto no pidió el tiempo de retiro: ' + c.cop.join(' | '));
+    t.ok(c.cop.some(function (x) { return /^falta:Biopsias/.test(x); }), 'copiloto no preguntó por biopsias: ' + c.cop.join(' | '));
+    t.ok(!c.cop.some(function (x) { return /Boston/.test(x); }), 'copiloto pidió Boston ya dictado');
+    t.ok(!c.cop2.some(function (x) { return /Biopsias|retiro/i.test(x); }), '«sin biopsias» / retiro no taparon lo que faltaba: ' + c.cop2.join(' | '));
+    t.ok(/^alias\|Hemorroides internas\|ok$/.test(c.l3), 'lo aprendido no se usó: ' + c.l3);
+    t.ok(c.bx === false, '«sin biopsias» no apagó las biopsias');
+    await t.page.waitForTimeout(400);
+    var mk = await t.page.evaluate(function () { return document.querySelectorAll('.dx-map .mmk').length + '|' + document.querySelectorAll('.dx-map .mreg.f').length + '|' + /falta/.test(document.querySelector('.dx-cop').textContent); });
+    t.ok(/^2\|[1-9]\|true$/.test(mk), 'mapa/copiloto del panel: ' + mk);
+    await t.page.evaluate(function () { try { localStorage.removeItem('endoinforme.v1.dxaprende'); } catch (e) { } var o = document.querySelector('.dx-ov'); if (o) o.remove(); });
   } }
 ];
