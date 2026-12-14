@@ -177,7 +177,7 @@
       var v = fi.v || {}, id = fi.fid;
       if (/^duo_papila|duo_papilitis/.test(id)) r.papila = true;
       if (D_VELL.indexOf(id) >= 0) r.vellos = true;
-      if (id === 'duo_limitacion') { r.limit = true; tramos = v.hasta === 'antro' ? [] : ['bulbo']; }
+      if (id === 'duo_limitacion') { r.limit = true; tramos = v.hasta === 'antro' || v.hasta === '' ? [] : ['bulbo']; }
       var t = [];
       ['loc', 'locs', 'ext', 'sitio', 'tipo', 'amp'].forEach(function (k) { var x = v[k]; if (Array.isArray(x)) t = t.concat(x); else if (typeof x === 'string') t.push(x); });
       var tt = t.join(' | ').toLowerCase();
@@ -857,17 +857,20 @@
         'contenido': 'por abundante contenido que impide una exploración segura',
         'decisión': 'por decisión clínica, considerando el riesgo del procedimiento'
       }[v.motivo] || '';
-      var hasta = v.hasta || 'bulbo';
+      var hasta = v.hasta === undefined ? 'bulbo' : v.hasta;
       var t;
-      if (hasta === 'antro') t = h.sent('No se logra franquear el píloro', motivo, ', por lo que no se explora el duodeno');
+      // sin «se alcanza» marcado (p. ej. dictado «duodeno no evaluado»): no se afirma hasta dónde se llegó
+      if (!hasta) t = h.sent('No se evalúa el duodeno', motivo);
+      else if (hasta === 'antro') t = h.sent('No se logra franquear el píloro', motivo, ', por lo que no se explora el duodeno');
       else if (hasta === 'bulbo') t = h.sent('No se logra avanzar más allá del bulbo duodenal', motivo, ', por lo que no se evalúan la segunda porción ni la papila mayor');
       else if (hasta === 'rodilla') t = h.sent('Se progresa solo hasta la rodilla duodenal', motivo, ', sin lograr explorar la segunda porción ni la papila mayor');
       else t = h.sent('Se progresa solo hasta la segunda porción duodenal proximal', motivo, ', sin evaluación completa de la papila mayor');
       return t;
     },
     concl: function (v) {
-      var hasta = { 'antro': 'sin franquear píloro', 'bulbo': 'hasta bulbo duodenal', 'rodilla': 'hasta rodilla duodenal', 'segunda proximal': 'hasta segunda porción proximal' }[v.hasta || 'bulbo'];
+      var hasta = { 'antro': 'sin franquear píloro', 'bulbo': 'hasta bulbo duodenal', 'rodilla': 'hasta rodilla duodenal', 'segunda proximal': 'hasta segunda porción proximal' }[v.hasta === undefined ? 'bulbo' : v.hasta];
       var m = { 'estenosis': 'por estenosis', 'deformidad': 'por deformidad bulbar', 'angulación': 'por angulación', 'intolerancia': 'por intolerancia', 'contenido': 'por contenido', 'decisión': 'por decisión clínica' }[v.motivo] || '';
+      if (!hasta) return 'Duodeno no evaluado' + (m ? ' ' + m : '');
       return 'Examen incompleto: exploración ' + hasta + (m ? ' ' + m : '');
     }
   });

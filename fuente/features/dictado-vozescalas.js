@@ -40,11 +40,12 @@ var SCALES = [
   { id: 'vellos', label: 'Vellosidades', kind: 'field', sec: 'duodeno', fid: 'vellos', names: ['vellosidades'], val: '(normales|atrofia parcial|atrofia total|atrofia|aplanadas|atroficas)',
     map: function (m) { return m[1] === 'normales' ? { v: 'normales', label: 'Normales' } : /parcial/.test(m[1]) ? { v: 'atrofia parcial', label: 'Atrofia parcial' } : /total|aplanadas/.test(m[1]) ? { v: 'atrofia total', label: 'Atrofia total' } : { amb: 'Atrofia de vellosidades: ¿parcial o total?' }; } },
   { id: 'boston', label: 'Boston', kind: 'field', sec: 'col_datos', fid: ['bost_d', 'bost_t', 'bost_i'], names: ['escala de boston', 'boston'],
-    val: '(?:colon )?derecho ([0-3]) (?:colon )?transverso ([0-3]) (?:colon )?izquierdo ([0-3])|([0-3]) ?([0-3]) ?([0-3])|(?:total )?([0-9])',
+    val: '(?:colon )?derecho ([0-3]) (?:colon )?transverso ([0-3]) (?:colon )?izquierdo ([0-3])|([0-3]) ?([0-3]) ?([0-3])|([0-3]) ([0-3])|(?:total )?([0-9])',
     map: function (m) {
       var a = m[1] != null ? [m[1], m[2], m[3]] : m[4] != null ? [m[4], m[5], m[6]] : null;
-      if (!a && m[7] === '9') a = ['3', '3', '3']; if (!a && m[7] === '0') a = ['0', '0', '0'];
-      if (!a) return { amb: 'Boston total ' + m[7] + ': di los tres segmentos («Boston 3 3 2»)' };
+      if (!a && m[7] != null) return { amb: 'Boston «' + m[7] + ' ' + m[8] + '»: falta un segmento, di los tres («Boston 3 3 2»)' };
+      if (!a && m[9] === '9') a = ['3', '3', '3']; if (!a && m[9] === '0') a = ['0', '0', '0'];
+      if (!a) return { amb: 'Boston total ' + m[9] + ': di los tres segmentos («Boston 3 3 2»)' };
       return { vals: { bost_d: a[0], bost_t: a[1], bost_i: a[2] }, label: a.join('-') + ' (total ' + (+a[0] + +a[1] + +a[2]) + ')' };
     } },
   { id: 'toronto', label: 'Toronto', kind: 'field', sec: 'estomago', fid: ['tor_e', 'tor_ep', 'tor_a', 'tor_d'], names: ['escala de toronto', 'toronto'], val: '([0-3]) ?([0-3]) ?([0-3]) ?([0-3])',
@@ -61,7 +62,7 @@ var SCALES = [
   { id: 'goligher', label: 'Goligher', kind: 'finding', fid: 'grado', host: { sec: 'recto', q: 'hemorroides internas', f: 'cb_hemorroides_int' }, names: ['clasificacion de goligher', 'goligher'], val: R4, map: romanOpt(4) },
   { id: 'praga', label: 'Praga', kind: 'finding', fid: ['c', 'm'], host: { sec: 'esofago', q: 'barrett', f: 'eso_barrett' }, names: ['criterios de praga', 'clasificacion de praga', 'praga', ''], when: /\b(praga|barrett)\b/,
     val: '(?:c|ce|se) ?(\\d+(?:,\\d+)?)(?:cm)?(?: (?:y )?(?:m|eme) ?(\\d+(?:,\\d+)?)(?:cm)?)?|(?:m|eme) ?(\\d+(?:,\\d+)?)(?:cm)?',
-    map: function (m) { var c = m[1] != null ? +m[1].replace(',', '.') : null, mm = m[2] != null ? +m[2].replace(',', '.') : m[3] != null ? +m[3].replace(',', '.') : null; if (c != null && mm != null && mm < c) return null; var v = {}; if (c != null) v.c = c; if (mm != null) v.m = mm; return { vals: v, label: (c != null ? 'C' + c : '') + (mm != null ? (c != null ? ' ' : '') + 'M' + mm : '') }; } },
+    map: function (m) { var c = m[1] != null ? +m[1].replace(',', '.') : null, mm = m[2] != null ? +m[2].replace(',', '.') : m[3] != null ? +m[3].replace(',', '.') : null; if (c != null && mm != null && mm < c) return { amb: 'Praga C' + c + ' M' + mm + ': la M no puede ser menor que la C' }; var v = {}; if (c != null) v.c = c; if (mm != null) v.m = mm; return { vals: v, label: (c != null ? 'C' + c : '') + (mm != null ? (c != null ? ' ' : '') + 'M' + mm : '') }; } },
   { id: 'varf', label: 'Várices', kind: 'finding', fid: 'tam', host: { sec: 'esofago', q: 'varices esofagicas', f: 'hem_varices_eso' }, names: [''], when: /\bvarice/, val: '(?:f|efe) ?([1-3])',
     map: function (m) { var v = ['', 'pequeñas', 'medianas', 'grandes'][+m[1]]; return { v: v, label: 'F' + m[1] }; } },
   { id: 'sarin', label: 'Sarin', kind: 'finding', fid: ['sarin', 'gas'], host: { sec: 'estomago', q: 'varices gastricas', f: 'hem_varices_gas' }, names: ['clasificacion de sarin', 'sarin', ''], val: '(gov|igv|g o v|i g v) ?([12])',
@@ -74,8 +75,15 @@ var SCALES = [
   { id: 'mayo', label: 'Mayo', kind: 'finding', fid: 'mayo', host: { sec: 'colon', q: 'colitis ulcerosa', f: 'eii_cu' }, names: ['mayo endoscopico', 'subpuntaje de mayo', 'mayo'], val: '([0-3])', map: function (m) { return { v: m[1], label: m[1] }; } },
   { id: 'rutgeerts', label: 'Rutgeerts', kind: 'finding', fid: 'rut', host: { sec: 'ileon', q: 'rutgeerts', f: 'eii_rutgeerts' }, names: ['rutgeerts'], val: '(?:i ?)?([0-4]) ?(a|b|be)?',
     map: function (m) { var v = 'i' + m[1] + (m[1] === '2' ? lt(m[2]) : ''); return { v: v, label: v }; } },
-  { id: 'paris', label: 'París', kind: 'mod', fid: 'paris', host: { sec: '', q: 'polipo' }, names: ['clasificacion de paris', 'paris'], val: '(?:0|cero|o)? ?-? ?(iii|ii|i|[1-3]) ?(sp|s|p|a|b|c|ese pe|ese|pe|be|ce)?',
-    map: function (m) { var n = rn(m[1]), x = { ese: 's', pe: 'p', 'ese pe': 'sp', be: 'b', ce: 'c' }[m[2]] || m[2] || ''; if (n === 3) return { v: '0-III', label: '0-III' }; if (n === 1 && /^(s|p|sp)$/.test(x)) return { v: '0-I' + x, label: '0-I' + x }; if (n === 2 && /^[abc]$/.test(x)) return { v: '0-II' + x, label: '0-II' + x }; return null; } },
+  // París: "0-IIa", "cero dos a", "uno s p" (0-Isp), mixtas "0-IIa+IIc" / "dos a más dos c"; sin letra es ambiguo
+  { id: 'paris', label: 'París', kind: 'mod', fid: 'paris', host: { sec: '', q: 'polipo' }, names: ['clasificacion de paris', 'paris'],
+    val: '(?:0|cero|o)? ?-? ?(iii|ii|i|[1-3]) ?(s ?p|ese pe|sp|s|p|a|b|c|ese|pe|be|ce)?(?: ?(?:\\+|mas) ?(?:0 ?-? ?)?(iii|ii|i|[1-3]) ?(s|a|b|c|ese|be|ce)?)?',
+    map: function (m) {
+      var one = function (nn, xx) { var n = rn(nn), x = { ese: 's', pe: 'p', 'ese pe': 'sp', 's p': 'sp', be: 'b', ce: 'c' }[xx] || xx || ''; if (n === 3 && !x) return 'III'; if (n === 1 && /^(s|p|sp)$/.test(x)) return 'I' + x; if (n === 2 && /^[abc]$/.test(x)) return 'II' + x; return null; };
+      var a = one(m[1], m[2]); if (!a) return { amb: 'París ' + (ROM[rn(m[1])] ? '0-' + ROM[rn(m[1])] : m[1]) + ': ¿' + (rn(m[1]) === 1 ? 'Is, Ip o Isp' : 'IIa, IIb o IIc') + '?' };
+      if (m[3]) { var b = one(m[3], m[4]); if (!b) return { amb: 'París 0-' + a + '+…: falta el segundo tipo' }; return { v: '0-' + a + '+' + b, label: '0-' + a + '+' + b }; }
+      return { v: '0-' + a, label: '0-' + a };
+    } },
   { id: 'nice', label: 'NICE', kind: 'mod', fid: 'nice', host: { sec: 'colon', q: 'polipo' }, names: ['clasificacion nice', 'nice'], val: R3, map: function (m) { var n = rn(m[1]); return n ? { v: String(n), label: String(n) } : null; } },
   { id: 'jnet', label: 'JNET', kind: 'mod', fid: 'jnet', host: { sec: 'colon', q: 'polipo' }, names: ['jnet'], val: '(1|2 ?a|2 ?b|3)', map: function (m) { var v = m[1].replace(/ /g, '').toUpperCase(); return { v: v, label: v }; } },
   { id: 'kudo', label: 'Kudo', kind: 'mod', fid: 'kudo', host: { sec: 'colon', q: 'polipo' }, names: ['pit pattern', 'kudo'], val: '(iii ?s|iii ?l|iv|v ?i|v ?n|ii|i|3 ?s|3 ?l|4|2|1)',
@@ -120,13 +128,17 @@ function extract(q) {
   hits.forEach(function (h) { if (h.st >= last) { keep.push(h); last = h.en; } });
   // nombres de escala sin valor reconocible ("Hill", "Forrest" a secas): se avisa, no se adivina
   SCALES.forEach(function (d) {
-    if (!d.nre || d.keep || d.id === 'kimura' && 0) return;
+    if (!d.nre || d.keep) return;
     var m = d.nre.exec(s); if (!m) return;
     var st = m.index + m[1].length, en = st + m[2].length;
+    var tail = s.slice(en).match(/^(?: (?:tipo|grado|clase|de|en|es))?(?: (?:\d{1,2}[a-c]?|iii|ii|iv|i|[a-d]|cero|uno|dos|tres)\b(?!mm|cm|min)){1,2}/);
+    if (tail && !keep.some(function (h) { return h.st >= en && h.st < en + tail[0].length; })) en += tail[0].length;
     if (keep.some(function (h) { return st < h.en && en > h.st; })) return;
     if (d.id === 'kimura' && m[2] === 'atrofia') return; // "atrofia" sola es un hallazgo (atrofia focal), no Kimura
     if (d.id === 'retiro' && m[2] === 'retiro') return;
-    keep.push({ d: d, r: { amb: d.label + ': falta el valor' }, st: st, en: en, raw: m[2] });
+    // "c cero m dos praga": el nombre dicho después del valor ya leído no es otra escala
+    if (en === st + m[2].length && keep.some(function (h) { return h.d === d && !h.r.amb; })) { keep.push({ d: d, r: { dup: 1 }, st: st, en: en, raw: '' }); return; }
+    keep.push({ d: d, r: { amb: d.label + (en > st + m[2].length ? ' «' + s.slice(st, en).trim() + '»: valor no reconocido' : ': falta el valor') }, st: st, en: en, raw: s.slice(st, en).trim() });
   });
   keep.sort(function (a, b) { return a.st - b.st; });
   var out = '', pos = 0;
@@ -134,7 +146,7 @@ function extract(q) {
   out += s.slice(pos);
   var grades = [];
   out = out.replace(GRADE_RE, function (m0, a, w, v) { grades.push({ word: w, raw: w + ' ' + v, n: /^\d/.test(v) ? +v.charAt(0) : rn(v), letter: /^\d[a-c]$/.test(v) ? v.charAt(1) : (LET[v] && !/^(iii|ii|iv|i|v)$/.test(v) ? LET[v] : '') }); return a + ' '; });
-  return { q: out.replace(/\s+/g, ' ').trim(), scales: keep.map(function (h) { return { d: h.d, r: h.r, raw: h.raw }; }), grades: grades };
+  return { q: out.replace(/\s+/g, ' ').trim(), scales: keep.filter(function (h) { return !h.r.dup; }).map(function (h) { return { d: h.d, r: h.r, raw: h.raw }; }), grades: grades };
 }
 
 // ---------- unir un valor a los campos de un hallazgo ----------
@@ -173,5 +185,6 @@ function bindGrade(F, g) {
 }
 // texto de la opción elegida en un campo de sección (para la tarjeta)
 function secField(secId, fid) { var s = RG.sections.filter(function (x) { return x.id === secId; })[0]; return s ? (s.fields || []).filter(function (f) { return f.id === fid; })[0] || null : null; }
-UI.dxScales = { SCALES: SCALES, byId: BYID, extract: extract, bindScale: bindScale, bindGrade: bindGrade, secField: secField,
+function regOf(id, v) { var d = BYID[id]; return d && d.reg ? d.reg(v) : null; }
+UI.dxScales = { regOf: regOf, SCALES: SCALES, byId: BYID, extract: extract, bindScale: bindScale, bindGrade: bindGrade, secField: secField,
   names: function () { var o = []; SCALES.forEach(function (d) { d.names.forEach(function (n) { if (n && o.indexOf(n.split(' ')[0]) < 0) o.push(n.split(' ')[0]); }); }); return o; } };

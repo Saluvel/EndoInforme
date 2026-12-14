@@ -240,7 +240,7 @@
     });
     return t.length ? h.list(t) : '';
   }
-  // ---- Atrofia + metaplasia juntas: UNA línea de conclusión, "signos endoscópicos" una sola vez (sin afirmar histología) ----
+  // ---- Atrofia + metaplasia juntas: UNA línea de conclusión, "aspecto endoscópico" (sin afirmar histología) ----
   // Fuentes de atrofia: Kimura ≠ C-0, Sydney endoscópica atrófica, atrofia focal. Fuentes de MI: EGGIM > 0, MI focal.
   function kimAtr(ev) { return !!(ev && ev.kimura && ev.kimura !== 'C-0' && KIMURA[ev.kimura]); }
   function atrMiCombo(h, ctx) {
@@ -257,7 +257,7 @@
     if (!A.length || (!mi && A.length < 2)) return '';
     // un solo calificativo sin clasificación va sin paréntesis ("de atrofia antral leve"); varios o con escala, entre paréntesis
     var q = function (L) { return L.length === 1 && !/Kimura/.test(L[0]) ? ' ' + L[0] : ' (' + L.join('; ') + ')'; };
-    return 'Gastropatía crónica con signos endoscópicos de atrofia' + q(A) + (mi ? ' y de metaplasia intestinal ' + mi : '');
+    return 'Gastropatía crónica de aspecto endoscópico atrófico' + q(A) + (mi ? ' y de metaplasia intestinal ' + mi : ''); // «aspecto endoscópico» una vez, para ambos
   }
   // Metaplasia intestinal: TODAS las localizaciones (territorios EGGIM con puntaje + parches marcados) y el EGGIM al final.
   // "multifocal en antro, incisura angularis y cuerpo bajo, EGGIM 4/10" · "focal en antro" (un solo parche, sin EGGIM)
