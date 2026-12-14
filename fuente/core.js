@@ -297,15 +297,17 @@
       // 3 resto, 4 anatomía postquirúrgica y hallazgos menores; dentro de cada nivel se mantiene el orden anatómico
       var NEGQ = /\b(sin|no se observa|no hay|descartar)\b[^.]{0,40}$/i;
       var RANK = [
-        [0, /neopl[aá]si|lesi[oó]n tumoral|lesi[oó]n superficial|c[aá]ncer|carcinoma|borrmann|malign|linfoma|tumor neuroendocrino|adenoma|ampuloma|(?<!vigilancia de )displasia|nice 3|jnet 3|invasi[oó]n/i],
-        [1, /forrest\s+(ia|ib|iia|iib)\b|hemostasia|sangrado (activo|persistente)|sin fuente|(?<!sin )vaso visible|co[aá]gulo adherido|(?<!sin )estigmas? de sangrado|zargar (iiib|iv)\b|(?<!sin signos de )necro|v[oó]lvulo|sangrado diverticular/i],
+        [0, /neopl[aá]si|lesi[oó]n tumoral|lesi[oó]n superficial|c[aá]ncer|carcinoma|borrmann|malign|linfoma|tumor neuroendocrino|adenoma|ampuloma|displasia|nice 3|jnet 3|invasi[oó]n/i],
+        [1, /forrest\s+(ia|ib|iia|iib)\b|hemostasia|sangrado (activo|persistente)|sin fuente|vaso visible|co[aá]gulo adherido|estigmas? de sangrado|zargar (iiib|iv)\b|necro|v[oó]lvulo|sangrado diverticular/i],
         [4, /lipomatos|linfangioma/i], // "lesión subepitelial … de aspecto lipomatoso": benigna, va al final aunque diga "subepitelial"
         [2, /[úu]lcera|barrett|extensi[oó]n lateral|v[aá]rices (?!esof[aá]gicas erradicadas)|atr[oó]fic|metaplasia|eggim|eosinof|los [aá]ngeles [cd]\b|grado [cd] de los [aá]ngeles|estenosis|gave|enteropat|subepitelial|cuerpo extra|acalasia|portal hipertensiva grave|f[ií]stula|piecemeal|fragmentada|colitis|crohn|\b([1-9]\d) mm/i],
         [4, /^(bypass|gastrectom|manga|funduplicatura|billroth|gastrostom|banda g|bal[oó]n|diverticulosis|enfermedad diverticular|hemorroides|plicomas?|melanosis|lipoma|papila anal|linfangioma|hiperplasia nodular)/i]
       ];
       var sev = function (c) {
         if (typeof c.rank === 'number') return c.rank;
-        var t = String(c.text || '').replace(/\b(sin|no se observa|no hay)\s+(signos de\s+)?sangrado activo/gi, '');
+        var t = String(c.text || '').replace(/\b(sin|no se observa|no hay)\s+(signos de\s+)?sangrado activo/gi, '')
+          // (sin «lookbehind» en las regex: Safari/WebKit < 16.4, p. ej. macOS Monterey, no lo entiende y dejaba la app en blanco)
+          .replace(/vigilancia de displasia|\bsin (vaso visible|estigmas? de sangrado|signos de necro)/gi, '');
         for (var i = 0; i < RANK.length; i++) { var m = t.match(RANK[i][1]); if (m && !(RANK[i][0] === 0 && NEGQ.test(t.slice(Math.max(0, m.index - 45), m.index)))) return RANK[i][0]; }
         return 3;
       };
