@@ -24,12 +24,12 @@ jobs:
       - name: Instalar Playwright (Chromium) y Piper (voces en español)
         run: |
           cd fuente && npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium && cd ..
-          python3 -m pip install --quiet piper-tts==1.3.0
+          python3 -m pip install --quiet --retries 8 --timeout 60 piper-tts==1.3.0 || python3 -m pip install --quiet --retries 8 --timeout 60 piper-tts==1.3.0
           mkdir -p "$RUNNER_TEMP/voces"
           for v in es/es_MX/ald/medium/es_MX-ald-medium es/es_AR/daniela/high/es_AR-daniela-high; do
             n=$(basename $v)
-            curl -sSfL -o "$RUNNER_TEMP/voces/$n.onnx" "https://huggingface.co/rhasspy/piper-voices/resolve/main/$v.onnx"
-            curl -sSfL -o "$RUNNER_TEMP/voces/$n.onnx.json" "https://huggingface.co/rhasspy/piper-voices/resolve/main/$v.onnx.json"
+            curl -sSfL --retry 5 -o "$RUNNER_TEMP/voces/$n.onnx" "https://huggingface.co/rhasspy/piper-voices/resolve/main/$v.onnx"
+            curl -sSfL --retry 5 -o "$RUNNER_TEMP/voces/$n.onnx.json" "https://huggingface.co/rhasspy/piper-voices/resolve/main/$v.onnx.json"
           done
       - name: Construir la app y servirla con voz/
         run: |
