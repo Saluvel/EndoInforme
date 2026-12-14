@@ -84,7 +84,8 @@ function syncInert() {
   if (!document.body) return;
   var on = document.documentElement.classList.contains('acc-locked');
   Array.prototype.forEach.call(document.body.children, function (c) {
-    if (c.classList.contains('acclock')) { if (c.dataset.accInert) { c.inert = false; delete c.dataset.accInert; } return; }
+    // la animación de entrada (#intro) no lleva datos y debe poder saltarse con un toque aunque esté la pantalla de clave
+    if (c.classList.contains('acclock') || c.id === 'intro') { if (c.dataset.accInert) { c.inert = false; delete c.dataset.accInert; } return; }
     if (on) { if (!c.inert) { c.inert = true; c.setAttribute('aria-hidden', 'true'); c.dataset.accInert = '1'; } }
     else if (c.dataset.accInert) { c.inert = false; c.removeAttribute('aria-hidden'); delete c.dataset.accInert; }
   });

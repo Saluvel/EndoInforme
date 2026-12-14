@@ -47,14 +47,14 @@ function tunnel(){var c=el.querySelector('.in-cv'),x=c.getContext('2d'),dpr=Math
  raf=requestAnimationFrame(frame)}
 /* Luz: la vista se abre como un círculo desde la punta del endoscopio */
 function iris(){var g=el.querySelector('.in-logo .glow').getBoundingClientRect(),cx=g.left+g.width/2,cy=g.top+g.height/2,
- M=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy))+40,t0=performance.now(),D=620;
+ M=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy))+40,t0=performance.now(),D=820;
  function f(now){var k=Math.min(1,(now-t0)/D),e=k*k*(3-2*k),r=e*M,mk='radial-gradient(circle at '+cx+'px '+cy+'px,transparent '+r+'px,#000 '+(r+1.5)+'px)';
   el.style.webkitMaskImage=mk;el.style.maskImage=mk;if(k<1)raf=requestAnimationFrame(f);else end()}
  raf=requestAnimationFrame(f)}
 function start(){if(done)return;lens();void el.offsetWidth;el.classList.add('go');if(v==='lumen')tunnel();
- var out={luz:1950,lumen:2100,anat:2150}[v];
+ var out={luz:2700,lumen:2100,anat:2150}[v];
  timers.push(setTimeout(function(){if(done)return;if(v==='luz')iris();else{el.classList.add('out');timers.push(setTimeout(end,600))}},out));
- timers.push(setTimeout(end,4500))}
+ timers.push(setTimeout(end,6000))}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){requestAnimationFrame(start)});else requestAnimationFrame(start);
 }
 window.EndoIntro=play;
