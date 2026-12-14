@@ -486,3 +486,18 @@ window.addEventListener('keydown', function (e) {
     e.preventDefault(); open();
   }
 });
+// ---------- en el Inicio: "Dictar" en cada examen (parte del informe normal y abre el panel) ----------
+function scanHome() {
+  var h = document.getElementById('home'); if (!h) return;
+  Array.prototype.forEach.call(h.querySelectorAll('.hcard[data-home]'), function (c) {
+    if (c.querySelector('.dx-hb2')) return;
+    var ex = c.getAttribute('data-home'), go = c.querySelector('.hgo');
+    var b = mk('button', { type: 'button', class: 'dx-hb2', title: 'Parte del informe normal y dicta solo lo distinto. Revisas antes de aplicar', html: MIC_S + '<span>Dictar</span>',
+      onclick: function (e) { e.stopPropagation(); e.preventDefault(); try { UI.loadNormal(ex); } catch (x) { } try { UI.hideHome(); } catch (x) { } setTimeout(function () { open(); }, 60); } });
+    b.addEventListener('keydown', function (e) { e.stopPropagation(); });
+    if (go) { var w = mk('div', { class: 'dx-hrow' }); go.parentNode.insertBefore(w, go); w.appendChild(go); w.appendChild(b); }
+    else c.appendChild(b);
+  });
+}
+new MutationObserver(scanHome).observe(document.body, { childList: true });
+scanHome();
