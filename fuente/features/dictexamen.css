@@ -76,6 +76,12 @@ span.dx-ck.i:not(:empty){background:var(--panel3);color:var(--ink3)}
 .dx-priv svg{flex:none;margin-top:1px}
 .dx-sum{font-size:12.5px;font-weight:700;color:var(--ink2);white-space:nowrap}
 .dx-apply:disabled{opacity:.5;cursor:not-allowed}
+/* motor de voz: navegador / local */
+.dx-mot{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dx-mo{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;font:inherit}
+.dx-mo b{font-size:12.5px}.dx-mo small{font-size:11px;color:var(--ink3);line-height:1.25}
+.dx-mo.on{border-color:var(--accent);background:var(--accentSoft);box-shadow:0 0 0 2px var(--ring)}
+.dx-mo:disabled{opacity:.55;cursor:not-allowed}
 /* mapa que se ilumina con lo dictado */
 .dx-map{display:flex;justify-content:center;gap:18px;padding:8px 16px 0;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--accentSoft),transparent)}
 .dx-map:empty{display:none}

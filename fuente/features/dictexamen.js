@@ -418,6 +418,28 @@ function open(initial) {
   var sum = mk('span', { class: 'dx-sum' });
   var applyB = mk('button', { type: 'button', class: 'btn primary dx-apply', html: '✓ Aplicar al informe <span class="kbd">Ctrl Enter</span>', onclick: function () { doApply(); } });
   var consent = null;
+  // motor de voz: el del navegador (Google/Apple/Microsoft) o el LOCAL (Whisper en este equipo, el audio no sale)
+  var VL = UI.vozLocal, KMOT = 'endoinforme.v1.dxmotor';
+  var motor = (function () { try { return localStorage.getItem(KMOT) === 'local' && VL && VL.supported() ? 'local' : 'nav'; } catch (e) { return 'nav'; } })();
+  var privEl = mk('span', {});
+  function privTxt() { privEl.textContent = motor === 'local' ? 'Voz local: el audio se procesa en este equipo y no sale de él. No dictes nombres ni RUT. La app no guarda el audio.' : WARN; }
+  privTxt();
+  var motEl = null;
+  if (VL) {
+    var mkOpt = function (k, label, sub) {
+      var dis = k === 'local' && !VL.supported();
+      var b = mk('button', { type: 'button', class: 'dx-mo' + (motor === k ? ' on' : ''), 'aria-pressed': motor === k ? 'true' : 'false', disabled: dis ? 'disabled' : null, title: dis ? VL.why() : sub, html: '<b>' + label + '</b><small>' + sub + '</small>', onclick: function () {
+        if (motor === k) return; var was = listening; if (was) stopRec();
+        motor = k; try { localStorage.setItem(KMOT, k); } catch (e) { }
+        Array.prototype.forEach.call(motEl.querySelectorAll('.dx-mo'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+        privTxt(); if (consent && k === 'local') { consent.remove(); consent = null; }
+        micL.textContent = 'Toca para dictar' + (k === 'local' ? ' (voz local)' : '');
+        if (k === 'local' && !VL.loaded()) micL.textContent = 'Toca para dictar: la primera vez se descarga el modelo de voz (~' + VL.models[VL.model()].mb + ' MB)';
+      } });
+      return b;
+    };
+    motEl = mk('div', { class: 'dx-mot', role: 'group', 'aria-label': 'Motor de voz' }, [mkOpt('nav', 'Voz del navegador', 'Rápida; el audio pasa por Google/Apple/Microsoft'), mkOpt('local', 'Voz local · beta', VL.supported() ? 'Whisper en este equipo: el audio no sale del computador' : VL.why())]);
+  }
   var help = mk('details', { class: 'dx-help' }, [mk('summary', { text: 'Qué puedo decir' }), mk('div', { class: 'dx-hb' }, [
     mk('p', { html: 'Dicta como dictas siempre. Haz una pausa o di <b>«punto»</b> entre hallazgos. Nombra el órgano para cambiar de sección (<i>«Estómago: …»</i>).' }),
     mk('ul', {}, [
@@ -434,27 +456,54 @@ function open(initial) {
     mk('p', { class: 'dx-hn', text: 'La conclusión no se dicta: la app la arma con los hallazgos. Nada se aplica hasta que aprietas «Aplicar».' }),
     mk('button', { type: 'button', class: 'btn sm ghost', text: 'Probar con un ejemplo', onclick: function () { ta.value = exs.map(function (x) { return EX_TXT[x]; }).join('\n'); refresh(); } })
   ])]);
-  var left = mk('div', { class: 'dx-l' }, [mk('div', { class: 'dx-mw' }, [micB, micL]), ta, interimEl, help]);
+  var left = mk('div', { class: 'dx-l' }, [mk('div', { class: 'dx-mw' }, [micB, micL]), motEl, ta, interimEl, help]);
   var right = mk('div', { class: 'dx-r' }, [mapEl, path, cards, copEl]);
   var head = mk('div', { class: 'dx-h' }, [mk('span', { class: 'dx-ic', html: MIC_S }), mk('b', { text: 'Dictar examen' }), mk('span', { class: 'dx-ex', text: exs.map(function (x) { return x === 'eda' ? 'EDA' : 'Colonoscopia'; }).join(' + ') }),
     mk('button', { type: 'button', class: 'btn ghost sm dx-x', 'aria-label': 'Cerrar', text: '✕', onclick: function () { close(); } })]);
-  var foot = mk('div', { class: 'dx-f' }, [mk('span', { class: 'dx-priv', html: LOCK + '<span>' + WARN + '</span>' }), sum, mk('button', { type: 'button', class: 'btn', text: 'Cancelar', onclick: function () { close(); } }), applyB]);
+  var foot = mk('div', { class: 'dx-f' }, [mk('span', { class: 'dx-priv', html: LOCK }, [privEl]), sum, mk('button', { type: 'button', class: 'btn', text: 'Cancelar', onclick: function () { close(); } }), applyB]);
   var box = mk('div', { class: 'dx-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Dictar examen completo' }, [head, mk('div', { class: 'dx-b' }, [left, right]), foot]);
   var ov = mk('div', { class: 'ov dx-ov' }, [box]);
   ov.onclick = function (e) { if (e.target === ov) close(); };
 
   // el dictado por voz está apagado por defecto (aviso de privacidad): se activa aquí la primera vez
-  function needConsent() { return SR && UI.dictado && UI.dictado.isOn && !UI.dictado.isOn(); }
+  function needConsent() { return motor !== 'local' && SR && UI.dictado && UI.dictado.isOn && !UI.dictado.isOn(); }
   if (needConsent()) {
     consent = mk('div', { class: 'dx-cons', role: 'note' }, [mk('span', { html: LOCK + ' <b>Activar dictado por voz.</b> ' + WARN }),
       mk('button', { type: 'button', class: 'btn primary sm', text: 'Activar y dictar', onclick: function () { UI.dictado.setOn(true); consent.remove(); consent = null; startRec(); } })]);
     left.insertBefore(consent, left.firstChild.nextSibling);
   }
-  if (!SR) micB.disabled = true;
+  if (!SR && !(VL && VL.supported())) micB.disabled = true;
 
   // ---------- voz ----------
   function setListening(on) { listening = on; micB.classList.toggle('on', on); micB.setAttribute('aria-pressed', on ? 'true' : 'false'); micL.textContent = on ? 'Escuchando… (toca para pausar)' : (SR ? 'Toca para dictar' : micL.textContent); ov.classList.toggle('dx-live', on); }
+  // ---------- voz local (Whisper en este equipo) ----------
+  var localOn = false;
+  function addLine(t) {
+    var v = ta.value.replace(/\s+$/, '');
+    ta.value = v + (v ? (/[.\n]$/.test(v) ? '\n' : '.\n') : '') + t;
+    ta.scrollTop = ta.scrollHeight; refreshSoon(true);
+  }
+  function startLocal() {
+    if (localOn) return;
+    if (!VL.supported()) { RP.toast(VL.why(), 5000); return; }
+    localOn = true; userStop = false; setListening(true); micL.textContent = 'Preparando la voz local…';
+    VL.load(function (p) {
+      if (p && p.status === 'progress' && p.total > 1e6) micL.textContent = 'Descargando el modelo de voz (solo la primera vez): ' + Math.round(100 * p.loaded / p.total) + ' %';
+      else if (p && p.status === 'ready') micL.textContent = 'Cargando el modelo…';
+    }).then(function () {
+      if (!localOn) return;
+      return VL.start({
+        onText: function (t) { addLine(t); },
+        onState: function (s) { micB.classList.toggle('hear', !!s.speaking); interimEl.textContent = s.queue ? 'Transcribiendo en este equipo…' : ''; },
+        onError: function (er) { console.error('voz local', er); RP.toast('Voz local: no se pudo transcribir un trozo', 4000); }
+      }).then(function () { if (localOn) micL.textContent = 'Escuchando (voz local)… toca para pausar'; else VL.stop(); });
+    }).catch(function (er) {
+      console.error('voz local', er); localOn = false; setListening(false);
+      RP.toast(/Permission|NotAllowed/i.test(String(er && er.name || er)) ? 'Micrófono bloqueado: permite el acceso en el navegador' : 'No se pudo iniciar la voz local' + (navigator.onLine === false ? ' (la primera vez necesita internet para descargar el modelo)' : ''), 6000);
+    });
+  }
   function startRec(lang) {
+    if (motor === 'local' && VL) { startLocal(); return; }
     if (!SR || rec) return;
     if (needConsent()) { if (consent) consent.classList.add('flash'); return; }
     try { rec = new SR(); } catch (e) { RP.toast('Dictado no disponible en este navegador'); return; }
@@ -486,7 +535,7 @@ function open(initial) {
     };
     try { rec.start(); setListening(true); } catch (e) { rec = null; setListening(false); RP.toast('No se pudo iniciar el dictado'); }
   }
-  function stopRec() { userStop = true; if (rec) { try { rec.stop(); } catch (e) { } } setListening(false); }
+  function stopRec() { userStop = true; if (rec) { try { rec.stop(); } catch (e) { } } if (localOn) { localOn = false; try { VL.stop(); } catch (e) { } micB.classList.remove('hear'); } setListening(false); }
   micB.onclick = function () { if (listening) { stopRec(); announce(); } else startRec(); };
 
   // ---------- tarjetas ----------
@@ -649,7 +698,7 @@ function open(initial) {
   document.body.appendChild(ov);
   if (initial) ta.value = initial;
   refresh();
-  if (SR && !needConsent() && !initial) startRec(); else try { ta.focus(); } catch (e) { }
+  if (motor === 'local' ? VL.loaded() && !initial : SR && !needConsent() && !initial) startRec(); else try { ta.focus(); } catch (e) { }
 }
 
 // ---------- botón en la barra superior (junto al buscador) y atajo Alt+D ----------

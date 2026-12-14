@@ -1403,6 +1403,12 @@ span.dx-ck.i:not(:empty){background:var(--panel3);color:var(--ink3)}
 .dx-priv svg{flex:none;margin-top:1px}
 .dx-sum{font-size:12.5px;font-weight:700;color:var(--ink2);white-space:nowrap}
 .dx-apply:disabled{opacity:.5;cursor:not-allowed}
+/* motor de voz: navegador / local */
+.dx-mot{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dx-mo{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;font:inherit}
+.dx-mo b{font-size:12.5px}.dx-mo small{font-size:11px;color:var(--ink3);line-height:1.25}
+.dx-mo.on{border-color:var(--accent);background:var(--accentSoft);box-shadow:0 0 0 2px var(--ring)}
+.dx-mo:disabled{opacity:.55;cursor:not-allowed}
 /* mapa que se ilumina con lo dictado */
 .dx-map{display:flex;justify-content:center;gap:18px;padding:8px 16px 0;border-bottom:1px solid var(--line);background:linear-gradient(180deg,var(--accentSoft),transparent)}
 .dx-map:empty{display:none}
@@ -20374,6 +20380,28 @@ function open(initial) {
   var sum = mk('span', { class: 'dx-sum' });
   var applyB = mk('button', { type: 'button', class: 'btn primary dx-apply', html: '✓ Aplicar al informe <span class="kbd">Ctrl Enter</span>', onclick: function () { doApply(); } });
   var consent = null;
+  // motor de voz: el del navegador (Google/Apple/Microsoft) o el LOCAL (Whisper en este equipo, el audio no sale)
+  var VL = UI.vozLocal, KMOT = 'endoinforme.v1.dxmotor';
+  var motor = (function () { try { return localStorage.getItem(KMOT) === 'local' && VL && VL.supported() ? 'local' : 'nav'; } catch (e) { return 'nav'; } })();
+  var privEl = mk('span', {});
+  function privTxt() { privEl.textContent = motor === 'local' ? 'Voz local: el audio se procesa en este equipo y no sale de él. No dictes nombres ni RUT. La app no guarda el audio.' : WARN; }
+  privTxt();
+  var motEl = null;
+  if (VL) {
+    var mkOpt = function (k, label, sub) {
+      var dis = k === 'local' && !VL.supported();
+      var b = mk('button', { type: 'button', class: 'dx-mo' + (motor === k ? ' on' : ''), 'aria-pressed': motor === k ? 'true' : 'false', disabled: dis ? 'disabled' : null, title: dis ? VL.why() : sub, html: '<b>' + label + '</b><small>' + sub + '</small>', onclick: function () {
+        if (motor === k) return; var was = listening; if (was) stopRec();
+        motor = k; try { localStorage.setItem(KMOT, k); } catch (e) { }
+        Array.prototype.forEach.call(motEl.querySelectorAll('.dx-mo'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+        privTxt(); if (consent && k === 'local') { consent.remove(); consent = null; }
+        micL.textContent = 'Toca para dictar' + (k === 'local' ? ' (voz local)' : '');
+        if (k === 'local' && !VL.loaded()) micL.textContent = 'Toca para dictar: la primera vez se descarga el modelo de voz (~' + VL.models[VL.model()].mb + ' MB)';
+      } });
+      return b;
+    };
+    motEl = mk('div', { class: 'dx-mot', role: 'group', 'aria-label': 'Motor de voz' }, [mkOpt('nav', 'Voz del navegador', 'Rápida; el audio pasa por Google/Apple/Microsoft'), mkOpt('local', 'Voz local · beta', VL.supported() ? 'Whisper en este equipo: el audio no sale del computador' : VL.why())]);
+  }
   var help = mk('details', { class: 'dx-help' }, [mk('summary', { text: 'Qué puedo decir' }), mk('div', { class: 'dx-hb' }, [
     mk('p', { html: 'Dicta como dictas siempre. Haz una pausa o di <b>«punto»</b> entre hallazgos. Nombra el órgano para cambiar de sección (<i>«Estómago: …»</i>).' }),
     mk('ul', {}, [
@@ -20390,27 +20418,54 @@ function open(initial) {
     mk('p', { class: 'dx-hn', text: 'La conclusión no se dicta: la app la arma con los hallazgos. Nada se aplica hasta que aprietas «Aplicar».' }),
     mk('button', { type: 'button', class: 'btn sm ghost', text: 'Probar con un ejemplo', onclick: function () { ta.value = exs.map(function (x) { return EX_TXT[x]; }).join('\n'); refresh(); } })
   ])]);
-  var left = mk('div', { class: 'dx-l' }, [mk('div', { class: 'dx-mw' }, [micB, micL]), ta, interimEl, help]);
+  var left = mk('div', { class: 'dx-l' }, [mk('div', { class: 'dx-mw' }, [micB, micL]), motEl, ta, interimEl, help]);
   var right = mk('div', { class: 'dx-r' }, [mapEl, path, cards, copEl]);
   var head = mk('div', { class: 'dx-h' }, [mk('span', { class: 'dx-ic', html: MIC_S }), mk('b', { text: 'Dictar examen' }), mk('span', { class: 'dx-ex', text: exs.map(function (x) { return x === 'eda' ? 'EDA' : 'Colonoscopia'; }).join(' + ') }),
     mk('button', { type: 'button', class: 'btn ghost sm dx-x', 'aria-label': 'Cerrar', text: '✕', onclick: function () { close(); } })]);
-  var foot = mk('div', { class: 'dx-f' }, [mk('span', { class: 'dx-priv', html: LOCK + '<span>' + WARN + '</span>' }), sum, mk('button', { type: 'button', class: 'btn', text: 'Cancelar', onclick: function () { close(); } }), applyB]);
+  var foot = mk('div', { class: 'dx-f' }, [mk('span', { class: 'dx-priv', html: LOCK }, [privEl]), sum, mk('button', { type: 'button', class: 'btn', text: 'Cancelar', onclick: function () { close(); } }), applyB]);
   var box = mk('div', { class: 'dx-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Dictar examen completo' }, [head, mk('div', { class: 'dx-b' }, [left, right]), foot]);
   var ov = mk('div', { class: 'ov dx-ov' }, [box]);
   ov.onclick = function (e) { if (e.target === ov) close(); };
 
   // el dictado por voz está apagado por defecto (aviso de privacidad): se activa aquí la primera vez
-  function needConsent() { return SR && UI.dictado && UI.dictado.isOn && !UI.dictado.isOn(); }
+  function needConsent() { return motor !== 'local' && SR && UI.dictado && UI.dictado.isOn && !UI.dictado.isOn(); }
   if (needConsent()) {
     consent = mk('div', { class: 'dx-cons', role: 'note' }, [mk('span', { html: LOCK + ' <b>Activar dictado por voz.</b> ' + WARN }),
       mk('button', { type: 'button', class: 'btn primary sm', text: 'Activar y dictar', onclick: function () { UI.dictado.setOn(true); consent.remove(); consent = null; startRec(); } })]);
     left.insertBefore(consent, left.firstChild.nextSibling);
   }
-  if (!SR) micB.disabled = true;
+  if (!SR && !(VL && VL.supported())) micB.disabled = true;
 
   // ---------- voz ----------
   function setListening(on) { listening = on; micB.classList.toggle('on', on); micB.setAttribute('aria-pressed', on ? 'true' : 'false'); micL.textContent = on ? 'Escuchando… (toca para pausar)' : (SR ? 'Toca para dictar' : micL.textContent); ov.classList.toggle('dx-live', on); }
+  // ---------- voz local (Whisper en este equipo) ----------
+  var localOn = false;
+  function addLine(t) {
+    var v = ta.value.replace(/\s+$/, '');
+    ta.value = v + (v ? (/[.\n]$/.test(v) ? '\n' : '.\n') : '') + t;
+    ta.scrollTop = ta.scrollHeight; refreshSoon(true);
+  }
+  function startLocal() {
+    if (localOn) return;
+    if (!VL.supported()) { RP.toast(VL.why(), 5000); return; }
+    localOn = true; userStop = false; setListening(true); micL.textContent = 'Preparando la voz local…';
+    VL.load(function (p) {
+      if (p && p.status === 'progress' && p.total > 1e6) micL.textContent = 'Descargando el modelo de voz (solo la primera vez): ' + Math.round(100 * p.loaded / p.total) + ' %';
+      else if (p && p.status === 'ready') micL.textContent = 'Cargando el modelo…';
+    }).then(function () {
+      if (!localOn) return;
+      return VL.start({
+        onText: function (t) { addLine(t); },
+        onState: function (s) { micB.classList.toggle('hear', !!s.speaking); interimEl.textContent = s.queue ? 'Transcribiendo en este equipo…' : ''; },
+        onError: function (er) { console.error('voz local', er); RP.toast('Voz local: no se pudo transcribir un trozo', 4000); }
+      }).then(function () { if (localOn) micL.textContent = 'Escuchando (voz local)… toca para pausar'; else VL.stop(); });
+    }).catch(function (er) {
+      console.error('voz local', er); localOn = false; setListening(false);
+      RP.toast(/Permission|NotAllowed/i.test(String(er && er.name || er)) ? 'Micrófono bloqueado: permite el acceso en el navegador' : 'No se pudo iniciar la voz local' + (navigator.onLine === false ? ' (la primera vez necesita internet para descargar el modelo)' : ''), 6000);
+    });
+  }
   function startRec(lang) {
+    if (motor === 'local' && VL) { startLocal(); return; }
     if (!SR || rec) return;
     if (needConsent()) { if (consent) consent.classList.add('flash'); return; }
     try { rec = new SR(); } catch (e) { RP.toast('Dictado no disponible en este navegador'); return; }
@@ -20442,7 +20497,7 @@ function open(initial) {
     };
     try { rec.start(); setListening(true); } catch (e) { rec = null; setListening(false); RP.toast('No se pudo iniciar el dictado'); }
   }
-  function stopRec() { userStop = true; if (rec) { try { rec.stop(); } catch (e) { } } setListening(false); }
+  function stopRec() { userStop = true; if (rec) { try { rec.stop(); } catch (e) { } } if (localOn) { localOn = false; try { VL.stop(); } catch (e) { } micB.classList.remove('hear'); } setListening(false); }
   micB.onclick = function () { if (listening) { stopRec(); announce(); } else startRec(); };
 
   // ---------- tarjetas ----------
@@ -20605,7 +20660,7 @@ function open(initial) {
   document.body.appendChild(ov);
   if (initial) ta.value = initial;
   refresh();
-  if (SR && !needConsent() && !initial) startRec(); else try { ta.focus(); } catch (e) { }
+  if (motor === 'local' ? VL.loaded() && !initial : SR && !needConsent() && !initial) startRec(); else try { ta.focus(); } catch (e) { }
 }
 
 // ---------- botón en la barra superior (junto al buscador) y atajo Alt+D ----------
@@ -24689,7 +24744,127 @@ setInterval(revisar, 6 * 3600e3);
 window.EndoUI = window.EndoUI || {}; window.EndoUI.versionWeb = { revisar: revisar, estado: function () { return { estado: estado, nueva: nueva, mia: mia(), miaV: window.ENDO_APPVER || '' }; } };
 
 })();}catch(e){console.error("Feature versionweb.js",e);}
-window.ENDO_VERSION="202612142020";window.ENDO_APPVER="1.2.48";window.ENDO_WEB_URL="";</script>
+;
+/* ===== feature vozlocal.js ===== */
+try{(function(){
+// Voz LOCAL (beta) para «Dictar examen»: Whisper corriendo en este equipo (voz/worker.js, transformers.js + ONNX
+// Runtime Web en WebAssembly). El audio del micrófono se corta en las pausas (detector de voz por energía) y cada
+// trozo se transcribe en el Worker. Nada sale del computador; la primera vez se descarga el modelo (Hugging Face) y
+// queda en la caché del navegador. Solo en la versión web servida por https (Chrome/Edge con WebAssembly SIMD).
+// API: EndoUI.vozLocal = { supported, why, model, setModel, load, start, stop, transcribe, busy }.
+'use strict';
+var UI = window.EndoUI; if (!UI) return;
+var KPREF = 'endoinforme.v1.vozlocal';
+var MODELS = { base: { id: 'onnx-community/whisper-base', mb: 80, label: 'Rápido' }, small: { id: 'onnx-community/whisper-small', mb: 250, label: 'Más preciso (más lento)' } };
+// frases que Whisper "alucina" en silencios o ruido (vienen de subtítulos de internet): se descartan
+var HALL = /^(gracias( por ver( el video)?)?|subt[ií]tulos (realizados )?por.*|amara\.org.*|suscr[ií]bete.*|m[uú]sica|\[.*\]|\(.*\)|\.+|…|silencio)\.?$/i;
+
+function pref() { try { var o = JSON.parse(localStorage.getItem(KPREF) || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+function setPref(o) { try { localStorage.setItem(KPREF, JSON.stringify(Object.assign(pref(), o))); } catch (e) { } }
+function simd() {
+  try { return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch (e) { return false; }
+}
+function why() {
+  if (window.ENDO_DESKTOP) return 'En la app de escritorio la voz local llegará con un motor propio';
+  if (!/^https?:$/.test(location.protocol)) return 'La voz local funciona en la versión web (saluvel.github.io/EndoInforme)';
+  if (!window.Worker || !window.WebAssembly || !simd()) return 'Este navegador no puede correr la voz local: usa Chrome o Edge actualizados';
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !(window.AudioContext || window.webkitAudioContext)) return 'Este navegador no da acceso al micrófono';
+  return '';
+}
+function supported() { return !why(); }
+
+var W = null, ready = '', loading = null, seq = 0, waits = {}, onProg = null, device = '';
+function modelKey() { var k = pref().model; return MODELS[k] ? k : 'base'; }
+function worker() {
+  if (W) return W;
+  W = new Worker(new URL('voz/worker.js', document.baseURI), { type: 'module' });
+  W.onmessage = function (e) {
+    var m = e.data || {};
+    if (m.type === 'progress') { if (onProg) try { onProg(m.p); } catch (x) { } }
+    else if (m.type === 'ready') { ready = m.model; device = m.device || ''; if (loading) { loading.res(m); loading = null; } }
+    else if (m.type === 'text' || m.type === 'error') {
+      if (m.type === 'error' && loading && m.id == null) { loading.rej(new Error(m.error)); loading = null; return; }
+      var w = waits[m.id]; if (!w) return; delete waits[m.id];
+      if (m.type === 'text') w.res(m); else w.rej(new Error(m.error));
+    }
+  };
+  W.onerror = function (e) { var er = new Error((e && e.message) || 'No se pudo iniciar el motor de voz'); if (loading) { loading.rej(er); loading = null; } Object.keys(waits).forEach(function (k) { waits[k].rej(er); delete waits[k]; }); W = null; ready = ''; };
+  return W;
+}
+// carga el modelo (descarga la primera vez). progress(p): p.status 'progress' con p.file, p.loaded, p.total
+function load(progress) {
+  var id = MODELS[modelKey()].id;
+  if (ready === id) return Promise.resolve({ model: id, device: device });
+  onProg = progress || null;
+  if (loading) return loading.p;
+  var o = {}; o.p = new Promise(function (res, rej) { o.res = res; o.rej = rej; }); loading = o;
+  worker().postMessage({ type: 'load', model: id });
+  return o.p;
+}
+function transcribe(audio) {
+  var id = ++seq, w = worker();
+  return new Promise(function (res, rej) { waits[id] = { res: res, rej: rej }; w.postMessage({ type: 'run', id: id, audio: audio, model: MODELS[modelKey()].id }, [audio.buffer]); });
+}
+
+// ---------- micrófono + cortes en las pausas ----------
+var mic = null;
+function downTo16k(buf, rate) {
+  if (rate === 16000) return new Float32Array(buf);
+  var r = rate / 16000, n = Math.floor(buf.length / r), out = new Float32Array(n);
+  for (var i = 0; i < n; i++) { var a = Math.floor(i * r), b = Math.min(buf.length, Math.floor((i + 1) * r)), s = 0; for (var j = a; j < b; j++) s += buf[j]; out[i] = b > a ? s / (b - a) : buf[a] || 0; }
+  return out;
+}
+function concat(list) { var n = 0; list.forEach(function (a) { n += a.length; }); var o = new Float32Array(n), k = 0; list.forEach(function (a) { o.set(a, k); k += a.length; }); return o; }
+// h: { onText(text, info), onState({ speaking, level, queue }), onError(err) }
+function start(h) {
+  if (mic) return Promise.resolve();
+  h = h || {};
+  return navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (stream) {
+    var AC = window.AudioContext || window.webkitAudioContext, ctx;
+    try { ctx = new AC({ sampleRate: 16000 }); } catch (e) { ctx = new AC(); }
+    var src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(1024, 1, 1), sink = ctx.createGain(); sink.gain.value = 0;
+    var rate = ctx.sampleRate, pre = [], preN = Math.round(0.35 * 16000), cur = [], curN = 0, talking = false, silentMs = 0, noise = 0.004, queue = Promise.resolve(), pending = 0;
+    var send = function () {
+      var a = concat(cur); cur = []; curN = 0; talking = false; silentMs = 0;
+      if (a.length < 0.45 * 16000) return; // ruido corto
+      pending++; st();
+      queue = queue.then(function () { return transcribe(a); }).then(function (m) {
+        pending--; st();
+        var t = String(m.text || '').replace(/\s+/g, ' ').trim();
+        if (t && !HALL.test(t) && h.onText) h.onText(t, m);
+      }, function (er) { pending--; st(); if (h.onError) h.onError(er); });
+    };
+    var st = function () { if (h.onState) try { h.onState({ speaking: talking, queue: pending }); } catch (x) { } };
+    proc.onaudioprocess = function (ev) {
+      var raw = ev.inputBuffer.getChannelData(0), x = downTo16k(raw, rate), s = 0;
+      for (var i = 0; i < x.length; i++) s += x[i] * x[i];
+      var rms = Math.sqrt(s / (x.length || 1)), ms = 1000 * raw.length / rate;
+      if (!talking) noise = noise * 0.97 + Math.min(rms, 0.05) * 0.03; // piso de ruido (solo cuando no se habla)
+      var voice = rms > Math.max(0.012, noise * 2.6);
+      if (h.onLevel) try { h.onLevel(rms); } catch (y) { }
+      if (voice) {
+        if (!talking) { talking = true; cur = pre.slice(); curN = cur.reduce(function (n, a) { return n + a.length; }, 0); st(); }
+        silentMs = 0;
+      } else if (talking) silentMs += ms;
+      if (talking) { cur.push(x); curN += x.length; if (silentMs > 750 || curN > 22 * 16000) send(); }
+      else { pre.push(x); var pn = pre.reduce(function (n, a) { return n + a.length; }, 0); while (pre.length && pn - pre[0].length > preN) { pn -= pre[0].length; pre.shift(); } }
+    };
+    src.connect(proc); proc.connect(sink); sink.connect(ctx.destination);
+    mic = { stop: function () { if (talking && curN) send(); try { proc.disconnect(); src.disconnect(); } catch (e) { } stream.getTracks().forEach(function (t) { t.stop(); }); try { ctx.close(); } catch (e) { } mic = null; }, busy: function () { return pending; } };
+  });
+}
+function stop() { if (mic) mic.stop(); }
+
+UI.vozLocal = {
+  supported: supported, why: why, models: MODELS,
+  model: function () { return modelKey(); }, setModel: function (k) { if (MODELS[k]) { setPref({ model: k }); ready = ''; } },
+  on: function () { return !!pref().on; }, setOn: function (v) { setPref({ on: !!v }); },
+  loaded: function () { return ready === MODELS[modelKey()].id; }, device: function () { return device; },
+  load: load, start: start, stop: stop, transcribe: transcribe, active: function () { return !!mic; }, HALL: HALL
+};
+
+})();}catch(e){console.error("Feature vozlocal.js",e);}
+window.ENDO_VERSION="202612142031";window.ENDO_APPVER="1.2.48";window.ENDO_WEB_URL="";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */
