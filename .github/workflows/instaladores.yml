@@ -61,6 +61,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          if [ "$(node desktop/firma/firmar.js modo)" = transicion ]; then
+            echo "::warning::Sin clave de firma todavía: no se suben .sig en esta versión."
+            exit 0
+          fi
           VER=$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")
           node desktop/firma/firmar.js buscar desktop/src-tauri/target > instaladores.txt
           cat instaladores.txt

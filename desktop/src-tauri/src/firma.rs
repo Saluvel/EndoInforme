@@ -101,6 +101,29 @@ pub fn verificar_archivo(archivo: &Path, nombre: &str, sha_esperado: &str, firma
     Ok(Verificado { archivo: archivo.to_path_buf() })
 }
 
+/// Modo transición: la app se compiló sin clave pública (clave-publica.txt con el marcador).
+/// Entonces se verifica solo el SHA-256 publicado por GitHub (como hasta la v1.2.46), para que estas versiones
+/// sigan actualizándose solas a la primera versión que ya traiga la clave; desde esa, la firma es obligatoria.
+pub fn sin_clave() -> bool {
+    let c = CLAVE_PUBLICA.trim();
+    c.is_empty() || c.contains(MARCADOR)
+}
+
+/// Solo para el modo transición (sin_clave): exige un SHA-256 esperado y que calce.
+pub fn verificar_solo_sha(archivo: &Path, sha_esperado: &str) -> Result<Verificado, String> {
+    if !sin_clave() {
+        return Err(format!("{}esta versión exige firma.", ERR));
+    }
+    if sha_esperado.len() != 64 {
+        return Err("Falta el SHA-256 publicado. No se instaló nada.".into());
+    }
+    let h = sha256_de(archivo)?;
+    if h != sha_esperado {
+        return Err("La descarga no coincide con el SHA-256 publicado. No se instaló nada.".into());
+    }
+    Ok(Verificado { archivo: archivo.to_path_buf() })
+}
+
 /// Versión (x, y, z) que va en el nombre del instalador: EndoInforme_1.2.48_x64-setup.exe → (1, 2, 48).
 pub fn version_de(nombre: &str) -> Option<(u32, u32, u32)> {
     nombre.split('_').find_map(version)
@@ -219,5 +242,19 @@ mod tests {
     fn clave_compilada_es_valida_o_marcador() {
         let c = CLAVE_PUBLICA.trim();
         assert!(c == MARCADOR || (c.len() == 64 && c.chars().all(|x| x.is_ascii_hexdigit())), "clave-publica.txt inválida: {}", c);
+    }
+
+    #[test]
+    fn transicion_sin_clave_solo_sha() {
+        if !sin_clave() {
+            return; // ya hay clave compilada: este modo no aplica
+        }
+        let f = std::env::temp_dir().join("endo-prueba-transicion.bin");
+        std::fs::write(&f, b"hola").unwrap();
+        let h = sha256_de(&f).unwrap();
+        assert!(verificar_solo_sha(&f, &h).is_ok());
+        assert!(verificar_solo_sha(&f, &"0".repeat(64)).is_err());
+        assert!(verificar_solo_sha(&f, "").is_err());
+        let _ = std::fs::remove_file(&f);
     }
 }

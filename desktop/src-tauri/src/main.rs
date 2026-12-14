@@ -34,7 +34,7 @@ fn guardar_datos(app: AppHandle, datos: String) -> Result<(), String> {
 #[tauri::command]
 fn info_app() -> serde_json::Value {
     let os = match std::env::consts::OS { "macos" => "macos", "windows" => "windows", o => o };
-    serde_json::json!({ "version": env!("CARGO_PKG_VERSION"), "os": os, "arch": std::env::consts::ARCH, "auto": true })
+    serde_json::json!({ "version": env!("CARGO_PKG_VERSION"), "os": os, "arch": std::env::consts::ARCH, "auto": true, "firma": !firma::sin_clave() })
 }
 
 // Abre en el navegador del sistema SOLO descargas del repositorio oficial (actualizaciones)
@@ -159,6 +159,24 @@ fn bajar(url: &str, sha256: &str) -> Result<firma::Verificado, String> {
     let tmp = std::env::temp_dir().join("endoinforme-actualizacion");
     let archivo = tmp.join(&nombre);
     let sig = tmp.join(format!("{}.sig", nombre));
+    // Modo transición (versión compilada sin clave pública): solo SHA-256, como hasta la v1.2.46 (ver firma::sin_clave)
+    if firma::sin_clave() {
+        if archivo.exists() {
+            if let Ok(v) = firma::verificar_solo_sha(&archivo, &sha) {
+                return Ok(v);
+            }
+        }
+        let _ = fs::remove_dir_all(&tmp);
+        fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
+        let parcial = tmp.join(format!("{}.parcial", nombre));
+        traer(url, &parcial)?;
+        if let Err(e) = firma::verificar_solo_sha(&parcial, &sha) {
+            let _ = fs::remove_dir_all(&tmp);
+            return Err(e);
+        }
+        fs::rename(&parcial, &archivo).map_err(|e| e.to_string())?;
+        return firma::verificar_solo_sha(&archivo, &sha);
+    }
     // ya descargado antes (descarga en segundo plano): se reutiliza, pero se vuelve a verificar hash y firma
     if archivo.exists() && sig.exists() {
         if let Ok(v) = firma::verificar_archivo(&archivo, &nombre, &sha, &sig, firma::CLAVE_PUBLICA) {

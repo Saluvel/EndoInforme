@@ -27,7 +27,9 @@ function lastRel(os) {
   }).catch(function () { return fetch(API, { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); });
 }
 // .sig publicado junto al instalador (lo sube el workflow «Instaladores de escritorio»)
-function sigOf(rel, a) { if (!a) return null; return (rel.assets || []).filter(function (x) { return x && x.name === a.name + '.sig' && x.browser_download_url; })[0] || null; }
+// inf.firma === false: app compilada sin clave pública (modo transición): basta el SHA-256 publicado, como hasta la v1.2.46
+var sinClave = false;
+function sigOf(rel, a) { if (!a) return null; if (sinClave) return true; return (rel.assets || []).filter(function (x) { return x && x.name === a.name + '.sig' && x.browser_download_url; })[0] || null; }
 function abrir(url) { return Promise.resolve(T.invoke('abrir_url', { url: url })); }
 function h(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -43,7 +45,8 @@ function check(box, quiet) {
       if (cmp(nueva, act) <= 0) { st.className = 'updst ok'; st.textContent = 'Tienes la última versión (' + act + ') ✓'; return; }
       var a = pickAsset(rel, inf.os);
       st.className = 'updst new';
-      st.innerHTML = '<b>Nueva versión ' + esc(nueva) + ' disponible</b> (tienes ' + esc(act) + ')' + (lista && nueva === nuevaVer ? ', ya descargada y con firma verificada: se instala en segundos, o sola al cerrar EndoInforme.' : '.');
+      st.innerHTML = '<b>Nueva versión ' + esc(nueva) + ' disponible</b> (tienes ' + esc(act) + ')' + (lista && nueva === nuevaVer ? ', ya descargada y verificada: se instala en segundos, o sola al cerrar EndoInforme.' : '.');
+      sinClave = inf.firma === false;
       var plat = (inf.os === 'macos' || inf.os === 'windows') && inf.auto, firmada = !!sigOf(rel, a);
       var auto = a && firmada && /^sha256:[0-9a-f]{64}$/i.test(a.digest || '') && plat;
       if (a && plat && !firmada) st.appendChild(h('span', 'updsig', '<br>Esta versión no trae firma de seguridad (.sig): no se instala sola. Puedes descargarla a mano.'));
@@ -121,6 +124,7 @@ inject();
 var bajando = false, bajaP = null; // bajaP: descarga en segundo plano en curso (Actualizar espera a que termine: no se bajan dos a la vez)
 function revisar() {
   getInfo().then(function (inf) {
+    sinClave = inf.firma === false;
     return lastRel(inf.os).catch(function () { return null; }).then(function (rel) {
       if (!rel || cmp(rel.tag_name, inf.version) <= 0) return;
       var v = String(rel.tag_name).replace(/^v/, '');

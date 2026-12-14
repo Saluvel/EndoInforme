@@ -80,8 +80,15 @@ function buscar(dir) {
   return out;
 }
 
+// Modo transición (solo mientras no exista la clave): clave-publica.txt con el marcador Y sin secreto ENDO_SIGN_KEY.
+// La app compilada así acepta la actualización verificando solo el SHA-256 del release (firma.rs sin_clave()).
+// En cuanto se pega la clave pública o se crea el secreto, cualquier descalce vuelve a fallar.
+function transicion() { return pubCodigo() === MARCADOR && !String(process.env.ENDO_SIGN_KEY || '').trim(); }
+
 const [cmd, ...args] = process.argv.slice(2);
-if (cmd === 'comprobar') comprobar(privada());
+if (cmd === 'modo') console.log(transicion() ? 'transicion' : 'firmar');
+else if (cmd === 'comprobar' && transicion()) console.log('::warning::Sin clave de firma todavía (clave-publica.txt con el marcador y sin secreto ENDO_SIGN_KEY): esta versión se publica SIN .sig. Ver desktop/firma/LEEME.md');
+else if (cmd === 'comprobar') comprobar(privada());
 else if (cmd === 'firmar') firmar(args);
 else if (cmd === 'verificar') verificar(args[0], args[1]);
 else if (cmd === 'buscar') { const l = buscar(args[0] || '.'); if (!l.length) fallar('no se encontraron instaladores en ' + (args[0] || '.')); console.log(l.join('\n')); }
