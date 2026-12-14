@@ -5,6 +5,14 @@ La app de escritorio (v1.2.48 en adelante) solo se actualiza sola si el instalad
 (`desktop/src-tauri/clave-publica.txt`); la **privada** vive solo en tu PC (bien guardada) y como secreto
 de GitHub. Si alguien sube un instalador falso a GitHub, las apps instaladas lo rechazan.
 
+## Mientras no exista la clave (modo transición)
+
+Si `clave-publica.txt` todavía dice `PEGAR_AQUI_LA_CLAVE_PUBLICA` **y** no existe el secreto `ENDO_SIGN_KEY`,
+el workflow publica los instaladores sin `.sig` (con un aviso) y la app compilada así se actualiza sola
+verificando solo el SHA-256 que publica GitHub, como hasta la v1.2.46. Así la v1.2.47 salió sin firma y aun así
+podrá pasar sola a la primera versión firmada. En cuanto se pega la clave pública o se crea el secreto, se exige
+la firma (y si no calzan, el workflow se detiene).
+
 ## Crear la clave (una sola vez)
 
 1. En tu PC, abre una terminal en la carpeta del repositorio y ejecuta:
