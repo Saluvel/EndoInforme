@@ -56,28 +56,34 @@ voces.forEach(vf => {
   await p.goto('http://localhost:8765/index.html'); await p.waitForTimeout(1500);
   console.log('# Voz local (Whisper en el navegador): prueba con voces sintéticas\n');
   console.log('Soportado: ' + await p.evaluate(() => EndoUI.vozLocal.supported() + ' ' + EndoUI.vozLocal.why()) + ' · CPU del runner: ' + require('os').cpus()[0].model + ' × ' + require('os').cpus().length + '\n');
-  for (const mod of ['base', 'small']) {
+  // en la app el detector de pausas manda frases: se juntan de a 3 frases (con 0,4 s de silencio entre ellas)
+  const GR = []; const keyOf = a => a.voz + '|' + a.ex;
+  AUD.forEach(a => { const last = GR[GR.length - 1]; if (last && keyOf(last[0]) === keyOf(a) && last.length < 3) last.push(a); else GR.push([a]); });
+  for (const [mod, prompt] of [['base', false], ['base', true], ['small', true]]) {
     const t0 = Date.now();
     const ld = await p.evaluate(async m => { EndoUI.vozLocal.setModel(m); try { const r = await EndoUI.vozLocal.load(); return r.device || EndoUI.vozLocal.device(); } catch (e) { return 'ERROR ' + e.message; } }, mod);
-    console.log('## whisper-' + mod + ' · carga ' + Math.round((Date.now() - t0) / 1000) + ' s · motor ' + ld + '\n');
+    console.log('## whisper-' + mod + (prompt ? ' + vocabulario' : '') + ' · carga ' + Math.round((Date.now() - t0) / 1000) + ' s · motor ' + ld + '\n');
     if (/^ERROR/.test(ld)) continue;
-    let E = 0, N = 0, aud = 0, ms = 0; const byVoz = {};
+    let E = 0, N = 0, aud = 0, ms = 0, usedPrompt = 0; const byVoz = {};
     console.log('| voz | dictado | transcrito | ms | errores |'); console.log('|---|---|---|---|---|');
-    for (const a of AUD) {
-      const b64 = fs.readFileSync(a.f).toString('base64');
-      const r = await p.evaluate(async b64 => {
-        const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer;
-        const ctx = new OfflineAudioContext(1, 16000, 16000), buf = await ctx.decodeAudioData(bin);
-        const off = new OfflineAudioContext(1, Math.ceil(buf.duration * 16000), 16000), s = off.createBufferSource(); s.buffer = buf; s.connect(off.destination); s.start();
-        const ren = await off.startRendering(), x = new Float32Array(ren.getChannelData(0));
-        const m = await EndoUI.vozLocal.transcribe(x); return { text: m.text, ms: m.ms, dur: buf.duration };
-      }, b64);
-      const w = wer(a.t, r.text); E += w.e; N += w.n; aud += r.dur; ms += r.ms;
-      (byVoz[a.voz + '|' + a.ex] = byVoz[a.voz + '|' + a.ex] || []).push(r.text);
-      console.log('| ' + a.voz + ' | ' + a.t + ' | ' + r.text.replace(/\|/g, '/') + ' | ' + r.ms + ' | ' + w.e + '/' + w.n + ' |');
+    for (const g of GR) {
+      const b64s = g.map(a => fs.readFileSync(a.f).toString('base64')), ref = g.map(a => a.t).join(' ');
+      const r = await p.evaluate(async ([b64s, prompt]) => {
+        const parts = [];
+        for (const b64 of b64s) {
+          const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer;
+          const ctx = new OfflineAudioContext(1, 16000, 16000), buf = await ctx.decodeAudioData(bin);
+          const off = new OfflineAudioContext(1, Math.ceil(buf.duration * 16000), 16000), s = off.createBufferSource(); s.buffer = buf; s.connect(off.destination); s.start();
+          parts.push(new Float32Array((await off.startRendering()).getChannelData(0))); parts.push(new Float32Array(6400));
+        }
+        let n = 0; parts.forEach(x => n += x.length); const x = new Float32Array(n); let k = 0; parts.forEach(a => { x.set(a, k); k += a.length; });
+        const dur = n / 16000, m = await EndoUI.vozLocal.transcribe(x, { prompt: prompt }); return { text: m.text, ms: m.ms, dur: dur, prompt: m.prompt };
+      }, [b64s, prompt]);
+      const w = wer(ref, r.text); E += w.e; N += w.n; aud += r.dur; ms += r.ms; if (r.prompt) usedPrompt++;
+      (byVoz[keyOf(g[0])] = byVoz[keyOf(g[0])] || []).push(r.text);
+      console.log('| ' + g[0].voz + ' | ' + ref + ' | ' + r.text.replace(/\|/g, '/') + ' | ' + r.ms + ' | ' + w.e + '/' + w.n + ' |');
     }
-    console.log('\n**whisper-' + mod + '**: error de palabras ' + (100 * E / N).toFixed(1) + ' % · velocidad ' + (aud / (ms / 1000)).toFixed(2) + '× tiempo real (audio ' + aud.toFixed(0) + ' s en ' + (ms / 1000).toFixed(0) + ' s)\n');
-    // 2) lo que interpreta la app con ese texto
+    console.log('\n**whisper-' + mod + (prompt ? ' + vocabulario (' + usedPrompt + '/' + GR.length + ' con vocabulario)' : '') + '**: error de palabras ' + (100 * E / N).toFixed(1) + ' % · velocidad ' + (aud / (ms / 1000)).toFixed(2) + '× tiempo real (audio ' + aud.toFixed(0) + ' s en ' + (ms / 1000).toFixed(0) + ' s)\n');
     console.log('| voz | examen | tarjetas verdes | ámbar | no entendidas |'); console.log('|---|---|---|---|---|');
     for (const k of Object.keys(byVoz)) {
       const [voz, ex] = k.split('|');

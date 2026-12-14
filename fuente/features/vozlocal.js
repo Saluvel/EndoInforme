@@ -52,9 +52,9 @@ function load(progress) {
   worker().postMessage({ type: 'load', model: id });
   return o.p;
 }
-function transcribe(audio) {
+function transcribe(audio, o) {
   var id = ++seq, w = worker();
-  return new Promise(function (res, rej) { waits[id] = { res: res, rej: rej }; w.postMessage({ type: 'run', id: id, audio: audio, model: MODELS[modelKey()].id }, [audio.buffer]); });
+  return new Promise(function (res, rej) { waits[id] = { res: res, rej: rej }; w.postMessage({ type: 'run', id: id, audio: audio, model: MODELS[modelKey()].id, prompt: !(o && o.prompt === false) }, [audio.buffer]); });
 }
 
 // ---------- micrófono + cortes en las pausas ----------

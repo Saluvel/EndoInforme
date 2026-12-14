@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-gOI7GXe9lTZ1boSeSr4LD6IcWQuq41g0Eafxlu02CxE=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-UaL+FP3NuaU9ZFPDpbtAvM9qTyzXMOzgo9YIXdWCrAM=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>EndoInforme</title>
 <meta name="description" content="Redacción de informes de endoscopia digestiva alta y colonoscopia en clics.">
 <meta name="theme-color" content="#0d7480">
@@ -24802,9 +24802,9 @@ function load(progress) {
   worker().postMessage({ type: 'load', model: id });
   return o.p;
 }
-function transcribe(audio) {
+function transcribe(audio, o) {
   var id = ++seq, w = worker();
-  return new Promise(function (res, rej) { waits[id] = { res: res, rej: rej }; w.postMessage({ type: 'run', id: id, audio: audio, model: MODELS[modelKey()].id }, [audio.buffer]); });
+  return new Promise(function (res, rej) { waits[id] = { res: res, rej: rej }; w.postMessage({ type: 'run', id: id, audio: audio, model: MODELS[modelKey()].id, prompt: !(o && o.prompt === false) }, [audio.buffer]); });
 }
 
 // ---------- micrófono + cortes en las pausas ----------
@@ -24865,7 +24865,7 @@ UI.vozLocal = {
 };
 
 })();}catch(e){console.error("Feature vozlocal.js",e);}
-window.ENDO_VERSION="202612142031";window.ENDO_APPVER="1.2.48";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202612142055";window.ENDO_APPVER="1.2.48";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */

@@ -42,6 +42,29 @@ async function load(model, want) {
   }
   throw last || new Error('No se pudo cargar el modelo');
 }
+// vocabulario de endoscopia como "texto previo" de Whisper (<|startofprev|>): orienta palabras como Kimura o Forrest
+var PROMPT = 'Informe de endoscopia: esófago, estómago, píloro, duodeno, bulbo, íleon, colon, sigmoides, recto. Hernia hiatal, esofagitis Los Ángeles, línea Z, Barrett Praga, Kimura C2, Forrest, París 0-IIa, Boston, pólipo sésil, asa fría, test de ureasa, biopsias Sydney, hemorroides Goligher, divertículos, angiodisplasia, argón.';
+var PIDS = null;
+function promptIds() {
+  if (PIDS === false) return null;
+  if (PIDS) return PIDS.slice();
+  try {
+    var tk = asr.tokenizer, gc = asr.model.generation_config || {};
+    var prev = tk.model.tokens_to_ids.get('<|startofprev|>'), sot = tk.model.tokens_to_ids.get('<|startoftranscript|>');
+    var es = gc.lang_to_id && gc.lang_to_id['<|es|>'], tr = gc.task_to_id && gc.task_to_id.transcribe, nt = gc.no_timestamps_token_id;
+    var body = tk.encode(' ' + PROMPT, { add_special_tokens: false });
+    if (prev == null || sot == null || es == null || tr == null || !body || !body.length) { PIDS = false; return null; }
+    PIDS = [prev].concat(body, [sot, es, tr], nt != null ? [nt] : []);
+    return PIDS.slice();
+  } catch (e) { PIDS = false; return null; }
+}
+// la salida trae el texto previo: se quita
+function strip(t) {
+  t = t.trim(); var p = PROMPT.trim();
+  if (t.indexOf(p) === 0) t = t.slice(p.length);
+  else { var k = t.lastIndexOf('argón.'); if (k >= 0 && k < p.length + 5) t = t.slice(k + 6); }
+  return t.trim();
+}
 self.onmessage = async function (e) {
   var m = e.data || {};
   try {
@@ -49,8 +72,13 @@ self.onmessage = async function (e) {
     else if (m.type === 'run') {
       if (!asr) await load(m.model, m.device);
       var t0 = performance.now();
-      var out = await asr(m.audio, { language: 'spanish', task: 'transcribe', return_timestamps: false });
-      post({ type: 'text', id: m.id, text: String(out && out.text || '').trim(), ms: Math.round(performance.now() - t0), device: dev });
+      var text = '', ids = m.prompt !== false ? promptIds() : null;
+      if (ids) {
+        try { var o1 = await asr(m.audio, { language: 'spanish', task: 'transcribe', return_timestamps: false, decoder_input_ids: ids }); text = strip(String(o1 && o1.text || '')); }
+        catch (e1) { ids = null; PIDS = false; }
+      }
+      if (!ids) { var out = await asr(m.audio, { language: 'spanish', task: 'transcribe', return_timestamps: false }); text = String(out && out.text || '').trim(); }
+      post({ type: 'text', id: m.id, text: text, ms: Math.round(performance.now() - t0), device: dev, prompt: !!ids });
     }
   } catch (err) { post({ type: 'error', id: m.id, error: String(err && err.message || err) }); }
 };

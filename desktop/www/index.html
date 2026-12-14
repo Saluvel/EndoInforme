@@ -24801,9 +24801,9 @@ function load(progress) {
   worker().postMessage({ type: 'load', model: id });
   return o.p;
 }
-function transcribe(audio) {
+function transcribe(audio, o) {
   var id = ++seq, w = worker();
-  return new Promise(function (res, rej) { waits[id] = { res: res, rej: rej }; w.postMessage({ type: 'run', id: id, audio: audio, model: MODELS[modelKey()].id }, [audio.buffer]); });
+  return new Promise(function (res, rej) { waits[id] = { res: res, rej: rej }; w.postMessage({ type: 'run', id: id, audio: audio, model: MODELS[modelKey()].id, prompt: !(o && o.prompt === false) }, [audio.buffer]); });
 }
 
 // ---------- micrófono + cortes en las pausas ----------
@@ -24864,7 +24864,7 @@ UI.vozLocal = {
 };
 
 })();}catch(e){console.error("Feature vozlocal.js",e);}
-window.ENDO_VERSION="202612142031";window.ENDO_APPVER="1.2.48";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202612142055";window.ENDO_APPVER="1.2.48";window.ENDO_WEB_URL="";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */
