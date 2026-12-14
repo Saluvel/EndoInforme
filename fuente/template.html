@@ -10,6 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d7480'/%3E%3Cpath d='M16 50c0-14 10-14 10-24a8 8 0 0 1 16 0c0 7-7 7-7 13s6 7 6 7' fill='none' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='42' cy='48' r='3.5' fill='white'/%3E%3C/svg%3E">
 <script>try{document.documentElement.setAttribute('data-theme',(JSON.parse(localStorage.getItem('endoinforme.v1.settings')||'{}').theme==='dark')?'dark':'light')}catch(e){document.documentElement.setAttribute('data-theme','light')}</script>
+<script>window.ENDO_ERR=[];window.addEventListener('error',function(e){try{window.ENDO_ERR.push(String(e.message||'Error')+(e.lineno?' (línea '+e.lineno+':'+(e.colno||0)+')':''))}catch(x){}});</script>
 <style>/*CSS*/</style>
 </head>
 <body>
@@ -25,6 +26,25 @@
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>/*JS*/</script>
+<script>
+/* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
+   motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */
+window.addEventListener('load', function () { setTimeout(function () {
+  if (document.querySelector('#top .brand')) return;
+  try { var it = document.getElementById('intro'); if (it) it.remove(); } catch (e) { }
+  var d = document.createElement('div'), err = (window.ENDO_ERR || []).slice(0, 4);
+  d.setAttribute('role', 'alert');
+  d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;overflow:auto;background:#f3f5f9;color:#14202b;font:15px/1.5 -apple-system,system-ui,Segoe UI,Roboto,sans-serif;padding:40px 24px';
+  var b = document.createElement('div'); b.style.cssText = 'max-width:640px;margin:0 auto;background:#fff;border:1px solid #d5dde6;border-radius:14px;padding:24px 26px;box-shadow:0 8px 30px rgba(0,0,0,.08)';
+  var t = function (tag, txt, css) { var x = document.createElement(tag); x.textContent = txt; if (css) x.style.cssText = css; b.appendChild(x); return x; };
+  t('h2', 'EndoInforme no pudo arrancar en este equipo', 'margin:0 0 10px;font-size:20px;color:#0d7480');
+  t('p', 'Lo más probable es que el navegador o el sistema sea antiguo y no entienda alguna parte de la app. Prueba actualizar macOS/Safari (o Windows/Edge) y volver a abrir EndoInforme. Tus informes y plantillas guardados no se pierden.', 'margin:0 0 12px');
+  t('p', 'Si sigue igual, envía una foto de este recuadro a quien te instaló la app.', 'margin:0 0 12px');
+  t('pre', (err.length ? err.join('\n') : 'Sin mensaje de error') + '\n\n' + navigator.userAgent + (window.ENDO_APPVER ? '\nEndoInforme ' + window.ENDO_APPVER : ''),
+    'white-space:pre-wrap;word-break:break-word;background:#f3f5f9;border-radius:8px;padding:10px 12px;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;margin:0');
+  d.appendChild(b); document.body.appendChild(d);
+}, 400); });
+</script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0 && !window.ENDO_DESKTOP) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>

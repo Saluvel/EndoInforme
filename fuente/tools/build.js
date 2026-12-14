@@ -35,6 +35,9 @@ if (!process.env.DESKTOP) {
   html = html.replace(/(<meta name="viewport"[^>]*>)/, function (m) { return m + '\n<meta http-equiv="Content-Security-Policy" content="' + CSP + '">'; });
   if (html.indexOf('http-equiv="Content-Security-Policy"') < 0) throw new Error('build: no se pudo insertar la CSP');
 }
+// Compatibilidad con WebKit antiguo (Safari < 16.4, p. ej. Mac con macOS Monterey o anterior): una regex con
+// lookbehind es un error de sintaxis ahí y deja TODA la app en blanco (v1.2.48). Se prohíbe al construir.
+if (/\(\?<[=!]/.test(html)) throw new Error('build: hay una expresión regular con lookbehind (no funciona en Safari < 16.4)');
 fs.writeFileSync(path.join(dist, 'index.html'), html);
 fs.writeFileSync(path.join(dist, 'manifest.webmanifest'), JSON.stringify({
   name: 'EndoInforme', short_name: 'EndoInforme', description: 'Informes de endoscopia en clics',
