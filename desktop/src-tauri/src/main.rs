@@ -5,6 +5,8 @@
 // Nunca se guardan datos de pacientes (esos viven solo en memoria).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod firma;
+
 use std::fs;
 use std::path::PathBuf;
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
@@ -32,7 +34,7 @@ fn guardar_datos(app: AppHandle, datos: String) -> Result<(), String> {
 #[tauri::command]
 fn info_app() -> serde_json::Value {
     let os = match std::env::consts::OS { "macos" => "macos", "windows" => "windows", o => o };
-    serde_json::json!({ "version": env!("CARGO_PKG_VERSION"), "os": os, "arch": std::env::consts::ARCH, "auto": true })
+    serde_json::json!({ "version": env!("CARGO_PKG_VERSION"), "os": os, "arch": std::env::consts::ARCH, "auto": true, "firma": !firma::sin_clave() })
 }
 
 // Abre en el navegador del sistema SOLO descargas del repositorio oficial (actualizaciones)
@@ -59,7 +61,8 @@ fn abrir_url(url: String) -> Result<(), String> {
 
 // ---------- Actualizar en el lugar ("Actualizar y reiniciar") ----------
 // Descarga el instalador del release oficial (solo github.com/Saluvel/EndoInforme), verifica su SHA-256
-// (el que publica GitHub para ese archivo), lo instala sobre la versión actual y reinicia la app.
+// (el que publica GitHub para ese archivo) y su FIRMA ed25519 (archivo .sig, clave pública compilada en la app:
+// ver firma.rs), lo instala sobre la versión actual y reinicia la app. Sin firma válida no se instala nada.
 // Los datos (usuarios, plantillas, ajustes, clave) viven en la carpeta de datos y no se tocan.
 fn sh(cmd: &str, args: &[&str]) -> Result<(), String> {
     let mut c = std::process::Command::new(cmd);
@@ -71,20 +74,6 @@ fn sh(cmd: &str, args: &[&str]) -> Result<(), String> {
     }
     let st = c.status().map_err(|e| format!("{}: {}", cmd, e))?;
     if st.success() { Ok(()) } else { Err(format!("{} terminó con error ({})", cmd, st)) }
-}
-
-fn sha256_de(p: &PathBuf) -> Result<String, String> {
-    use sha2::{Digest, Sha256};
-    use std::io::Read;
-    let mut f = fs::File::open(p).map_err(|e| e.to_string())?;
-    let mut h = Sha256::new();
-    let mut buf = vec![0u8; 1 << 16];
-    loop {
-        let n = f.read(&mut buf).map_err(|e| e.to_string())?;
-        if n == 0 { break; }
-        h.update(&buf[..n]);
-    }
-    Ok(h.finalize().iter().map(|b| format!("{:02x}", b)).collect())
 }
 
 // Proxy HTTPS (o HTTP) configurado en Ajustes del Sistema de macOS, como "host:puerto"
@@ -105,28 +94,8 @@ fn proxy_mac() -> Option<String> {
     None
 }
 
-// Descarga (o reutiliza si ya está bajado) el instalador del release oficial y verifica su SHA-256.
-// Devuelve la ruta del archivo verificado. Se usa en segundo plano al abrir la app y al actualizar.
-fn bajar(url: &str, sha256: &str) -> Result<(PathBuf, PathBuf), String> {
-    let pre = "https://github.com/Saluvel/EndoInforme/releases/download/";
-    let nombre = url.rsplit('/').next().unwrap_or("").to_string();
-    let url_ok = url.starts_with(pre)
-        && url[pre.len()..].chars().all(|c| c.is_ascii_alphanumeric() || "._-/".contains(c))
-        && !url.contains("..")
-        && (nombre.ends_with(".dmg") || nombre.ends_with(".exe"));
-    let sha = sha256.trim().trim_start_matches("sha256:").to_ascii_lowercase();
-    if !url_ok || sha.len() != 64 || !sha.chars().all(|c| c.is_ascii_hexdigit()) {
-        return Err("Descarga no permitida".into());
-    }
-    let tmp = std::env::temp_dir().join("endoinforme-actualizacion");
-    let archivo = tmp.join(&nombre);
-    // ya descargado y verificado antes (descarga en segundo plano): se reutiliza
-    if archivo.exists() && sha256_de(&archivo).map(|h| h == sha).unwrap_or(false) {
-        return Ok((tmp, archivo));
-    }
-    let _ = fs::remove_dir_all(&tmp);
-    fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
-    let parcial = tmp.join(format!("{}.parcial", nombre));
+// Descarga una URL a `parcial` con curl (y, si falla, PowerShell en Windows o el proxy del sistema en Mac).
+fn traer(url: &str, parcial: &PathBuf) -> Result<(), String> {
     let parc_s = parcial.to_string_lossy().to_string();
     #[cfg(target_os = "windows")]
     let curl = "curl.exe";
@@ -134,10 +103,11 @@ fn bajar(url: &str, sha256: &str) -> Result<(PathBuf, PathBuf), String> {
     let curl = "curl";
     let mut cargs: Vec<&str> = vec!["-fsSL", "--retry", "3", "--retry-delay", "3", "--proto", "=https", "--connect-timeout", "20", "--max-time", "900", "--speed-limit", "1000", "--speed-time", "60"];
     // Windows (curl con Schannel): en redes de hospital/clínica la revisión de revocación del certificado suele estar
-    // bloqueada y la descarga falla. Se omite esa revisión: la integridad la garantiza el SHA-256 publicado por GitHub.
+    // bloqueada y la descarga falla. Se omite esa revisión: la autenticidad la garantiza la firma ed25519 (.sig).
     #[cfg(target_os = "windows")]
     cargs.push("--ssl-no-revoke");
     cargs.extend_from_slice(&["-o", &parc_s, url]);
+    #[allow(unused_mut)]
     let mut r = sh(curl, &cargs);
     // Windows, plan B: PowerShell usa el proxy y los certificados configurados en Windows (redes con proxy de la clínica)
     #[cfg(target_os = "windows")]
@@ -164,13 +134,73 @@ fn bajar(url: &str, sha256: &str) -> Result<(PathBuf, PathBuf), String> {
             }
         }
     }
-    r.map_err(|e| { let _ = fs::remove_file(&parcial); format!("No se pudo descargar: {}", e) })?;
-    if sha256_de(&parcial)? != sha {
-        let _ = fs::remove_file(&parcial);
-        return Err("La descarga no coincide con la firma del archivo publicado (SHA-256). No se instaló nada.".into());
+    r.map_err(|e| { let _ = fs::remove_file(parcial); format!("No se pudo descargar: {}", e) })
+}
+
+// Descarga (o reutiliza si ya está bajado) el instalador del release oficial y su firma (.sig), y verifica
+// SHA-256 + firma ed25519. Solo devuelve un `firma::Verificado`, que es lo único que instalar() acepta.
+// Se usa en segundo plano al abrir la app, al actualizar y al instalar al cerrar (siempre vuelve a verificar).
+fn bajar(url: &str, sha256: &str) -> Result<firma::Verificado, String> {
+    let pre = "https://github.com/Saluvel/EndoInforme/releases/download/";
+    let nombre = url.rsplit('/').next().unwrap_or("").to_string();
+    let url_ok = url.starts_with(pre)
+        && url[pre.len()..].chars().all(|c| c.is_ascii_alphanumeric() || "._-/".contains(c))
+        && !url.contains("..")
+        && (nombre.ends_with(".dmg") || nombre.ends_with(".exe"));
+    let sha = sha256.trim().trim_start_matches("sha256:").to_ascii_lowercase();
+    if !url_ok || sha.len() != 64 || !sha.chars().all(|c| c.is_ascii_hexdigit()) {
+        return Err("Descarga no permitida".into());
     }
+    // nunca bajar de versión ni reinstalar la misma: la versión va en el nombre, y el nombre va firmado
+    match (firma::version_de(&nombre), firma::version(env!("CARGO_PKG_VERSION"))) {
+        (Some(v), Some(act)) if v > act => {}
+        _ => return Err("No se instala una versión igual o anterior a la instalada.".into()),
+    }
+    let tmp = std::env::temp_dir().join("endoinforme-actualizacion");
+    let archivo = tmp.join(&nombre);
+    let sig = tmp.join(format!("{}.sig", nombre));
+    // Modo transición (versión compilada sin clave pública): solo SHA-256, como hasta la v1.2.46 (ver firma::sin_clave)
+    if firma::sin_clave() {
+        if archivo.exists() {
+            if let Ok(v) = firma::verificar_solo_sha(&archivo, &sha) {
+                return Ok(v);
+            }
+        }
+        let _ = fs::remove_dir_all(&tmp);
+        fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
+        let parcial = tmp.join(format!("{}.parcial", nombre));
+        traer(url, &parcial)?;
+        if let Err(e) = firma::verificar_solo_sha(&parcial, &sha) {
+            let _ = fs::remove_dir_all(&tmp);
+            return Err(e);
+        }
+        fs::rename(&parcial, &archivo).map_err(|e| e.to_string())?;
+        return firma::verificar_solo_sha(&archivo, &sha);
+    }
+    // ya descargado antes (descarga en segundo plano): se reutiliza, pero se vuelve a verificar hash y firma
+    if archivo.exists() && sig.exists() {
+        if let Ok(v) = firma::verificar_archivo(&archivo, &nombre, &sha, &sig, firma::CLAVE_PUBLICA) {
+            return Ok(v);
+        }
+    }
+    let _ = fs::remove_dir_all(&tmp);
+    fs::create_dir_all(&tmp).map_err(|e| e.to_string())?;
+    let parcial = tmp.join(format!("{}.parcial", nombre));
+    let sig_parcial = tmp.join(format!("{}.sig.parcial", nombre));
+    traer(url, &parcial)?;
+    if traer(&format!("{}.sig", url), &sig_parcial).is_err() {
+        let _ = fs::remove_dir_all(&tmp);
+        return Err(format!("{}esta versión no trae su archivo de firma (.sig) o no se pudo descargar. No se instaló nada.", firma::ERR));
+    }
+    // verifica sobre los archivos descargados, antes de darles su nombre final
+    if let Err(e) = firma::verificar_archivo(&parcial, &nombre, &sha, &sig_parcial, firma::CLAVE_PUBLICA) {
+        let _ = fs::remove_dir_all(&tmp);
+        return Err(e);
+    }
+    fs::rename(&sig_parcial, &sig).map_err(|e| e.to_string())?;
     fs::rename(&parcial, &archivo).map_err(|e| e.to_string())?;
-    Ok((tmp, archivo))
+    // tras el renombre se verifica otra vez (el Verificado apunta al archivo final)
+    firma::verificar_archivo(&archivo, &nombre, &sha, &sig, firma::CLAVE_PUBLICA)
 }
 
 // Actualización ya descargada y verificada, pendiente de instalar (se instala sola al cerrar la app)
@@ -188,7 +218,13 @@ async fn descargar(url: String, sha256: String) -> Result<(), String> {
 
 // Instala el archivo descargado sobre la app actual. reabrir = volver a abrir EndoInforme al terminar.
 // En Mac reemplaza la app en el momento; en Windows deja lanzado el instalador, que corre cuando la app ya se cerró.
-fn instalar(tmp: &PathBuf, archivo: &PathBuf, reabrir: bool) -> Result<(), String> {
+// Solo acepta un `firma::Verificado` (SHA-256 y firma ed25519 ya comprobados): sin eso no se quita la cuarentena
+// en Mac ni se ejecuta nada en Windows.
+#[allow(unused_variables)]
+fn instalar(v: &firma::Verificado, reabrir: bool) -> Result<(), String> {
+    let archivo = v.archivo().to_path_buf();
+    let tmp = archivo.parent().map(|p| p.to_path_buf()).ok_or("ruta de descarga inválida")?;
+    let tmp = &tmp;
     let arch_s = archivo.to_string_lossy().to_string();
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
 
@@ -222,6 +258,7 @@ fn instalar(tmp: &PathBuf, archivo: &PathBuf, reabrir: bool) -> Result<(), Strin
                 let _ = fs::remove_dir_all(&staging); // no dejar una copia a medias en Aplicaciones
                 return Err(format!("No se pudo copiar (¿permisos o espacio en Aplicaciones?): {}", e));
             }
+            // la cuarentena se quita SOLO aquí, sobre una copia de un .dmg cuya firma ed25519 ya se verificó
             let _ = sh("xattr", &["-dr", "com.apple.quarantine", &st_s]);
             fs::rename(&bundle, &vieja).map_err(|e| format!("No se pudo reemplazar la app: {}", e))?;
             if let Err(e) = fs::rename(&staging, &bundle) {
@@ -262,7 +299,7 @@ fn instalar(tmp: &PathBuf, archivo: &PathBuf, reabrir: bool) -> Result<(), Strin
 
     #[allow(unreachable_code)]
     {
-        let _ = (tmp, arch_s, exe, reabrir);
+        let _ = (tmp, arch_s, exe, reabrir, archivo);
         Err("Actualización automática no disponible en este sistema".into())
     }
 }
@@ -270,8 +307,8 @@ fn instalar(tmp: &PathBuf, archivo: &PathBuf, reabrir: bool) -> Result<(), Strin
 #[tauri::command]
 async fn actualizar(app: AppHandle, url: String, sha256: String) -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let (tmp, archivo) = bajar(&url, &sha256)?;
-        instalar(&tmp, &archivo, true)
+        let v = bajar(&url, &sha256)?;
+        instalar(&v, true)
     }).await.map_err(|e| e.to_string())??;
     if let Ok(mut p) = PENDIENTE.lock() { *p = None; }
     app.exit(0);
@@ -282,7 +319,7 @@ async fn actualizar(app: AppHandle, url: String, sha256: String) -> Result<(), S
 fn instalar_al_cerrar() {
     let pend = PENDIENTE.lock().ok().and_then(|mut p| p.take());
     if let Some((url, sha)) = pend {
-        if let Ok((tmp, archivo)) = bajar(&url, &sha) { let _ = instalar(&tmp, &archivo, false); }
+        if let Ok(v) = bajar(&url, &sha) { let _ = instalar(&v, false); }
     }
 }
 

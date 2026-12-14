@@ -1,0 +1,226 @@
+/* ===== ui2.css: ajustes de interacción (se carga después de core.css) ===== */
+
+/* Copiar: el botón cambia a "✓ Copiado" con un pulso breve */
+.btn.copied{animation:ui2CopyPulse .42s var(--ease,ease-out)}
+@keyframes ui2CopyPulse{0%{transform:scale(1);box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 45%,transparent)}40%{transform:scale(1.045)}100%{transform:scale(1);box-shadow:0 0 0 8px transparent}}
+.pvbar .btn.cpart{font-weight:600}
+@media (max-width:1180px){.pvbar{gap:4px}.pvbar .btn.cpart{padding-left:7px;padding-right:7px;font-size:12px}.pvbar>.btn.ghost{padding-left:8px;padding-right:8px}}
+
+/* Hoja: resaltar solo la oración que cambió (Custom Highlight API) */
+::highlight(endochg){background-color:color-mix(in srgb,var(--accent,#0e7490) 20%,transparent)}
+/* Respaldo: destello del párrafo más suave y corto */
+.paper .flash{animation:ui2Flash .8s var(--ease,ease-out)}
+@keyframes ui2Flash{0%{background:color-mix(in srgb,var(--accent) 11%,transparent)}100%{background:transparent}}
+
+/* Barra de calidad: neutra (gris) al inicio, verde a medida que se confirma */
+.qual .qt{color:var(--ink2);font-weight:600}
+.qual.done .qt{color:var(--ok);font-weight:700}
+.qual .qring b{color:var(--ink3)}
+.qual.done .qring b{color:var(--ok)}
+.qual .qc.empty{border-color:var(--line2);color:var(--ink2);background:var(--panel2)}
+.qual .qc.empty::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--warn);margin-right:5px;vertical-align:1px}
+.qual .qc.all{border-color:var(--line2);color:var(--ink2);background:var(--panel)}
+.qual .qc.all:hover{border-color:var(--ok);color:var(--ok)}
+
+/* Riel: atajos de teclado plegados */
+.rail .tipsd{margin-top:12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink3)}
+.rail .tipsd>summary{cursor:pointer;list-style:none;padding:8px 10px;font-weight:700;font-size:11px;letter-spacing:.04em;color:var(--ink3);user-select:none;border-radius:6px}
+.rail .tipsd>summary::-webkit-details-marker{display:none}
+.rail .tipsd>summary::before{content:"▸";display:inline-block;margin-right:6px;transition:transform .15s}
+.rail .tipsd[open]>summary::before{transform:rotate(90deg)}
+.rail .tipsd>summary:hover{color:var(--ink2);background:var(--panel2)}
+.rail .tipsd>summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.rail .tipsd .tipsb{padding:2px 10px 10px;line-height:1.9}
+
+/* Interruptores con foco de teclado */
+.tgl[role=switch]:focus-visible i{box-shadow:0 0 0 3px var(--ring)}
+
+@media (prefers-reduced-motion:reduce){
+  .btn.copied{animation:none}
+  .paper .flash{animation:none!important;background:transparent}
+  .rail .tipsd>summary::before{transition:none}
+}
+@media print{
+  ::highlight(endochg){background-color:transparent}
+}
+/* Logo de la institución */
+.mlogoadd{display:inline-flex;align-items:center;gap:4px;height:40px;padding:0 12px;border:1.5px dashed color-mix(in srgb,var(--accent) 55%,transparent);border-radius:10px;background:transparent;color:var(--accent);font:inherit;font-size:12px;font-weight:600;cursor:pointer;flex:none}
+.mlogoadd span{font-size:16px;line-height:1}
+.mlogoadd:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.mlogo{cursor:pointer}
+@media print{.mlogoadd{display:none!important}.mlogo{cursor:default}}
+.logozone{display:flex;align-items:center;gap:14px;margin-top:10px;padding:14px 16px;min-height:72px;border:1.5px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:12px;cursor:pointer;transition:background-color .12s,border-color .12s}
+.logozone:hover,.logozone.drag,.logozone:focus-visible{background:color-mix(in srgb,var(--accent) 7%,transparent);border-color:var(--accent)}
+.logozone img{max-height:56px;max-width:180px;object-fit:contain;background:#fff;border-radius:6px;padding:4px}
+.logozone .lzt{display:flex;flex-direction:column;gap:2px;flex:1}
+.logozone .lzt small{color:var(--muted);font-size:12px}
+.logozone .lzplus{font-size:22px;color:var(--accent);line-height:1}
+.memb .mlogo,.sheet .memb .mlogo{height:48px;max-width:200px}
+@media print{.memb .mlogo,.sheet .memb .mlogo{height:9mm;max-width:45mm}}
+/* Listas con scroll en columna flex: los ítems nunca se encogen (evita textos de 2 líneas montados) */
+.mpl>*,.rail>*,.rvlist>*,.pal .list>*,.scpop .scfigs>*{flex-shrink:0}
+.mpi{height:auto;line-height:1.3}
+.mpi small{line-height:1.25;margin-top:1px}
+/* interruptor Sí/No de biopsias */
+.bxsw{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel2);border-radius:20px;padding:3px 9px 3px 3px;cursor:pointer;font:700 12px/1 inherit;color:var(--ink3)}
+.bxsw i{width:30px;height:18px;border-radius:10px;background:var(--line2);position:relative;transition:background .18s}
+.bxsw i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .18s}
+.bxsw.on{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,var(--line2))}
+.bxsw.on i{background:var(--ok)}
+.bxsw.on i::after{transform:translateX(12px)}
+#sec-frascos.bxoff .hd h2{color:var(--ink3)}
+@media (prefers-reduced-motion:reduce){.bxsw i,.bxsw i::after{transition:none}}
+/* menú de sitios de cada frasco */
+.frdd{position:fixed;z-index:80;overflow:auto;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:6px}
+.frddh{font:700 10.5px/1.2 inherit;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);padding:8px 8px 4px}
+.frddh.sug{color:var(--accent)}
+.frddi{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:8px;font:500 13px/1.25 inherit;color:var(--ink);cursor:pointer}
+.frddi:hover{background:var(--panel2)}
+.frddi.sug{font-weight:650;background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.frddi.sug:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.frblk{margin-top:8px}
+.frblk + .frblk{border-top:1px dashed var(--line2);padding-top:10px;margin-top:12px}
+.frblkh{font:700 11px/1.2 inherit;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);margin:0 0 6px}
+.frddi.act{background:var(--panel2);outline:2px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+/* revisión UX */
+.searchbtn{min-width:0}.brand,.seg,.tb,.homebtn{flex:none}
+@media (max-width:1480px) and (min-width:1181px){.brand small{display:none}.usrchip span{max-width:96px}}
+.fab{bottom:calc(14px + env(safe-area-inset-bottom, 0px))}
+@media (max-width:820px){.fab{bottom:calc(72px + env(safe-area-inset-bottom, 0px))!important}body:has(.ov) .mtabs{display:none}#toast{bottom:calc(126px + env(safe-area-inset-bottom, 0px))!important}body.m-pv .fab{display:none!important}}
+@media (pointer:coarse){.pal .ft{display:none}}
+.tour{position:fixed}.tourx{position:absolute;z-index:1;top:6px;right:8px;border:0;background:none;font-size:14px;color:var(--ink3);cursor:pointer;padding:4px 6px;border-radius:6px}.tourx:hover{background:var(--panel2)}
+.searchbtn>span:not(.kbd){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* v1.0.6 · informe normal en 1 clic */
+.home .hbothw{display:flex;flex-direction:column;gap:6px;min-width:0}
+.home .hq .hnorm,.home .hbothw .hnorm{font:inherit;width:100%;display:flex;align-items:center;gap:8px;padding:8px 12px;margin-bottom:4px;border-radius:10px;border:1px solid color-mix(in srgb,var(--ok) 45%,var(--line2));background:var(--okSoft);color:var(--ok);font-weight:700;font-size:13px;cursor:pointer;text-align:left}
+.home .hq .hnorm small,.home .hbothw .hnorm small{margin-left:auto;font-weight:500;font-size:11px;color:var(--ink3)}
+.home .hq .hnorm:hover,.home .hbothw .hnorm:hover{border-color:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 18%,transparent)}
+.hnck{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--ok);color:var(--panel);font-size:11px;font-weight:800;flex:none}
+.rail .railnorm{display:flex;flex-direction:column;gap:4px;margin:2px 0 8px}
+.rail .railnorm .btn{justify-content:flex-start;gap:7px;font-size:12px;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail .railnorm .hnck{width:15px;height:15px;font-size:9.5px}
+/* "Más opciones ▸" y "Más detalles": indicador de valores no default */
+details.params.masop{margin:6px 0 8px;background:transparent;border-style:dashed}
+details.params.masop>summary .lbl,details.params.more>summary .lbl{text-transform:none;letter-spacing:0;font-size:12px}
+details.params .mocnt{font-size:11px;font-weight:700;border-radius:20px;padding:0 8px;line-height:18px;background:var(--warnSoft);color:var(--warn)}
+details.params .mocnt:empty{display:none}
+details.params.has:not([open]){border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+/* encabezado con menos ruido en notebooks */
+@media (max-width:1480px) and (min-width:1181px){.searchbtn .kbd{display:none}}
+details.params>summary .chev{display:inline-block}
+details.params[open]>summary .chev{transform:rotate(90deg)}
+.frhint{margin:-4px 0 8px 64px;font-size:12px;line-height:1.35;color:var(--warn);background:var(--warnSoft);border-radius:var(--r3);padding:5px 9px}
+.frhint.ok{color:var(--ok);background:var(--okSoft)}
+@media (max-width:700px){.frhint{margin-left:0}}
+/* ===== Datos por confirmar (asumidos / sin dato medido): campo resaltado en amarillo ===== */
+.fld.qpend{background:var(--qy);box-shadow:0 0 0 1px var(--qyLine);border-radius:10px;padding:6px 8px;margin:-6px -8px}
+.fld.qpend>label{color:var(--qyInk)}
+.fld .qtag{display:inline-block;margin-left:8px;font:inherit;font-size:10.5px;font-weight:700;letter-spacing:.02em;text-transform:none;line-height:16px;padding:0 7px;border-radius:999px;border:1px solid var(--qyLine);background:var(--panel);color:var(--qyInk);vertical-align:1px;white-space:nowrap}
+.fld button.qtag{cursor:pointer}
+.fld button.qtag:hover,.fld button.qtag:focus-visible{background:var(--okSoft);border-color:var(--ok);color:var(--ok)}
+.fld.qmiss .qtag{border-style:dashed}
+.fld.qpref .qtag.pref{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--accentSoft);color:var(--accentInk)}
+.fld .prefbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.fld .prefb{font:inherit;font-size:11.5px;font-weight:600;padding:1px 9px;border-radius:999px;border:1px dashed var(--line2);background:transparent;color:var(--accent);cursor:pointer}
+.fld .prefb:hover{border-color:var(--accent);border-style:solid}
+.fld .prefb.x{color:var(--ink3)}
+.qual.hasdef:not(.done){background:color-mix(in srgb,var(--qy) 70%,var(--panel));border-color:var(--qyLine)}
+.qual .qc.def{border-color:var(--qyLine);background:var(--qy);color:var(--qyInk)}
+@media (max-width:820px){.fld .prefb{min-height:36px}.fld .qtag{line-height:20px}}
+.qcnt{display:inline-block;margin-left:8px;font-size:11px;font-weight:700;line-height:18px;padding:0 8px;border-radius:999px;background:var(--qy);color:var(--qyInk);border:1px solid var(--qyLine);white-space:nowrap;text-transform:none;letter-spacing:0}
+details.params.qhas:not([open]){border-color:var(--qyLine)}
+.hd .qcnt{flex:none}
+@media (max-width:820px){.qcnt{font-size:0;padding:0 7px;margin-left:6px;flex:none}.qcnt::before{content:attr(data-n);font-size:11px}}
+/* v1.1.0: una sola acción obvia por pantalla */
+.pvbar .btn.primary.big{font-size:15px;padding:10px 22px;min-height:42px;flex:1 1 auto;justify-content:center;max-width:320px}
+.pvbar .btn.primary.big.pulse{animation:pvpulse 1.2s ease-in-out 2}
+@keyframes pvpulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 0%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--ok) 35%,transparent)}}
+.pvmenu{position:relative}
+.pvmenu .pvmore{display:inline-flex;align-items:center;gap:5px;min-height:42px;padding:8px 12px}
+.pvmenu .pvlist{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:220px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 12px 32px rgba(0,0,0,.16)}
+.pvmenu.open .pvlist{display:block}
+.pvmenu .pvi{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:8px;font-family:inherit;font-weight:600;font-size:13.5px;line-height:1.2;color:var(--ink);cursor:pointer;white-space:nowrap}
+.pvmenu .rvbtn .rvtx{display:inline!important}
+.pvmenu .pvi:hover,.pvmenu .pvi:focus-visible{background:var(--panel2);outline:none}
+.pvmenu .pvi svg{width:16px;height:16px;flex:none;color:var(--ink3)}
+.pvmenu .pvi.copied svg{color:#fff}
+@media (max-width:820px){.pvbar .btn.primary.big{max-width:none}}
+/* Biopsias: "Más sitios" plegado */
+.frmore{margin-top:8px;border:1px dashed var(--line2);border-radius:10px;padding:0 10px}
+.frmore>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:8px;padding:9px 0;font-weight:700;font-size:13px;color:var(--ink2)}
+.frmore>summary::-webkit-details-marker{display:none}
+.frmore>summary::before{content:"▸";color:var(--ink3);transition:transform .15s}
+.frmore[open]>summary::before{transform:rotate(90deg)}
+.frmore>summary small{font-weight:500;color:var(--ink3);font-size:11.5px}
+.frmore[open]{padding-bottom:10px}
+.frddi.frddmore{color:var(--accent);font-weight:700;border-top:1px solid var(--line);border-radius:0 0 8px 8px;margin-top:4px}
+/* Indicaciones al alta: "Más (N) ▸" */
+.chip.chipmore{border-style:dashed;background:none;color:var(--ink2);font-weight:700}
+/* Calidad: botón "Confirmar N datos" y asistente uno por uno */
+.qual .qc.go{background:var(--accent);border-color:var(--accent);color:var(--onAccent);font-weight:800;font-size:12.5px;padding:4px 12px}
+.qual .qc.go:hover{filter:brightness(1.08)}
+.qual .qc.lnk{border-color:transparent;background:none;color:var(--ink3);text-decoration:underline;text-underline-offset:2px}
+.qual .qc.lnk:hover{color:var(--ink);border-color:transparent}
+.qual.done .qt{font-size:13.5px}
+.qwiz{position:fixed;z-index:70;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(440px,calc(100vw - 32px));padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;background:var(--panel);box-shadow:0 14px 40px rgba(0,0,0,.22);animation:qwin .18s ease-out}
+@keyframes qwin{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+.qwiz .qwt{display:flex;gap:8px;align-items:baseline;font-size:14px}
+.qwiz .qwt b{color:var(--accent);white-space:nowrap}
+.qwiz .qwt span{font-weight:700;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis}
+.qwiz .qwm{font-size:12.5px;color:var(--ink2);margin:3px 0 9px}
+.qwiz .qwb{display:flex;gap:6px;flex-wrap:wrap}
+@media print{.qwiz{display:none!important}}
+body:has(.ov) .qwiz{display:none} /* un diálogo abierto tapa el asistente (vuelve al cerrarlo) */
+@media (max-width:820px){.qwiz{bottom:calc(84px + env(safe-area-inset-bottom,0px))}body:has(.qwiz) .fab{display:none!important}}
+/* Texto normal propio (plantilla pegada) */
+.ovn{border:1px solid var(--accentSoft2);background:var(--accentSoft);border-radius:10px;padding:8px 10px;margin-bottom:10px}
+.ovn-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;margin-bottom:6px}
+.ovn-h b{color:var(--accentInk)}
+.ovn-t{width:100%;box-sizing:border-box;font:inherit;font-size:13.5px;line-height:1.45;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--panel);color:var(--ink);resize:vertical}
+
+/* v1.2.10: contenido del plegable entre paréntesis */
+details.params>summary .phint{font-weight:500;text-transform:none;letter-spacing:0;font-size:12px;color:var(--ink3,var(--ink2));margin-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* v1.2.10: agregar otro pólipo / lesión y resumen de tarjeta plegada */
+.find .fb>.btn.addmore{margin:10px 0 2px;border:1px dashed var(--accent);color:var(--accentInk);background:var(--accentSoft);font-weight:700}
+.find .fb>.btn.addmore:hover{background:var(--accentSoft2,var(--accentSoft))}
+.find .fh .fsum{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
+.find .fh>b{flex:0 1 auto;min-width:0} /* puede achicarse con "…" (antes flex:none desbordaba el teléfono) */
+.fr .btn.frjoin{font-size:11.5px;font-weight:700;color:var(--accentInk);padding:3px 8px;white-space:nowrap}
+@media (max-width:820px){.find .fh>b{white-space:normal;overflow:visible}} /* teléfono: el título largo del hallazgo pasa a 2 líneas en vez de cortarse con "…" */
+/* Panel EII en Datos del examen (v1.2.44): calprotectina, tratamiento y scores plegables */
+.fld.eiipanel{grid-column:1/-1}
+details.eiibox{border:1px solid var(--accentSoft2);border-radius:12px;background:var(--accentSoft);padding:8px 12px}
+details.eiibox>summary,details.eiisc>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+details.eiibox>summary::-webkit-details-marker,details.eiisc>summary::-webkit-details-marker{display:none}
+details.eiibox>summary>b{font-size:13.5px;color:var(--accentInk)}
+details.eiibox>summary .chev,details.eiisc>summary .chev{display:inline-block;transition:transform .15s;color:var(--accentInk)}
+details.eiibox[open]>summary .chev,details.eiisc[open]>summary .chev{transform:rotate(90deg)}
+.eiisum{font-size:12px;color:var(--ink2)}
+details.eiibox[open]>summary{margin-bottom:8px}
+.eiiin>.fields{background:transparent}
+.eiiscores{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+details.eiisc{border:1px solid var(--line2);border-radius:10px;background:var(--panel);padding:7px 10px}
+details.eiisc>summary>b{font-size:13px}
+details.eiisc[open]>summary{margin-bottom:8px}
+.eiival{margin-left:auto;font-size:12.5px;color:var(--accentInk);font-weight:600}
+.eiival b{font-size:17px}.eiival small{color:var(--ink3);font-size:11px}.eiival em{font-style:normal;color:var(--ink3);font-weight:500}
+.eiihint{font-size:12px;color:var(--ink3);margin:4px 0}
+table.eiitbl{border-collapse:collapse;width:100%;font-size:12.5px}
+table.eiitbl th,table.eiitbl td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.eiitbl:not(.grid) tr{cursor:pointer}
+table.eiitbl:not(.grid) tr:hover{background:var(--panel3)}
+table.eiitbl:not(.grid) tr.on{background:var(--accentSoft)}
+table.eiitbl:not(.grid) tr.on th{color:var(--accentInk)}
+table.eiitbl:not(.grid) th{width:46px;font-size:15px}
+table.eiitbl.grid th.pt{text-align:center;color:var(--ink3);font-size:11.5px}
+table.eiitbl.grid td{padding:3px}
+table.eiitbl.grid td.na{background:var(--panel2)}
+.eiicell{display:flex;flex-direction:column;gap:2px;width:100%;min-height:44px;text-align:left;padding:5px 7px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.eiicell b{font-size:13px}.eiicell span{font-size:11px;color:var(--ink2);line-height:1.25}
+.eiicell:hover{border-color:var(--accent)}
+.eiicell.on{background:var(--accent);border-color:var(--accent);color:var(--onAccent)}.eiicell.on span{color:var(--onAccent)}
+@media (max-width:640px){table.eiitbl.grid .eiicell span{display:none}}
+/* PC de pabellón (1366×768): encabezado del paciente compacto en pantalla para ver más informe (no cambia la impresión; UX-8) */
+@media screen and (max-height:800px) and (min-width:821px){.memb{padding:6px 12px;gap:4px}.memb .mlogo,.sheet .memb .mlogo{height:30px}.memb .mrow{flex-wrap:nowrap;gap:4px 8px}.memb .mf span{font-size:9.5px}.pvbar{gap:4px}.pvbar .btn.pvact,.pvbar .btn.pvmore{padding-left:8px;padding-right:8px}.pvbar .btn.pvact .ico,.pvbar .btn.pvact svg{margin-right:-2px}}
+/* teléfono/tablet: desplegables y «por confirmar ✓» fáciles de tocar (≥ 40px de área; UX-11) */
+@media (pointer:coarse){details>summary{min-height:40px}details.params>summary{min-height:40px}.fld .qtag{position:relative}.fld .qtag::after{content:'';position:absolute;inset:-10px -4px}}

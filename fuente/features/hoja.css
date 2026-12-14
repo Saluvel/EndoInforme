@@ -1,0 +1,98 @@
+/* ===== hoja.css — "Hoja como documento real" + "Revisión final" ===== */
+/* Lienzo gris con una hoja carta blanca: membrete + informe + firma, tal como se imprime */
+@media screen{
+  .pv .sheetcv{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;container-type:inline-size;
+    background:color-mix(in srgb,#c9d2db 34%,var(--bg));border:1px solid var(--line);border-radius:var(--r);padding:12px;scroll-padding:16px}
+  :root[data-theme="dark"] .pv .sheetcv{background:#0a0f14}
+  .sheet{
+    /* la hoja es siempre blanca (también en modo oscuro): tokens de tinta clara solo dentro de ella */
+    --paper:#ffffff; --paperInk:#1a2632; --paperTint:#f5f8fa; --paperRule:#dfe5eb;
+    --ink:#13202c; --ink2:#45566a; --ink3:#5e6e81; --line:#e1e6ec; --line2:#cbd4dd; --panel:#fff; --panel2:#f6f8fa;
+    --accent:#0d7480; --accentSoft:#e5f2f3; --accentInk:#0a5a62; --warn:#9a5413; --warnSoft:#fcf0e2;
+    color-scheme:light;
+    position:relative;display:flex;flex-direction:column;width:100%;max-width:816px;margin:0 auto;
+    aspect-ratio:8.5/11;background:#fff;color:var(--paperInk);border-radius:3px;
+    box-shadow:0 0 0 1px rgba(19,32,44,.06),0 2px 4px rgba(19,32,44,.06),0 12px 30px rgba(19,32,44,.12);
+    padding:clamp(18px,6cqi,56px) clamp(16px,5.5cqi,64px) clamp(22px,6cqi,56px)}
+  :root[data-theme="dark"] .sheet .paper,:root[data-theme="dark"] .sheet .memb{box-shadow:none;border-color:transparent}
+  :root[data-theme="dark"] .sheet .memb{border-bottom-color:var(--paperInk)}
+  :root[data-theme="dark"] .sheet{box-shadow:0 0 0 1px rgba(255,255,255,.05),0 14px 40px rgba(0,0,0,.55)}
+  .sheet .paper{flex:none;overflow:visible;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;color:var(--paperInk)}
+  .sheet .memb{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0 0 10px;margin:0 0 16px;gap:9px;border-bottom:1.5px solid var(--paperInk)}
+  .sheet .memb .mlogo{height:36px;max-width:130px}
+  .sheet .memb .minst b{font-size:14px;letter-spacing:.01em}
+  .sheet .memb .mf{min-width:min-content}
+  .sheet .memb .mf span{white-space:nowrap;letter-spacing:.03em}
+  .sheet .memb .mf input{color:var(--paperInk);background:transparent}
+  .sheet .memb .mf input:hover{border-bottom-color:var(--accent)}
+  .sheet .memb .mcfg{color:var(--ink3)}
+  /* firma: en la hoja se ve el bloque que se imprime */
+  .sheet .paper .firmatxt{display:none}
+  .sheet .paper .sig{display:block;margin:38px 0 0 auto;width:46%;max-width:250px;text-align:center;font-size:12px;color:var(--ink2);break-inside:avoid}
+  .sheet .paper .sig span{display:block;border-top:1px solid var(--paperInk);margin-bottom:4px}
+  @container (max-width:430px){.sheet .memb .mrow{gap:5px 8px}.sheet .paper{font-size:13px}}
+}
+@media screen and (max-width:820px){
+  .pv .sheetcv{overflow:visible;padding:8px;border-radius:10px}
+  .sheet{aspect-ratio:auto;min-height:60vh;padding:20px 16px 24px}
+}
+@media print{
+  .sheetcv,.sheet{display:block!important;overflow:visible!important;background:#fff!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important;border-radius:0!important;aspect-ratio:auto!important;max-width:none!important;min-height:0!important}
+  .rvbtn,.rvov{display:none!important}
+}
+
+/* ===== Revisión final ===== */
+.rvbtn .ico{width:15px;height:15px}
+@media (max-width:1500px){.rvbtn .rvtx{display:none}.rvbtn{padding-left:9px;padding-right:9px}}
+.ov.rvov{padding:0;align-items:stretch;justify-content:stretch;background:color-mix(in srgb,#0a1622 58%,transparent);animation:rvFade .22s ease}
+.rvbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,360px);grid-template-rows:auto minmax(0,1fr);width:100%;height:100%}
+.rvhd{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:12px 20px;color:#fff}
+.rvhd h2{margin:0;font-size:16px;font-weight:700;letter-spacing:.01em;display:flex;align-items:center;gap:8px}
+.rvhd small{opacity:.78;font-size:12.5px}
+.rvhd .sp{flex:1}
+.rvhd .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22);color:#fff}
+.rvhd .btn:hover{background:rgba(255,255,255,.22);color:#fff;border-color:rgba(255,255,255,.4)}
+.rvcv{overflow:auto;overscroll-behavior:contain;padding:6px 24px 40px;container-type:inline-size;scroll-padding:80px}
+.rvsheet{max-width:860px;animation:rvRise .34s var(--ease)}
+.rvsheet .paper{font-size:15px;line-height:1.65}
+.rvsheet .paper h3{font-size:12px}
+.rvsheet .paper .hdr{font-size:14px}
+.rvsheet .memb .mf input{font-size:14px}
+.rvsheet .paper [data-s],.rvsheet .paper [data-k],.rvsheet .paper [data-go]{cursor:pointer}
+mark.rvmk{background:#dfe9f6;color:inherit;border-radius:3px;box-shadow:0 0 0 2px #dfe9f6;cursor:pointer;transition:background .2s,box-shadow .2s}
+mark.rvmk.miss{background:#fbd5c4;box-shadow:0 0 0 2px #fbd5c4}
+mark.rvmk.on,mark.rvmk:hover{background:#c5d7ee;box-shadow:0 0 0 2px #c5d7ee,0 0 0 4px rgba(45,84,130,.28)}
+.rvph{display:inline-block;font-weight:600;font-size:.92em;color:#9a3d13;background:#fff3ec;border:1px dashed #e08a5a;border-radius:5px;padding:0 6px;cursor:pointer;white-space:nowrap}
+.rvph.on,.rvph:hover{background:#ffe2d1}
+.rvside{display:flex;flex-direction:column;gap:12px;min-height:0;margin:0 16px 16px 0;padding:16px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadowPop);animation:rvSlide .34s var(--ease)}
+.rvsum{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+.rvsum .rvdot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:var(--warnSoft);color:var(--warn);flex:none}
+.rvsum.ok .rvdot{background:var(--okSoft);color:var(--ok)}
+.rvsum small{display:block;font-weight:500;color:var(--ink3);font-size:12px}
+.rvlist{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;margin:0 -6px;padding:0 6px}
+.rvgrp>b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink3);margin:0 0 6px}
+.rvit{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 10px;border:1px solid var(--line);border-left:3px solid var(--qyLine,#b8cbe1);border-radius:9px;background:var(--panel);margin-bottom:5px;transition:background .15s,border-color .15s}
+.rvit.miss{border-left-color:#d9692f}
+.rvit.done{border-left-color:var(--ok);background:color-mix(in srgb,var(--okSoft) 60%,var(--panel))}
+.rvit.on{background:var(--accentSoft);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.rvit .rvl{flex:1;min-width:0;cursor:pointer}
+.rvit .rvl b{display:block;font-size:13px;font-weight:650}
+.rvit .rvl span{display:block;font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rvit .btn{padding:4px 9px;font-size:12px}
+.rvit.done .rvck{color:var(--ok);font-weight:800;font-size:12px;white-space:nowrap}
+.rvall{width:100%}
+.rvacts{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.rvacts .btn{padding:12px 16px;font-size:15px;border-radius:11px}
+.rvacts .btn .ico{width:17px;height:17px}
+.rvacts .muted{font-size:11.5px;color:var(--ink3);text-align:center}
+@keyframes rvFade{from{opacity:0}to{opacity:1}}
+@keyframes rvRise{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes rvSlide{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.rvov.out{animation:rvFade .16s ease reverse forwards}
+@media (prefers-reduced-motion:reduce){.ov.rvov,.rvsheet,.rvside,.rvov.out{animation:none!important}mark.rvmk{transition:none}}
+@media (max-width:900px){
+  .rvbox{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto}
+  .rvcv{padding:4px 10px 20px}
+  .rvside{margin:0 10px 10px;max-height:46vh}
+}
+@media (max-width:900px){.rvbox{grid-template-columns:minmax(0,1fr)}.rvhd{min-width:0;flex-wrap:wrap;padding:10px 12px}.rvhd small{display:none}}

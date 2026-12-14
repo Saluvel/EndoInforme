@@ -1,0 +1,15 @@
+.pgbox{max-width:760px}
+.pgbtn{display:inline-flex;align-items:center;gap:7px;margin:0 0 14px;border-style:dashed}
+.pgta{width:100%;box-sizing:border-box;font:inherit;font-size:13.5px;line-height:1.45;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);color:var(--ink);resize:vertical;min-height:170px}
+.pgbox>.btn.ghost.sm{margin:6px 0 8px}
+.pgpv{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto;margin:4px 0 12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.pgsum{font-weight:800;color:var(--accentInk);font-size:13px}
+.pgit{display:grid;grid-template-columns:130px 1fr;gap:2px 10px;font-size:13px;line-height:1.4;padding:6px 0;border-top:1px solid var(--line)}
+.pgit b{color:var(--ink)}
+.pgit span{color:var(--ink2)}
+.pgit small{grid-column:2;color:var(--ink3);font-size:11.5px}
+.pgwarn{font-size:12.5px;padding:6px 9px;border-radius:8px;background:var(--warnSoft);color:var(--warn)}
+.pgnote{font-size:11.5px}
+.pgrow{gap:8px;flex-wrap:wrap}
+.pgrow input{flex:1;min-width:200px}
+@media (max-width:600px){.pgit{grid-template-columns:1fr}.pgit small{grid-column:1}}

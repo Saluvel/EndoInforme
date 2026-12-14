@@ -1,0 +1,135 @@
+/* ===== Mapa anatómico interactivo + clic en frase de la hoja ===== */
+.amapbox.mapa{flex-direction:column;align-items:stretch;gap:2px;padding:6px 6px 4px}
+.amapbox.mapa .mmaps{display:flex;gap:4px;justify-content:center}
+.mfig{flex:1;display:flex;justify-content:center;min-width:0}
+.mmap{width:100%;max-width:122px;height:auto;overflow:visible;touch-action:manipulation;
+  /* serosa: salmón translúcido, paleta natural */
+  --sHi:#fff6ef;--sCore:#f8d3c4;--sMid:#eeb09f;--sRim:#dc8f80;--sDeep:#b2666a;--sTen:#f9e9dc;
+  --mArt:#b8444f;--mVen:#6d5f95;--mShC:rgba(110,45,50,.2);--mShC2:rgba(110,45,50,.16);
+  --mk:#c2410c;--mkHi:#fb923c;--mHl:color-mix(in srgb,var(--accent) 62%,#fff)}
+:root[data-theme="dark"] .mmap{--sHi:#fde9e0;--sCore:#eebcab;--sMid:#df9a8a;--sRim:#c57a6f;--sDeep:#8f4c52;--sTen:#f3dccd;
+  --mArt:#c95560;--mVen:#8c7fc0;--mShC:rgba(0,0,0,.5);--mShC2:rgba(0,0,0,.35);--mk:#ea580c;--mkHi:#fdba74;--mHl:color-mix(in srgb,var(--accent) 70%,#fff)}
+.mmap .r-ov:not(.f),.mmap .r-hit{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mmap .o-base path{stroke-linecap:round;stroke-linejoin:round}
+.mmap .s-edge{fill:var(--sDeep);stroke:var(--sDeep);stroke-width:.7;opacity:.55}
+.mmap .s-edgs{fill:none;stroke:var(--sDeep);opacity:.55}
+.mmap .s-rim{fill:var(--sRim)}
+.mmap .s-mid{fill:none;stroke:var(--sMid)}
+.mmap .s-core{fill:none;stroke:var(--sCore)}
+.mmap .s-shd{fill:none;stroke:var(--sDeep);opacity:.38}
+.mmap .s-hi{fill:none;stroke:var(--sHi);opacity:.62}
+.mmap .s-crease{fill:none;stroke:var(--sDeep);stroke-width:1.05;opacity:.4}
+.mmap .s-fhl{fill:none;stroke:var(--sHi);stroke-width:.75;opacity:.42}
+.mmap .s-ring{fill:none;stroke:var(--sDeep);stroke-width:.5;opacity:.22}
+.mmap .s-lon{fill:none;stroke:var(--sDeep);stroke-width:.45;opacity:.2}
+.mmap .s-lonh{fill:none;stroke:var(--sHi);stroke-width:.5;opacity:.3}
+.mmap .s-ten{fill:none;stroke:var(--sTen);stroke-width:1.5;opacity:.5}
+.mmap .o-base .o-sto{stroke:none}
+.mmap .s-vig{fill:none;stroke:var(--sRim);opacity:.75}
+.mmap .s-vig2{fill:none;stroke:var(--sDeep);opacity:.35}
+.mmap .s-rug{fill:none;stroke:var(--sDeep);stroke-width:1.5;opacity:.16}
+.mmap .s-rugh{fill:none;stroke:var(--sHi);stroke-width:1;opacity:.22}
+.mmap .s-lc{fill:none;stroke:var(--sDeep);opacity:.22}
+.mmap .s-glow{fill:var(--sHi);opacity:.55}
+.mmap .s-spec{fill:var(--sHi);opacity:.55}
+.mmap .s-bounce{fill:none;stroke:var(--sCore);opacity:.5}
+.mmap .s-out{fill:none;stroke:var(--sDeep);stroke-width:.55;opacity:.5}
+.mmap .o-vs path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mmap .o-vs .a{stroke:var(--mArt);stroke-width:.58;opacity:.6}
+.mmap .o-vs .v{stroke:var(--mVen);stroke-width:.7;opacity:.45}
+.mmap .o-vs .b{stroke:var(--mArt);stroke-width:.36;opacity:.42}
+.mmap .o-vs .c{stroke:var(--mArt);stroke-width:.22;opacity:.36}
+:root[data-theme="dark"] .mmap .o-vs .b,:root[data-theme="dark"] .mmap .o-vs .c{opacity:.55}
+.mmap .o-z{fill:none;stroke:var(--sHi);stroke-width:.6;opacity:.6;stroke-linecap:round;stroke-linejoin:round}
+.mmap .o-pil{fill:var(--sDeep);opacity:.55}
+.mmap .o-pilr{fill:none;stroke:var(--sDeep);stroke-width:.45;opacity:.55}
+.mmap .o-pilh{fill:var(--sHi);opacity:.55}
+.mmap .o-pap{fill:var(--sRim);stroke:var(--sDeep);stroke-width:.35;opacity:.7}
+/* regiones: realce sobre la anatomía */
+.mmap .mreg{cursor:pointer;outline:none}
+/* el realce se aplica al grupo (no a cada trazo) para que los tramos superpuestos no se oscurezcan */
+.mmap .mreg>g{opacity:0;transition:opacity .18s var(--ease,ease)}
+.mmap .r-ov{stroke:var(--accent)}
+.mmap .r-ov.f{fill:var(--accent);stroke:none}
+.mmap .r-hit{stroke:transparent;stroke-width:16;pointer-events:stroke}
+.mmap .mreg.f>g{opacity:.27;mix-blend-mode:multiply}
+.mmap .mreg.f .r-ov{stroke:var(--mk)}
+.mmap .mreg.f .r-ov.f{fill:var(--mk)}
+:root[data-theme="dark"] .mmap .mreg.f>g{opacity:.4}
+.mmap .mreg:hover>g,.mmap .mreg.hov>g,.mmap .mreg:focus-visible>g,.mmap .mreg.sel>g{opacity:.66;mix-blend-mode:normal}
+.mmap .mreg:hover .r-ov,.mmap .mreg.hov .r-ov,.mmap .mreg:focus-visible .r-ov,.mmap .mreg.sel .r-ov{stroke:var(--mHl)}
+.mmap .mreg:hover .r-ov.f,.mmap .mreg.hov .r-ov.f,.mmap .mreg:focus-visible .r-ov.f,.mmap .mreg.sel .r-ov.f{fill:var(--mHl);stroke:var(--accent);stroke-width:1.4}
+.mmap .mreg.sel>g{animation:mselp 1.4s ease-in-out infinite}
+@keyframes mselp{50%{opacity:.5}}
+.mmap .o-base{transition:opacity .2s,filter .2s}
+.mmap:has(.mreg:hover) .o-base{filter:saturate(.88)}
+/* rótulos (mapa grande) */
+.mmap .mlab{font:600 4.6px/1 var(--font,system-ui),system-ui,sans-serif;fill:var(--ink3);letter-spacing:.01em;transition:fill .15s}
+.mmap .mreg.f .mlab{fill:var(--warn)}
+.mmap .mreg:hover .mlab,.mmap .mreg.hov .mlab,.mmap .mreg:focus-visible .mlab,.mmap .mreg.sel .mlab{fill:var(--accent);font-weight:800}
+/* marcadores */
+.mmap .mmk{cursor:pointer;outline:none}
+.mmap .mmk .mdot{stroke:#fff;stroke-width:1.3;filter:drop-shadow(0 .8px 1.2px rgba(0,0,0,.35));transition:r .14s,stroke .14s}
+.mmap .mmk text{font:800 5.6px system-ui,sans-serif;fill:#fff;text-anchor:middle;pointer-events:none}
+.mmap .mmk:hover .mdot,.mmap .mmk:focus-visible .mdot{r:5.8;stroke:var(--accent)}
+.mmap .mmk.new .mdot,.mmap .mmk.new text{transform-box:fill-box;transform-origin:center;animation:mkpop .5s cubic-bezier(.3,1.6,.5,1) both}
+.mmap .mmk .mping{fill:none;stroke:var(--mk);stroke-width:1.4;transform-box:fill-box;transform-origin:center;animation:mkping 1.1s ease-out 2;opacity:0;pointer-events:none}
+@keyframes mkpop{0%{transform:scale(0)}100%{transform:scale(1)}}
+@keyframes mkping{0%{transform:scale(1);opacity:.8}100%{transform:scale(3);opacity:0}}
+.amapbox.mapa .mfoot{display:flex;align-items:center;gap:4px;min-height:22px}
+.mtip{flex:1;font-size:11px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .15s}
+.mtip.on{color:var(--accentInk);font-weight:600}
+.mbigb{border:1px solid var(--line2);background:var(--panel);color:var(--ink2);border-radius:7px;width:26px;height:22px;font-size:13px;line-height:1;cursor:pointer;padding:0}
+.mbigb:hover{border-color:var(--accent);color:var(--accent)}
+.find.mapahl{box-shadow:0 0 0 2px var(--accent);transition:box-shadow .15s}
+
+/* popover de región */
+.ov.mappop{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;display:block}
+.mpop{position:fixed;max-height:min(440px,calc(100vh - 24px));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:0 12px 40px rgba(10,22,34,.22);overflow:hidden}
+.mph{display:flex;align-items:baseline;gap:8px;padding:10px 10px 6px 12px}
+.mph b{font-size:14px}
+.mph span{flex:1;font-size:11.5px;color:var(--ink3)}
+.mpx{border:0;background:transparent;color:var(--ink3);font-size:20px;line-height:1;width:32px;height:32px;border-radius:8px;cursor:pointer}
+.mpx:hover{background:var(--panel3);color:var(--ink)}
+.mps{margin:0 10px 6px;min-height:36px}
+.mpl{overflow:auto;padding:0 6px 4px;display:flex;flex-direction:column;gap:1px}
+.mpi{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:0;background:transparent;border-radius:8px;padding:7px 9px;min-height:40px;font-size:13.5px;color:var(--ink);cursor:pointer}
+.mpi small{font-size:11px;color:var(--ink3)}
+.mpi:hover,.mpi.on{background:var(--accentSoft)}
+.mpi.on{box-shadow:inset 3px 0 0 var(--accent)}
+.mpe{padding:10px;color:var(--ink3);font-size:13px}
+.mpf{border-top:1px solid var(--line);padding:6px 10px}
+.mpgo{border:0;background:transparent;color:var(--accent);font-weight:600;font-size:12.5px;cursor:pointer;padding:6px 0}
+
+/* mapa grande */
+.ov.mapov{align-items:center;padding:16px}
+.mbig{background:var(--panel);border:1px solid var(--line2);border-radius:16px;box-shadow:0 20px 60px rgba(10,22,34,.3);width:min(920px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden}
+.mbh{display:flex;align-items:center;gap:12px;padding:12px 12px 8px 18px;border-bottom:1px solid var(--line)}
+.mbh b{font-size:16px}
+.mbh .mtip{font-size:13px}
+.mbb{display:flex;gap:24px;justify-content:center;padding:16px 24px 22px;overflow:auto}
+.mbb .mmap{max-width:none;width:100%;height:auto;max-height:min(64vh,540px)}
+.mbb .mfig{flex:1 1 0;max-width:460px}
+.mbb{background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--accent) 6%,transparent),transparent 70%)}
+.mbb .mfig{flex-direction:column;align-items:center;gap:6px}
+.mcap{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+.mleg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink3);white-space:nowrap}
+.mleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:8px}
+.mleg .lf{background:color-mix(in srgb,var(--warn) 40%,transparent);border-radius:3px}
+.mleg .lm{background:radial-gradient(circle at 35% 30%,#fb923c,#c2410c);box-shadow:0 0 0 1.5px #fff,0 1px 2px rgba(0,0,0,.3)}
+@media (max-width:700px){.mleg{display:none}}
+
+/* hoja: frase de un hallazgo bajo el puntero */
+@media screen{
+  ::highlight(mapsent){background-color:color-mix(in srgb,var(--accent) 13%,transparent);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--accent) 60%,transparent);text-decoration-thickness:1px}
+  .paper p.msent{cursor:pointer}
+  .paper h3{cursor:pointer}
+  .paper h3:hover{color:var(--accent)}
+}
+@media print{.ov.mappop,.ov.mapov{display:none!important}.paper h3{color:inherit!important}}
+@media (prefers-reduced-motion:reduce){.mmap .r-ov,.mmap .mmk .mdot,.mmap .mmk.new .mdot,.mmap .mmk .mping,.mmap .mreg.sel>g,.mmap .mreg>g,.find.mapahl,.mtip{transition:none!important;animation:none!important}}
+/* botón Mapa de la barra superior: solo cuando el mapa del riel no se ve */
+.top .tb .mapbtn{display:none;gap:6px}
+@media (max-width:1180px),(max-height:700px){.top .tb .mapbtn{display:inline-flex}}
+@media (max-width:1599px){.top .tb .mapbtn .mapx{display:none}.top .tb .mapbtn{padding-left:9px;padding-right:9px}}
+body.at-home .top .tb .mapbtn{display:none}

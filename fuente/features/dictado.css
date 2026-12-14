@@ -1,0 +1,24 @@
+/* Dictado por voz en campos de texto libre */
+.dk-w{position:relative;display:block;width:100%}
+.dk-w>input[type=text]{width:100%;padding-right:36px}
+.dk-w.dk-ta>textarea{padding-right:36px}
+.dk-mic{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:26px;height:26px;padding:0;border-radius:50%;border:1px solid transparent;background:transparent;color:var(--ink3);cursor:pointer;opacity:.75;transition:background .15s,color .15s,border-color .15s,opacity .15s}
+.dk-w.dk-ta>.dk-mic{top:5px;transform:none}
+.dk-mic.dk-in{position:static;transform:none;flex:none}
+.dk-w:hover>.dk-mic,.dk-w:focus-within>.dk-mic,.dk-mic:focus-visible{opacity:1}
+.dk-mic:hover{border-color:var(--accent);color:var(--accentInk);background:var(--accentSoft);opacity:1}
+.dk-mic.on{opacity:1;background:var(--bad);border-color:var(--bad);color:#fff;animation:dkPulse 1.3s ease-in-out infinite}
+@keyframes dkPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--bad) 45%,transparent)}50%{box-shadow:0 0 0 6px transparent}}
+@media (prefers-reduced-motion:reduce){.dk-mic.on{animation:none}}
+@media (pointer:coarse){.dk-mic{width:34px;height:34px;opacity:1}.dk-w.dk-ta>.dk-mic{top:1px}.dk-w>input[type=text],.dk-w.dk-ta>textarea{padding-right:42px}}
+.dk-w.dk-off>input[type=text],.dk-w.dk-off>textarea{padding-right:revert-layer}
+.dk-na{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink3);background:var(--panel2);border:1px dashed var(--line2);border-radius:8px;padding:6px 10px;margin:0 0 12px}
+.dk-na svg{flex:none;opacity:.7}
+@media print{.dk-mic{display:none!important}}
+.dk-set{margin:0 0 12px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--panel2)}
+.dk-set label{display:flex;align-items:flex-start;gap:9px;cursor:pointer}
+.dk-set input{margin-top:3px;flex:none;width:16px;height:16px;accent-color:var(--accent)}
+.dk-set b{display:block;font-size:13px;color:var(--ink)}
+.dk-set small{display:block;font-size:12px;color:var(--ink3);line-height:1.4;margin-top:1px}
+/* micrófono del buscador: solo con el dictado activado en Ajustes */
+body:not(.dk-on) .rp-mic{display:none!important}
