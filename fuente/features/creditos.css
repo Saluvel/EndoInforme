@@ -1,0 +1,5 @@
+.credh{margin:14px auto 0;text-align:center;font-size:12px;line-height:1.55;color:var(--ink3);max-width:720px}
+.credh b{color:var(--ink,#0f172a);font-weight:600}
+.creds{display:flex;flex-direction:column;gap:4px;margin:16px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:13px;color:var(--ink3);line-height:1.5}
+.creds>b{color:var(--ink,#0f172a)}
+@media print{.credh,.creds{display:none!important}}

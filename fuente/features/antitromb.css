@@ -1,0 +1,31 @@
+.atbtab{grid-column:1/-1;margin:12px 0 4px;border:1px solid var(--line2);border-radius:var(--r2);background:var(--panel2);overflow:hidden}
+.atbtab>summary{flex-wrap:wrap;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:600;color:var(--accentInk);font-size:13.5px}
+.atbtab>summary::-webkit-details-marker{display:none}
+.atbtab>summary::after{content:'▸';margin-left:auto;transition:transform .2s var(--ease);color:var(--ink3)}
+.atbtab[open]>summary::after{transform:rotate(90deg)}
+.atbtab>summary small{font-weight:500;color:var(--ink3);font-size:11.5px}
+.atbtab>summary:hover{background:var(--accentSoft)}
+.atbtab[open]>summary{border-bottom:1px solid var(--line)}
+.atbt{padding:10px 12px 12px;font-size:12.5px;color:var(--ink)}
+.atbt table{width:100%;border-collapse:collapse;background:var(--panel)}
+.atbt th{background:var(--accentSoft);color:var(--accentInk);text-align:left;padding:7px 8px;font-size:12px;border:1px solid var(--line)}
+.atbt td{padding:7px 8px;border:1px solid var(--line);vertical-align:top;line-height:1.4}
+.atbt td.atbg{background:var(--panel3);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:11px;color:var(--ink2)}
+.atbt td.atbd{font-weight:600;width:22%}
+.atbrisk{margin-top:10px;display:grid;gap:4px}
+.atbrisk p,.atbfoot p{margin:0;line-height:1.4}
+.atbfoot{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line2);color:var(--ink2);font-size:11.5px;display:grid;gap:4px}
+.atbrefs{margin:2px 0 0;padding-left:18px;display:grid;gap:3px}
+.atbov{position:fixed;inset:0;z-index:2000;background:rgba(10,18,26,.45);display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow:auto}
+.atbbox{background:var(--panel);border-radius:var(--r);max-width:980px;width:100%;box-shadow:var(--shadow)}
+.atbhd{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+.atbhd h2{margin:0;font-size:17px}
+@media (max-width:700px){
+  .atbt thead{display:none}
+  .atbt table,.atbt tbody,.atbt tr,.atbt td{display:block;width:100%!important}
+  .atbt tr{border:1px solid var(--line);border-radius:var(--r3);margin-bottom:8px;overflow:hidden}
+  .atbt td{border:0;border-top:1px solid var(--line)}
+  .atbt td.atbd{border-top:0;background:var(--panel2)}
+  .atbt td[data-h]::before{content:attr(data-h) ': ';font-weight:700;color:var(--accentInk)}
+}
+@media print{.atbtab,.atbov{display:none!important}}

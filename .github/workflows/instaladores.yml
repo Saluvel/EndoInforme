@@ -20,27 +20,56 @@ jobs:
             args: '--target universal-apple-darwin --bundles dmg'
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # Acciones de terceros fijadas por commit (SHA), no por etiqueta: una etiqueta se puede mover a otro código.
+      # Para actualizarlas: git ls-remote https://github.com/<acción> refs/tags/<versión> y pegar el SHA nuevo.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 20
-      - uses: dtolnay/rust-toolchain@stable
+      # Antes de compilar: la clave privada (secreto ENDO_SIGN_KEY) debe corresponder a la pública del código
+      # (desktop/src-tauri/clave-publica.txt). Si no, falla aquí y no se publica nada. Ver desktop/firma/LEEME.md
+      - name: Comprobar clave de firma
+        env:
+          ENDO_SIGN_KEY: ${{ secrets.ENDO_SIGN_KEY }}
+        run: node desktop/firma/firmar.js comprobar
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # rama stable (instala el Rust estable del día)
         with:
           targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
-      - name: Instalar Tauri CLI
+      - name: Instalar Tauri CLI (versión fijada en package-lock.json)
         working-directory: desktop
-        run: npm install
+        run: npm ci
       - name: Generar íconos
         working-directory: desktop
         run: npx tauri icon app-icon.png -o src-tauri/icons
-      - uses: tauri-apps/tauri-action@v0
+      - uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0.6.2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           projectPath: desktop
           tagName: v__VERSION__
           releaseName: 'EndoInforme v__VERSION__'
-          releaseBody: 'Descarga EndoInforme-Setup (Windows) o el .dmg (Mac). Ver instrucciones en el README.'
+          releaseBody: 'Descarga EndoInforme-Setup (Windows) o el .dmg (Mac). Ver instrucciones en el README. Cada instalador va con su firma (.sig): la app la verifica antes de actualizarse sola.'
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
+      # Firma ed25519 de cada instalador (.exe / .dmg) y sube el .sig al mismo release. Las apps v1.2.48+ solo se
+      # actualizan solas si el .sig calza con la clave pública que traen compilada.
+      - name: Firmar instaladores y subir las firmas (.sig)
+        shell: bash
+        env:
+          ENDO_SIGN_KEY: ${{ secrets.ENDO_SIGN_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          VER=$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")
+          node desktop/firma/firmar.js buscar desktop/src-tauri/target > instaladores.txt
+          cat instaladores.txt
+          gh release view "v$VER" --json assets -q '.assets[].name' > publicados.txt
+          while IFS= read -r f; do
+            n=$(node -p "require('path').basename(process.argv[1])" "$f")
+            # la firma va sobre el NOMBRE publicado: si GitHub/tauri-action lo cambiara, la app rechazaría la actualización
+            grep -Fxq "$n" publicados.txt || { echo "ERROR: $n no está en el release v$VER con ese nombre"; cat publicados.txt; exit 1; }
+            node desktop/firma/firmar.js firmar "$f"
+            node desktop/firma/firmar.js verificar "$f"
+            gh release upload "v$VER" "$f.sig" --clobber
+          done < instaladores.txt

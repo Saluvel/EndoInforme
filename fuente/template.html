@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EndoInforme</title>
+<meta name="description" content="Redacción de informes de endoscopia digestiva alta y colonoscopia en clics.">
+<meta name="theme-color" content="#0d7480">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d7480'/%3E%3Cpath d='M16 50c0-14 10-14 10-24a8 8 0 0 1 16 0c0 7-7 7-7 13s6 7 6 7' fill='none' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='42' cy='48' r='3.5' fill='white'/%3E%3C/svg%3E">
+<script>try{document.documentElement.setAttribute('data-theme',(JSON.parse(localStorage.getItem('endoinforme.v1.settings')||'{}').theme==='dark')?'dark':'light')}catch(e){document.documentElement.setAttribute('data-theme','light')}</script>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header class="top" id="top"></header>
+<div class="wrap">
+  <nav class="rail" id="rail" aria-label="Secciones"></nav>
+  <main class="ed" id="ed"></main>
+  <aside class="pv" aria-label="Vista previa del informe">
+    <div class="pvbar" id="pvbar"></div>
+    <div class="paper" id="paper"></div>
+    <div class="stat" id="stat"></div>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>/*JS*/</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0 && !window.ENDO_DESKTOP) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
+</script>
+</body>
+</html>

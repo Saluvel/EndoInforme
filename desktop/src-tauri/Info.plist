@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Tauri 2 fusiona este archivo con el Info.plist de la app de Mac. Sin estas dos claves, macOS cierra la app
+       cuando el dictado por voz pide el micrófono. El dictado viene apagado: se activa en Ajustes. -->
+  <key>NSMicrophoneUsageDescription</key>
+  <string>EndoInforme usa el micrófono solo cuando activas el dictado por voz en Ajustes y pulsas el botón de micrófono.</string>
+  <key>NSSpeechRecognitionUsageDescription</key>
+  <string>El dictado por voz usa el reconocimiento de voz de macOS, que puede enviar el audio a Apple. No dictes nombres ni RUT.</string>
+</dict>
+</plist>
