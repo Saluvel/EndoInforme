@@ -44,6 +44,7 @@ var PHR = [
   [/\bforrest (uno|1) ?a\b/g, 'forrest 1a'], [/\bforrest (uno|1) ?b\b/g, 'forrest 1b'], [/\bforrest (dos|2) ?a\b/g, 'forrest 2a'], [/\bforrest (dos|2) ?b\b/g, 'forrest 2b'], [/\bforrest (dos|2) ?c\b/g, 'forrest 2c'],
   [/\bhelicobacter( pylori)?\b/g, 'pylori'], [/\bh pylori\b/g, 'pylori'],
   [/\beritema(?:tosa|toso)? (?:en |del |de )?(?:el |la )?(antro|antral|cuerpo|corporal|fondo|difuso|parcelar)(?: (?:y (?:en )?|del |de )?(?:el )?(cuerpo|antro))?\b/g, function (m, a, b) { var D = { antro: 'antral', antral: 'antral', cuerpo: 'corporal', corporal: 'corporal', fondo: 'corporal', difuso: 'pangastritis', parcelar: '' }; var d = b && D[b] && D[b] !== D[a] ? 'pangastritis' : D[a]; return 'gastropatia eritematosa' + (d ? ' ' + d : ''); }],
+  [/\b(?:de|desde) (?:la )?arcada(?: dentaria| dental)?\b/g, ' '], [/\b(?:de|desde) (?:los )?incisivos\b/g, ' '], [/\bpreparacion (?:de )?(?:escala )?(?:de )?boston\b/g, 'boston'],
   [/\blinea z\b/g, 'linea'], [/\bunion escamocolumnar\b/g, 'linea'],
   [/\b(hemorroides( internas)?)(?: grado| goligher)? (\d)\b/g, '$1 goligher $3'],
   [/\b(varices( esofagicas| gastricas)?)(?: grado| de grado)? (\d)\b/g, '$1 f$3'],
@@ -63,21 +64,51 @@ var SEC_W = [
   [/^(recto|canal anal|ano)\b/, 'recto', 1]
 ];
 var NORMAL = /^(es |se ve |de aspecto |sin )?(normal(es)?|sin (lesiones|hallazgos|alteraciones|particularidades)( patologicas| significativas)?|aspecto normal|de caracteristicas normales|indemne|sin hallazgos patologicos)$/;
-var MID_SEC = /\s(?=(esofago|estomago|piloro|duodeno|laringe|ileon)\b)/g; // sin "punto": cortar antes de un órgano nombrado como título
+var MID_SEC = /\s(?=(esofago|estomago|piloro|duodeno|laringe|ileon|colon|recto)\b)/g; // sin "punto": cortar antes de un órgano nombrado como título
+// el reconocedor de voz casi nunca pone puntos: se corta también antes de las palabras con que empieza un hallazgo
+var START = /\s(?=(hernia|esofagitis|linea z|eritema[a-z]*|erosion[a-z]*|polipos?|kimura|biopsias?|ulceras?|test de ureasa|ureasa|diverticul[a-z]*|hemorroides|tiempo de retiro|boston|varices|angiodisplasias?|hill|praga|barrett|gastropatia|atrofia|metaplasia|lesion|lesiones|estenosis|mucosa)\b)/g;
+// frase que solo sigue a la anterior tras una pausa ("… pólipo de 15 mm en transverso | resecado con asa caliente")
+var LINE_CONT = /^(sesil|pediculad|semipediculad|resecad|extraid|recuperad|no recuperad|con (asa|pinza|clip|argon)|tratad|enviad|forrest|paris|grado|tipo|clase)/;
+var BACK = /^(un|una|unos|unas|se|observa|observan|observo|aprecia|aprecian|visualiza|visualizan|evidencia|evidencian|hay|toma|toman|tomaron|tomamos|tambien|ademas|preparacion|escala)$/;
+var PREP = /^(en|de|del|al|a|el|la|los|las|hacia|hasta|por|con|sin|tipo|y|e|o)$/;
 var LEAD = /^(y |luego |despues |ahora |en |en el |en la |al |a |el |la |hacia )+/;
-
+var LOCS = null;
+function isLoc(text) {
+  if (!LOCS) { LOCS = {}; RG.sections.forEach(function (s) { (s.locations || []).forEach(function (l) { LOCS[norm(l)] = 1; }); }); 'antro cuerpo fondo incisura angulo cardias bulbo sigmoides ciego ascendente transverso descendente'.split(' ').forEach(function (w) { LOCS[w] = 1; }); }
+  var q = norm(text).replace(/[,:]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(el )?colon /, '').replace(LEAD, '');
+  return !!q && (LOCS[q] || LOCS['colon ' + q]) ? true : false;
+}
+function cutAt(s, re, back) {
+  var n = norm(s), w = n.split(' '), cuts = [0], m, pos = [], acc = 0;
+  w.forEach(function (x) { pos.push(acc); acc += x.length + 1; });
+  re.lastIndex = 0;
+  while ((m = re.exec(n))) {
+    var wi = pos.indexOf(m.index + 1); if (wi <= 0) continue;
+    var j = wi; if (back) while (j > 0 && BACK.test(w[j - 1])) j--;
+    if (j <= 0 || PREP.test(w[j - 1].replace(/[,:]$/, ''))) continue;
+    if (cuts.indexOf(pos[j]) < 0 && pos[j] > cuts[cuts.length - 1]) cuts.push(pos[j]);
+  }
+  var srcW = s.replace(/\s+/g, ' '), out = [];
+  cuts.forEach(function (c, i) { var p = srcW.slice(c, cuts[i + 1] || srcW.length).trim().replace(/\s+(y|e)$/i, ''); if (p) out.push(p); });
+  return out;
+}
 function splitSegments(raw) {
-  // puntuación por voz ("punto", "coma", "punto aparte") con el mismo convertidor de los campos de texto
-  var t = UI.dictado && UI.dictado.punct ? UI.dictado.punct(raw, true) : String(raw || '');
+  // cada línea (cada pausa del reconocedor) va por separado; puntuación por voz ("punto", "coma") con el convertidor de los campos de texto
   var out = [];
-  t.split(/[.;\n]+/).forEach(function (seg) {
-    var s = seg.trim(); if (!s) return;
-    // corta también antes de "estómago", "duodeno"… si no van precedidos de preposición ("pólipo en estómago" no se corta)
-    var n = norm(s), cuts = [0], m; MID_SEC.lastIndex = 0;
-    while ((m = MID_SEC.exec(n))) { var prev = n.slice(0, m.index).split(' ').pop(); if (!/^(en|de|del|al|a|el|la|hacia|hasta|por)$/.test(prev)) cuts.push(m.index + 1); }
-    // los índices de norm() coinciden con el original salvo por espacios dobles: se recortan igual sobre el normalizado
-    var srcW = s.replace(/\s+/g, ' ');
-    cuts.forEach(function (c, i) { var p = srcW.slice(c, cuts[i + 1] || srcW.length).trim(); if (p) out.push(p); });
+  String(raw || '').split(/\n+/).forEach(function (line) {
+    var t = UI.dictado && UI.dictado.punct ? UI.dictado.punct(line, true) : line;
+    t.split(/[.;\n]+/).forEach(function (seg) {
+      var s = seg.trim(); if (!s) return;
+      // corta antes de "estómago", "duodeno"… y de "pólipo", "hernia"… si no van tras preposición ("pólipo en estómago" no se corta)
+      var ps = [];
+      cutAt(s, MID_SEC, false).forEach(function (p) { ps = ps.concat(cutAt(p, START, true)); });
+      // "en sigmoides | pólipo de 6 mm": el sitio dicho antes del hallazgo va con él
+      for (var i = 0; i < ps.length; i++) {
+        if (i + 1 < ps.length && isLoc(ps[i])) { ps[i + 1] = ps[i] + ', ' + ps[i + 1]; continue; }
+        if (out.length && LINE_CONT.test(norm(ps[i]))) { out[out.length - 1] += ', ' + ps[i]; continue; }
+        out.push(ps[i]);
+      }
+    });
   });
   return out;
 }
@@ -202,9 +233,12 @@ function parse(raw) {
     }
     // frase con comas: cada parte que nombra un hallazgo empieza uno nuevo; el resto (", sésil, en sigmoides") sigue al anterior
     var parts = String(body).split(/,/).map(function (x) { return x.trim(); }).filter(Boolean), groups = [];
+    var pend = '';
     parts.forEach(function (p, i) {
+      if (pend) { p = pend + ', ' + p; pend = ''; }
       var q = prep(p);
       if (!q) return;
+      if (i < parts.length - 1 && isLoc(p)) { pend = p; return; }
       if (i > 0 && groups.length && (CONT.test(q) || !anchored(resolveLoose(sec, q), q))) { groups[groups.length - 1].push(p); return; }
       groups.push([p]);
     });

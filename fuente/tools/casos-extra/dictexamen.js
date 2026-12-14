@@ -29,5 +29,21 @@ module.exports = [
     t.ok(!/ciego se observa pólipo/i.test(x), '«borrar lo último» no quitó el pólipo de ciego');
     t.ok(/Goligher II/.test(x), 'hemorroides sin Goligher II');
     t.ok(/Tiempo de retiro: 8min/.test(x), 'falta tiempo de retiro');
+  } },
+  { n: 112, nombre: 'Dictar examen sin puntuación (como lo entrega el reconocedor de voz): corta por hallazgo, línea Z «de la arcada», sitio antes del pólipo, «resecado…» tras una pausa', run: async function (t) {
+    await t.normal('colono');
+    var r = await t.st(aplica, 'preparación boston tres tres dos íleon terminal normal colon en sigmoides pólipo de seis milímetros sésil resecado con asa fría recuperado divertículos en sigmoides pólipo pediculado de quince milímetros en transverso\nresecado con asa caliente recto hemorroides internas grado dos tiempo de retiro ocho minutos');
+    var x = await t.text();
+    t.ok(/Boston 3\+3\+2 = 8/.test(x), 'Boston sin puntuación');
+    t.ok(/colon sigmoides se observa pólipo sésil París 0-Is de 6mm/i.test(x) && /colon sigmoides se observan escasos divertículos/i.test(x), 'sigmoides mal separado: ' + t.block('COLON', x));
+    t.ok(/transverso se observa pólipo pediculado París 0-Ip de 15mm \(#2\)\. Se realiza polipectomía en bloque con asa caliente/i.test(x), '«resecado con asa caliente» tras la pausa no siguió al pólipo');
+    t.ok(/Goligher II/.test(x) && /Tiempo de retiro: 8min/.test(x), 'recto o retiro');
+    t.ok(r.kinds.every(function (k) { return /^ok:/.test(k); }), 'quedaron frases dudosas: ' + r.kinds.join(' '));
+    await t.normal('eda');
+    r = await t.st(aplica, 'esófago se observa una hernia hiatal por deslizamiento de tres centímetros esofagitis grado b línea z a treinta y ocho centímetros de la arcada estómago eritema en antro erosiones planas en antro kimura c dos se toman biopsias sydney píloro normal duodeno úlcera bulbar de ocho milímetros forrest tres test de ureasa negativo');
+    x = await t.text();
+    t.ok(/hernia hiatal por deslizamiento de 3cm/.test(x) && /Los Ángeles B/.test(x) && /Kimura-Takemoto C-2/.test(x) && /Forrest III/.test(x) && /SÍ \(NEGATIVO\)/.test(x) && /Protocolo Sydney/.test(x), 'EDA sin puntuación incompleta');
+    t.ok(!/neoplasia/i.test(x), '«línea Z … de la arcada» se tomó como otro hallazgo');
+    t.ok(r.kinds.every(function (k) { return /^ok:/.test(k); }), 'quedaron frases dudosas: ' + r.kinds.join(' '));
   } }
 ];
