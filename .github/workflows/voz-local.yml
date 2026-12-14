@@ -38,7 +38,7 @@ jobs:
           (cd "$RUNNER_TEMP/sitio" && python3 -m http.server 8765 >/dev/null 2>&1 &)
       - name: Generar audios y transcribir (whisper-base y whisper-small)
         working-directory: fuente
-        run: node tools/voz-prueba.js "$RUNNER_TEMP/voces" "$RUNNER_TEMP/audios" | tee "$RUNNER_TEMP/resultado.md"
+        run: set -o pipefail; node tools/voz-prueba.js "$RUNNER_TEMP/voces" "$RUNNER_TEMP/audios" | tee "$RUNNER_TEMP/resultado.md"
       - name: Resumen
         if: always()
         run: cat "$RUNNER_TEMP/resultado.md" >> "$GITHUB_STEP_SUMMARY" || true

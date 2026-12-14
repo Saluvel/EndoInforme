@@ -40,13 +40,13 @@ for out, text in jobs:
         if hasattr(v, 'synthesize_wav'): v.synthesize_wav(text, wf)
         else: v.synthesize(text, wf)
 `;
-fs.writeFileSync(path.join(OUT, 'piper.py'), py);
+fs.writeFileSync(path.join(OUT, 'sintetizar.py'), py);
 const AUD = [];
 voces.forEach(vf => {
   const jobs = [];
   Object.keys(FRASES).forEach(ex => FRASES[ex].forEach((t, i) => { const f = path.join(OUT, vf.replace('.onnx', '') + '-' + ex + '-' + i + '.wav'); jobs.push([f, t]); AUD.push({ voz: vf.replace('.onnx', ''), ex, i, t, f }); }));
   fs.writeFileSync(path.join(OUT, 'jobs.json'), JSON.stringify(jobs));
-  cp.execFileSync('python3', [path.join(OUT, 'piper.py'), path.join(VOCES, vf), path.join(OUT, 'jobs.json')], { stdio: 'inherit' });
+  cp.execFileSync('python3', [path.join(OUT, 'sintetizar.py'), path.join(VOCES, vf), path.join(OUT, 'jobs.json')], { stdio: 'inherit' });
 });
 
 (async () => {
