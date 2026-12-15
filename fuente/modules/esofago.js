@@ -186,7 +186,7 @@
           { v: 'anestesista', label: 'Anestesista', hint: 'Sedación administrada por anestesiólogo' },
           { v: 'simeticona', label: 'Simeticona VO', hint: 'Simeticona oral previo al examen' },
           { v: 'sin', label: 'Sin sedación' },
-        ], default: ['lidocaina', 'midazolam'],
+        ], default: ['lidocaina', 'midazolam', 'fentanilo'],
         // UX-4 (Lucho): en EDA + colonoscopia, la suma de ambas premedicaciones (la de colonoscopia trae lidocaína gel y fentanilo)
         defaultCombo: ['lidocaina', 'lidocaina_gel', 'midazolam', 'fentanilo'] },
       { id: 'midazolam_mg', quality: true, qsoft: true, pref: 'sed', label: 'Midazolam', type: 'num', unit: 'mg', min: 0, max: 15, step: 0.5, placeholder: 'dosis',
