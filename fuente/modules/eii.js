@@ -53,7 +53,7 @@
   }
   function secName(ctx) { return ({ ileon: 'íleon terminal', colon: 'colon', recto: 'recto' })[ctx && ctx.section] || 'colon'; }
   function n02(x) { return x == null ? '' : String(x); }
-  var C0123 = function (hints) { return ['0', '1', '2', '3'].map(function (k, i) { return { v: k, label: k, hint: hints[i] }; }); };
+  var C0123 = function (hints, shorts) { return ['0', '1', '2', '3'].map(function (k, i) { var o = { v: k, label: k, hint: hints[i] }; if (shorts) o.short = shorts[i]; return o; }); };
 
   var CONTEXTO = { id: 'contexto', label: 'Contexto', type: 'chips', default: 'control', options: [
     { v: 'debut', label: 'Debut / diagnóstico', hint: 'Estudio inicial con sospecha de EII' },
@@ -135,26 +135,28 @@
     fields: [
       { id: 'hasta', label: 'Extensión desde margen anal hasta', type: 'select', default: 'colon sigmoides', options: HASTA.map(function (s) { return { v: s, label: s === 'ciego' ? 'ciego (pancolitis)' : s }; }) },
       { id: 'hasta_cm', label: 'Límite proximal a', type: 'num', unit: 'cm del margen anal', min: 1, max: 200, step: 1 },
-      { id: 'mayo', label: 'Mayo endoscópico', type: 'chips', default: '', options: [ // EII-11 (Lucho): sin puntaje de fábrica
-        { v: '0', label: '0', hint: 'Normal o enfermedad inactiva' },
-        { v: '1', label: '1', hint: 'Leve: eritema, disminución del patrón vascular, friabilidad leve (en Mayo modificado, cualquier friabilidad = Mayo 2)' },
-        { v: '2', label: '2', hint: 'Moderada: eritema marcado, ausencia de patrón vascular, friabilidad, erosiones' },
-        { v: '3', label: '3', hint: 'Grave: sangrado espontáneo, ulceraciones' }] },
+      // desc: criterios a la vista en cada botón; badge: puntaje y categoría junto a la etiqueta (v1.2.50, Lucho)
+      { id: 'mayo', label: 'Mayo endoscópico', type: 'chips', default: '', key: true, desc: true, badge: function (v) { return has(v.mayo) ? v.mayo + '/3 · ' + ['remisión', 'actividad leve', 'actividad moderada', 'actividad grave'][+v.mayo] : ''; }, options: [ // EII-11 (Lucho): sin puntaje de fábrica
+        { v: '0', label: '0', hint: 'Normal o enfermedad inactiva', short: 'Normal o inactiva' },
+        { v: '1', label: '1', hint: 'Leve: eritema, disminución del patrón vascular, friabilidad leve (en Mayo modificado, cualquier friabilidad = Mayo 2)', short: 'Leve: eritema, ↓ patrón vascular, friabilidad leve' },
+        { v: '2', label: '2', hint: 'Moderada: eritema marcado, ausencia de patrón vascular, friabilidad, erosiones', short: 'Moderada: eritema marcado, sin patrón vascular, friabilidad, erosiones' },
+        { v: '3', label: '3', hint: 'Grave: sangrado espontáneo, ulceraciones', short: 'Grave: sangrado espontáneo, úlceras' }] },
       { id: 'uceis', label: 'Calcular UCEIS', type: 'bool', default: true, hint: 'Si Mayo y UCEIS resultan discordantes (p. ej. Mayo 0-1 con UCEIS ≥5, o Mayo 3 con UCEIS ≤2) el texto agrega una nota para revisar los puntajes' },
-      { id: 'u_v', label: 'UCEIS · patrón vascular', type: 'chips', default: '', show: function (v) { return !!v.uceis; }, options: [
-        { v: '0', label: '0', hint: 'Normal: patrón vascular arborescente bien definido, o con borramiento parcheado de capilares' },
-        { v: '1', label: '1', hint: 'Obliteración parcheada del patrón vascular' },
-        { v: '2', label: '2', hint: 'Obliteración completa del patrón vascular' }] },
-      { id: 'u_s', label: 'UCEIS · sangrado', type: 'chips', default: '', show: function (v) { return !!v.uceis; }, options: C0123([
+      { id: 'u_v', key: true, label: 'UCEIS · patrón vascular', type: 'chips', default: '', desc: true, show: function (v) { return !!v.uceis; },
+        badge: function (v) { var u = cuUceis(v); return u === null ? '' : 'UCEIS ' + u + '/8 · ' + uceisCat(u); }, options: [
+        { v: '0', label: '0', hint: 'Normal: patrón vascular arborescente bien definido, o con borramiento parcheado de capilares', short: 'Normal, arborescente' },
+        { v: '1', label: '1', hint: 'Obliteración parcheada del patrón vascular', short: 'Obliteración parcheada' },
+        { v: '2', label: '2', hint: 'Obliteración completa del patrón vascular', short: 'Obliteración completa' }] },
+      { id: 'u_s', key: true, label: 'UCEIS · sangrado', type: 'chips', default: '', desc: true, show: function (v) { return !!v.uceis; }, options: C0123([
         'Sin sangrado visible',
         'Mucoso: puntos o estrías de sangre coagulada en la superficie mucosa, que se lavan',
         'Luminal leve: algo de sangre líquida libre en el lumen',
-        'Luminal moderado o grave: sangre franca en el lumen o sangrado en napa persistente tras lavado']) },
-      { id: 'u_e', label: 'UCEIS · erosiones y úlceras', type: 'chips', default: '', show: function (v) { return !!v.uceis; }, options: C0123([
+        'Luminal moderado o grave: sangre franca en el lumen o sangrado en napa persistente tras lavado'], ['Sin sangrado', 'Mucoso: sangre coagulada que se lava', 'Luminal leve: algo de sangre líquida', 'Luminal moderado-grave: sangre franca o en napa']) },
+      { id: 'u_e', key: true, label: 'UCEIS · erosiones y úlceras', type: 'chips', default: '', desc: true, show: function (v) { return !!v.uceis; }, options: C0123([
         'Sin erosiones ni úlceras',
         'Erosiones: defectos ≤5 mm, blancos o amarillos, de borde plano',
         'Úlcera superficial: >5 mm, cubierta de fibrina, superficial',
-        'Úlcera profunda: excavada, con borde ligeramente elevado']) },
+        'Úlcera profunda: excavada, con borde ligeramente elevado'], ['Sin erosiones ni úlceras', 'Erosiones ≤5mm, borde plano', 'Úlcera superficial >5mm, con fibrina', 'Úlcera profunda, excavada']) },
       { id: 'montreal', label: 'Montreal', type: 'chips', default: 'auto', options: [
         { v: 'auto', label: 'Auto', hint: 'Se calcula según el límite proximal elegido' },
         { v: 'E1', label: 'E1', hint: 'Proctitis: compromiso limitado al recto (hasta la unión rectosigmoidea)' },
@@ -172,9 +174,9 @@
       { id: 'est_loc', label: 'Ubicación de la estenosis', type: 'select', options: HASTA.slice().reverse(), show: function (v) { return has(v.estenosis); } },
       TTO, TTO_OTRO,
       { id: 'mclin', label: 'Agregar Mayo clínico (parcial/total)', type: 'bool', default: false },
-      { id: 'mc_frec', label: 'Frecuencia de deposiciones', type: 'chips', show: function (v) { return !!v.mclin; }, options: C0123(['Normal', '1-2 deposiciones/día más de lo habitual', '3-4 deposiciones/día más de lo habitual', '≥5 deposiciones/día más de lo habitual']) },
-      { id: 'mc_sang', label: 'Sangrado rectal', type: 'chips', show: function (v) { return !!v.mclin; }, options: C0123(['Sin sangrado', 'Estrías de sangre en menos de la mitad de las deposiciones', 'Sangre evidente en la mayoría de las deposiciones', 'Sangre sola, sin deposición']) },
-      { id: 'mc_pga', label: 'Evaluación global médica', type: 'chips', show: function (v) { return !!v.mclin; }, options: C0123(['Normal', 'Enfermedad leve', 'Enfermedad moderada', 'Enfermedad grave']) },
+      { id: 'mc_frec', label: 'Frecuencia de deposiciones', type: 'chips', desc: true, badge: function (v) { var p = cuParcial(v); return p === null || [v.mc_frec, v.mc_sang, v.mc_pga].some(function (x) { return num(x) === null; }) ? '' : 'Mayo parcial ' + p + '/9' + (has(v.mayo) ? ' · total ' + (p + (+v.mayo)) + '/12' : ''); }, show: function (v) { return !!v.mclin; }, options: C0123(['Normal', '1-2 deposiciones/día más de lo habitual', '3-4 deposiciones/día más de lo habitual', '≥5 deposiciones/día más de lo habitual']) },
+      { id: 'mc_sang', label: 'Sangrado rectal', type: 'chips', desc: true, show: function (v) { return !!v.mclin; }, options: C0123(['Sin sangrado', 'Estrías de sangre en menos de la mitad de las deposiciones', 'Sangre evidente en la mayoría de las deposiciones', 'Sangre sola, sin deposición']) },
+      { id: 'mc_pga', label: 'Evaluación global médica', type: 'chips', desc: true, show: function (v) { return !!v.mclin; }, options: C0123(['Normal', 'Enfermedad leve', 'Enfermedad moderada', 'Enfermedad grave']) },
       { id: 'biop', label: 'Biopsias escalonadas', type: 'chips', default: 'tomadas', options: [{ v: '', label: 'No' }, { v: 'tomadas', label: 'Tomadas', hint: 'Se redacta la toma de biopsias por segmento en frascos separados' }, { v: 'sugeridas', label: 'Sugerir', hint: 'Se deja como recomendación' }] },
     ],
     text: function (v, h, ctx) {
@@ -277,10 +279,10 @@
   SEGS.forEach(function (s) {
     var sh = function (v) { return (v.segs || []).indexOf(s.n) >= 0; };
     var L = s.n.charAt(0).toUpperCase() + s.n.slice(1);
-    crohnFields.push({ id: 's_' + s.k + '_u', label: L + ' · tamaño de úlceras', type: 'chips', default: '', show: sh, options: C0123(SES_U) });
-    crohnFields.push({ id: 's_' + s.k + '_s', label: L + ' · superficie ulcerada', type: 'chips', default: '', show: sh, options: C0123(SES_S) });
-    crohnFields.push({ id: 's_' + s.k + '_a', label: L + ' · superficie afectada', type: 'chips', default: '', show: sh, options: C0123(SES_A) });
-    crohnFields.push({ id: 's_' + s.k + '_e', label: L + ' · estenosis', type: 'chips', default: '', show: sh, options: C0123(SES_E) });
+    crohnFields.push({ id: 's_' + s.k + '_u', label: L + ' · tamaño de úlceras', type: 'chips', default: '', key: true, show: sh, options: C0123(SES_U) });
+    crohnFields.push({ id: 's_' + s.k + '_s', label: L + ' · superficie ulcerada', type: 'chips', default: '', key: true, show: sh, options: C0123(SES_S) });
+    crohnFields.push({ id: 's_' + s.k + '_a', label: L + ' · superficie afectada', type: 'chips', default: '', key: true, show: sh, options: C0123(SES_A) });
+    crohnFields.push({ id: 's_' + s.k + '_e', label: L + ' · estenosis', type: 'chips', default: '', key: true, show: sh, options: C0123(SES_E) });
   });
   crohnFields = crohnFields.concat([
     { id: 'lesiones', label: 'Descripción de lesiones', type: 'multi', wide: true, default: ['úlceras aftoides', 'áreas de mucosa respetada (skip lesions)'], options: [
@@ -292,7 +294,7 @@
       { v: 'compromiso de la válvula ileocecal', hint: 'Válvula ulcerada, deformada o estenótica' },
       { v: 'pseudopólipos inflamatorios' },
       { v: 'cicatrices de úlceras previas' }] },
-    { id: 'noexpl', label: 'Segmentos no explorados', type: 'multi', default: [], options: SEGS.map(function (s) { return s.n; }), hint: 'No se puntúan en el SES-CD' },
+    { id: 'noexpl', label: 'Segmentos no explorados', type: 'multi', key: true, default: [], options: SEGS.map(function (s) { return s.n; }), hint: 'No se puntúan en el SES-CD' },
     { id: 'est', label: 'Estenosis', type: 'chips', default: '', options: [{ v: '', label: 'No' }, { v: 'franqueable', hint: 'Permite el paso del endoscopio' }, { v: 'infranqueable', hint: 'No permite el paso del endoscopio' }] },
     { id: 'est_loc', label: 'Ubicación de la estenosis', type: 'select', default: 'válvula ileocecal', options: ['íleon terminal', 'válvula ileocecal', 'ciego', 'colon ascendente', 'ángulo hepático', 'colon transverso', 'ángulo esplénico', 'colon descendente', 'colon sigmoides', 'recto', 'anastomosis'], show: function (v) { return has(v.est); } },
     { id: 'est_long', label: 'Longitud de la estenosis', type: 'num', unit: 'cm', min: 0, max: 30, step: 0.5, show: function (v) { return has(v.est); } },
@@ -392,14 +394,14 @@
     where: ['ileon', 'colon'],
     keywords: 'rutgeerts recurrencia postoperatoria posquirurgica crohn anastomosis ileocolica neoterminal resección ileocecal',
     fields: [
-      { id: 'rut', label: 'Rutgeerts', type: 'chips', default: 'i0', options: [
+      { id: 'rut', label: 'Rutgeerts', type: 'chips', default: 'i0', desc: true, options: [
         { v: 'i0', hint: 'Sin lesiones en el íleon neoterminal' },
         { v: 'i1', hint: '≤5 lesiones aftoides' },
-        { v: 'i2a', hint: 'Modificada: lesiones confinadas a la anastomosis ileocólica (con o sin estenosis anastomótica)' },
-        { v: 'i2b', hint: 'Modificada: >5 aftas con mucosa normal entre ellas o áreas salteadas de lesiones mayores, en íleon neoterminal (con o sin lesiones anastomóticas)' },
-        { v: 'i2', hint: 'Original: >5 aftas con mucosa normal entre ellas, áreas salteadas de lesiones mayores o lesiones confinadas a la anastomosis (<1 cm)' },
+        { v: 'i2a', hint: 'Modificada: lesiones confinadas a la anastomosis ileocólica (con o sin estenosis anastomótica)', short: 'Lesiones solo en la anastomosis' },
+        { v: 'i2b', hint: 'Modificada: >5 aftas con mucosa normal entre ellas o áreas salteadas de lesiones mayores, en íleon neoterminal (con o sin lesiones anastomóticas)', short: '>5 aftas o lesiones salteadas en íleon neoterminal' },
+        { v: 'i2', hint: 'Original: >5 aftas con mucosa normal entre ellas, áreas salteadas de lesiones mayores o lesiones confinadas a la anastomosis (<1 cm)', short: 'Original: >5 aftas, salteadas o solo anastomosis' },
         { v: 'i3', hint: 'Ileítis aftosa difusa con mucosa difusamente inflamada' },
-        { v: 'i4', hint: 'Inflamación difusa con úlceras grandes, nódulos y/o estenosis' }] },
+        { v: 'i4', hint: 'Inflamación difusa con úlceras grandes, nódulos y/o estenosis', short: 'Difusa con úlceras grandes, nódulos o estenosis' }] },
       { id: 'cirugia', label: 'Cirugía', type: 'chips', default: 'resección ileocecal', options: ['resección ileocecal', 'hemicolectomía derecha', 'resección ileal'] },
       { id: 'meses', label: 'Tiempo desde la cirugía', type: 'num', unit: 'meses', min: 0, max: 600 },
       { id: 'anast', label: 'Tipo de anastomosis', type: 'chips', default: '', options: [{ v: '', label: 'No consignar' }, 'término-terminal', 'látero-lateral', 'término-lateral'] },
@@ -455,7 +457,8 @@
     where: ['recto', 'ileon'],
     keywords: 'reservoritis pouchitis pouch reservorio ileoanal pdai cuffitis cuff ileitis prerreservorio',
     fields: [
-      { id: 'pdai', label: 'PDAI endoscópico (1 punto c/u)', type: 'multi', wide: true, default: [], options: PDAI, hint: 'Vacío = mucosa normal (PDAI 0/6)' },
+      { id: 'pdai', label: 'PDAI endoscópico (1 punto c/u)', type: 'multi', wide: true, default: [], options: PDAI, hint: 'Vacío = mucosa normal (PDAI 0/6)',
+        badge: function (v) { var e = pdaiEndo(v), c = pdaiClin(v), cOk = v.clin && [v.c_frec, v.c_sang, v.c_urg, v.c_fiebre].every(function (x) { return num(x) !== null; }); return 'endoscópico ' + e + '/6' + (cOk ? ' · mPDAI ' + (e + c) + (e + c >= 5 ? ' (reservoritis)' : '') : ''); } },
       { id: 'tipo', label: 'Reservorio', type: 'chips', default: 'en J', options: ['en J', 'en S', 'en W', 'continente de Kock'] },
       { id: 'cuff', label: 'Manguito rectal (cuff)', type: 'chips', default: 'normal', show: function (v) { return v.tipo !== 'continente de Kock'; }, options: [{ v: 'normal', label: 'Normal' }, { v: 'cuffitis', label: 'Cuffitis', hint: 'Inflamación de la mucosa rectal residual entre la anastomosis y la línea pectínea' }, { v: '', label: 'No evaluado' }] },
       { id: 'cuff_d', label: 'Hallazgos en el cuff', type: 'multi', default: [], options: ['eritema', 'pérdida del patrón vascular', 'friabilidad', 'erosiones', 'úlceras'], show: function (v) { return v.tipo !== 'continente de Kock' && v.cuff === 'cuffitis'; } },
@@ -463,10 +466,10 @@
       { id: 'pre_cm', label: 'Asa aferente explorada', type: 'num', unit: 'cm', min: 0, max: 60, show: function (v) { return has(v.pre); } },
       { id: 'anast', label: 'Anastomosis ileoanal', type: 'chips', default: 'normal', show: function (v) { return v.tipo !== 'continente de Kock'; }, options: [{ v: 'normal', label: 'Normal' }, { v: 'estenosis franqueable', label: 'Estenosis franqueable' }, { v: 'estenosis infranqueable', label: 'Estenosis infranqueable' }, { v: '', label: 'No consignar' }] },
       { id: 'clin', label: 'Agregar PDAI clínico (mPDAI)', type: 'bool', default: false },
-      { id: 'c_frec', label: 'Frecuencia de deposiciones', type: 'chips', show: function (v) { return !!v.clin; }, options: [{ v: '0', label: '0', hint: 'Habitual' }, { v: '1', label: '1', hint: '1-2 deposiciones/día más de lo habitual' }, { v: '2', label: '2', hint: '≥3 deposiciones/día más de lo habitual' }] },
-      { id: 'c_sang', label: 'Sangrado rectal', type: 'chips', show: function (v) { return !!v.clin; }, options: [{ v: '0', label: '0', hint: 'Ausente o infrecuente' }, { v: '1', label: '1', hint: 'Presente a diario' }] },
-      { id: 'c_urg', label: 'Urgencia o dolor abdominal', type: 'chips', show: function (v) { return !!v.clin; }, options: [{ v: '0', label: '0', hint: 'Ausente' }, { v: '1', label: '1', hint: 'Ocasional' }, { v: '2', label: '2', hint: 'Habitual' }] },
-      { id: 'c_fiebre', label: 'Fiebre >37,8 °C', type: 'chips', show: function (v) { return !!v.clin; }, options: [{ v: '0', label: '0', hint: 'Ausente' }, { v: '1', label: '1', hint: 'Presente' }] },
+      { id: 'c_frec', label: 'Frecuencia de deposiciones', type: 'chips', desc: true, show: function (v) { return !!v.clin; }, options: [{ v: '0', label: '0', hint: 'Habitual' }, { v: '1', label: '1', hint: '1-2 deposiciones/día más de lo habitual' }, { v: '2', label: '2', hint: '≥3 deposiciones/día más de lo habitual' }] },
+      { id: 'c_sang', label: 'Sangrado rectal', type: 'chips', desc: true, show: function (v) { return !!v.clin; }, options: [{ v: '0', label: '0', hint: 'Ausente o infrecuente' }, { v: '1', label: '1', hint: 'Presente a diario' }] },
+      { id: 'c_urg', label: 'Urgencia o dolor abdominal', type: 'chips', desc: true, show: function (v) { return !!v.clin; }, options: [{ v: '0', label: '0', hint: 'Ausente' }, { v: '1', label: '1', hint: 'Ocasional' }, { v: '2', label: '2', hint: 'Habitual' }] },
+      { id: 'c_fiebre', label: 'Fiebre >37,8 °C', type: 'chips', desc: true, show: function (v) { return !!v.clin; }, options: [{ v: '0', label: '0', hint: 'Ausente' }, { v: '1', label: '1', hint: 'Presente' }] },
       { id: 'biop', label: 'Biopsias de reservorio, asa aferente y cuff', type: 'bool', default: true },
     ],
     text: function (v, h) {

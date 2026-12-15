@@ -50,7 +50,7 @@
       return false;
     }
   }
-  function optsOf(f) { return (f.options || []).map(function (o) { return typeof o === 'object' ? { v: String(o.v), label: o.label || String(o.v), hint: o.hint } : { v: String(o), label: String(o) }; }); }
+  function optsOf(f) { return (f.options || []).map(function (o) { return typeof o === 'object' ? { v: String(o.v), label: o.label || String(o.v), hint: o.hint, short: o.short } : { v: String(o), label: String(o) }; }); }
   function emptyVal(f) { return (f.type === 'multi' || f.type === 'locs') ? [] : (f.type === 'bool' ? false : ''); }
   function defaults(fields) { var v = {}; (fields || []).forEach(function (f) { v[f.id] = f.default !== undefined ? clone(f.default) : emptyVal(f); }); return v; }
   // Preferencias propias del médico (campos con f.pref, p. ej. su esquema de sedación con dosis): { secId: { fid: valor } }.
@@ -606,6 +606,72 @@
     row.appendChild(tot); box.appendChild(row); upd();
     return box;
   }
+  // ---------- Hoja SES-CD (v1.2.50, Lucho): los criterios de cada puntaje a la vista, segmentos en columnas ----------
+  // Misma hoja en la tarjeta del hallazgo, en el panel EII de Datos del examen y en la calculadora.
+  // Regla (EII-12): marcar una celda agrega el segmento; sus otras variables quedan por marcar; un segmento sin ningún valor >0 sale de la lista (cuenta 0).
+  var SES_SEGS = [['il', 'íleon', 'Íleon', 'Íl'], ['cd', 'colon derecho', 'C. derecho', 'CD'], ['tr', 'colon transverso', 'Transverso', 'Tr'], ['ci', 'colon izquierdo', 'C. izquierdo', 'CI'], ['re', 'recto', 'Recto', 'Re']];
+  var SES_VARS = [['u', 'Tamaño de úlceras'], ['s', 'Superficie ulcerada'], ['a', 'Superficie afectada'], ['e', 'Estenosis']];
+  function sesPick(w, g, key, q) {
+    w.segs = (w.segs || []).slice(); w.noexpl = (w.noexpl || []).slice();
+    w[key] = q;
+    if (w.segs.indexOf(g[1]) < 0) { w.segs.push(g[1]); SES_VARS.forEach(function (y) { var k2 = 's_' + g[0] + '_' + y[0]; if (k2 !== key) w[k2] = ''; }); }
+    if (!SES_VARS.some(function (y) { return +(w['s_' + g[0] + '_' + y[0]] || 0) > 0; })) w.segs = w.segs.filter(function (z) { return z !== g[1]; });
+    var ord = SES_SEGS.map(function (x) { return x[1]; }); w.segs.sort(function (a, b) { return ord.indexOf(a) - ord.indexOf(b); });
+  }
+  function sesNe(w, g, chk) {
+    w.segs = (w.segs || []).slice(); w.noexpl = (w.noexpl || []).slice();
+    if (chk) { if (w.noexpl.indexOf(g[1]) < 0) w.noexpl.push(g[1]); w.segs = w.segs.filter(function (z) { return z !== g[1]; }); }
+    else w.noexpl = w.noexpl.filter(function (z) { return z !== g[1]; });
+  }
+  function sesCalc(w, noIl) {
+    var t = 0, any = false, falta = false, sub = {};
+    SES_SEGS.forEach(function (g) {
+      var ne = (w.noexpl || []).indexOf(g[1]) >= 0 || (g[0] === 'il' && noIl), on = (w.segs || []).indexOf(g[1]) >= 0;
+      if (ne) { sub[g[0]] = null; return; }
+      var s = 0; if (on) SES_VARS.forEach(function (x) { var q = w['s_' + g[0] + '_' + x[0]]; if (q !== '' && q != null) { s += +q; any = true; } else falta = true; });
+      sub[g[0]] = s; t += s;
+    });
+    return { t: t, any: any, falta: falta, sub: sub, c: falta ? 'faltan descriptores' : !any ? 'sin lesiones marcadas' : t <= 2 ? 'remisión endoscópica' : t <= 6 ? 'actividad leve' : t <= 15 ? 'actividad moderada' : 'actividad grave' };
+  }
+  // o = { noIl, onCell(g, key, q), onNe(g, chk) }
+  function sesSheet(w, o) {
+    var noIl = !!o.noIl, R = sesCalc(w, noIl), segs = w.segs || [], noex = w.noexpl || [];
+    var wrap = el('div', { class: 'sesheet' });
+    var tot = el('div', { class: 'sestot' + (R.falta ? ' pend' : '') });
+    tot.innerHTML = '<span>SES-CD</span><b>' + R.t + '</b><small>/56</small><em>' + R.c + '</em>';
+    wrap.appendChild(tot);
+    var tbl = el('table', { class: 'sest' });
+    var neOf = function (g) { return noex.indexOf(g[1]) >= 0 || (g[0] === 'il' && noIl); };
+    tbl.appendChild(el('tr', { class: 'sh' }, [el('th', { class: 'sd', text: 'Criterio' })].concat(SES_SEGS.map(function (g) { return el('th', { class: 'sg' + (neOf(g) ? ' ne' : segs.indexOf(g[1]) >= 0 ? ' act' : ''), title: g[1].charAt(0).toUpperCase() + g[1].slice(1) }, [el('span', { class: 'lg', text: g[2] }), el('span', { class: 'st', text: g[3] })]); }))));
+    SES_VARS.forEach(function (x) {
+      // fila de la variable: muestra el valor elegido en cada segmento («?» = falta marcar)
+      tbl.appendChild(el('tr', { class: 'sv' }, [el('th', { class: 'sd', text: x[1] })].concat(SES_SEGS.map(function (g) {
+        var key = 's_' + g[0] + '_' + x[0], on = segs.indexOf(g[1]) >= 0, val = w[key];
+        var miss = on && !neOf(g) && (val === '' || val == null);
+        return el('td', { class: 'svv' + (miss ? ' miss' : ''), text: neOf(g) ? '' : miss ? '?' : on ? String(val) : '' , title: miss ? 'Falta marcar ' + x[1].toLowerCase() + ' en ' + g[1] : '' });
+      }))));
+      fOpts('eii_crohn', 's_il_' + x[0]).forEach(function (op) {
+        var tr = el('tr', { class: 'sq' }, [el('th', { class: 'sd' }, [el('b', { text: op.label }), el('span', { text: op.hint || '' })])]);
+        SES_SEGS.forEach(function (g) {
+          var key = 's_' + g[0] + '_' + x[0], ne = neOf(g), on = segs.indexOf(g[1]) >= 0;
+          var sel = on && String(w[key] == null ? '' : w[key]) === op.v, imp = !on && !ne && op.v === '0';
+          var b = el('button', { type: 'button', class: 'sc' + (sel ? ' on' : '') + (imp ? ' imp' : ''), text: op.label, disabled: ne, title: g[2] + ' · ' + x[1].toLowerCase() + ': ' + op.label + ' (' + (op.hint || '') + ')' + (imp ? ' · segmento sin lesiones: cuenta 0' : ''), 'aria-pressed': sel ? 'true' : 'false' });
+          b.onclick = function () { o.onCell(g, key, op.v); };
+          tr.appendChild(el('td', {}, [b]));
+        });
+        tbl.appendChild(tr);
+      });
+    });
+    tbl.appendChild(el('tr', { class: 'ssub' }, [el('th', { class: 'sd', text: 'Subtotal (0-12)' })].concat(SES_SEGS.map(function (g) { var s = R.sub[g[0]]; return el('td', { text: s === null ? '–' : String(s) }); }))));
+    tbl.appendChild(el('tr', { class: 'sne' }, [el('th', { class: 'sd', text: 'No explorado' })].concat(SES_SEGS.map(function (g) {
+      var lock = g[0] === 'il' && noIl, nc = el('input', { type: 'checkbox', 'aria-label': 'No explorado: ' + g[1], disabled: lock, title: lock ? 'Ileoscopia no realizada o examen incompleto (Datos del examen)' : 'No se puntúa en el SES-CD' });
+      nc.checked = neOf(g); nc.onchange = function () { o.onNe(g, nc.checked); };
+      return el('td', {}, [nc]);
+    }))));
+    wrap.appendChild(el('div', { class: 'cscroll' }, [tbl]));
+    wrap.appendChild(el('p', { class: 'eiihint', text: 'Toca el puntaje en la columna del segmento: queda comprometido y sus otras variables «?» por marcar. Segmento sin marcar = 0. Total ≤2 remisión, 3-6 leve, 7-15 moderada, ≥16 grave.' }));
+    return wrap;
+  }
   // ---------- Panel EII en Datos del examen (v1.2.44, Lucho): calprotectina, tratamiento y scores interactivos ----------
   // Los scores se despliegan según el tipo de EII y se pueden minimizar; lo que se marca va al hallazgo del informe.
   var eiiOpen = {}, eiiLive = [];
@@ -721,33 +787,9 @@
         var ses = sesOf(w2);
         sc.appendChild(scoreBox('sescd', 'SES-CD', cdr ? '<b>' + ses.t + '</b><small>/56</small> ' + ses.c : '<em>sin calcular</em>', function (c) {
           var n = note('eii_crohn', 'Enfermedad de Crohn'); if (n) c.appendChild(n);
-          var tbl = el('table', { class: 'sestbl' });
-          tbl.appendChild(el('tr', {}, [el('th', { text: 'Segmento' })].concat(VARS.map(function (x) { return el('th', { text: x[1], title: fOpts('eii_crohn', 's_il_' + x[0]).map(function (o) { return o.label + ': ' + (o.hint || ''); }).join('\n') }); })).concat([el('th', { text: 'Subtotal' }), el('th', { text: 'No explorado' })])));
-          var apply = function (fn) { eiiSet('eii_crohn', ['ileon', 'colon'], function (w) { w.segs = (w.segs || []).slice(); w.noexpl = (w.noexpl || []).slice(); fn(w); }); };
-          SEGS.forEach(function (g) {
-            var ne = w2.noexpl.indexOf(g[1]) >= 0 || (g[0] === 'il' && noIl()), on = w2.segs.indexOf(g[1]) >= 0, sub = 0;
-            var tr = el('tr', { class: ne ? 'ne' : '' }, [el('th', { text: g[2] })]);
-            VARS.forEach(function (x) {
-              var key = 's_' + g[0] + '_' + x[0], val = on ? String(w2[key] == null ? '' : w2[key]) : '0'; if (on && val !== '') sub += +val;
-              var cb = el('div', { class: 'cbs sm' });
-              fOpts('eii_crohn', key).forEach(function (o) {
-                var b = el('button', { type: 'button', class: 'cv' + (val === o.v ? ' on' : ''), text: o.label, title: o.hint || '', disabled: ne });
-                b.onclick = function () { apply(function (w) {
-                  w[key] = o.v;
-                  if (w.segs.indexOf(g[1]) < 0) { w.segs.push(g[1]); VARS.forEach(function (y) { var k2 = 's_' + g[0] + '_' + y[0]; if (k2 !== key) w[k2] = ''; }); } // las otras quedan por marcar, no en 0 (EII-12)
-                  if (!VARS.some(function (y) { return +(w['s_' + g[0] + '_' + y[0]] || 0) > 0; })) w.segs = w.segs.filter(function (z) { return z !== g[1]; });
-                }); };
-                cb.appendChild(b);
-              });
-              tr.appendChild(el('td', {}, [cb]));
-            });
-            tr.appendChild(el('td', { class: 'nec', text: ne ? '–' : String(sub) }));
-            var nc = el('input', { type: 'checkbox', 'aria-label': 'No explorado: ' + g[2] }); nc.checked = ne;
-            nc.onchange = function () { var chk = nc.checked; apply(function (w) { if (chk) { if (w.noexpl.indexOf(g[1]) < 0) w.noexpl.push(g[1]); w.segs = w.segs.filter(function (z) { return z !== g[1]; }); } else w.noexpl = w.noexpl.filter(function (z) { return z !== g[1]; }); }); };
-            tr.appendChild(el('td', { class: 'nec' }, [nc])); tbl.appendChild(tr);
-          });
-          c.appendChild(el('div', { class: 'cscroll' }, [tbl]));
-          c.appendChild(el('p', { class: 'eiihint', text: 'Cada segmento 0-12 · total 0-56: ≤2 remisión, 3-6 leve, 7-15 moderada, ≥16 grave. Pasa el mouse por cada número para ver su definición.' }));
+          c.appendChild(sesSheet(w2, { noIl: noIl(),
+            onCell: function (g, key, q) { eiiSet('eii_crohn', ['ileon', 'colon'], function (w) { sesPick(w, g, key, q); }); },
+            onNe: function (g, chk) { eiiSet('eii_crohn', ['ileon', 'colon'], function (w) { sesNe(w, g, chk); }); } }));
         }));
         var hb = hbiOf();
         sc.appendChild(scoreBox('hbi', 'Harvey-Bradshaw (clínico)', hb ? '<b>' + hb.t + '</b> ' + hb.c : '<em>sin calcular</em>', function (c, bd) {
@@ -814,15 +856,37 @@
     var ids = (fields || []).map(function (f) { return f.id; });
     var egOK = ['eg_ame', 'eg_ama', 'eg_inc', 'eg_cme', 'eg_cma'].every(function (k) { return ids.indexOf(k) >= 0; });
     var bostOK = ids.indexOf('bost_d') >= 0 && ids.indexOf('bost_t') >= 0 && ids.indexOf('bost_i') >= 0;
+    // SES-CD en la tarjeta de Crohn: una sola hoja con los criterios a la vista en vez de 20 filas de chips (v1.2.50)
+    var sesOK = ids.indexOf('segs') >= 0 && ids.indexOf('s_il_u') >= 0 && ids.indexOf('s_re_e') >= 0 && ids.indexOf('noexpl') >= 0;
     (fields || []).forEach(function (f) {
+      if (sesOK && (/^s_[a-z]+_[usae]$/.test(f.id) || f.id === 'noexpl')) return;
+      if (sesOK && f.id === 'segs') {
+        var sb = el('div', { 'data-f': 'segs', class: 'fld wide sesbox' });
+        var noIlC = function () { var cx = typeof ctxFn === 'function' ? ctxFn() : null, H = (cx && cx.header) || {}; return H.ileo === 'No' || H.alcance === 'incompleto' || H.alcance === 'muñón'; };
+        var sdraw = function () {
+          sb.innerHTML = '';
+          sb.appendChild(el('label', {}, [document.createTextNode('Puntaje '), (function () { var sc = findScale('SES-CD'); return sc ? el('a', { class: 'scl', href: '#', title: 'Ver escala SES-CD', onclick: function (e) { e.preventDefault(); showScale(e.currentTarget, sc.t, sc.d, sc.rows, null, sc); } }, [document.createTextNode('SES-CD'), el('span', { class: 'sci', text: 'ⓘ' })]) : document.createTextNode('SES-CD'); })(), document.createTextNode(' por segmento')]));
+          sb.appendChild(sesSheet(v, { noIl: noIlC(),
+            onCell: function (g, key, q) { snapshot(); sesPick(v, g, key, q); onChange(f); },
+            onNe: function (g, chk) { snapshot(); sesNe(v, g, chk); onChange(f); } }));
+        };
+        sb._calcUpd = sdraw; sdraw();
+        items.push({ f: f, box: sb }); grid.appendChild(sb); return;
+      }
       if (bostOK && (f.id === 'bost_t' || f.id === 'bost_i')) return;
       if (f.inBox && !boxed) return; // campos que dibuja un panel (EII)
       if (f.type === 'eiipanel') { var ep = eiiPanel(fields, v, locs, onChange, ctxFn, f); items.push({ f: f, box: ep }); grid.appendChild(ep); return; }
       if (egOK && /^eg_(ama|inc|cme|cma)$/.test(f.id)) return;
       if (egOK && f.id === 'eg_ame') { var eb = eggimBox(fields, v, onChange); items.push({ f: f, box: eb }); grid.appendChild(eb); return; }
       if (bostOK && f.id === 'bost_d') { var bb = bostonBox(fields, v, onChange); items.push({ f: f, box: bb }); grid.appendChild(bb); return; }
-      var box = el('div', { 'data-f': f.id, class: 'fld' + (f.wide || f.type === 'multi' || f.type === 'locs' || ((f.type === 'chips' || f.type === 'loc') && (optsOrLocs(f, locs).length > 6)) ? ' wide' : '') });
+      var box = el('div', { 'data-f': f.id, class: 'fld' + (f.desc ? ' fdesc' : '') + (f.wide || f.desc || f.type === 'multi' || f.type === 'locs' || ((f.type === 'chips' || f.type === 'loc') && (optsOrLocs(f, locs).length > 6)) ? ' wide' : '') });
       if (f.label) box.appendChild(scaleLabel(f, locs));
+      // f.badge(v, ctx): total en vivo junto a la etiqueta (ej. UCEIS 5/8 · actividad moderada)
+      if (f.badge && box.firstChild) {
+        var bdg = el('span', { class: 'fbadge' }); box.firstChild.appendChild(bdg);
+        box._calcUpd = function () { var x = ''; try { x = f.badge(v, typeof ctxFn === 'function' ? ctxFn() : undefined) || ''; } catch (e) { x = ''; } bdg.textContent = x; bdg.style.display = x ? '' : 'none'; };
+        box._calcUpd();
+      }
       var hintEl = el('div', { class: 'hintline', style: 'display:none' });
       var set = function (val) { v[f.id] = val; onChange(f); updHint(); };
       var updHint = function () {
@@ -830,10 +894,12 @@
       };
       var t = f.type;
       if (t === 'chips' || t === 'loc' || t === 'multi' || t === 'locs') {
-        var many = t === 'multi' || t === 'locs', wrap = el('div', { class: 'chips' });
+        var many = t === 'multi' || t === 'locs', nOp = optsOrLocs(f, locs).length, wrap = el('div', { class: 'chips' + (f.desc ? ' desc' + (nOp <= 5 ? ' dn' + nOp : '') : '') });
         optsOrLocs(f, locs).forEach(function (o) {
           var on = many ? (v[f.id] || []).indexOf(o.v) >= 0 : String(v[f.id]) === o.v;
-          var b = el('button', { class: 'chip' + (on ? ' on' : ''), title: o.hint || '', text: o.label, type: 'button' });
+          // f.desc (escalas EII, v1.2.50): cada opción muestra su criterio debajo del puntaje, sin abrir ⓘ
+          var b = f.desc ? el('button', { class: 'chip dchip' + (on ? ' on' : ''), title: o.hint || '', type: 'button' }, [el('b', { text: o.label }), el('span', { text: o.short || o.hint || '' })])
+            : el('button', { class: 'chip' + (on ? ' on' : ''), title: o.hint || '', text: o.label, type: 'button' });
           b.onclick = function () {
             if (many) {
               snapshot();
@@ -964,7 +1030,7 @@
     var sc = findScale(f.label);
     // la explicación de las opciones se ve solo con ⓘ, nunca al elegir (v1.2.18, Lucho)
     var hopts = (f.type === 'chips' || f.type === 'select' || f.type === 'loc') ? optsOrLocs(f, locs) : [];
-    var hinted = hopts.length > 1 && hopts.some(function (o) { return o.hint; });
+    var hinted = !f.desc && hopts.length > 1 && hopts.some(function (o) { return o.hint; });
     if (sc) {
       var m = f.label.match(sc.re), i = m ? m.index : -1;
       if (i >= 0) {
@@ -3159,10 +3225,10 @@
     var VARS = [['u', 'Tamaño de úlceras'], ['s', 'Superficie ulcerada'], ['a', 'Superficie afectada'], ['e', 'Estenosis']];
     function pickRow(title, opts, val, onPick, sub) {
       var r = el('div', { class: 'crow' }, [el('div', { class: 'cl' }, [el('b', { text: title }), sub ? el('small', { text: sub }) : null])]);
-      var bs = el('div', { class: 'cbs' });
-      var hint = el('div', { class: 'chint' });
-      opts.forEach(function (o) { var b = el('button', { type: 'button', class: 'cv' + (String(val) === o.v ? ' on' : ''), text: o.label, title: o.hint || '' }); b.onclick = function () { Array.prototype.forEach.call(bs.children, function (c) { c.classList.toggle('on', c === b); }); hint.textContent = o.hint || ''; onPick(o.v); }; bs.appendChild(b); if (String(val) === o.v) hint.textContent = o.hint || ''; });
-      r.appendChild(bs); r.appendChild(hint); return r;
+      // criterios a la vista en cada botón (v1.2.50): no hay que pasar el mouse para saber qué es cada puntaje
+      var bs = el('div', { class: 'chips desc' });
+      opts.forEach(function (o) { var b = el('button', { type: 'button', class: 'chip dchip' + (String(val) === o.v ? ' on' : ''), title: o.hint || '' }, [el('b', { text: o.label }), el('span', { text: o.short || o.hint || '' })]); b.onclick = function () { Array.prototype.forEach.call(bs.children, function (c) { c.classList.toggle('on', c === b); }); onPick(o.v); }; bs.appendChild(b); });
+      r.appendChild(bs); return r;
     }
     var res = el('div', { class: 'cres' });
     function cuRes() {
@@ -3202,23 +3268,9 @@
         body.appendChild(res); cuRes();
       } else if (cur === 'cd') {
         var w2 = W.cd; w2.segs = w2.segs || []; w2.noexpl = w2.noexpl || [];
-        var tbl = el('table', { class: 'sestbl' });
-        tbl.appendChild(el('tr', {}, [el('th', { text: 'Segmento' })].concat(VARS.map(function (x) { var hs = fOpts('eii_crohn', 's_il_' + x[0]).map(function (o) { return o.label + ': ' + (o.hint || ''); }).join('\n'); return el('th', { text: x[1], title: hs }); })).concat([el('th', { text: 'No explorado' })])));
-        SEGS.forEach(function (g) {
-          var ne = w2.noexpl.indexOf(g[1]) >= 0;
-          var tr = el('tr', { class: ne ? 'ne' : '' }, [el('th', { text: g[2] })]);
-          VARS.forEach(function (x) {
-            var key = 's_' + g[0] + '_' + x[0], on = w2.segs.indexOf(g[1]) >= 0, val = on ? String(w2[key] == null ? '' : w2[key]) : '0';
-            var td = el('td'), cb = el('div', { class: 'cbs sm' });
-            fOpts('eii_crohn', key).forEach(function (o) { var b = el('button', { type: 'button', class: 'cv' + (val === o.v ? ' on' : ''), text: o.label, title: o.hint || '', disabled: ne }); b.onclick = function () { w2[key] = o.v; if (w2.segs.indexOf(g[1]) < 0) { w2.segs.push(g[1]); VARS.forEach(function (y) { var k2 = 's_' + g[0] + '_' + y[0]; if (k2 !== key) w2[k2] = ''; }); } var anyPos = VARS.some(function (y) { return +(w2['s_' + g[0] + '_' + y[0]] || 0) > 0; }); if (!anyPos) w2.segs = w2.segs.filter(function (z) { return z !== g[1]; }); draw(); }; cb.appendChild(b); });
-            td.appendChild(cb); tr.appendChild(td);
-          });
-          var nc = el('input', { type: 'checkbox' }); nc.checked = ne; nc.onchange = function () { if (nc.checked) { w2.noexpl.push(g[1]); w2.segs = w2.segs.filter(function (z) { return z !== g[1]; }); } else w2.noexpl = w2.noexpl.filter(function (z) { return z !== g[1]; }); draw(); };
-          tr.appendChild(el('td', { class: 'nec' }, [nc])); tbl.appendChild(tr);
-        });
-        body.appendChild(el('div', { class: 'cscroll' }, [tbl]));
-        body.appendChild(el('p', { class: 'muted', style: 'font-size:12px;margin:6px 0 0', text: 'Pasa el mouse por cada encabezado o número para ver la definición. Cada segmento 0-12 · total 0-56 (≤2 remisión, 3-6 leve, 7-15 moderada, ≥16 grave).' }));
-        body.appendChild(res); cdRes();
+        body.appendChild(sesSheet(w2, { noIl: false,
+          onCell: function (g, key, q) { sesPick(w2, g, key, q); draw(); },
+          onNe: function (g, chk) { sesNe(w2, g, chk); draw(); } }));
       } else {
         body.appendChild(pickRow('Rutgeerts (íleon neoterminal)', fOpts('eii_rutgeerts', 'rut'), W.rut.rut, function (x) { W.rut.rut = x; res.innerHTML = '<div><span>Rutgeerts</span><b>' + esc(x) + '</b><em>' + (/^i[34]$|^i2b?$/.test(x) ? 'recurrencia endoscópica' : x === 'i0' || x === 'i1' ? 'sin recurrencia significativa' : x === 'i2a' ? 'lesiones confinadas a la anastomosis' : 'revisar') + '</em></div>'; }));
         body.appendChild(res); res.innerHTML = W.rut.rut ? '<div><span>Rutgeerts</span><b>' + esc(W.rut.rut) + '</b></div>' : '';
