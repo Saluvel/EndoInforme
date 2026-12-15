@@ -60,9 +60,28 @@
     }
   });
 
-// EDA 2. Hemorragia digestiva alta no variceal
+// EDA 2. Hemorragia digestiva alta: una plantilla por sitio de la fuente (v1.2.50, Lucho: no asumir duodeno).
+  // Cada una trae la lesión ya en su órgano; si la fuente resulta estar en otro, el selector «Órgano» de la tarjeta la mueve.
+  var ALTA_HOSP = { on: true, v: { paciente: 'hosp', auto_tx: true } };
+  var RIESGO = { v: {}, findings: [{ fid: 'hem_riesgo', v: {} }] };
   EndoApp.preset({
-    id: 'pre_eda_hda_forrest_iia', label: 'Sangrado digestivo alto no variceal (úlcera, Forrest)', exam: 'eda',
+    id: 'pre_eda_hda_ulcera_gastrica', label: 'Sangrado digestivo alto: úlcera gástrica (Forrest, hemostasia)', exam: 'eda',
+    state: {
+      sections: {
+        eda_datos: { v: { indicacion: ['HDA'] } },
+        estomago: {
+          v: { contenido: 'hematina', tor_ep: '2', tor_a: '2' },
+          findings: [{ fid: 'hem_ulcera', v: { forrest: 'IIa', loc: 'antro', pared_g: 'curvatura menor', size: 15, numero: 'unica', prof: 'excavada', etiol: 'peptica', tx: ['adrenalina', 'clips'], adr_dil: '1:10.000', adr_ml: '', clips_n: '', tx_res: 'hemostasia' } }]
+        },
+        eda_proc: RIESGO,
+        alta: ALTA_HOSP
+      },
+      frascos: []
+    }
+  });
+  // (conserva el id antiguo: las versiones propias guardadas desde esta plantilla siguen funcionando)
+  EndoApp.preset({
+    id: 'pre_eda_hda_forrest_iia', label: 'Sangrado digestivo alto: úlcera duodenal (Forrest, hemostasia)', exam: 'eda',
     state: {
       sections: {
         eda_datos: { v: { indicacion: ['HDA'] } },
@@ -71,16 +90,29 @@
           v: { inmersion: false },
           findings: [{ fid: 'hem_ulcera', v: { forrest: 'IIa', loc: 'bulbo cara posterior', size: 12, numero: 'unica', prof: 'excavada', etiol: 'peptica', tx: ['adrenalina', 'clips'], adr_dil: '1:10.000', adr_ml: '', clips_n: '', tx_res: 'hemostasia' } }]
         },
-        eda_proc: { v: {}, findings: [{ fid: 'hem_riesgo', v: {} }] },
-        alta: { on: true, v: { paciente: 'hosp', auto_tx: true } }
+        eda_proc: RIESGO,
+        alta: ALTA_HOSP
+      },
+      frascos: []
+    }
+  });
+  // Fuente aún no definida: solo la sangre en el estómago; al agregar la lesión donde esté, desaparece "no se identifica fuente"
+  EndoApp.preset({
+    id: 'pre_eda_hda_sin_fuente', label: 'Sangrado digestivo alto: fuente por definir (restos hemáticos, sin lesión marcada)', exam: 'eda',
+    state: {
+      sections: {
+        eda_datos: { v: { indicacion: ['HDA'] } },
+        estomago: { v: {}, findings: [{ fid: 'hem_sangrado', v: { tipo: ['restos hemáticos'], cant: 'moderada' } }] },
+        eda_proc: RIESGO,
+        alta: ALTA_HOSP
       },
       frascos: []
     }
   });
 
-// EDA 3. Hemorragia variceal
+// EDA 3. Hemorragia variceal (esofágica y gástrica)
   EndoApp.preset({
-    id: 'pre_eda_varices_ligadura', label: 'Sangrado variceal (várices, ligadura)', exam: 'eda',
+    id: 'pre_eda_varices_ligadura', label: 'Sangrado variceal esofágico (várices, ligadura)', exam: 'eda',
     state: {
       sections: {
         eda_datos: { v: { indicacion: ['HDA'] } },
@@ -89,8 +121,20 @@
           findings: [{ fid: 'hem_varices_eso', v: { tam: 'grandes', ext: 'tercios medio e inferior', cordones: '4', rojos: [], color: '', txv: ['ligadura'], bandas: 6 } }]
         },
         estomago: { v: {}, findings: [{ fid: 'est_gph', v: { sev: 'leve' } }] },
-        eda_proc: { v: {}, findings: [{ fid: 'hem_riesgo', v: {} }] },
-        alta: { on: true, v: { paciente: 'hosp', auto_tx: true } }
+        eda_proc: RIESGO,
+        alta: ALTA_HOSP
+      },
+      frascos: []
+    }
+  });
+  EndoApp.preset({
+    id: 'pre_eda_varices_gastricas', label: 'Sangrado variceal gástrico (Sarin, cianoacrilato)', exam: 'eda',
+    state: {
+      sections: {
+        eda_datos: { v: { indicacion: ['HDA'] } },
+        estomago: { v: {}, findings: [{ fid: 'hem_varices_gas', v: { sarin: 'GOV2', sangrado: 'pezon', txg: ['ciano'], ciano_ml: 1 } }, { fid: 'est_gph', v: { sev: 'leve' } }] },
+        eda_proc: RIESGO,
+        alta: ALTA_HOSP
       },
       frascos: []
     }

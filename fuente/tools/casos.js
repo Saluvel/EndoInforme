@@ -97,7 +97,7 @@ async function makeCtx(browser, opts) {
     // Inicio: plantilla de fábrica por su nombre visible (clic real)
     plantilla: async function (re) {
       var b = page.locator('#home .hqb').filter({ hasText: re }).first();
-      if (!(await b.count())) { var more = page.locator('#home').getByText(/Ver más plantillas/).first(); if (await more.count()) await more.click(); }
+      if (!(await b.count()) || !(await b.isVisible())) { var more = page.locator('#home').getByText(/Ver más plantillas/).first(); if (await more.count()) await more.click(); }
       await b.click(); await page.waitForTimeout(250);
     },
     normalBtn: async function (ex) { await page.locator('#home .hnorm[data-normal="' + ex + '"]').first().click(); await page.waitForTimeout(250); },
@@ -283,7 +283,7 @@ var CASOS = [
   } },
 
   { n: 10, nombre: 'HDA: úlcera Forrest IIa tratada → indicaciones de IBP', run: async function (t) {
-    await t.plantilla(/no variceal/i); t.exam = 'eda';
+    await t.plantilla(/úlcera duodenal/i); t.exam = 'eda';
     var x = await t.text();
     t.must(/Forrest IIa/i, 'Forrest IIa en el cuerpo', block(x, 'DUODENO'));
     t.must(/FORREST IIA/i, 'Forrest IIa en conclusión', block(x, 'CONCLUSIÓN'));
@@ -296,7 +296,7 @@ var CASOS = [
   } },
 
   { n: 11, nombre: 'Várices esofágicas con ligadura', run: async function (t) {
-    await t.plantilla(/^Sangrado variceal/i); t.exam = 'eda';
+    await t.plantilla(/^Sangrado variceal esofágico/i); t.exam = 'eda';
     var x = await t.text();
     t.must(/v[áa]rices/i, 'várices en el cuerpo', block(x, 'ESÓFAGO'));
     t.must(/ligadura/i, 'ligadura descrita', block(x, 'ESÓFAGO') + block(x, 'PROCEDIMIENTOS'));
