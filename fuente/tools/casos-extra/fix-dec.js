@@ -159,7 +159,7 @@ module.exports = [
     }
   },
   {
-    n: 95, nombre: 'UX-4 premedicación por defecto de EDA + colonoscopia = suma de ambas (con fentanilo); EDA sola sin cambios', run: async function (t) {
+    n: 95, nombre: 'UX-4 premedicación por defecto de EDA + colonoscopia = suma de ambas (con fentanilo); EDA sola con lidocaína, midazolam y fentanilo', run: async function (t) {
       var SUMA = /^Premedicación y sedación \(ambos exámenes\): Lidocaína tópica en spray faríngeo, lidocaína gel, midazolam EV y fentanilo EV$/m;
       await t.normalBtn('ambos'); t.exam = 'ambos';
       await t.text();
@@ -173,8 +173,9 @@ module.exports = [
       await t.text(); t.must(SUMA, 'tarjeta EDA + Colonoscopia: suma de premedicaciones');
       await t.normal('eda'); t.exam = 'eda';
       await t.text();
-      t.must(/^Premedicación y sedación: Lidocaína tópica en spray faríngeo y midazolam EV$/m, 'EDA sola conserva su premedicación');
-      t.mustNot(/lidocaína gel|fentanilo/i, 'gel o fentanilo en la EDA sola');
+      // Lucho (2026-12-15): el fentanilo viene preseleccionado en la EDA, igual que el midazolam (se puede desmarcar)
+      t.must(/^Premedicación y sedación: Lidocaína tópica en spray faríngeo, midazolam EV y fentanilo EV$/m, 'EDA sola: lidocaína, midazolam y fentanilo por defecto');
+      t.mustNot(/lidocaína gel/i, 'gel en la EDA sola');
     }
   },
   {
