@@ -52,11 +52,14 @@ module.exports = [
   { n: 39, nombre: 'Panel EII: un clic en SES-CD no crea íleon ni lesiones de fábrica (EII-1); plantilla CU sin frascos fijos (EII-2)', run: async function (t) {
     await t.normal('colono');
     await t.setV('col_datos', { indic: ['Control de enfermedad inflamatoria intestinal'], eii_tipo: 'cd' });
-    var b = t.page.locator('.eiipanel .sestbl tr').filter({ hasText: 'Colon izquierdo' }).locator('button.cv').filter({ hasText: /^2$/ }).first();
+    var b = t.page.locator('.eiipanel .sest button.sc[title^="C. izquierdo · tamaño de úlceras: 2"]').first(); // hoja SES-CD (v1.2.50)
     if (await b.count()) { var d = t.page.locator('.eiipanel details').first(); await b.scrollIntoViewIfNeeded().catch(function () {}); if (!(await b.isVisible())) await t.page.locator('.eiipanel summary').first().click(); await b.click(); await t.page.waitForTimeout(250); }
     else t.fail('UI: no está la tabla SES-CD del panel');
     var x = await t.text();
     t.mustNot(/íleon \d|skip lesions|L3/, 'íleon o lesiones de fábrica', x);
+    // la tarjeta de Crohn trae la misma hoja: marcar en ella actualiza el informe (v1.2.50)
+    var cb = t.page.locator('.find .sesbox button.sc[title^="C. izquierdo · superficie ulcerada: 1"]').first();
+    if (t.ok(await cb.count(), 'UI: hoja SES-CD en la tarjeta de Crohn')) { await cb.click(); await t.page.waitForTimeout(250); t.must(/colon izquierdo \d+ \([^)]*superficie ulcerada <10%/, 'valor marcado en la hoja de la tarjeta', await t.text()); }
     // CU: eliminar el hallazgo se lleva los frascos
     await t.st(function () { EndoUI.showHome(); }); await t.plantilla(/Colitis ulcerosa/);
     t.ok(frascosOf(await t.text()).length >= 4, 'plantilla CU con biopsias escalonadas');
