@@ -1225,6 +1225,7 @@ function open(initial) {
       RP.toast(/Permission|NotAllowed/i.test(String(er && er.name || er)) ? 'Micrófono bloqueado: permite el acceso en el navegador' : 'No se pudo iniciar la voz local' + (navigator.onLine === false ? ' (la primera vez necesita internet para descargar el modelo)' : ''), 6000);
     });
   }
+  var quick = 0;
   function startRec(lang) {
     if (motor === 'local' && VL) { startLocal(); return; }
     if (!SR || rec) return;
@@ -1232,8 +1233,9 @@ function open(initial) {
     try { rec = new SR(); } catch (e) { RP.toast('Dictado no disponible en este navegador'); return; }
     rec.lang = lang || 'es-CL'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
     userStop = false; base = ta.value.replace(/\s+$/, ''); finals = []; interim = '';
-    var me = rec, retried = false;
+    var me = rec, retried = false; me._t0 = Date.now(); me._got = false;
     rec.onresult = function (e) {
+      me._got = true; quick = 0;
       finals = []; interim = '';
       for (var i = 0; i < e.results.length; i++) { var r = e.results[i], t = (r[0] && r[0].transcript || '').trim(); if (!t) continue; if (r.isFinal) finals.push(t); else interim += (interim ? ' ' : '') + t; }
       // cada pausa larga del reconocedor = fin de frase
@@ -1253,6 +1255,12 @@ function open(initial) {
       if (rec !== me) return;
       rec = null; interim = ''; interimEl.textContent = '';
       // Chrome corta solo tras un silencio largo: si no lo pausó el médico, sigue escuchando
+      // se cortó al tiro sin oír nada (p. ej. Chrome vuelve a pedir el permiso en cada inicio en archivos abiertos desde el disco): no insistir en bucle
+      if (!userStop && !me._got && Date.now() - me._t0 < 4000 && ++quick >= 2) {
+        quick = 0; setListening(false); refresh();
+        RP.toast(location.protocol === 'file:' ? 'Chrome no recuerda el permiso del micrófono en un archivo abierto desde el disco: abre la app desde «Abrir dictado.command» o desde la versión web' : 'El micrófono se detuvo: revisa el permiso del micrófono y vuelve a tocar el botón', 8000);
+        return;
+      }
       if (!userStop && document.body.contains(ov)) { setTimeout(function () { if (document.body.contains(ov) && !rec) startRec(me.lang); }, 120); return; }
       setListening(false); refresh();
     };
