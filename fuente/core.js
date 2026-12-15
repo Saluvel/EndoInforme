@@ -1148,6 +1148,18 @@
     fh.onclick = function () { fi._min = !fi._min; card.classList.toggle('min', fi._min); save(); };
     card.appendChild(fh);
     var fb = el('div', { class: 'fb' }); card.appendChild(fb);
+    // órgano (EDA): el mismo hallazgo puede estar en esófago, estómago o duodeno (ej. úlcera de una plantilla de HDA);
+    // un clic lo cambia de sección y la redacción, la conclusión y los frascos siguen al órgano elegido
+    var orgs = orgTargets(s, def);
+    if (orgs.length > 1) {
+      var ow = el('div', { class: 'chips' });
+      orgs.forEach(function (t) {
+        ow.appendChild(el('button', { type: 'button', class: 'chip' + (t.id === s.id ? ' on' : ''), text: t.title, 'aria-pressed': t.id === s.id ? 'true' : 'false',
+          title: t.id === s.id ? 'Órgano actual' : 'Mover este hallazgo a ' + t.title + ' (la redacción y la conclusión se ajustan solas)',
+          onclick: function (e) { e.stopPropagation(); if (t.id !== s.id) moveFind(s, fi, t.id); } }));
+      });
+      fb.appendChild(el('div', { class: 'fld orgsw' }, [el('label', { text: 'Órgano' }), ow]));
+    }
     // tarjeta compacta: campos clave arriba, el resto en "Más detalles"
     var all = def.fields || [], main = all, more = [];
     if (all.length > 9 && !settings.fullCards) {
@@ -1191,6 +1203,46 @@
     save(); renderAll();
     if (tgt) flashFind(tgt.uid, false);
     toast('+ ' + (sp.label || d.label) + ' ' + val + ' en ' + SEC[sp.sec].title);
+  }
+  // Secciones de órgano de la EDA donde cabe el hallazgo (para el selector «Órgano» de la tarjeta)
+  var ORG_EDA = ['esofago', 'estomago', 'piloro', 'duodeno'];
+  function orgTargets(s, def) {
+    if (!s || ORG_EDA.indexOf(s.id) < 0 || !def || !Array.isArray(def.where)) return [];
+    return sectionsOf('eda').filter(function (t) { return ORG_EDA.indexOf(t.id) >= 0 && def.where.indexOf(t.id) >= 0 && state.sections[t.id]; });
+  }
+  // Mueve un hallazgo a otro órgano: ubicación, pared y valores propios del órgano se ajustan al nuevo; el resto se conserva
+  function moveFind(s, fi, toId) {
+    var def = FIND[fi.fid], t = SEC[toId], from = state.sections[s.id], to = state.sections[toId];
+    if (!def || !t || !from || !to) return;
+    snapshot();
+    var ctxA = fieldCtx(s, 'eda', fi), labA = frascoLabel(s, fi, 'eda');
+    from.findings.splice(from.findings.indexOf(fi), 1);
+    to.findings.forEach(function (o) { o._min = true; });
+    to.findings.push(fi); fi._min = false; to._min = false;
+    var ctxB = fieldCtx(t, 'eda', fi);
+    var dIn = function (f, sid) { return f.defaultIn && f.defaultIn[sid] !== undefined ? f.defaultIn[sid] : (f.default !== undefined ? f.default : ''); };
+    (def.fields || []).forEach(function (f) {
+      var cur = fi.v[f.id], tgt = clone(dIn(f, toId));
+      if (f.type === 'loc' || f.type === 'locs') {
+        var ok = locChoices(f, t);
+        if (f.type === 'loc' && h.has(cur) && ok.indexOf(cur) < 0) fi.v[f.id] = (h.has(tgt) && ok.indexOf(tgt) >= 0) ? tgt : '';
+        else if (f.type === 'locs' && Array.isArray(cur)) fi.v[f.id] = cur.filter(function (x) { return ok.indexOf(x) >= 0; });
+        if (f.type === 'loc' && !h.has(fi.v[f.id]) && h.has(tgt) && ok.indexOf(tgt) >= 0) fi.v[f.id] = tgt;
+        return;
+      }
+      // valor por defecto del órgano de origen → el del órgano de destino (ej. pared «curvatura menor» en estómago)
+      if (f.defaultIn && JSON.stringify(cur) === JSON.stringify(dIn(f, s.id))) { fi.v[f.id] = tgt; return; }
+      // campo que solo existe en el órgano de origen (ej. cara del bulbo): vuelve a su valor por defecto
+      if (showOk(f, fi.v, ctxA) && !showOk(f, fi.v, ctxB)) fi.v[f.id] = clone(f.default !== undefined ? f.default : '');
+    });
+    // la redacción editada a mano describía el órgano anterior
+    delete fi.ot; delete fi.oc; delete fi.ob;
+    // frasco pedido con el botón y sin editar: el rótulo sigue al órgano nuevo
+    var lab1 = function (l) { var sp = splitLabel(l, 2); return sp.length === 1 ? sp[0][0] : l; };
+    var labB = frascoLabel(t, fi, 'eda');
+    (state.frascos || []).forEach(function (f) { if (f.src === fi.uid + '#b' && f.sitio === lab1(labA)) f.sitio = lab1(labB); });
+    renderAll(); flashFind(fi.uid, false);
+    toast(def.label.replace(/\s*\(.*$/, '') + ' → ' + t.title + ' · Ctrl+Z para deshacer');
   }
   // Otro hallazgo igual a continuación: pliega el actual y abre el nuevo (sin ubicación; con fresh=true también sin tamaño)
   function dupFind(s, fi, def, fresh) {
@@ -2688,7 +2740,7 @@
           el('button', { class: 'btn sm danger', type: 'button', html: SVG.x, title: 'Eliminar', onclick: function (e) { var b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = '¿Eliminar?'; setTimeout(function () { if (b.isConnected) { delete b.dataset.sure; b.innerHTML = SVG.x; } }, 2500); return; } var T2 = templates(); T2.splice(i, 1); lsSet(LS.tpl, T2); draw(); toast('Plantilla eliminada'); } })]));
       });
       if (R.presets.length) {
-        box.appendChild(el('div', { class: 'muted', style: 'font-weight:700;font-size:11.5px;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.06em', text: 'Plantillas de fábrica' }));
+        box.appendChild(el('div', { class: 'muted', style: 'font-weight:700;font-size:11.5px;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.06em', text: 'Plantillas pre-escritas' }));
         R.presets.forEach(function (p) {
           box.appendChild(el('div', { class: 'tpl' }, [el('b', { text: p.label }), el('small', { text: p.exam === 'ambos' ? 'EDA + Colono' : EXAMS[p.exam] || '' }),
             el('button', { class: 'btn sm primary', type: 'button', text: 'Usar', onclick: function () { close(); var st = clone(p.state || {}); st.exam = p.exam; loadFresh(st, p.label); } })]));
@@ -3263,7 +3315,7 @@
       el('span', { class: 'tpli', html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>' }),
       el('span', { class: 'tplt', text: 'Editando plantilla. Ajusta lo que quieras y guarda:' }), name,
       el('button', { class: 'btn primary sm', type: 'button', text: 'Guardar plantilla', onclick: function () { saveTplEdit(name.value.trim()); } }),
-      o.base && o.id ? el('button', { class: 'btn sm ghost', type: 'button', text: 'Volver a la original', title: 'Borra tu versión y deja la plantilla de fábrica', onclick: function () { var T = templates().filter(function (t) { return t.id !== o.id; }); lsSet(LS.tpl, T); endTplEdit(); toast('Plantilla original restaurada'); showHome(); } }) : null,
+      o.base && o.id ? el('button', { class: 'btn sm ghost', type: 'button', text: 'Volver a la original', title: 'Borra tu versión y deja la plantilla pre-escrita', onclick: function () { var T = templates().filter(function (t) { return t.id !== o.id; }); lsSet(LS.tpl, T); endTplEdit(); toast('Plantilla original restaurada'); showHome(); } }) : null,
       el('button', { class: 'btn sm ghost', type: 'button', text: 'Cancelar', onclick: function () { endTplEdit(); toast('Edición cancelada'); } })
     ]);
     o.bar = bar; var ed = $('#ed'); ed.insertBefore(bar, ed.firstChild);
@@ -3332,7 +3384,7 @@
     toast(NORMAL_LABEL[ex] + ': informe completo normal. Edita solo lo distinto' + (examList(ex).indexOf('colono') >= 0 ? ' (anota el tiempo de retiro)' : '') + ' · Ctrl+Z para recuperar', 4200);
   }
   // frecuencia clínica de los escenarios (las 7 primeras se ven en el inicio)
-  var TPL_RANK = ['pre_eda_dispepsia', 'pre_eda_anemia_celiaca', 'pre_eda_hda_forrest_iia', 'pre_eda_screening_normal', 'pre_eda_varices_ligadura', 'pre_eda_ligadura_programada', 'pre_eda_barrett_seattle',
+  var TPL_RANK = ['pre_eda_dispepsia', 'pre_eda_anemia_celiaca', 'pre_eda_hda_ulcera_gastrica', 'pre_eda_hda_forrest_iia', 'pre_eda_screening_normal', 'pre_eda_varices_ligadura', 'pre_eda_hda_sin_fuente', 'pre_eda_ligadura_programada', 'pre_eda_varices_gastricas', 'pre_eda_barrett_seattle',
     'pre_eda_tamizaje_varices', 'pre_eda_cuerpo_extrano', 'pre_eda_urgencia_uci', 'pre_eda_sonda', 'pre_eda_causticos', 'pre_eda_bypass_ryg', 'pre_eda_bypass_ulcera_marginal',
     'pre_col_tamizaje_normal', 'pre_col_polipo_asa_fria', 'pre_col_hdb', 'pre_col_cu_control', 'pre_col_crohn_sescd', 'pre_col_lst', 'pre_col_urgencia_volvulo', 'pre_col_pouch', 'pre_col_hartmann'];
   var homeKeyH = null;

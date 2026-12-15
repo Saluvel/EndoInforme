@@ -291,7 +291,7 @@ function quickAdd(fid) {
 function saveMine(rec) {
   var o = mineAll(); o[rec.key] = snapMine(); if (mineSet(o)) { rec.mine = true; API.toast('Guardado: la próxima vez el modo ' + rec.name + ' sale tal como está ahora'); draw(true); }
 }
-function dropMine(rec) { var o = mineAll(); delete o[rec.key]; if (mineSet(o)) { rec.mine = false; API.toast('Modo ' + rec.name + ': vuelve a la versión de fábrica la próxima vez'); draw(true); } }
+function dropMine(rec) { var o = mineAll(); delete o[rec.key]; if (mineSet(o)) { rec.mine = false; API.toast('Modo ' + rec.name + ': vuelve a la versión original la próxima vez'); draw(true); } }
 
 // ---------- interfaz ----------
 function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -320,7 +320,7 @@ function drawBar(force) {
     }
     var mv = el('span', 'ctxmine');
     mv.appendChild(btn('ghost', mine[rec.key] ? 'Actualizar mi versión' : 'Guardar como mi versión', 'Guarda cómo dejaste este informe (segmentos, hallazgos normales, frascos) para que el modo ' + rec.name + ' salga así la próxima vez', function () { saveMine(rec); }));
-    if (mine[rec.key]) mv.appendChild(btn('ghost', 'Volver a la de fábrica', 'Borra tu versión guardada de este modo', function () { dropMine(rec); }));
+    if (mine[rec.key]) mv.appendChild(btn('ghost', 'Volver a la original', 'Borra tu versión guardada de este modo', function () { dropMine(rec); }));
     row.appendChild(mv);
     bar.appendChild(row);
   });

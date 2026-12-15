@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-pyM4MBn6HYIy38DS9NR+MSixxhMHvf0pbB6VFpJEEGw=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-Emv3q42Fwge0lr8bq1IBEOhrc23yPvbBaCsD3bKrj90=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>EndoInforme</title>
 <meta name="description" content="Redacción de informes de endoscopia digestiva alta y colonoscopia en clics.">
 <meta name="theme-color" content="#0d7480">
@@ -186,6 +186,8 @@ input[type=number]{font-variant-numeric:tabular-nums}
 .find .fh .btn.ghost.danger:hover{color:var(--bad);background:var(--badSoft)}
 .find .fb{padding:4px 12px 12px;display:flex;flex-direction:column;gap:10px}
 .find.min .fb{display:none}
+.find .orgsw{flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap}
+.find .orgsw>label{margin:0}
 .find .live{font-size:12.5px;line-height:1.55;color:var(--ink2);border-top:1px dashed var(--line2);padding-top:8px}
 .find .live b{color:var(--ink);font-weight:700;letter-spacing:.01em}
 .addrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -12136,9 +12138,28 @@ try{(function(){
     }
   });
 
-// EDA 2. Hemorragia digestiva alta no variceal
+// EDA 2. Hemorragia digestiva alta: una plantilla por sitio de la fuente (v1.2.50, Lucho: no asumir duodeno).
+  // Cada una trae la lesión ya en su órgano; si la fuente resulta estar en otro, el selector «Órgano» de la tarjeta la mueve.
+  var ALTA_HOSP = { on: true, v: { paciente: 'hosp', auto_tx: true } };
+  var RIESGO = { v: {}, findings: [{ fid: 'hem_riesgo', v: {} }] };
   EndoApp.preset({
-    id: 'pre_eda_hda_forrest_iia', label: 'Sangrado digestivo alto no variceal (úlcera, Forrest)', exam: 'eda',
+    id: 'pre_eda_hda_ulcera_gastrica', label: 'Sangrado digestivo alto: úlcera gástrica (Forrest, hemostasia)', exam: 'eda',
+    state: {
+      sections: {
+        eda_datos: { v: { indicacion: ['HDA'] } },
+        estomago: {
+          v: { contenido: 'hematina', tor_ep: '2', tor_a: '2' },
+          findings: [{ fid: 'hem_ulcera', v: { forrest: 'IIa', loc: 'antro', pared_g: 'curvatura menor', size: 15, numero: 'unica', prof: 'excavada', etiol: 'peptica', tx: ['adrenalina', 'clips'], adr_dil: '1:10.000', adr_ml: '', clips_n: '', tx_res: 'hemostasia' } }]
+        },
+        eda_proc: RIESGO,
+        alta: ALTA_HOSP
+      },
+      frascos: []
+    }
+  });
+  // (conserva el id antiguo: las versiones propias guardadas desde esta plantilla siguen funcionando)
+  EndoApp.preset({
+    id: 'pre_eda_hda_forrest_iia', label: 'Sangrado digestivo alto: úlcera duodenal (Forrest, hemostasia)', exam: 'eda',
     state: {
       sections: {
         eda_datos: { v: { indicacion: ['HDA'] } },
@@ -12147,16 +12168,29 @@ try{(function(){
           v: { inmersion: false },
           findings: [{ fid: 'hem_ulcera', v: { forrest: 'IIa', loc: 'bulbo cara posterior', size: 12, numero: 'unica', prof: 'excavada', etiol: 'peptica', tx: ['adrenalina', 'clips'], adr_dil: '1:10.000', adr_ml: '', clips_n: '', tx_res: 'hemostasia' } }]
         },
-        eda_proc: { v: {}, findings: [{ fid: 'hem_riesgo', v: {} }] },
-        alta: { on: true, v: { paciente: 'hosp', auto_tx: true } }
+        eda_proc: RIESGO,
+        alta: ALTA_HOSP
+      },
+      frascos: []
+    }
+  });
+  // Fuente aún no definida: solo la sangre en el estómago; al agregar la lesión donde esté, desaparece "no se identifica fuente"
+  EndoApp.preset({
+    id: 'pre_eda_hda_sin_fuente', label: 'Sangrado digestivo alto: fuente por definir (restos hemáticos, sin lesión marcada)', exam: 'eda',
+    state: {
+      sections: {
+        eda_datos: { v: { indicacion: ['HDA'] } },
+        estomago: { v: {}, findings: [{ fid: 'hem_sangrado', v: { tipo: ['restos hemáticos'], cant: 'moderada' } }] },
+        eda_proc: RIESGO,
+        alta: ALTA_HOSP
       },
       frascos: []
     }
   });
 
-// EDA 3. Hemorragia variceal
+// EDA 3. Hemorragia variceal (esofágica y gástrica)
   EndoApp.preset({
-    id: 'pre_eda_varices_ligadura', label: 'Sangrado variceal (várices, ligadura)', exam: 'eda',
+    id: 'pre_eda_varices_ligadura', label: 'Sangrado variceal esofágico (várices, ligadura)', exam: 'eda',
     state: {
       sections: {
         eda_datos: { v: { indicacion: ['HDA'] } },
@@ -12165,8 +12199,20 @@ try{(function(){
           findings: [{ fid: 'hem_varices_eso', v: { tam: 'grandes', ext: 'tercios medio e inferior', cordones: '4', rojos: [], color: '', txv: ['ligadura'], bandas: 6 } }]
         },
         estomago: { v: {}, findings: [{ fid: 'est_gph', v: { sev: 'leve' } }] },
-        eda_proc: { v: {}, findings: [{ fid: 'hem_riesgo', v: {} }] },
-        alta: { on: true, v: { paciente: 'hosp', auto_tx: true } }
+        eda_proc: RIESGO,
+        alta: ALTA_HOSP
+      },
+      frascos: []
+    }
+  });
+  EndoApp.preset({
+    id: 'pre_eda_varices_gastricas', label: 'Sangrado variceal gástrico (Sarin, cianoacrilato)', exam: 'eda',
+    state: {
+      sections: {
+        eda_datos: { v: { indicacion: ['HDA'] } },
+        estomago: { v: {}, findings: [{ fid: 'hem_varices_gas', v: { sarin: 'GOV2', sangrado: 'pezon', txg: ['ciano'], ciano_ml: 1 } }, { fid: 'est_gph', v: { sev: 'leve' } }] },
+        eda_proc: RIESGO,
+        alta: ALTA_HOSP
       },
       frascos: []
     }
@@ -15719,6 +15765,18 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     fh.onclick = function () { fi._min = !fi._min; card.classList.toggle('min', fi._min); save(); };
     card.appendChild(fh);
     var fb = el('div', { class: 'fb' }); card.appendChild(fb);
+    // órgano (EDA): el mismo hallazgo puede estar en esófago, estómago o duodeno (ej. úlcera de una plantilla de HDA);
+    // un clic lo cambia de sección y la redacción, la conclusión y los frascos siguen al órgano elegido
+    var orgs = orgTargets(s, def);
+    if (orgs.length > 1) {
+      var ow = el('div', { class: 'chips' });
+      orgs.forEach(function (t) {
+        ow.appendChild(el('button', { type: 'button', class: 'chip' + (t.id === s.id ? ' on' : ''), text: t.title, 'aria-pressed': t.id === s.id ? 'true' : 'false',
+          title: t.id === s.id ? 'Órgano actual' : 'Mover este hallazgo a ' + t.title + ' (la redacción y la conclusión se ajustan solas)',
+          onclick: function (e) { e.stopPropagation(); if (t.id !== s.id) moveFind(s, fi, t.id); } }));
+      });
+      fb.appendChild(el('div', { class: 'fld orgsw' }, [el('label', { text: 'Órgano' }), ow]));
+    }
     // tarjeta compacta: campos clave arriba, el resto en "Más detalles"
     var all = def.fields || [], main = all, more = [];
     if (all.length > 9 && !settings.fullCards) {
@@ -15762,6 +15820,46 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     save(); renderAll();
     if (tgt) flashFind(tgt.uid, false);
     toast('+ ' + (sp.label || d.label) + ' ' + val + ' en ' + SEC[sp.sec].title);
+  }
+  // Secciones de órgano de la EDA donde cabe el hallazgo (para el selector «Órgano» de la tarjeta)
+  var ORG_EDA = ['esofago', 'estomago', 'piloro', 'duodeno'];
+  function orgTargets(s, def) {
+    if (!s || ORG_EDA.indexOf(s.id) < 0 || !def || !Array.isArray(def.where)) return [];
+    return sectionsOf('eda').filter(function (t) { return ORG_EDA.indexOf(t.id) >= 0 && def.where.indexOf(t.id) >= 0 && state.sections[t.id]; });
+  }
+  // Mueve un hallazgo a otro órgano: ubicación, pared y valores propios del órgano se ajustan al nuevo; el resto se conserva
+  function moveFind(s, fi, toId) {
+    var def = FIND[fi.fid], t = SEC[toId], from = state.sections[s.id], to = state.sections[toId];
+    if (!def || !t || !from || !to) return;
+    snapshot();
+    var ctxA = fieldCtx(s, 'eda', fi), labA = frascoLabel(s, fi, 'eda');
+    from.findings.splice(from.findings.indexOf(fi), 1);
+    to.findings.forEach(function (o) { o._min = true; });
+    to.findings.push(fi); fi._min = false; to._min = false;
+    var ctxB = fieldCtx(t, 'eda', fi);
+    var dIn = function (f, sid) { return f.defaultIn && f.defaultIn[sid] !== undefined ? f.defaultIn[sid] : (f.default !== undefined ? f.default : ''); };
+    (def.fields || []).forEach(function (f) {
+      var cur = fi.v[f.id], tgt = clone(dIn(f, toId));
+      if (f.type === 'loc' || f.type === 'locs') {
+        var ok = locChoices(f, t);
+        if (f.type === 'loc' && h.has(cur) && ok.indexOf(cur) < 0) fi.v[f.id] = (h.has(tgt) && ok.indexOf(tgt) >= 0) ? tgt : '';
+        else if (f.type === 'locs' && Array.isArray(cur)) fi.v[f.id] = cur.filter(function (x) { return ok.indexOf(x) >= 0; });
+        if (f.type === 'loc' && !h.has(fi.v[f.id]) && h.has(tgt) && ok.indexOf(tgt) >= 0) fi.v[f.id] = tgt;
+        return;
+      }
+      // valor por defecto del órgano de origen → el del órgano de destino (ej. pared «curvatura menor» en estómago)
+      if (f.defaultIn && JSON.stringify(cur) === JSON.stringify(dIn(f, s.id))) { fi.v[f.id] = tgt; return; }
+      // campo que solo existe en el órgano de origen (ej. cara del bulbo): vuelve a su valor por defecto
+      if (showOk(f, fi.v, ctxA) && !showOk(f, fi.v, ctxB)) fi.v[f.id] = clone(f.default !== undefined ? f.default : '');
+    });
+    // la redacción editada a mano describía el órgano anterior
+    delete fi.ot; delete fi.oc; delete fi.ob;
+    // frasco pedido con el botón y sin editar: el rótulo sigue al órgano nuevo
+    var lab1 = function (l) { var sp = splitLabel(l, 2); return sp.length === 1 ? sp[0][0] : l; };
+    var labB = frascoLabel(t, fi, 'eda');
+    (state.frascos || []).forEach(function (f) { if (f.src === fi.uid + '#b' && f.sitio === lab1(labA)) f.sitio = lab1(labB); });
+    renderAll(); flashFind(fi.uid, false);
+    toast(def.label.replace(/\s*\(.*$/, '') + ' → ' + t.title + ' · Ctrl+Z para deshacer');
   }
   // Otro hallazgo igual a continuación: pliega el actual y abre el nuevo (sin ubicación; con fresh=true también sin tamaño)
   function dupFind(s, fi, def, fresh) {
@@ -17259,7 +17357,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
           el('button', { class: 'btn sm danger', type: 'button', html: SVG.x, title: 'Eliminar', onclick: function (e) { var b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = '¿Eliminar?'; setTimeout(function () { if (b.isConnected) { delete b.dataset.sure; b.innerHTML = SVG.x; } }, 2500); return; } var T2 = templates(); T2.splice(i, 1); lsSet(LS.tpl, T2); draw(); toast('Plantilla eliminada'); } })]));
       });
       if (R.presets.length) {
-        box.appendChild(el('div', { class: 'muted', style: 'font-weight:700;font-size:11.5px;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.06em', text: 'Plantillas de fábrica' }));
+        box.appendChild(el('div', { class: 'muted', style: 'font-weight:700;font-size:11.5px;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.06em', text: 'Plantillas pre-escritas' }));
         R.presets.forEach(function (p) {
           box.appendChild(el('div', { class: 'tpl' }, [el('b', { text: p.label }), el('small', { text: p.exam === 'ambos' ? 'EDA + Colono' : EXAMS[p.exam] || '' }),
             el('button', { class: 'btn sm primary', type: 'button', text: 'Usar', onclick: function () { close(); var st = clone(p.state || {}); st.exam = p.exam; loadFresh(st, p.label); } })]));
@@ -17834,7 +17932,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       el('span', { class: 'tpli', html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>' }),
       el('span', { class: 'tplt', text: 'Editando plantilla. Ajusta lo que quieras y guarda:' }), name,
       el('button', { class: 'btn primary sm', type: 'button', text: 'Guardar plantilla', onclick: function () { saveTplEdit(name.value.trim()); } }),
-      o.base && o.id ? el('button', { class: 'btn sm ghost', type: 'button', text: 'Volver a la original', title: 'Borra tu versión y deja la plantilla de fábrica', onclick: function () { var T = templates().filter(function (t) { return t.id !== o.id; }); lsSet(LS.tpl, T); endTplEdit(); toast('Plantilla original restaurada'); showHome(); } }) : null,
+      o.base && o.id ? el('button', { class: 'btn sm ghost', type: 'button', text: 'Volver a la original', title: 'Borra tu versión y deja la plantilla pre-escrita', onclick: function () { var T = templates().filter(function (t) { return t.id !== o.id; }); lsSet(LS.tpl, T); endTplEdit(); toast('Plantilla original restaurada'); showHome(); } }) : null,
       el('button', { class: 'btn sm ghost', type: 'button', text: 'Cancelar', onclick: function () { endTplEdit(); toast('Edición cancelada'); } })
     ]);
     o.bar = bar; var ed = $('#ed'); ed.insertBefore(bar, ed.firstChild);
@@ -17903,7 +18001,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     toast(NORMAL_LABEL[ex] + ': informe completo normal. Edita solo lo distinto' + (examList(ex).indexOf('colono') >= 0 ? ' (anota el tiempo de retiro)' : '') + ' · Ctrl+Z para recuperar', 4200);
   }
   // frecuencia clínica de los escenarios (las 7 primeras se ven en el inicio)
-  var TPL_RANK = ['pre_eda_dispepsia', 'pre_eda_anemia_celiaca', 'pre_eda_hda_forrest_iia', 'pre_eda_screening_normal', 'pre_eda_varices_ligadura', 'pre_eda_ligadura_programada', 'pre_eda_barrett_seattle',
+  var TPL_RANK = ['pre_eda_dispepsia', 'pre_eda_anemia_celiaca', 'pre_eda_hda_ulcera_gastrica', 'pre_eda_hda_forrest_iia', 'pre_eda_screening_normal', 'pre_eda_varices_ligadura', 'pre_eda_hda_sin_fuente', 'pre_eda_ligadura_programada', 'pre_eda_varices_gastricas', 'pre_eda_barrett_seattle',
     'pre_eda_tamizaje_varices', 'pre_eda_cuerpo_extrano', 'pre_eda_urgencia_uci', 'pre_eda_sonda', 'pre_eda_causticos', 'pre_eda_bypass_ryg', 'pre_eda_bypass_ulcera_marginal',
     'pre_col_tamizaje_normal', 'pre_col_polipo_asa_fria', 'pre_col_hdb', 'pre_col_cu_control', 'pre_col_crohn_sescd', 'pre_col_lst', 'pre_col_urgencia_volvulo', 'pre_col_pouch', 'pre_col_hartmann'];
   var homeKeyH = null;
@@ -19547,7 +19645,7 @@ function quickAdd(fid) {
 function saveMine(rec) {
   var o = mineAll(); o[rec.key] = snapMine(); if (mineSet(o)) { rec.mine = true; API.toast('Guardado: la próxima vez el modo ' + rec.name + ' sale tal como está ahora'); draw(true); }
 }
-function dropMine(rec) { var o = mineAll(); delete o[rec.key]; if (mineSet(o)) { rec.mine = false; API.toast('Modo ' + rec.name + ': vuelve a la versión de fábrica la próxima vez'); draw(true); } }
+function dropMine(rec) { var o = mineAll(); delete o[rec.key]; if (mineSet(o)) { rec.mine = false; API.toast('Modo ' + rec.name + ': vuelve a la versión original la próxima vez'); draw(true); } }
 
 // ---------- interfaz ----------
 function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -19576,7 +19674,7 @@ function drawBar(force) {
     }
     var mv = el('span', 'ctxmine');
     mv.appendChild(btn('ghost', mine[rec.key] ? 'Actualizar mi versión' : 'Guardar como mi versión', 'Guarda cómo dejaste este informe (segmentos, hallazgos normales, frascos) para que el modo ' + rec.name + ' salga así la próxima vez', function () { saveMine(rec); }));
-    if (mine[rec.key]) mv.appendChild(btn('ghost', 'Volver a la de fábrica', 'Borra tu versión guardada de este modo', function () { dropMine(rec); }));
+    if (mine[rec.key]) mv.appendChild(btn('ghost', 'Volver a la original', 'Borra tu versión guardada de este modo', function () { dropMine(rec); }));
     row.appendChild(mv);
     bar.appendChild(row);
   });
@@ -23862,7 +23960,7 @@ setInterval(revisar, 6 * 3600e3);
 window.EndoUI = window.EndoUI || {}; window.EndoUI.versionWeb = { revisar: revisar, estado: function () { return { estado: estado, nueva: nueva, mia: mia(), miaV: window.ENDO_APPVER || '' }; } };
 
 })();}catch(e){console.error("Feature versionweb.js",e);}
-window.ENDO_VERSION="202612151317";window.ENDO_APPVER="1.2.49";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202612151524";window.ENDO_APPVER="1.2.49";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */
