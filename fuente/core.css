@@ -172,6 +172,8 @@ input[type=number]{font-variant-numeric:tabular-nums}
 .find .fh .btn.ghost.danger:hover{color:var(--bad);background:var(--badSoft)}
 .find .fb{padding:4px 12px 12px;display:flex;flex-direction:column;gap:10px}
 .find.min .fb{display:none}
+.find .orgsw{flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap}
+.find .orgsw>label{margin:0}
 .find .live{font-size:12.5px;line-height:1.55;color:var(--ink2);border-top:1px dashed var(--line2);padding-top:8px}
 .find .live b{color:var(--ink);font-weight:700;letter-spacing:.01em}
 .addrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}

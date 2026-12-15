@@ -309,10 +309,10 @@
     { id: 'tconv', inBox: 'eii', pin: true, label: 'Otros tratamientos', type: 'multi', wide: true, default: [], options: EII_CONV, show: eiiShow },
     { id: 'tconv_det', inBox: 'eii', pin: true, label: 'Dosis de otros tratamientos (opcional, reemplaza la lista)', type: 'text', wide: true, placeholder: 'ej: azatioprina 150 mg/día y mesalazina 4 g/día', show: function (v) { return arr(v.tconv).length > 0; } },
     // Harvey-Bradshaw (Crohn): se llena dentro de su recuadro de scores
-    { id: 'hbi_bien', inBox: 'eii_hbi', pin: true, label: 'Estado general', type: 'chips', default: '', options: c0n(HBI_B) },
-    { id: 'hbi_dolor', inBox: 'eii_hbi', pin: true, label: 'Dolor abdominal', type: 'chips', default: '', options: c0n(HBI_D) },
+    { id: 'hbi_bien', inBox: 'eii_hbi', pin: true, label: 'Estado general', type: 'chips', desc: true, default: '', options: c0n(HBI_B) },
+    { id: 'hbi_dolor', inBox: 'eii_hbi', pin: true, label: 'Dolor abdominal', type: 'chips', desc: true, default: '', options: c0n(HBI_D) },
     { id: 'hbi_dep', inBox: 'eii_hbi', pin: true, label: 'Deposiciones líquidas o blandas', type: 'num', unit: 'por día', min: 0, max: 40, step: 1, placeholder: 'n.º', hint: 'Promedio diario (1 punto cada una)' },
-    { id: 'hbi_masa', inBox: 'eii_hbi', pin: true, label: 'Masa abdominal', type: 'chips', default: '', options: c0n(HBI_M) },
+    { id: 'hbi_masa', inBox: 'eii_hbi', pin: true, label: 'Masa abdominal', type: 'chips', desc: true, default: '', options: c0n(HBI_M) },
     { id: 'hbi_comp', inBox: 'eii_hbi', pin: true, label: 'Complicaciones (1 punto c/u)', type: 'multi', wide: true, default: [], options: HBI_C }
   ];
   function eiiHdrLines(v, ctx) {
