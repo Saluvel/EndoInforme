@@ -155,8 +155,8 @@
     o('coagulo', 'Coágulo adherido', 'Coágulo que no se desprende con el lavado'),
     o('sin', 'Sin sangrado', 'Sin sangrado activo ni estigmas de sangrado reciente'),
   ];
-  var ESTTXT = { jet: 'con sangrado activo en jet', napa: 'con sangrado activo en napa', vaso: 'con vaso visible no sangrante', coagulo: 'con coágulo adherido', sin: 'sin sangrado activo ni estigmas de sangrado reciente' };
-  var ESTCON = { jet: 'con sangrado activo', napa: 'con sangrado activo', vaso: 'con vaso visible', coagulo: 'con coágulo adherido', sin: 'sin estigmas de sangrado' };
+  var ESTTXT = { activo: 'con sangrado activo', jet: 'con sangrado activo en jet', napa: 'con sangrado activo en napa', vaso: 'con vaso visible no sangrante', coagulo: 'con coágulo adherido', sin: 'sin sangrado activo ni estigmas de sangrado reciente' };
+  var ESTCON = { activo: 'con sangrado activo', jet: 'con sangrado activo', napa: 'con sangrado activo', vaso: 'con vaso visible', coagulo: 'con coágulo adherido', sin: 'sin estigmas de sangrado' };
 
   // indicaciones al alta activas con control automático: las recomendaciones de control van al pie (no en el cuerpo)
   function altaCtrl(ctx) {
@@ -779,7 +779,7 @@
     keywords: 'diverticulo diverticular sangrado hemorragia digestiva baja hdb estigma clips ligadura',
     fields: [
       { id: 'estado', label: 'Estigma', type: 'chips', default: 'sin', options: [
-        o('jet', 'Sangrado en jet'), o('napa', 'Sangrado en napa'), o('vaso', 'Vaso visible'), o('coagulo', 'Coágulo adherido'),
+        o('activo', 'Sangrado activo', 'Sangrado activo sin especificar jet o napa'), o('jet', 'Sangrado en jet'), o('napa', 'Sangrado en napa'), o('vaso', 'Vaso visible'), o('coagulo', 'Coágulo adherido'),
         o('sin', 'Sin estigma (presunto)', 'Divertículos con sangre en el segmento, sin estigma: fuente presunta')] },
       { id: 'loc', label: 'Ubicación', type: 'loc' },
       { id: 'pos', label: 'Posición del estigma', type: 'chips', default: '', options: [o('cuello', 'Cuello', 'Borde del divertículo'), o('cúpula', 'Cúpula/base')] },

@@ -1,0 +1,20 @@
+/* dictado premium: medidor de voz, cronómetro, tonos, retomar dictado (features/dictado-motor.js) */
+.dxm{display:inline-flex;align-items:flex-end;gap:2px;height:18px;opacity:.35;transition:opacity .2s}
+.dxm.on{opacity:1}
+.dxm i{display:block;width:4px;height:4px;border-radius:2px;background:var(--line);transition:height .08s,background .12s}
+.dxm i.l{background:#3a9d6a}
+.dxm i.l:nth-child(1){height:5px}.dxm i.l:nth-child(2){height:8px}.dxm i.l:nth-child(3){height:11px}.dxm i.l:nth-child(4){height:14px}.dxm i.l:nth-child(5){height:18px}
+.dxm.clip i.l{background:#c43a4c}
+.dxm.sm{height:12px;margin-left:6px;vertical-align:middle}
+.dxm.sm i{width:3px}
+.dxm.sm i.l:nth-child(5){height:12px}.dxm.sm i.l:nth-child(4){height:10px}
+.dx-meta{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:12px;color:var(--ink3)}
+.dx-time{font-variant-numeric:tabular-nums;min-width:3.4em}
+.dx-live .dx-time{color:#c43a4c;font-weight:700}
+.dx-tono{display:inline-flex;align-items:center;gap:4px;cursor:pointer;user-select:none}
+.dx-tono input{margin:0}
+.dx-low{flex-basis:100%;font-size:12px;color:#a86a00;min-height:0}
+.dx-low:empty{display:none}
+.dx-resume{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--accent);border-radius:10px;background:var(--accentSoft);font-size:13px}
+.dx-resume span{flex:1;min-width:12em}
+@media (prefers-reduced-motion:reduce){.dxm i{transition:none}}

@@ -253,6 +253,7 @@
           if (def.numbered) { n++; v._tag = '(#' + n + ')'; fi._tag = v._tag; } else { fi._tag = ''; v._tag = ''; }
           var ctx = ctxOf(s, ex);
           var at = String(call(def.text, [v, h, ctx], def.id + '.text')).trim(), ac = String(call(def.concl, [v, h, ctx], def.id + '.concl')).trim();
+          if (v._ucm) { at = mmToCm(at); ac = mmToCm(ac); } // dictado en cm: el informe lo dice en cm (Lucho)
           fi._at = at; fi._ac = ac;
           // rango de gravedad declarativo opcional (def.rank número o función (v, ctx)); si no, lo infiere el texto
           var rk = typeof def.rank === 'function' ? call(def.rank, [v, ctx], def.id + '.rank') : def.rank;
@@ -408,6 +409,13 @@
     if (fu === 'mcg') t = t.replace(/µg(?![A-Za-z])/g, 'mcg');
     if (fu === 'mg') t = t.replace(new RegExp(UN + '[ \\u00a0]?µg(?![A-Za-z\\/])', 'g'), function (m, a) { return cv(0.001)(a) + 'mg'; });
     return t;
+  }
+  // tamaños guardados en mm de un hallazgo dictado en cm → se escriben en cm («3 × 3 cm», no «30 × 30 mm»)
+  function mmToCm(t) {
+    if (typeof t !== 'string') return t;
+    var c = function (n) { return numES(parseFloat(n.replace(',', '.')) / 10); };
+    return t.replace(new RegExp(UN + '(\\s*(?:×|x)\\s*)' + UN + '[ \\u00a0]?mm(?![A-Za-z])', 'g'), function (m, a, sep, b) { return c(a) + sep + c(b) + ' cm'; })
+      .replace(new RegExp(UN + '[ \\u00a0]?mm(?![A-Za-z])', 'g'), function (m, a) { return c(a) + ' cm'; });
   }
   var UNIT_RE = /(\d)[ \u00a0]+(mg|mcg|µg|μg|ug|g|kg|ml|mL|L|cc|cm|mm|min|seg|UI|mEq|h)(?![A-Za-z0-9áéíóúñÁÉÍÓÚÑ])/g;
   // v1.2.43 (Lucho): «pinza», nunca «pinza fría»
@@ -2423,6 +2431,8 @@
   function palQuery(raw) {
     var q = norm(raw).replace(/\s+/g, ' ').trim();
     PHR.forEach(function (p) { q = q.replace(p[0], p[1]); });
+    // «3 x 3 cm», «3 por 2,5 cm»: la unidad vale para las dos medidas (Lucho, dictado)
+    q = q.replace(/(\d+(?:[.,]\d+)?)\s*(?:x|×|por)\s*(\d+(?:[.,]\d+)?)\s*(mm|cm)\b/g, '$1$3 x$2$3');
     q = q.replace(/(\d+(?:[.,]\d+)?)\s*(mm|cm)\b/g, '$1$2'); // "4 cm" → un token
     var toks = q.split(/\s+/).filter(Boolean);
     if (toks.length > 1) toks = toks.filter(function (t) { return !STOP[t] || ACR[t]; });
@@ -2456,6 +2466,7 @@
     if (it.prev != null && it.prevK === pk) return it.prev;
     var v = Object.assign(initVals(it.s.id, it.f.id), pk ? clone(it.pv.vals) : {}, { _tag: it.f.numbered ? '(#n)' : '' });
     var t = String(call(it.f.text, [v, h, ctxOf(it.s, it.ex)], it.f.id + '.text')).replace(/\s+/g, ' ').trim();
+    if (v._ucm) t = mmToCm(t); // dictado en cm: la tarjeta lo muestra igual que el informe
     it.prev = t.length > 140 ? t.slice(0, 137).replace(/\s+\S*$/, '') + '…' : t; it.prevK = pk;
     return it.prev;
   }
@@ -2472,11 +2483,14 @@
     o.fr.forEach(function (x) { addFrasco(x[0], x[1], true, false, 'eda'); });
     renderAll(); toast(hadSy ? 'Sydney reemplazado por ' + o.label : 'Sydney en ' + o.label + ' agregado');
   }
-  function openPalette(scopeSec) {
-    if ($('.ov')) return;
-    var tr = $('.tour'); if (tr && tr._end) tr._end(); // el tutorial nunca tapa el buscador
+  // opts.headless (features/dictexamen.js): mismo motor de búsqueda sin dibujar nada, para interpretar un dictado;
+  // opts.sec = sección de la que se está hablando (pesa más en el puntaje: opts.boost)
+  function openPalette(scopeSec, opts) {
+    var HL = !!(opts && opts.headless);
+    if (!HL && $('.ov')) return;
+    var tr = HL ? null : $('.tour'); if (tr && tr._end) tr._end(); // el tutorial nunca tapa el buscador
     var exams = examList(state.exam), items = [], idx = palItemsBase(), multiEx = exams.length > 1;
-    var cSec = scopeSec || ctxSection(), cEx = cSec && SEC[cSec] && EXAMS[SEC[cSec].exam] ? SEC[cSec].exam : '';
+    var cSec = (HL ? opts.sec : '') || scopeSec || (HL ? '' : ctxSection()), cBoost = HL && opts.boost || 15, cEx = cSec && SEC[cSec] && EXAMS[SEC[cSec].exam] ? SEC[cSec].exam : '';
     exams.forEach(function (ex) {
       sectionsOf(ex).forEach(function (s) {
         findingsFor(s.id).forEach(function (f) { var I = idx[f.id]; items.push({ out: !!(scopeSec && s.id !== scopeSec), f: f, s: s, ex: ex, hay: I.base + ' ' + norm(s.title) + ' ' + I.acr.join(' '), base: I.base, acr: I.acr, ini: I.ini, lab: norm(f.label) }); });
@@ -2573,10 +2587,16 @@
       toks.forEach(function (t, ti) {
         if (took[ti]) return;
         var prev = ti ? toks[ti - 1] : '';
-        if (SECW[t] && SECW[t] === it.s.id) return; // "gástrica" en estómago: ya dice la sección
+        if (SECW[t] && SECW[t] === it.s.id && !F.some(function (f) { return free(f) && /^(chips|multi|select)$/.test(f.type) && optsOf(f).some(function (o) { return norm(o.label) === t; }); })) return; // "gástrica" en estómago: ya dice la sección (salvo que sea una opción: Distribución «Antral»)
         if (it.lab.indexOf(t) >= 0 && t.length > 1 && !/^\d/.test(t) && !VALSYN[t]) return;
         var cl = t.match(/^(\d)([a-c])$/), cf0 = cl && classField(prev); // "forrest 2a" = Forrest IIa
         if (cf0) { var c2 = norm((ROMAN[+cl[1]] || '') + cl[2]), o2 = optsOf(cf0).filter(function (o) { return norm(o.v) === c2 || norm(o.label) === c2; })[0]; if (o2) { setOpt(cf0, o2, t); return; } }
+        var x2 = t.match(/^x(\d+(?:[.,]\d+)?)(mm|cm)$/); // 2ª medida («3 x 3 cm»): solo a la 2ª dimensión del hallazgo
+        if (x2) {
+          var f2 = F.filter(function (f) { return f.type === 'size' && free(f) && /2|segund|dimens/.test(norm(f.id + ' ' + (f.label || ''))); })[0];
+          if (f2) { var v2 = Number(x2[1].replace(',', '.')); vals[f2.id] = x2[2] === 'cm' ? v2 * 10 : v2; desc.push('× ' + x2[1] + ' ' + x2[2]); }
+          used[t] = 1; return;
+        }
         var nm = t.match(/^(\d+(?:[.,]\d+)?)(mm|cm)?$/);
         if (nm) {
           var x = Number(nm[1].replace(',', '.')), un = nm[2] || '';
@@ -2597,10 +2617,10 @@
           if (un) {
             var same = nf.filter(function (f) { return unitOf(f) === un; });
             sf = same.filter(sizeLike)[0] || null; // el tamaño en la unidad escrita
-            if (!sf) { var alt = best(nf.filter(function (f) { return unitOf(f) === (un === 'cm' ? 'mm' : 'cm') && sizeLike(f); })); if (alt) { sf = alt; val = un === 'cm' ? x * 10 : x / 10; } }
+            if (!sf) { var alt = best(nf.filter(function (f) { return unitOf(f) === (un === 'cm' ? 'mm' : 'cm') && sizeLike(f); })); if (alt) { sf = alt; val = un === 'cm' ? x * 10 : x / 10; if (un === 'cm' && alt.type === 'size') vals._ucm = 1; } }
             if (!sf) sf = same[0] || null;
           } else sf = nf.filter(function (f) { return f.type === 'size'; })[0] || nf.filter(sizeLike)[0] || nf[0];
-          if (sf) { vals[sf.id] = val; desc.push(fmtN(val) + (unitOf(sf) ? ' ' + unitOf(sf) : '')); used[t] = 1; }
+          if (sf) { vals[sf.id] = val; desc.push(un === 'cm' && vals._ucm ? fmtN(x) + ' cm' : fmtN(val) + (unitOf(sf) ? ' ' + unitOf(sf) : '')); used[t] = 1; }
           return;
         }
         var vs = (VALSYN[t] || []).filter(function (p) { return F.some(function (f) { return f.id === p[0] && free(f); }); })[0];
@@ -2738,7 +2758,7 @@
       sc += (COMMON[it.f.id] || 0) + Math.min(usage[it.s.id + '|' + it.f.id] || 0, 20) * 5 - wi(it);
       if (toks.length === 1 && q.length <= 5) { var am = !!(ACR[q] && it.base.indexOf(ACR[q]) >= 0), im = it.ini.indexOf(q) >= 0; sc += (am ? 240 : 0) + (im ? 120 : 0) + (!am && !im && it.acr.indexOf(q) >= 0 ? 200 : 0); } // sigla exacta (LA, GAVE, LST, CU…)
       if (scopeSec && it.s.id === scopeSec) sc += 30;
-      else if (cSec && it.s.id === cSec) sc += 15;
+      else if (cSec && it.s.id === cSec) sc += cBoost;
       if (multiEx && cEx && it.ex === cEx) sc += 70;
       return sc;
     }
@@ -2753,8 +2773,10 @@
     ov.onclick = function (e) { if (e.target === ov) close(); };
     document.addEventListener('keydown', key, true);
     ov._endo = { inp: inp, list: list, ft: ft, info: info, close: close, draw: function () { draw(); },
-      resolve: function (q) { var keep = shown, r = draw(q).slice(0, 3).map(function (it) { return { it: it, pv: it.pv, label: it.act ? it.label : it.f.label, text: it.act ? '' : preview(it) }; }); shown = keep; return r; },
+      resolve: function (q) { var keep = shown, r = draw(q).slice(0, 3).map(function (it) { return { it: it, pv: it.pv, sc: it._sc, label: it.act ? it.label : it.f.label, text: it.act ? '' : preview(it) }; }); shown = keep; return r; },
+      preview: function (r) { if (!r || r.it.act) return ''; var keep = r.it.pv; r.it.pv = r.pv; try { return preview(r.it); } finally { r.it.pv = keep; } }, // el texto con los valores de r (Dictar examen)
       apply: function (r) { if (r.it.act) { r.it.act(); return null; } var u = addFinding(r.it.s.id, r.it.f.id, true, true); applyVals(r.pv, r.it.s.id, u); return u; } };
+    if (HL) { document.removeEventListener('keydown', key, true); return ov._endo; }
     document.body.appendChild(ov); draw(); if (!coarse()) inp.focus();
     document.dispatchEvent(new CustomEvent('endo:palette', { detail: ov._endo }));
   }
@@ -3734,7 +3756,7 @@
   }
   window.addEventListener('beforeprint', function () { logReg(); });
   window.EndoUI = { openSettings: function () { openSettings(); }, showHome: showHome, hideHome: hideHome, state: function () { return state; }, build: build, toText: function (p) { return toText(build(), p); }, addFinding: addFinding, loadState: loadState, loadNormal: loadNormal };
-  window.EndoUI.rapido = { snapshot: snapshot, renderAll: renderAll, copy: function (p) { copy(p); }, addSydney: addSydney, SYDNEY: SYDNEY, newReport: function (ex) { if (tplEdit) endTplEdit(); snapshot(); state = freshState(ex); resetPatient(); hideHome(); renderAll(); }, undoGroup: function (fn) { snapshot(); var top = undoStack[undoStack.length - 1]; try { fn(); } finally { var i = undoStack.lastIndexOf(top); if (i >= 0) undoStack.splice(i + 1); } }, templates: function () { return templates(); }, resetPatient: function () { resetPatient(); }, toast: function (m, ms, a) { toast(m, ms, a); } };
+  window.EndoUI.rapido = { snapshot: snapshot, renderAll: renderAll, copy: function (p) { copy(p); }, addSydney: addSydney, SYDNEY: SYDNEY, newReport: function (ex) { if (tplEdit) endTplEdit(); snapshot(); state = freshState(ex); resetPatient(); hideHome(); renderAll(); }, undoGroup: function (fn) { snapshot(); var top = undoStack[undoStack.length - 1]; try { fn(); } finally { var i = undoStack.lastIndexOf(top); if (i >= 0) undoStack.splice(i + 1); } }, templates: function () { return templates(); }, resolver: function (o) { return openPalette(null, Object.assign({ headless: true }, o || {})); }, palQuery: function (q) { return palQuery(q); }, addFrasco: function (sitio, n, ex) { return addFrasco(sitio, n, true, true, ex); }, resetPatient: function () { resetPatient(); }, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.mapa = { SEC: SEC, FIND: FIND, findingsFor: findingsFor, useCmp: useCmp, locChoices: locChoices, goFinding: goFinding, goSection: goSection, flashFind: flashFind, renderAll: renderAll, snapshot: snapshot, mview: mview, norm: norm, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.ctx = { SEC: SEC, FIND: FIND, secDefaults: secDefaults, initVals: initVals, addFinding: addFinding, snapshot: snapshot, renderAll: renderAll, flashFind: flashFind, goSection: goSection, examList: examList, norm: norm, undoGroup: function (fn) { window.EndoUI.rapido.undoGroup(fn); }, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.hoja = { qualityItems: qualityItems, qconfirm: function (x) { state._qc = state._qc || {}; state._qc[x.sec + '|' + x.fid] = 1; save(); renderQuality(); }, copy: function () { copy(); }, print: function () { doPrint(); }, goField: goField, refresh: function () { refresh(); }, settings: function () { return settings; }, staleFinds: staleFinds };

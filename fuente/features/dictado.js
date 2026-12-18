@@ -29,19 +29,25 @@ var SKIP_F = { h_ini: 1, h_fin: 1, equipo: 1 };
 var SEL = '#ed textarea, #ed .fld[data-f] input[type=text], #ed #sec-concl input[type=text]';
 
 function toast(m, ms) { try { UI.rapido.toast(m, ms); } catch (e) { } }
+// motor premium (features/dictado-motor.js): vocabulario médico, voz en el equipo, tonos, medidor y ortografía clínica
+var DM = UI.dxMotor, devSt = null;
+// solo se consulta si el usuario ya eligió «Chrome en el equipo» en «Dictar examen»
+try { if (DM && SR && localStorage.getItem('endoinforme.v1.dxmotor') === 'dev') DM.deviceStatus().then(function (s) { devSt = s; }); } catch (e) { }
+function wantDev() { try { return localStorage.getItem('endoinforme.v1.dxmotor') === 'dev' && devSt && devSt.status === 'available'; } catch (e) { return false; } }
 
 // ---------- puntuación por voz ----------
 function punct(raw, multiline) {
   var t = ' ' + String(raw || '').replace(/\s+/g, ' ') + ' ';
   t = t.replace(/\s(punto y aparte|punto aparte|nueva l[ií]nea|nuevo p[aá]rrafo)(?=\s)/gi, multiline ? '.\n' : '. ');
   t = t.replace(/\spunto y coma(?=\s)/gi, ';');
+  t = t.replace(/\sabre(?:r)? par[eé]ntesis(?=\s)/gi, ' (').replace(/\scierra(?:r)? par[eé]ntesis(?=\s)/gi, ')');
   var NOP = '(?!\\s+(?:rojos?|hemorr[aá]gicos?|blancos?|hem[aá]ticos?)\\b)'; // "puntos rojos", "punto hemorrágico": término clínico, no puntuación
   t = t.replace(new RegExp('\\sdos puntos(?=\\s)' + NOP, 'gi'), ':');
   t = t.replace(/\spunto final(?=\s)/gi, '.');
   t = t.replace(new RegExp('\\spunto(?=\\s)' + NOP, 'gi'), '.');
   t = t.replace(/\scoma(?=\s)/gi, ',');
   t = t.replace(/[ \t]+/g, ' ').replace(/ +([.,;:])/g, '$1').replace(/([.,;:])(?=[A-Za-zÁÉÍÓÚÑáéíóúñü])/g, '$1 ')
-    .replace(/([,;:])\s*\./g, '.').replace(/\.{2,}/g, '.').replace(/ *\n */g, '\n').replace(/^ +| +$/g, '');
+    .replace(/\( +/g, '(').replace(/ +\)/g, ')').replace(/([,;:])\s*\./g, '.').replace(/\.{2,}/g, '.').replace(/ *\n */g, '\n').replace(/^ +| +$/g, '');
   // mayúscula tras punto o salto de línea
   t = t.replace(/([.!?]\s+|\n)([a-záéíóúñü])/g, function (m, a, b) { return a + b.toUpperCase(); });
   return t;
@@ -65,24 +71,56 @@ function disableAll(keepAvail) {
   Array.prototype.forEach.call(document.querySelectorAll('.dk-mic'), function (b) { var t = b._dkT; if (t) { t._dk = 0; t._dkMic = null; } b.remove(); });
   Array.prototype.forEach.call(document.querySelectorAll('.dk-w'), function (w) { w.classList.add('dk-off'); });
 }
+// el micrófono se toma ANTES de arrancar el reconocedor y se suelta al terminar: así Chrome pide el permiso una sola vez
+// (si lo pide SpeechRecognition, al dar «Permitir» el reconocedor se cerraba solo, y en archivos abiertos desde el
+// disco el permiso es de una sola vez)
+var held = null, holding = false;
+var stopMeter = null;
+function release() { if (stopMeter) { stopMeter(); stopMeter = null; } if (held) { try { held.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { } } held = null; }
 function start(target, btn, lang) {
+  if (holding) return;
   if (cur) { var same = cur.target === target; stop(); if (same) return; }
+  if (!held && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    holding = true; setBtn(btn, true);
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
+      holding = false; held = s;
+      if (!document.body.contains(target)) { release(); setBtn(btn, false); return; }
+      start(target, btn, lang);
+    }, function (er) {
+      holding = false; setBtn(btn, false);
+      var n = String(er && er.name || er);
+      toast(/NotAllowed|Permission|Security/i.test(n) ? (TAURI_MAC ? 'Micrófono bloqueado: permítelo en Ajustes del Sistema → Privacidad y seguridad → Micrófono' : 'Micrófono bloqueado: toca el candado junto a la dirección y permite el micrófono') : /NotFound|Overconstrained/i.test(n) ? 'No se encontró un micrófono conectado' : 'No se pudo abrir el micrófono', 6000);
+    });
+    return;
+  }
   var rec;
   try { rec = new SR(); } catch (e) { toast(NA_TXT); disableAll(); return; }
-  var multi = target.tagName === 'TEXTAREA';
-  rec.lang = lang || 'es-CL'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
-  var base = target.value || '', retried = false, me = { rec: rec, target: target, btn: btn };
+  var multi = target.tagName === 'TEXTAREA', dev = wantDev();
+  rec.lang = lang || (dev ? devSt.lang : 'es-CL'); rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+  if (DM) DM.configure(rec, { local: dev });
+  var base = target.value || '', retried = false, me = { rec: rec, target: target, btn: btn }, done = {};
   cur = me;
   rec.onresult = function (e) {
     if (!document.body.contains(target)) { stop(); return; }
-    var all = '';
-    for (var i = 0; i < e.results.length; i++) { var r = e.results[i]; all += (r[0] && r[0].transcript || '') + ' '; }
-    target.value = join(base, punct(all, multi));
+    // cada resultado del reconocedor se agrega por turno; los comandos de edición dichos solos («borra eso»,
+    // «cambia 6 por 8») actúan sobre lo ya escrito y no quedan en el texto
+    var full = base, stack = [];
+    for (var i = 0; i < e.results.length; i++) {
+      var r = e.results[i], tr = (r[0] && r[0].transcript || '').trim(); if (!tr) continue;
+      if (r.isFinal && DM && DM.isDelete(tr)) { if (stack.length) full = stack.pop(); if (!done[i]) { done[i] = 1; DM.cue('cmd'); } continue; }
+      var rp = r.isFinal && DM && DM.parseReplace(tr);
+      if (rp) { var nx = DM.replaceLast(full, rp.from, rp.to, rp.raw); if (!done[i]) { done[i] = 1; if (nx == null) { DM.cue('err'); toast('No encontré «' + (rp.raw ? rp.raw.from : rp.from) + '» para cambiarlo'); } else DM.cue('cmd'); } if (nx != null) { stack.push(full); full = nx; } continue; }
+      stack.push(full);
+      var piece = punct(tr, multi); if (DM) piece = DM.clinicalText(piece);
+      full = join(full, piece);
+    }
+    target.value = full;
     fire(target, 'input');
     if (multi && target.scrollHeight > target.clientHeight) { target.style.height = (target.scrollHeight + 2) + 'px'; }
   };
   rec.onerror = function (e) {
     var er = e && e.error;
+    if (DM && DM.phraseError(er) && !retried) { retried = true; rec.onend = null; cur = null; setBtn(btn, false); start(target, btn, rec.lang); return; }
     if (er === 'language-not-supported' && rec.lang !== 'es-ES' && !retried) { retried = true; rec.onend = null; cur = null; setBtn(btn, false); start(target, btn, 'es-ES'); return; }
     if (er === 'service-not-allowed') { toast(NA_TXT, 4000); disableAll(); }
     else if (er === 'network') toast('Dictado no disponible sin internet en este navegador', 5000);
@@ -91,12 +129,15 @@ function start(target, btn, lang) {
     else if (er && er !== 'aborted') toast('Dictado interrumpido');
   };
   rec.onend = function () {
-    if (cur === me) cur = null;
+    if (cur === me) { cur = null; release(); if (DM) DM.cue('off'); }
     setBtn(btn, false);
     if (document.body.contains(target)) { var v = target.value.replace(/[ \t]+$/, ''); if (v !== target.value) { target.value = v; fire(target, 'input'); } fire(target, 'change'); }
   };
-  try { rec.start(); setBtn(btn, true); try { target.focus({ preventScroll: true }); } catch (x) { } }
-  catch (e) { cur = null; setBtn(btn, false); toast('No se pudo iniciar el dictado'); }
+  try {
+    rec.start(); setBtn(btn, true); try { target.focus({ preventScroll: true }); } catch (x) { }
+    if (DM) { DM.cue('on'); if (held && !stopMeter) { var lv = btn.querySelector('.dxm') || btn.appendChild(document.createElement('span')); lv.className = 'dxm sm'; stopMeter = DM.meter(held, lv); } }
+  }
+  catch (e) { cur = null; release(); setBtn(btn, false); toast('No se pudo iniciar el dictado'); }
 }
 
 // ---------- botones 🎤 ----------
@@ -111,7 +152,7 @@ function addMic(t) {
   var inline = t.classList.contains('cxe') || !!t.closest('#sec-concl');
   var b = document.createElement('button');
   b.type = 'button'; b.className = 'dk-mic'; b.innerHTML = MIC_SVG;
-  b.title = 'Dictar por voz (' + KEYTXT + '). Di "punto", "coma" o "punto aparte". El audio puede ir a Google, Apple o Microsoft: no dictes nombres ni RUT';
+  b.title = 'Dictar por voz (' + KEYTXT + '). Di "punto", "coma", "punto aparte", "abre/cierra paréntesis"; "borra eso" quita lo último y "cambia 6 por 8" corrige. El audio puede ir a Google, Apple o Microsoft: no dictes nombres ni RUT';
   b.setAttribute('aria-label', 'Dictar por voz'); b.setAttribute('aria-pressed', 'false'); b.setAttribute('tabindex', '-1');
   // no quitar el foco al campo (la conclusión editada se guarda al perder el foco)
   b.addEventListener('mousedown', function (e) { e.preventDefault(); });

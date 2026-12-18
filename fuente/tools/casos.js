@@ -250,7 +250,7 @@ var CASOS = [
     await t.setV('estomago', { kimura: 'C-1', eggim_on: true, eg_ame: '1', eg_ama: '0', eg_inc: '1', eg_cme: '0', eg_cma: '0' });
     var x = await t.text();
     var c = block(x, 'CONCLUSI');
-    t.must(/signos endosc[óo]picos de atrofia \(Kimura-Takemoto C-1/i, 'gastropatía con signos endoscópicos de atrofia + Kimura (una sola línea con la MI)', c || x);
+    t.must(/Gastropat[íi]a cr[óo]nica de aspecto endosc[óo]pico atr[óo]fico \(Kimura-Takemoto C-1/i, 'gastropatía de aspecto endoscópico atrófico + Kimura (una sola línea con la MI)', c || x);
     t.must(/y de metaplasia intestinal [^\n]*, EGGIM 2\/10/i, 'MI con sus localizaciones y EGGIM al final, en la misma línea', c || x);
     t.mustNot(/aspecto endosc[óo]pico[^\n]*aspecto endosc[óo]pico/i, '"aspecto endoscópico" repetido en una línea', c || x);
     t.must(/^(?![\s\S]*Atrofia g[áa]strica Kimura)/i, 'sin "Atrofia gástrica Kimura"', x);

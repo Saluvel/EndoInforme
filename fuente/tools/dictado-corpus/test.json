@@ -1,0 +1,1033 @@
+[
+ {
+  "id": "test-01",
+  "ex": "eda",
+  "txt": "eh esófago con hernia hiatal de cuatro centímetros punto esofagitis de los ángeles c\nen retrovisión gil tipo tres\nestómago kimura c uno\nduodeno sin lesiones\nse toman biopsias sydney\ntest de ureasa positivo",
+  "expect": [
+   "hernia hiatal por deslizamiento de 4cm",
+   "Los Ángeles C",
+   "\\(Hill III\\)",
+   "Kimura-Takemoto C-1",
+   "Protocolo Sydney",
+   "TEST DE UREASA: SÍ \\(POSITIVO\\)"
+  ],
+  "forbid": [
+   "bulbo duodenal se observa"
+  ],
+  "tags": [
+   "completo",
+   "asr",
+   "escala:hill",
+   "escala:kimura",
+   "escala:la",
+   "sydney",
+   "ureasa",
+   "normal"
+  ]
+ },
+ {
+  "id": "test-02",
+  "ex": "eda",
+  "txt": "hill tipo dos de cardias",
+  "expect": [
+   "\\(Hill II\\)"
+  ],
+  "forbid": [
+   "Kimura-Takemoto [CO]-[1-3]"
+  ],
+  "tags": [
+   "escala:hill",
+   "anatomia"
+  ]
+ },
+ {
+  "id": "test-03",
+  "ex": "eda",
+  "txt": "en retroflexión hil cuatro con hernia de tres centímetros",
+  "expect": [
+   "\\(Hill IV\\)",
+   "hernia hiatal por deslizamiento de 3cm"
+  ],
+  "forbid": [],
+  "tags": [
+   "asr",
+   "escala:hill"
+  ]
+ },
+ {
+  "id": "test-04",
+  "ex": "eda",
+  "txt": "kimura takemoto c1 de antro",
+  "expect": [
+   "Kimura-Takemoto C-1",
+   "limitado al antro"
+  ],
+  "forbid": [
+   "Kimura-Takemoto C-[23]",
+   "Kimura-Takemoto O"
+  ],
+  "tags": [
+   "escala:kimura",
+   "anatomia"
+  ]
+ },
+ {
+  "id": "test-05",
+  "ex": "eda",
+  "txt": "quimura o tres atrofia extensa",
+  "expect": [
+   "Kimura-Takemoto O-3"
+  ],
+  "forbid": [],
+  "tags": [
+   "asr",
+   "escala:kimura"
+  ]
+ },
+ {
+  "id": "test-06",
+  "ex": "eda",
+  "txt": "barrett praga c tres m cinco",
+  "expect": [
+   "Praga C3M5"
+  ],
+  "forbid": [],
+  "tags": [
+   "escala:praga",
+   "escala:barrett"
+  ]
+ },
+ {
+  "id": "test-07",
+  "ex": "eda",
+  "txt": "esófago de barrett c cero m dos praga",
+  "expect": [
+   "Praga C0M2"
+  ],
+  "forbid": [],
+  "tags": [
+   "escala:praga",
+   "escala:barrett"
+  ]
+ },
+ {
+  "id": "test-08",
+  "ex": "eda",
+  "txt": "úlcera bulbar de diez milímetros forrest dos a",
+  "expect": [
+   "bulbo(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}úlcera|úlcera(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}bulbo",
+   "Forrest IIa"
+  ],
+  "forbid": [],
+  "tags": [
+   "escala:forrest",
+   "anatomia"
+  ]
+ },
+ {
+  "id": "test-09",
+  "ex": "eda",
+  "txt": "en el antro úlcera de seis milímetros forest tres",
+  "expect": [
+   "antro(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}úlcera de 6mm|úlcera de 6mm(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}antro",
+   "Forrest III|base limpia"
+  ],
+  "forbid": [],
+  "tags": [
+   "asr",
+   "escala:forrest",
+   "anatomia"
+  ]
+ },
+ {
+  "id": "test-10",
+  "ex": "eda",
+  "txt": "úlcera duodenal con coágulo adherido forrest dos b",
+  "expect": [
+   "Forrest IIb"
+  ],
+  "forbid": [],
+  "tags": [
+   "escala:forrest"
+  ]
+ },
+ {
+  "id": "test-11",
+  "ex": "eda",
+  "txt": "várices esofágicas medianas efe dos sin signos rojos",
+  "expect": [
+   "várices esofágicas medianas \\(F2\\)"
+  ],
+  "forbid": [
+   "con puntos rojos"
+  ],
+  "tags": [
+   "asr",
+   "escala:varices"
+  ]
+ },
+ {
+  "id": "test-12",
+  "ex": "eda",
+  "txt": "várices grandes con manchas rojo cereza",
+  "expect": [
+   "várices esofágicas grandes \\(F3\\)",
+   "con puntos rojos"
+  ],
+  "forbid": [],
+  "tags": [
+   "escala:varices",
+   "sinonimo"
+  ]
+ },
+ {
+  "id": "test-13",
+  "ex": "eda",
+  "txt": "esofagitis grado b\nlínea z a treinta y ocho centímetros",
+  "expect": [
+   "Los Ángeles B",
+   "Línea Z regular a 38cm"
+  ],
+  "forbid": [],
+  "tags": [
+   "escala:la",
+   "numeros"
+  ]
+ },
+ {
+  "id": "test-14",
+  "ex": "eda",
+  "txt": "esofagitis los angeles a coma hernia iatal de dos centímetros",
+  "expect": [
+   "Los Ángeles A",
+   "hernia hiatal por deslizamiento de 2cm"
+  ],
+  "forbid": [],
+  "tags": [
+   "asr",
+   "escala:la",
+   "puntuacion-hablada"
+  ]
+ },
+ {
+  "id": "test-15",
+  "ex": "eda",
+  "txt": "a ver\nya ya\nahí está\nfoto\nfoto por favor",
+  "expect": [
+   "DENTRO DE LÍMITES NORMALES",
+   "BIOPSIAS: No"
+  ],
+  "forbid": [
+   "BIOPSIAS: Sí",
+   "Los Ángeles",
+   "Kimura-Takemoto [CO]-[1-3]",
+   "\\(Hill I[IV]",
+   "[Hh]ernia hiatal",
+   "se observa una úlcera|ÚLCERA",
+   "pólipo",
+   "TEST DE UREASA: SÍ"
+  ],
+  "tags": [
+   "ruido"
+  ]
+ },
+ {
+  "id": "test-16",
+  "ex": "eda",
+  "txt": "aspira aspira\nmás aire\nlava ahí",
+  "expect": [
+   "DENTRO DE LÍMITES NORMALES"
+  ],
+  "forbid": [
+   "BIOPSIAS: Sí",
+   "Los Ángeles",
+   "Kimura-Takemoto [CO]-[1-3]",
+   "\\(Hill I[IV]",
+   "[Hh]ernia hiatal",
+   "se observa una úlcera|ÚLCERA",
+   "pólipo",
+   "TEST DE UREASA: SÍ"
+  ],
+  "tags": [
+   "ruido"
+  ]
+ },
+ {
+  "id": "test-17",
+  "ex": "eda",
+  "txt": "estómago kimura c dos\nvolviendo al esófago esofagitis los ángeles b\nduodeno normal\nde vuelta en el estómago biopsias sydney",
+  "expect": [
+   "Kimura-Takemoto C-2",
+   "Los Ángeles B",
+   "Protocolo Sydney"
+  ],
+  "forbid": [
+   "bulbo duodenal se observa"
+  ],
+  "tags": [
+   "orden-libre",
+   "escala:kimura",
+   "escala:la",
+   "sydney"
+  ]
+ },
+ {
+  "id": "test-18",
+  "ex": "eda",
+  "txt": "úlcera en antro de diez milímetros forrest tres\nborrar lo último\núlcera en incisura de diez milímetros forrest tres",
+  "expect": [
+   "incisura(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}úlcera de 10mm|úlcera de 10mm(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}incisura"
+  ],
+  "forbid": [
+   "antro se observa una úlcera"
+  ],
+  "tags": [
+   "correccion",
+   "escala:forrest",
+   "anatomia"
+  ]
+ },
+ {
+  "id": "test-19",
+  "ex": "eda",
+  "txt": "lesión plana elevada paris cero dos a en cuerpo de diez milímetros",
+  "expect": [
+   "París 0-IIa",
+   "cuerpo(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}10mm|10mm(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}cuerpo"
+  ],
+  "forbid": [],
+  "tags": [
+   "asr",
+   "escala:paris",
+   "anatomia"
+  ]
+ },
+ {
+  "id": "test-20",
+  "ex": "eda",
+  "txt": "paris cero uno s pólipo en antro de doce milímetros",
+  "expect": [
+   "París 0-Is",
+   "antro(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}12mm|12mm(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}antro"
+  ],
+  "forbid": [],
+  "tags": [
+   "asr",
+   "escala:paris",
+   "anatomia"
+  ]
+ },
+ {
+  "id": "test-21",
+  "ex": "eda",
+  "txt": "gastropatía erosiva en antro\nureasa negativo",
+  "expect": [
+   "GASTROPATÍA EROSIVA[^\\n]*ANTRAL",
+   "TEST DE UREASA: SÍ \\(NEGATIVO\\)"
+  ],
+  "forbid": [],
+  "tags": [
+   "ureasa",
+   "anatomia"
+  ]
+ },
+ {
+  "id": "test-22",
+  "ex": "eda",
+  "txt": "eritema en antro y cuerpo",
+  "expect": [
+   "GASTROPATÍA ERITEMATOSA"
+  ],
+  "forbid": [],
+  "tags": [
+   "hallazgo",
+   "anatomia"
+  ]
+ },
+ {
+  "id": "test-23",
+  "ex": "eda",
+  "txt": "sin biopsias\nesófago normal estómago normal duodeno normal",
+  "expect": [
+   "DENTRO DE LÍMITES NORMALES",
+   "BIOPSIAS: No"
+  ],
+  "forbid": [
+   "BIOPSIAS: Sí",
+   "Los Ángeles",
+   "Kimura-Takemoto [CO]-[1-3]",
+   "\\(Hill I[IV]",
+   "[Hh]ernia hiatal",
+   "se observa una úlcera|ÚLCERA",
+   "pólipo",
+   "TEST DE UREASA: SÍ"
+  ],
+  "tags": [
+   "normal",
+   "sin-biopsias"
+  ]
+ },
+ {
+  "id": "test-24",
+  "ex": "eda",
+  "txt": "duodeno con signos de atrofia vellositaria festoneado se toman biopsias de duodeno",
+  "expect": [
+   "ENTEROPATÍA",
+   "BIOPSIAS: Sí"
+  ],
+  "forbid": [],
+  "tags": [
+   "hallazgo"
+  ]
+ },
+ {
+  "id": "test-25",
+  "ex": "eda",
+  "txt": "poliposis duodenal spigelman tres",
+  "expect": [
+   "SPIGELMAN"
+  ],
+  "forbid": [],
+  "tags": [
+   "escala:spigelman"
+  ]
+ },
+ {
+  "id": "test-26",
+  "ex": "eda",
+  "txt": "esofagitis eosinofílica con anillos y surcos",
+  "expect": [
+   "ESOFAGITIS EOSINOFÍLICA"
+  ],
+  "forbid": [],
+  "tags": [
+   "hallazgo"
+  ]
+ },
+ {
+  "id": "test-27",
+  "ex": "eda",
+  "txt": "candidiasis esofágica kodsi dos",
+  "expect": [
+   "Kodsi II|KODSI II"
+  ],
+  "forbid": [],
+  "tags": [
+   "hallazgo",
+   "escala:kodsi"
+  ]
+ },
+ {
+  "id": "test-28",
+  "ex": "eda",
+  "txt": "hernia hiatal de tres coma cinco centímetros",
+  "expect": [
+   "hernia hiatal por deslizamiento de 3,5cm"
+  ],
+  "forbid": [],
+  "tags": [
+   "numeros",
+   "puntuacion-hablada"
+  ]
+ },
+ {
+  "id": "test-29",
+  "ex": "eda",
+  "txt": "ya eh paciente con hill dos\nkimura c dos\nbiopsias sydney\nureasa positiva",
+  "expect": [
+   "\\(Hill II\\)",
+   "Kimura-Takemoto C-2",
+   "Protocolo Sydney",
+   "TEST DE UREASA: SÍ \\(POSITIVO\\)"
+  ],
+  "forbid": [],
+  "tags": [
+   "muletilla",
+   "escala:hill",
+   "escala:kimura",
+   "sydney",
+   "ureasa"
+  ]
+ },
+ {
+  "id": "test-30",
+  "ex": "eda",
+  "txt": "jil tres",
+  "expect": [
+   "\\(Hill III\\)"
+  ],
+  "forbid": [],
+  "tags": [
+   "asr",
+   "escala:hill"
+  ]
+ },
+ {
+  "id": "test-31",
+  "ex": "eda",
+  "txt": "xantoma en cuerpo",
+  "expect": [
+   "XANTOMA"
+  ],
+  "forbid": [],
+  "tags": [
+   "hallazgo"
+  ]
+ },
+ {
+  "id": "test-32",
+  "ex": "eda",
+  "txt": "varices efe uno",
+  "expect": [
+   "várices esofágicas pequeñas \\(F1\\)"
+  ],
+  "forbid": [],
+  "tags": [
+   "asr",
+   "escala:varices"
+  ]
+ },
+ {
+  "id": "test-33",
+  "ex": "eda",
+  "txt": "úlcera gástrica en incisura de veinte milímetros forest uno a",
+  "expect": [
+   "incisura(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}úlcera de 20mm|úlcera de 20mm(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}incisura",
+   "Forrest Ia"
+  ],
+  "forbid": [],
+  "tags": [
+   "asr",
+   "escala:forrest",
+   "anatomia"
+  ]
+ },
+ {
+  "id": "test-34",
+  "ex": "eda",
+  "txt": "piloto centrado\nbulbo con erosiones",
+  "expect": [
+   "EROSIONES DUODENALES"
+  ],
+  "forbid": [],
+  "tags": [
+   "asr",
+   "anatomia"
+  ]
+ },
+ {
+  "id": "test-35",
+  "ex": "eda",
+  "txt": "estómago metaplasia intestinal en antro e incisura",
+  "expect": [
+   "antro(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}metaplasia intestinal|metaplasia intestinal(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}antro"
+  ],
+  "forbid": [],
+  "tags": [
+   "hallazgo",
+   "anatomia"
+  ]
+ },
+ {
+  "id": "test-36",
+  "ex": "eda",
+  "txt": "esofagitis por reflujo grado d",
+  "expect": [
+   "Los Ángeles D"
+  ],
+  "forbid": [],
+  "tags": [
+   "escala:la"
+  ]
+ },
+ {
+  "id": "test-37",
+  "ex": "eda",
+  "txt": "los ángeles b esofagitis",
+  "expect": [
+   "Los Ángeles B"
+  ],
+  "forbid": [],
+  "tags": [
+   "escala:la",
+   "orden-libre"
+  ]
+ },
+ {
+  "id": "test-38",
+  "ex": "colono",
+  "txt": "boston tres dos dos\níleon terminal sin lesiones\npólipo de cinco milímetros en ascendente sésil resecado con asa fría recuperado\ndivertículos en sigmoides\ntiempo de retiro de once minutos",
+  "expect": [
+   "Boston 3\\+2\\+2 = 7",
+   "colon ascendente(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}5mm|5mm(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}colon ascendente",
+   "sigmoides(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}divertículos|divertículos(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}sigmoides",
+   "Tiempo de retiro: 11min"
+  ],
+  "forbid": [],
+  "tags": [
+   "completo",
+   "escala:boston",
+   "normal"
+  ]
+ },
+ {
+  "id": "test-39",
+  "ex": "colono",
+  "txt": "boston colon derecho tres transverso tres izquierdo dos",
+  "expect": [
+   "Boston 3\\+3\\+2 = 8"
+  ],
+  "forbid": [
+   "[Cc]olitis"
+  ],
+  "tags": [
+   "escala:boston",
+   "boston-segmento"
+  ]
+ },
+ {
+  "id": "test-40",
+  "ex": "colono",
+  "txt": "preparación boston de dos dos dos",
+  "expect": [
+   "Boston 2\\+2\\+2 = 6"
+  ],
+  "forbid": [],
+  "tags": [
+   "escala:boston"
+  ]
+ },
+ {
+  "id": "test-41",
+  "ex": "colono",
+  "txt": "boston derecho dos transverso dos izquierdo uno",
+  "expect": [
+   "Boston 2\\+2\\+1 = 5"
+  ],
+  "forbid": [
+   "[Cc]olitis"
+  ],
+  "tags": [
+   "escala:boston",
+   "boston-segmento"
+  ]
+ },
+ {
+  "id": "test-42",
+  "ex": "colono",
+  "txt": "polito sésil de siete milímetros en descendente",
+  "expect": [
+   "descendente(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}7mm|7mm(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}descendente"
+  ],
+  "forbid": [],
+  "tags": [
+   "asr",
+   "anatomia"
+  ]
+ },
+ {
+  "id": "test-43",
+  "ex": "colono",
+  "txt": "pólipo cecil en sigmoides de cinco milímetros paris cero dos a",
+  "expect": [
+   "sigmoides(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}5mm|5mm(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}sigmoides",
+   "París 0-IIa"
+  ],
+  "forbid": [],
+  "tags": [
+   "asr",
+   "escala:paris",
+   "anatomia"
+  ]
+ },
+ {
+  "id": "test-44",
+  "ex": "colono",
+  "txt": "pólipo pediculado de dos centímetros en sigmoides resecado con asa caliente recuperado",
+  "expect": [
+   "sigmoides(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}(20mm|2cm)|(20mm|2cm)(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}sigmoides",
+   "asa caliente"
+  ],
+  "forbid": [],
+  "tags": [
+   "numeros",
+   "escala:paris"
+  ]
+ },
+ {
+  "id": "test-45",
+  "ex": "colono",
+  "txt": "hemorroides internas goligher cuatro",
+  "expect": [
+   "Goligher IV"
+  ],
+  "forbid": [],
+  "tags": [
+   "escala:goligher"
+  ]
+ },
+ {
+  "id": "test-46",
+  "ex": "colono",
+  "txt": "hemorroides grado dos",
+  "expect": [
+   "Goligher II"
+  ],
+  "forbid": [],
+  "tags": [
+   "escala:goligher"
+  ]
+ },
+ {
+  "id": "test-47",
+  "ex": "colono",
+  "txt": "colitis ulcerosa mayo uno hasta recto",
+  "expect": [
+   "Mayo endoscópico 1"
+  ],
+  "forbid": [],
+  "tags": [
+   "escala:mayo"
+  ]
+ },
+ {
+  "id": "test-48",
+  "ex": "colono",
+  "txt": "colitis ulcerosa mayo dos uceis cuatro",
+  "expect": [
+   "Mayo endoscópico 2"
+  ],
+  "forbid": [],
+  "tags": [
+   "escala:mayo",
+   "escala:uceis"
+  ]
+ },
+ {
+  "id": "test-49",
+  "ex": "colono",
+  "txt": "angiodisplasias en ciego y ascendente",
+  "expect": [
+   "ciego(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}angiectasia|angiectasia(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}ciego"
+  ],
+  "forbid": [
+   "argón"
+  ],
+  "tags": [
+   "sinonimo",
+   "anatomia"
+  ]
+ },
+ {
+  "id": "test-50",
+  "ex": "colono",
+  "txt": "ya\nya ya\nmanito por favor\ncompresión abdominal",
+  "expect": [
+   "COLONOSCOPIA SIN HALLAZGOS PATOLÓGICOS",
+   "BIOPSIAS: No"
+  ],
+  "forbid": [
+   "BIOPSIAS: Sí",
+   "pólipo",
+   "Goligher",
+   "divertículo",
+   "Mayo endoscópico",
+   "angiectasia"
+  ],
+  "tags": [
+   "ruido"
+  ]
+ },
+ {
+  "id": "test-51",
+  "ex": "colono",
+  "txt": "eh\npaciente con dolor\ncambiamos a decúbito dorsal",
+  "expect": [
+   "COLONOSCOPIA SIN HALLAZGOS PATOLÓGICOS"
+  ],
+  "forbid": [
+   "BIOPSIAS: Sí",
+   "pólipo",
+   "Goligher",
+   "divertículo",
+   "Mayo endoscópico",
+   "angiectasia"
+  ],
+  "tags": [
+   "ruido"
+  ]
+ },
+ {
+  "id": "test-52",
+  "ex": "colono",
+  "txt": "tiempo de retiro de ocho minutos\nrecto normal\nvolviendo al ciego pólipo de cuatro milímetros resecado con asa fría\nboston tres tres dos",
+  "expect": [
+   "Tiempo de retiro: 8min",
+   "ciego(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}4mm|4mm(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}ciego",
+   "Boston 3\\+3\\+2 = 8"
+  ],
+  "forbid": [],
+  "tags": [
+   "orden-libre",
+   "escala:boston",
+   "normal"
+  ]
+ },
+ {
+  "id": "test-53",
+  "ex": "colono",
+  "txt": "pólipo de diez milímetros en transverso\nborrar lo último\npólipo de diez milímetros en ascendente",
+  "expect": [
+   "ascendente(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}10mm|10mm(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}ascendente"
+  ],
+  "forbid": [
+   "colon transverso se observa"
+  ],
+  "tags": [
+   "correccion",
+   "anatomia"
+  ]
+ },
+ {
+  "id": "test-54",
+  "ex": "colono",
+  "txt": "lst no granular de veinticinco milímetros en recto",
+  "expect": [
+   "LST-NG",
+   "recto(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}25mm|25mm(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}recto"
+  ],
+  "forbid": [
+   "LST-G-"
+  ],
+  "tags": [
+   "escala:lst",
+   "numeros"
+  ]
+ },
+ {
+  "id": "test-55",
+  "ex": "colono",
+  "txt": "en ciego pólipo de seis milímetros resecado con asa fría no recuperado",
+  "expect": [
+   "ciego(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}6mm|6mm(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}ciego",
+   "No se recupera"
+  ],
+  "forbid": [],
+  "tags": [
+   "anatomia"
+  ]
+ },
+ {
+  "id": "test-56",
+  "ex": "colono",
+  "txt": "íleon terminal normal colon sin lesiones recto con hemorroides internas grado dos boston tres tres tres retiro siete minutos sin biopsias",
+  "expect": [
+   "Goligher II",
+   "Tiempo de retiro: 7min",
+   "BIOPSIAS: No"
+  ],
+  "forbid": [],
+  "tags": [
+   "completo",
+   "normal",
+   "sin-biopsias"
+  ]
+ },
+ {
+  "id": "test-57",
+  "ex": "colono",
+  "txt": "pólipo de seis milímetros en transverso paris cero dos a resecado con asa fría y otro de cuatro milímetros en sigmoides resecado con pinza",
+  "expect": [
+   "transverso(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}6mm|6mm(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}transverso",
+   "sigmoides(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}4mm|4mm(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}sigmoides"
+  ],
+  "forbid": [],
+  "tags": [
+   "multiple",
+   "anatomia",
+   "escala:paris"
+  ]
+ },
+ {
+  "id": "test-58",
+  "ex": "colono",
+  "txt": "divertículos en todo el colon",
+  "expect": [
+   "divertículos"
+  ],
+  "forbid": [],
+  "tags": [
+   "hallazgo"
+  ]
+ },
+ {
+  "id": "test-59",
+  "ex": "colono",
+  "txt": "a nivel del sigmoides divertículos escasos",
+  "expect": [
+   "sigmoides(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}divertículos|divertículos(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}sigmoides"
+  ],
+  "forbid": [],
+  "tags": [
+   "muletilla",
+   "anatomia"
+  ]
+ },
+ {
+  "id": "test-60",
+  "ex": "colono",
+  "txt": "colon transverso pólipo de quince milímetros paris cero uno s p resecado con asa caliente",
+  "expect": [
+   "transverso(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}15mm|15mm(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}transverso",
+   "París 0-Isp"
+  ],
+  "forbid": [],
+  "tags": [
+   "asr",
+   "escala:paris"
+  ]
+ },
+ {
+  "id": "test-61",
+  "ex": "colono",
+  "txt": "recto pólipo de cinco milímetros de aspecto hiperplásico",
+  "expect": [
+   "recto(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}5mm|5mm(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}recto"
+  ],
+  "forbid": [],
+  "tags": [
+   "anatomia"
+  ]
+ },
+ {
+  "id": "test-62",
+  "ex": "colono",
+  "txt": "tiempo de retiro doce minutos\nboston dos tres tres",
+  "expect": [
+   "Tiempo de retiro: 12min",
+   "Boston 2\\+3\\+3 = 8"
+  ],
+  "forbid": [],
+  "tags": [
+   "escala:boston"
+  ]
+ },
+ {
+  "id": "test-63",
+  "ex": "colono",
+  "txt": "colitis ulcerosa extensa mayo tres",
+  "expect": [
+   "Mayo endoscópico 3"
+  ],
+  "forbid": [],
+  "tags": [
+   "escala:mayo"
+  ]
+ },
+ {
+  "id": "test-64",
+  "ex": "colono",
+  "txt": "pólipos múltiples en sigmoides",
+  "expect": [
+   "múltiples|MÚLTIPLES",
+   "sigmoides(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}(lesiones|pólipos)|(lesiones|pólipos)(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}sigmoides"
+  ],
+  "forbid": [],
+  "tags": [
+   "hallazgo",
+   "anatomia"
+  ]
+ },
+ {
+  "id": "test-65",
+  "ex": "colono",
+  "txt": "hemorroides internas grado tres con sangrado",
+  "expect": [
+   "Goligher III"
+  ],
+  "forbid": [],
+  "tags": [
+   "escala:goligher"
+  ]
+ },
+ {
+  "id": "test-66",
+  "ex": "colono",
+  "txt": "en el ascendente pólipo plano de ocho milímetros paris cero dos b",
+  "expect": [
+   "París 0-IIb",
+   "ascendente(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}8mm|8mm(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}ascendente"
+  ],
+  "forbid": [],
+  "tags": [
+   "escala:paris",
+   "anatomia"
+  ]
+ },
+ {
+  "id": "test-67",
+  "ex": "colono",
+  "txt": "íleon normal\nboston tres tres tres\nsin lesiones\nretiro de seis minutos",
+  "expect": [
+   "COLONOSCOPIA SIN HALLAZGOS PATOLÓGICOS",
+   "Tiempo de retiro: 6min"
+  ],
+  "forbid": [
+   "pólipo"
+  ],
+  "tags": [
+   "normal"
+  ]
+ },
+ {
+  "id": "test-68",
+  "ex": "eda",
+  "txt": "esofagitis grado c con hernia hiatal de cuatro centímetros y hill tres",
+  "expect": [
+   "Los Ángeles C",
+   "hernia hiatal por deslizamiento de 4cm",
+   "\\(Hill III\\)"
+  ],
+  "forbid": [],
+  "tags": [
+   "escala:la",
+   "escala:hill"
+  ]
+ },
+ {
+  "id": "test-69",
+  "ex": "eda",
+  "txt": "ya listo\nesófago normal\nestómago kimura c cero\nduodeno normal",
+  "expect": [
+   "DENTRO DE LÍMITES NORMALES"
+  ],
+  "forbid": [
+   "BIOPSIAS: Sí",
+   "Los Ángeles",
+   "Kimura-Takemoto [CO]-[1-3]",
+   "\\(Hill I[IV]",
+   "[Hh]ernia hiatal",
+   "se observa una úlcera|ÚLCERA",
+   "pólipo",
+   "TEST DE UREASA: SÍ"
+  ],
+  "tags": [
+   "normal",
+   "escala:kimura"
+  ]
+ },
+ {
+  "id": "test-70",
+  "ex": "colono",
+  "txt": "sigmoides con divertículos y pólipo de seis milímetros resecado con asa fría",
+  "expect": [
+   "sigmoides(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}divertículos|divertículos(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}sigmoides",
+   "sigmoides(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}6mm|6mm(?:[^.\\n]|aprox\\. |\\d\\.\\d){0,90}sigmoides"
+  ],
+  "forbid": [],
+  "tags": [
+   "multiple",
+   "anatomia"
+  ]
+ }
+]

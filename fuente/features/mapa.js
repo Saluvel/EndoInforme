@@ -66,6 +66,7 @@ function regOpt(def, r) {
   return null;
 }
 function regionFor(secId, fi) {
+  if (fi.reg && BYID[fi.reg] && BYID[fi.reg].sec === secId) return BYID[fi.reg]; // región fija (escalas dictadas: Kimura en antro, Hill en la UEG)
   var def = M.FIND[fi.fid] || {}, loc = M.norm(locOf(def, fi));
   if (!loc) { // la región donde ese valor es más propio (corporal: cuerpo antes que fondo)
     var rr = ALL.filter(function (r) { return r.sec === secId; }), best = null, bi = 99;
@@ -79,25 +80,26 @@ function regionFor(secId, fi) {
 // marcadores: un punto por hallazgo, numerado como en el informe (#n)
 // marcadores: un punto por hallazgo, numerado como en el informe (#n), agrupados sobre su región
 var OFF = [[0, 0], [7.5, -4.5], [7.5, 4.5], [-7.5, -4.5], [-7.5, 4.5], [0, 9], [0, -9]];
-var SEEN = {}, FIRST = true;
+var SEEN = {}, FIRST = true, SRC = null; // SRC(sid): hallazgos de otra fuente (vista previa de «Dictar examen»)
+function findsOf(sid) { if (SRC) return SRC(sid) || []; var ss = st().sections[sid]; return ss ? ss.findings : []; }
 function markers(regs) {
   var out = [], per = {};
   regs.forEach(function (r) { per[r.id] = 0; });
   var secs = {}; regs.forEach(function (r) { secs[r.sec] = 1; });
   Object.keys(secs).forEach(function (sid) {
-    var ss = st().sections[sid]; if (!ss) return;
-    ss.findings.forEach(function (fi) {
+    if (!SRC && !st().sections[sid]) return;
+    findsOf(sid).forEach(function (fi) {
       var r = regionFor(sid, fi); if (!r || per[r.id] === undefined) return;
       var k = per[r.id]++, def = M.FIND[fi.fid] || {}, o = OFF[k % OFF.length];
       var n = /\d+/.exec(fi._tag || ''); n = n ? n[0] : '';
-      out.push({ uid: fi.uid, x: r.m[0] + o[0], y: r.m[1] + o[1] + Math.floor(k / OFF.length) * 4, n: n, label: (def.label || '') + (locOf(def, fi) ? ' · ' + locOf(def, fi) : '') });
+      out.push({ uid: fi.uid, fresh: fi._fresh, x: r.m[0] + o[0], y: r.m[1] + o[1] + Math.floor(k / OFF.length) * 4, n: n, label: fi.label || (def.label || '') + (locOf(def, fi) ? ' · ' + locOf(def, fi) : '') });
     });
   });
   return out;
 }
 function count(regId) {
-  var r = BYID[regId], ss = st().sections[r.sec]; if (!ss) return 0;
-  return ss.findings.filter(function (fi) { return regionFor(r.sec, fi) === r; }).length;
+  var r = BYID[regId]; if (!SRC && !st().sections[r.sec]) return 0;
+  return findsOf(r.sec).filter(function (fi) { return regionFor(r.sec, fi) === r; }).length;
 }
 // ---------- ilustración (serosa semi-realista) ----------
 // La geometría (GEO) no cambia: se muestrea una vez y se derivan contornos, luces, haustras y vasos. Se cachea por tipo.
@@ -283,14 +285,14 @@ function svgFor(kind, big) {
   regs.forEach(function (r) {
     if (!M.SEC[r.sec] || !st().sections[r.sec]) return;
     var k = count(r.id), nm = esc(r.name) + (k ? ', ' + k + (k === 1 ? ' hallazgo' : ' hallazgos') : '');
-    p.push('<g class="mreg' + (k ? ' f' : '') + '" data-reg="' + r.id + '" tabindex="0" role="button" aria-label="' + nm + '">' +
+    p.push('<g class="mreg' + (k ? ' f' : '') + (SRC && SRC.nrm && SRC.nrm[r.sec] && !k ? ' nrm' : '') + '" data-reg="' + r.id + '" tabindex="0" role="button" aria-label="' + nm + '">' +
       '<title>' + esc(r.name) + (k ? ' · ' + k + (k === 1 ? ' hallazgo' : ' hallazgos') : '') + ' · clic: agregar hallazgo aquí</title>' +
       '<g' + TF + '><g' + (r.z ? ' clip-path="url(#z' + r.id + u + ')"' : '') + '>' + overlay(r, u) + '</g></g>' +
       (big ? '<text class="mlab" x="' + fx(r.l[0]) + '" y="' + r.l[1] + '" text-anchor="' + fa(r.l[2]) + '">' + esc(r.s) + (k ? ' · ' + k : '') + '</text>' : '') + '</g>');
   });
   markers(regs).forEach(function (mk) {
     mk.x = fx(mk.x);
-    var isNew = !FIRST && !SEEN[mk.uid]; SEEN[mk.uid] = 1;
+    var isNew = SRC ? !!mk.fresh : !FIRST && !SEEN[mk.uid]; if (!SRC) SEEN[mk.uid] = 1;
     p.push('<g class="mmk' + (isNew ? ' new' : '') + '" data-uid="' + mk.uid + '" tabindex="0" role="button" aria-label="Ir a ' + esc(mk.label) + '"><title>' + esc((mk.n ? '#' + mk.n + ' ' : '') + mk.label) + ' · clic: ir a la tarjeta</title>' +
       (isNew ? '<circle class="mping" cx="' + mk.x + '" cy="' + mk.y + '" r="4.6"/>' : '') +
       '<circle class="mdot" cx="' + mk.x + '" cy="' + mk.y + '" r="4.6" fill="url(#gk' + u + ')"/>' + (mk.n ? '<text x="' + mk.x + '" y="' + (mk.y + 2.1).toFixed(2) + '">' + mk.n + '</text>' : '') + '</g>');
@@ -552,4 +554,11 @@ function startPaper() {
   document.addEventListener('copy', function () { setHover(null); });
 }
 startPaper();
-UI.mapaFeature = { regions: ALL, openBig: openBig, segments: segments };
+// vista previa para «Dictar examen»: el mapa se ilumina con lo dictado antes de aplicarlo.
+// list: [{ uid, sec, fid, v, n, fresh }] · nrm: { secId: 1 } secciones dictadas como normales
+function preview(kind, list, nrm) {
+  var by = {}; (list || []).forEach(function (x) { (by[x.sec] = by[x.sec] || []).push({ uid: x.uid, fid: x.fid, v: x.v || {}, _tag: x.n ? '(#' + x.n + ')' : '', _fresh: x.fresh, reg: x.reg, label: x.label }); });
+  SRC = function (sid) { return by[sid]; }; SRC.nrm = nrm || {};
+  try { return svgFor(kind, true); } finally { SRC = null; }
+}
+UI.mapaFeature = { regions: ALL, openBig: openBig, segments: segments, preview: preview };
