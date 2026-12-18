@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-FUyQSg/lE9IpTTujRHu83/PAyUbaYSoJM5WpluIlybQ=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-dvz8sLz7fLapQuObOQr24D0K0Yav5swjfK2P1L3yE3Q=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>EndoInforme</title>
 <meta name="description" content="Redacción de informes de endoscopia digestiva alta y colonoscopia en clics.">
 <meta name="theme-color" content="#0d7480">
@@ -1568,6 +1568,52 @@ span.dx-ck.i:not(:empty){background:var(--panel3);color:var(--ink3)}
 .dx-macn .dx-ti{flex:1 1 140px;min-width:0}
 .dx-macn .dx-mt{flex:3 1 220px}
 @media (prefers-reduced-motion:reduce){.dx-gq{animation:none}}
+/* Modo procedimiento: pantalla grande, legible a distancia */
+.dx-pr{display:none}
+.dx-box.dx-proc{width:min(1500px,98vw);height:96vh}
+.dx-box.dx-proc .dx-r{display:none}
+.dx-box.dx-proc .dx-b{grid-template-columns:1fr}
+.dx-box.dx-proc .dx-b:has(.dx-help[open]),.dx-box.dx-proc .dx-b:has(.dx-cons){grid-template-columns:minmax(300px,380px) 1fr}
+.dx-box.dx-proc .dx-l>*:not(.dx-help):not(.dx-cons){display:none}
+.dx-box.dx-proc .dx-l:not(:has(.dx-help[open])):not(:has(.dx-cons)){display:none}
+.dx-box.dx-proc .dx-pr{display:flex;flex-direction:column;gap:12px;min-height:0;padding:16px 22px;overflow:hidden}
+.dx-prh{display:flex;align-items:center;gap:18px}
+.dx-prmic{flex:none;width:64px;height:64px;border-radius:50%;border:2px solid var(--line2);background:var(--panel2);color:var(--ink2);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s}
+.dx-prmic svg{width:28px;height:28px}
+.dx-prmic.on{background:var(--accent);border-color:var(--accent);color:var(--onAccent,#fff);animation:dxPrPulse 2s ease-in-out infinite}
+@keyframes dxPrPulse{50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--accent) 18%,transparent)}}
+.dx-prs{display:flex;flex-direction:column;gap:2px;font-size:clamp(18px,1.9vw,26px)}
+.dx-prs.on b{color:var(--ok)}.dx-prs.pause b,.dx-prs.kw b{color:var(--warn)}.dx-prs.off b{color:var(--ink3)}.dx-prs.end b{color:var(--accent)}
+.dx-prt{font-size:14px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.dx-prc{margin-left:auto;text-align:right;display:flex;flex-direction:column;padding:8px 16px;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.dx-prc small{font-size:12px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em}
+.dx-prc b{font-size:clamp(20px,2.3vw,32px);color:var(--accent)}
+.dx-prc.none{opacity:.5}
+.dx-prl{min-height:1.5em;font-size:clamp(18px,1.8vw,24px);color:var(--ink);font-style:italic}
+.dx-prl.dim{color:var(--ink3);text-decoration:line-through}
+.dx-prn{min-height:1.2em;font-size:13.5px;color:var(--warn);font-weight:600}
+.dx-prsh{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;align-content:start;padding:2px}
+.dx-prr{border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--panel2);transition:border-color .3s,box-shadow .3s,opacity .3s;opacity:.75}
+.dx-prr.has{opacity:1;background:var(--panel)}
+.dx-prr.cur{opacity:1;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.dx-prr h4{margin:0 0 6px;font-size:clamp(15px,1.4vw,19px);color:var(--ink2)}
+.dx-prr.cur h4{color:var(--accent)}
+.dx-prr ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.dx-prr li{font-size:clamp(15px,1.35vw,18px);line-height:1.4;padding:4px 0 4px 10px;border-left:3px solid var(--line2)}
+.dx-prr li.k-find{border-left-color:var(--accent)}.dx-prr li.k-nrm{border-left-color:var(--ok);color:var(--ok)}.dx-prr li.k-bx{border-left-color:#7a5cc4}.dx-prr li.k-bad{border-left-color:var(--bad);color:var(--bad)}.dx-prr li.k-neg,.dx-prr li.k-act{color:var(--ink2)}
+.dx-prr li.fresh{animation:dxPrIn .9s var(--ease,ease) 1}
+@keyframes dxPrIn{0%{opacity:0;transform:translateY(6px);background:color-mix(in srgb,var(--accent) 25%,transparent)}60%{opacity:1;transform:none;background:color-mix(in srgb,var(--accent) 12%,transparent)}100%{background:transparent}}
+.dx-pre{margin:0;color:var(--ink3);font-size:15px}
+.dx-prsum{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px;max-width:900px}
+.dx-prsum h3{margin:0;font-size:24px}
+.dx-prsum ul,.dx-prsum ol{margin:4px 0 0;padding-left:22px;font-size:18px;line-height:1.5}
+.dx-prf b{color:var(--warn)}.dx-prw b{color:var(--bad)}.dx-prcc b{color:var(--accent)}
+.dx-prok{color:var(--ok);font-size:18px;font-weight:700}
+.dx-prb{display:flex;gap:10px}
+.dx-prb .btn{font-size:16px;padding:10px 18px}
+.dx-prft{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding-top:10px;border-top:1px solid var(--line)}
+.dx-prhint{font-size:12px;color:var(--ink3);margin-left:auto}
+@media (prefers-reduced-motion:reduce){.dx-prmic.on,.dx-prr li.fresh{animation:none}}
 
 /* ===== fotos.css — Fotos del examen: botón, galería, vista grande, etiquetas, Ajustes y sección IMÁGENES del informe ===== */
 /* botón en la barra superior */
@@ -22482,6 +22528,13 @@ function open(initial) {
       '<b>«borra»</b>: limpia la respuesta · <b>«listo»</b> o <b>«resumen»</b>: muestra lo pendiente · <b>«aplicar»</b>: pasa todo al informe',
       'Las respuestas cortas avanzan solas (línea Z, ureasa, biopsias, retiro) y los números quedan en grande para que los revises'
     ]),
+    hList('Modo procedimiento (audífonos puestos, durante el examen)', [
+      'Hablas mientras haces el examen y el informe se va llenando en la pantalla grande. Cada hallazgo suena con un tono y, si quieres, una voz breve te confirma lo anotado',
+      '<b>«llegamos a duodeno»</b>, <b>«pasamos al estómago»</b>, <b>«retirando en sigmoides»</b>: cambia de órgano; lo que digas sin órgano («erosiones planas») queda ahí',
+      '<b>«pausa»</b> · <b>«sigue»</b> · <b>«qué falta»</b> · <b>«dónde estoy»</b> · <b>«terminé»</b>: resumen de pendientes y de lo que irá a la conclusión · <b>«aplicar»</b>',
+      'Con <b>«Solo lo que empiece con anota»</b> activado, solo se escribe <b>«anota erosiones en antro»</b> y no la conversación del equipo',
+      'Funciona con audífonos Bluetooth o con el micrófono del Mac. La pantalla no se apaga mientras está abierto'
+    ]),
     hList('Normalidad', [
       '<b>«normal»</b> en una pregunta: usa el texto normal de esa sección · en modo Libre: «duodeno normal», «esófago sin lesiones»',
       '<b>«todo normal»</b>: las secciones que faltan quedan normales'
@@ -22524,7 +22577,7 @@ function open(initial) {
   var G = UI.dxGuide, KMODO = 'endoinforme.v1.dxmodo', KLEER = 'endoinforme.v1.dxleer', KAUTO = 'endoinforme.v1.dxauto';
   var lsGet = function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
   var lsSet = function (k, v) { try { localStorage.setItem(k, v); } catch (e) { } };
-  var modo = G && !initial && lsGet(KMODO, 'libre') === 'dir' ? 'dir' : 'libre';
+  var modo = G && !initial && /^(dir|proc)$/.test(lsGet(KMODO, 'libre')) ? lsGet(KMODO, 'libre') : 'libre';
   var exKey = exs.length > 1 ? 'ambos' : exs[0] === 'colono' ? 'colono' : 'eda';
   var QS = [], ans = {}, qi = 0, gDone = false, talking = false, autoT = null, freeText = '', gResumed = false;
   if (G) { if (gSaved && gSaved.exKey === exKey) { QS = gSaved.QS; ans = gSaved.ans; qi = gSaved.qi; gDone = !!gSaved.done; gResumed = true; } else QS = G.questions(exKey); }
@@ -22735,19 +22788,210 @@ function open(initial) {
   }
   var modeEl = G ? mk('div', { class: 'dx-modo', role: 'group', 'aria-label': 'Modo de dictado' }, [
     mk('button', { type: 'button', class: 'dx-mb', 'data-m': 'libre', text: 'Libre', title: 'Dictas el examen de corrido' }),
-    mk('button', { type: 'button', class: 'dx-mb', 'data-m': 'dir', text: 'Dirigido', title: 'La app pregunta sección por sección para que no falte nada' })
+    mk('button', { type: 'button', class: 'dx-mb', 'data-m': 'dir', text: 'Dirigido', title: 'La app pregunta sección por sección para que no falte nada' }),
+    mk('button', { type: 'button', class: 'dx-mb', 'data-m': 'proc', text: 'Procedimiento', title: 'Audífonos puestos: hablas durante el examen y el informe se arma solo en pantalla grande' })
   ]) : null;
   if (modeEl) Array.prototype.forEach.call(modeEl.children, function (b) { b.onclick = function () { setModo(b.getAttribute('data-m')); }; });
+  // ---------- MODO PROCEDIMIENTO: audífonos puestos, se habla durante el examen y el informe se arma solo ----------
+  // Usa el mismo intérprete del dictado libre. Agrega: pantalla grande legible a distancia, escucha continua (se reinicia
+  // sola tras cada silencio), «pausa»/«sigue», palabra clave opcional («anota …») para no transcribir al equipo,
+  // ubicación anatómica automática («llegamos a duodeno» → lo siguiente va a duodeno), confirmación en los audífonos
+  // (tono y, opcional, voz breve) y «terminé»: resumen de pendientes, coherencia y lo que irá a la conclusión.
+  var KPVOZ = 'endoinforme.v1.dxpvoz', KPKW = 'endoinforme.v1.dxpkw';
+  var pHdr = {}, pLiveT = '', pSig = '', pVoz = lsGet(KPVOZ, '1') === '1', pKw = lsGet(KPKW, '0') === '1', pPaused = false, pCur = '', pSub = '', pHeard = null, pEnd = false, pLast = '', pLock = null, pFresh = {};
+  var P_ANAT = [
+    [/\b(laringe|hipofaringe|cuerdas vocales)\b/, 'laringe'], [/\b(esofago|union esofagogastrica|linea z|cardias)\b/, 'esofago'],
+    [/\b(estomago|camara gastrica|antro|fondo gastrico|fondo|cuerpo gastrico|incisura|piloro|retrovision)\b/, 'estomago'],
+    [/\b(duodeno|bulbo|segunda porcion|papila)\b/, 'duodeno'], [/\b(ileon|valvula ileocecal)\b/, 'ileon'],
+    [/\b(ciego|ascendente|angulo hepatico|transverso|angulo esplenico|descendente|sigmoides|sigmoide|colon)\b/, 'colon'], [/\b(recto|canal anal|ano)\b/, 'recto']
+  ];
+  var P_SUB = /\b(ciego|colon ascendente|ascendente|angulo hepatico|colon transverso|transverso|angulo esplenico|colon descendente|descendente|sigmoides|sigmoide|antro|cuerpo gastrico|fondo gastrico|incisura|bulbo|segunda porcion)\b/;
+  function pFold(t) { return (DM && DM.fold ? DM.fold(t) : String(t).toLowerCase()).replace(/[.,;:!¡?¿]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function pAnat(n) { for (var i = 0; i < P_ANAT.length; i++) { var m = n.match(P_ANAT[i][0]); if (m && SECD(P_ANAT[i][1]) && (SECD(P_ANAT[i][1]).exam === 'both' || exs.indexOf(SECD(P_ANAT[i][1]).exam) >= 0)) return P_ANAT[i][1]; } return ''; }
+  function pIsFind(m) { return m.items.filter(function (it) { return /^(find|normal|frasco)$/.test(it.kind); }); }
+  // la frase sin órgano va donde estás: se prueba con el órgano antepuesto y se usa solo si así cae ahí
+  function pPlace(x) {
+    var n = pFold(x), a = pAnat(n);
+    if (a) { pCur = a; var sm = n.match(P_SUB); pSub = sm ? sm[1] : ''; return x; }
+    if (!pCur) return x;
+    var sub = pSub && pCur === 'colon' && !P_SUB.test(n) ? ' en ' + pSub : '';
+    var m0, m1, m2, y = secTitle(pCur) + ': ' + x, ys = x.replace(/[.\s]+$/, '') + sub;
+    try { m0 = parse(x); m1 = parse(y); m2 = sub ? parse(ys) : null; } catch (e) { return x; }
+    var f0 = pIsFind(m0), f1 = pIsFind(m1), f2 = m2 ? pIsFind(m2) : [];
+    if (m0.items.some(function (it) { return it.kind === 'act' || it.kind === 'sydney' || it.kind === 'nobx'; })) return x;
+    // en colon con segmento: el hallazgo lleva el segmento donde estás («pólipo…» → «pólipo… en transverso»)
+    if (f2.length && f2.every(function (it) { return it.sec === pCur && it.kind !== 'normal'; })) return ys;
+    if (f0.length && f0.every(function (it) { return it.sec === pCur; })) return x;
+    if (f1.length && f1.some(function (it) { return it.sec === pCur; })) return y;
+    return x;
+  }
+  var P_NAV = /^(?:(?:ya )?(?:llegamos|llego|llegando|entramos|entrando|pasamos|pasando|vamos|estamos|ahora|ingresamos|ingresando|avanzamos|avanzando|retiramos|retirando|seguimos|bajamos|subimos)(?: (?:a|al|en|hacia|por|con))?(?: (?:el|la|los))? )(.+)$/;
+  function pCmd(n) {
+    if (/^(pausa|pausar|pausa dictado|espera|para de escribir)$/.test(n)) return 'pause';
+    if (/^(sigue|seguir|continua|continuar|reanuda|reanudar|sigue dictando|sigue escribiendo)$/.test(n)) return 'resume';
+    if (/^(termine|terminamos|fin del examen|fin del procedimiento|listo el examen|eso es todo|listo|terminar)$/.test(n)) return 'end';
+    if (/^(aplicar|aplica|aplicalo|aplicar al informe|pasalo al informe)$/.test(n)) return 'apply';
+    if (/^(que falta|que me falta|falta algo)$/.test(n)) return 'missing';
+    if (/^(donde estoy|en que voy)$/.test(n)) return 'where';
+    return '';
+  }
+  // cada frase final del reconocedor pasa por aquí una sola vez: devuelve el texto a escribir o null
+  function pFinal(x) {
+    var n = pFold(x), kw = n.match(/^(?:anota|anotar|anote|registra|registrar|informe|nota)\b\s*(.*)$/), c;
+    if (kw) { x = x.replace(/^\s*\S+\s*[,:]?\s*/, ''); n = kw[1]; }
+    c = pCmd(n);
+    if (c) { pDo(c); return null; }
+    if (pPaused) { pNote('En pausa: no escribí «' + x + '»'); return null; }
+    if (pKw && !kw) { pNote('Sin «anota»: no lo escribí'); return null; }
+    if (!n) return null;
+    // datos del encabezado dichos en cualquier momento: indicación, médico que solicita, premedicación
+    var h = n.match(/^(?:la )?(?:indicacion|motivo del examen|motivo)(?: del examen| es| de| por)?\s+(.+)$/);
+    if (h) { pHdr.ind = x.replace(/^\s*(la\s+)?(indicaci[oó]n|motivo)(\s+del examen|\s+es|\s+de|\s+por)?\s*[,:]?\s*/i, ''); pOk('Indicación anotada'); return null; }
+    h = n.match(/^(?:medico solicitante|lo solicita|la solicita|solicita|solicitado por|derivado por|derivada por|deriva)(?: el| la)?\s+(.+)$/);
+    if (h) { pHdr.der = x.replace(/^\s*(m[eé]dico solicitante|lo solicita|la solicita|solicita|solicitad[oa] por|derivad[oa] por|deriva)\s*(el|la)?\s*[,:]?\s*/i, ''); pOk('Médico solicitante anotado'); return null; }
+    if (/^(premedicacion|sedacion|se seda|sedado|sedada|midazolam|fentanilo|fentanil|propofol|lidocaina|xilocaina|sin sedacion)\b/.test(n)) { pHdr.pre = x.replace(/^\s*(premedicaci[oó]n|sedaci[oó]n)\s*(con|de|es)?\s*[,:]?\s*/i, '') || x; pOk('Premedicación anotada'); return null; }
+    var nav = n.match(P_NAV), na = nav && pAnat(nav[1]);
+    if (na && nav[1].split(' ').length <= 4) {
+      pCur = na; var sm = nav[1].match(P_SUB); pSub = sm ? sm[1] : '';
+      if (DM) DM.cue('cmd'); pNote('Ahora en ' + secTitle(na) + (pSub ? ' · ' + pSub : '')); pDraw();
+      return /^(ciego|ileon)/.test(nav[1].replace(/^(el|la) /, '')) && na !== 'estomago' ? 'Se llega a ' + nav[1].replace(/^(el|la) /, '') : null;
+    }
+    if (DM && DM.parseReplace && DM.parseReplace(x)) return x;
+    if (/^(ayuda|que puedo decir)$/.test(n)) return x;
+    return pPlace(x);
+  }
+  function pOk(t) { if (DM) DM.cue('cmd'); pNote(t); pSig = ''; pDraw(); pSay(t.replace(/ anotad[oa]$/, '') + ' anotada'); }
+  function pHdrApply() {
+    if (!G) return 0; var st = UI.state(), n = 0;
+    exs.forEach(function (ex) { ['ind', 'der', 'pre'].forEach(function (k) { if (pHdr[k] && G.hdrApply(st, ex === 'eda' ? 'eda' : 'colono', k, { t: pHdr[k], st: 'ok' })) n++; }); });
+    return n;
+  }
+  function pSay(t) {
+    if (!pVoz || !t) return;
+    talking = true;
+    if (!speak(t, function () { setTimeout(function () { talking = false; }, 400); })) talking = false;
+  }
+  function pDo(c) {
+    if (c === 'pause') { pPaused = true; if (DM) DM.cue('off'); pSay('En pausa'); }
+    else if (c === 'resume') { pPaused = false; if (pEnd) pEnd = false; if (DM) DM.cue('on'); pSay('Sigo'); }
+    else if (c === 'end') { pEnd = true; if (DM) DM.cue('cmd'); setTimeout(function () { refresh(); pSay(pSumSay()); }, 120); }
+    else if (c === 'apply') { setTimeout(function () { refresh(); if (!applyB.disabled) doApply(); else pSay('No hay nada para aplicar'); }, 150); }
+    else if (c === 'missing') { setTimeout(function () { refresh(); var f = pMissing(); pSay(f.length ? 'Falta ' + joinY(f.slice(0, 4)) : 'No falta nada'); }, 120); }
+    else if (c === 'where') pSay(pCur ? 'Estás en ' + secTitle(pCur) + (pSub ? ', ' + pSub : '') : 'Aún no nombras un órgano');
+    pDraw();
+  }
+  function pMissing() { return copilot(model).filter(function (x) { return x.lvl === 'falta'; }).map(function (x) { return x.say || x.text; }); }
+  function pConcl() {
+    var seen = {}, out = [];
+    model.items.forEach(function (it) { var c = choice[it.key] || {}; if (it.kind !== 'find' || (c.on != null ? !c.on : !defOn(it))) return; var r = c.alt != null && it.alts[c.alt] ? it.alts[c.alt] : it.r, l = r && r.label; if (l && !seen[l]) { seen[l] = 1; out.push(l); } });
+    return out;
+  }
+  function pSumSay() {
+    var f = pMissing(), w = G ? G.coherence(model) : [];
+    return 'Examen terminado. ' + (f.length ? 'Falta ' + joinY(f.slice(0, 3)) + '. ' : 'No falta nada. ') + (w.length ? 'Revisa ' + w.length + (w.length === 1 ? ' aviso. ' : ' avisos. ') : '') + 'Di aplicar para pasarlo al informe, o sigue para seguir dictando.';
+  }
+  var pEl = mk('div', { class: 'dx-pr', 'aria-live': 'polite' });
+  var pNoteT = null;
+  function pNote(t) { pLast = t; var e = pEl.querySelector('.dx-prn'); if (e) e.textContent = t; clearTimeout(pNoteT); pNoteT = setTimeout(function () { pLast = ''; var e2 = pEl.querySelector('.dx-prn'); if (e2) e2.textContent = ''; }, 4000); }
+  function pLive(t) { pLiveT = t || ''; var e = pEl.querySelector('.dx-prl'); if (e) { e.textContent = t || ''; e.classList.toggle('dim', !!(pPaused || (pKw && t && !/^(anota|anotar|anote|registra|registrar|informe|nota)\b/.test(pFold(t))))); } }
+  function pRows() {
+    var seen = function (id) { return pCur === id || model.items.some(function (it) { return it.sec === id; }); };
+    var dat = exs.map(function (ex) { return ex === 'eda' ? 'eda_datos' : 'col_datos'; }).filter(function (id) { return SEC_ORDER.indexOf(id) < 0 && SECD(id) && (seen(id) || JSON.stringify(pHdr) !== '{}'); });
+    return dat.concat(SEC_ORDER.filter(function (id) { var s = SECD(id); return s && (s.exam === 'both' || exs.indexOf(s.exam) >= 0) && !/^(alta|recmed)$/.test(id) && (!/^(laringe|piloro)$/.test(id) || seen(id)) && (!/_proc$|_datos$/.test(id) || seen(id) || (/_datos$/.test(id) && JSON.stringify(pHdr) !== '{}')); }));
+  }
+  function pLine(it) {
+    var c = choice[it.key] || {}, r = (it.kind === 'find' || it.kind === 'act') ? (c.alt != null && it.alts[c.alt] ? it.alts[c.alt] : it.r) : null;
+    if (r) return { t: r.text || r.label, k: it.kind === 'act' ? 'act' : 'find' };
+    if (it.kind === 'normal') return { t: 'Normal', k: 'nrm' };
+    if (it.kind === 'frasco') return { t: 'Biopsias' + (it.sitio ? ' de ' + it.sitio : '') + (it.n ? ' · ' + it.n + (it.n === 1 ? ' muestra' : ' muestras') : ''), k: 'bx' };
+    if (it.kind === 'sydney') return { t: it.label, k: 'bx' };
+    if (it.kind === 'nobx') return { t: 'Sin biopsias', k: 'nrm' };
+    if (it.kind === 'neg') return { t: it.label + ' (negado)', k: 'neg' };
+    if (it.kind === 'bad') return { t: 'No entendí: «' + it.src.trim() + '»', k: 'bad' };
+    return null;
+  }
+  // lo que se registra se confirma en los audífonos (tono; voz breve si está activada)
+  function pConfirm(news) {
+    if (!news.length || !listening) return;
+    var bad = news.filter(function (it) { return it.kind === 'bad'; }), ok = news.filter(function (it) { return it.kind !== 'bad'; });
+    if (DM) DM.cue(ok.length ? 'cmd' : 'err');
+    var say = ok.slice(0, 3).map(function (it) {
+      if (it.kind === 'frasco' || it.kind === 'sydney') return 'biopsia anotada';
+      if (it.kind === 'normal') return secTitle(it.sec) + ' normal';
+      if (it.kind === 'nobx') return 'sin biopsias';
+      var l = pLine(it); return l ? (it.kind === 'act' ? l.t.replace(/\s*\(.*\)$/, '') : (it.r && it.r.label || l.t)) + (it.sec && it.kind === 'find' ? ', ' + secTitle(it.sec) : '') : '';
+    }).filter(Boolean);
+    if (bad.length && !ok.length) say.push('no entendí, repítelo');
+    pSay(say.join('. '));
+  }
+  function pDraw() {
+    if (modo !== 'proc') return;
+    var vis = model.items.filter(function (it) { return it.kind !== 'cmd' && !it.ghost; });
+    var news = [];
+    if (pHeard) vis.forEach(function (it) { if (!pHeard[it.key]) { news.push(it); pFresh[it.key] = Date.now(); } });
+    pHeard = {}; vis.forEach(function (it) { pHeard[it.key] = 1; });
+    // solo se redibuja si cambió algo (el texto interino no rehace la pantalla)
+    var sig = [listening, pPaused, pKw, pEnd, pCur, pSub, pVoz, applyB.disabled, JSON.stringify(pHdr)].join('|') + '#' + vis.map(function (it) { var l = pLine(it); return it.key + ':' + (l ? l.t : ''); }).join('~');
+    if (sig === pSig && !news.length) { pLive(pLiveT); return; }
+    pSig = sig;
+    var lastNew = news.filter(function (it) { return it.sec; }).slice(-1)[0];
+    if (lastNew && lastNew.sec !== pCur && !/_datos$|_proc$/.test(lastNew.sec)) { pCur = lastNew.sec; pSub = ''; }
+    pEl.innerHTML = '';
+    var st = pEnd ? ['end', '✓ Examen terminado'] : !listening ? ['off', 'Micrófono apagado'] : pPaused ? ['pause', '⏸ En pausa · di «sigue»'] : pKw ? ['kw', '● Escuchando · di «anota…» para registrar'] : ['on', '● Escuchando · habla con normalidad'];
+    var micP = mk('button', { type: 'button', class: 'dx-prmic' + (listening ? ' on' : ''), 'aria-label': listening ? 'Apagar micrófono' : 'Encender micrófono', html: MIC, onclick: function () { micB.click(); } });
+    pEl.appendChild(mk('div', { class: 'dx-prh' }, [micP,
+      mk('div', { class: 'dx-prs ' + st[0] }, [mk('b', { text: st[1] }), mk('span', { class: 'dx-prt', text: timeEl.textContent.replace(/^●\s*/, '') })]),
+      mk('div', { class: 'dx-prc' + (pCur ? '' : ' none') }, [mk('small', { text: 'Ahora en' }), mk('b', { text: pCur ? secTitle(pCur) + (pSub ? ' · ' + pSub : '') : '—' })])]));
+    pEl.appendChild(mk('div', { class: 'dx-prl' })); pLive(pLiveT);
+    pEl.appendChild(mk('div', { class: 'dx-prn', text: pLast }));
+    if (pEnd) {
+      var f = pMissing(), w = G ? G.coherence(model) : [], cc = pConcl();
+      pEl.appendChild(mk('div', { class: 'dx-prsum' }, [
+        mk('h3', { text: 'Antes de aplicar' }),
+        f.length ? mk('div', { class: 'dx-prf' }, [mk('b', { text: 'Falta' }), mk('ul', {}, f.map(function (t) { return mk('li', { text: t }); }))]) : mk('div', { class: 'dx-prok', text: '✓ No falta nada de lo básico' }),
+        w.length ? mk('div', { class: 'dx-prw' }, [mk('b', { text: 'Revisa' }), mk('ul', {}, w.map(function (t) { return mk('li', { text: t }); }))]) : null,
+        mk('div', { class: 'dx-prcc' }, [mk('b', { text: 'La conclusión se armará con' }), cc.length ? mk('ol', {}, cc.map(function (t) { return mk('li', { text: t }); })) : mk('p', { text: 'Examen sin hallazgos: conclusión normal' })]),
+        mk('div', { class: 'dx-prb' }, [mk('button', { type: 'button', class: 'btn', text: 'Seguir dictando', onclick: function () { pDo('resume'); } }), mk('button', { type: 'button', class: 'btn primary', text: '✓ Aplicar al informe', disabled: applyB.disabled ? 'disabled' : null, onclick: function () { doApply(); } })])
+      ]));
+    } else {
+      var sheet = mk('div', { class: 'dx-prsh' }), now = Date.now();
+      pRows().forEach(function (id) {
+        var its = vis.filter(function (it) { return (it.sec || '') === id || (!it.sec && /_datos$/.test(id) && (it.kind === 'act' || it.kind === 'nobx')); });
+        var hl = /_datos$/.test(id) ? [['ind', 'Indicación'], ['der', 'Solicita'], ['pre', 'Premedicación']].filter(function (k) { return pHdr[k[0]]; }).map(function (k) { return mk('li', { class: 'k-act', text: k[1] + ': ' + pHdr[k[0]] }); }) : [];
+        var lines = hl.concat(its.map(function (it) { var l = pLine(it); return l ? mk('li', { class: 'k-' + l.k + (pFresh[it.key] && now - pFresh[it.key] < 2500 ? ' fresh' : ''), text: l.t }) : null; })).filter(Boolean);
+        sheet.appendChild(mk('section', { class: 'dx-prr' + (id === pCur ? ' cur' : '') + (lines.length ? ' has' : '') }, [mk('h4', { text: secTitle(id) }), lines.length ? mk('ul', {}, lines) : mk('p', { class: 'dx-pre', text: id === pCur ? 'Te escucho…' : '—' })]));
+      });
+      pEl.appendChild(sheet);
+      var cur = sheet.querySelector('.cur'); if (cur) try { cur.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { }
+    }
+    var ck2 = function (label, title, on, fn) { var l = mk('label', { class: 'dx-voz', title: title }, [mk('input', { type: 'checkbox' }), mk('span', { text: label })]); l.firstChild.checked = on; l.firstChild.onchange = function () { fn(this.checked); }; return l; };
+    pEl.appendChild(mk('div', { class: 'dx-prft' }, [
+      ck2('Confirmar con voz en los audífonos', 'Dice brevemente lo que anotó («erosiones gástricas, estómago»). Con parlantes del Mac, mientras habla no escribe lo que oye', pVoz, function (v) { pVoz = v; lsSet(KPVOZ, v ? '1' : '0'); }),
+      ck2('Solo lo que empiece con «anota»', 'Para que no se escriba la conversación del equipo: «anota erosiones en antro»', pKw, function (v) { pKw = v; lsSet(KPKW, v ? '1' : '0'); pDraw(); }),
+      mk('button', { type: 'button', class: 'btn sm', text: pPaused ? '▶ Sigue' : '⏸ Pausa', onclick: function () { pDo(pPaused ? 'resume' : 'pause'); } }),
+      mk('button', { type: 'button', class: 'btn sm', text: '✓ Terminé', onclick: function () { pDo('end'); } }),
+      mk('span', { class: 'dx-prhint', text: 'Di «pausa», «sigue», «qué falta», «terminé», «aplicar» · «llegamos a duodeno» cambia de órgano' })
+    ]));
+    if (news.length) pConfirm(news);
+  }
+  function pWake(on) {
+    try {
+      if (on && !pLock && navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { pLock = l; }, function () { });
+      if (!on && pLock) { pLock.release(); pLock = null; }
+    } catch (e) { }
+  }
   function setModo(m, first) {
     if (!G || (m === modo && !first)) return;
+    var was = modo;
     if (!first) { if (m === 'dir') freeText = ta.value; else { clearTimeout(autoT); try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) { } talking = false; } }
     modo = m; lsSet(KMODO, m);
     Array.prototype.forEach.call(modeEl.children, function (b) { var on = b.getAttribute('data-m') === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-    box.classList.toggle('dx-dir', m === 'dir');
+    box.classList.toggle('dx-dir', m === 'dir'); box.classList.toggle('dx-proc', m === 'proc');
     if (m === 'dir') { gDraw(); regen(); if (!first) gAsk(); }
-    else if (!first) { ta.value = freeText; refreshSoon(true); }
+    else if (!first && was === 'dir') { ta.value = freeText; refreshSoon(true); }
+    if (m === 'proc') { pHeard = null; pSig = ''; pEnd = false; pPaused = false; pDraw(); pWake(true); } else pWake(false);
     // lo que ya se dictó en el otro modo no debe volver a escribirse: el reconocedor parte de cero
-    if (!first && rec) { try { rec.abort(); } catch (e) { } }
+    if (!first && rec) { rec._cut = true; try { rec.abort(); } catch (e) { } }
   }
   var left = mk('div', { class: 'dx-l' }, [mk('div', { class: 'dx-mw' }, [micB, micL, mk('div', { class: 'dx-meta' }, [meterEl, timeEl, tonoB]), lowEl]), resumeEl, motEl, gEl, gOpt, ta, interimEl, help]);
   var right = mk('div', { class: 'dx-r' }, [mapEl, path, cards, copEl]);
@@ -22755,7 +22999,7 @@ function open(initial) {
     mk('button', { type: 'button', class: 'btn ghost sm dx-hq', 'aria-label': 'Qué puedo decir', title: 'Qué puedo decir (o di «ayuda»)', text: '?', onclick: function () { if (help.open) help.open = false; else openHelp(); } }),
     mk('button', { type: 'button', class: 'btn ghost sm dx-x', 'aria-label': 'Cerrar', text: '✕', onclick: function () { close(); } })]);
   var foot = mk('div', { class: 'dx-f' }, [mk('span', { class: 'dx-priv', html: LOCK }, [privEl]), sum, mk('button', { type: 'button', class: 'btn', text: 'Cancelar', onclick: function () { close(); } }), applyB]);
-  var box = mk('div', { class: 'dx-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Dictar examen completo' }, [head, mk('div', { class: 'dx-b' }, [left, right]), foot]);
+  var box = mk('div', { class: 'dx-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Dictar examen completo' }, [head, mk('div', { class: 'dx-b' }, [left, right, pEl]), foot]);
   var ov = mk('div', { class: 'ov dx-ov' }, [box]);
   ov.onclick = function (e) { if (e.target === ov) close(); };
   if (modeEl) setModo(modo, true);
@@ -22776,10 +23020,10 @@ function open(initial) {
     if (on !== listening) {
       if (DM) DM.cue(on ? 'on' : 'off');
       clearInterval(tick); tick = null;
-      if (on) { t0 = Date.now(); timeEl.textContent = '● 0:00'; tick = setInterval(function () { if (!document.body.contains(ov)) { clearInterval(tick); return; } timeEl.textContent = '● ' + fmtT(Date.now() - t0); }, 500); }
+      if (on) { t0 = Date.now(); timeEl.textContent = '● 0:00'; tick = setInterval(function () { if (!document.body.contains(ov)) { clearInterval(tick); return; } timeEl.textContent = '● ' + fmtT(Date.now() - t0); var pt = pEl.querySelector('.dx-prt'); if (pt) pt.textContent = fmtT(Date.now() - t0); }, 500); }
       else { timeEl.textContent = t0 ? fmtT(Date.now() - t0) : ''; lowEl.textContent = ''; }
     }
-    listening = on; micB.classList.toggle('on', on); micB.setAttribute('aria-pressed', on ? 'true' : 'false'); micL.textContent = on ? 'Escuchando… (toca para pausar)' : (SR ? 'Toca para dictar' : micL.textContent); ov.classList.toggle('dx-live', on); }
+    listening = on; micB.classList.toggle('on', on); micB.setAttribute('aria-pressed', on ? 'true' : 'false'); micL.textContent = on ? 'Escuchando… (toca para pausar)' : (SR ? 'Toca para dictar' : micL.textContent); ov.classList.toggle('dx-live', on); if (modo === 'proc') pDraw(); }
   // ---------- voz local (Whisper en este equipo) ----------
   var localOn = false;
   function addLine(t) {
@@ -22857,6 +23101,14 @@ function open(initial) {
       }
       // palabras mal oídas que ya corregiste dos veces y macros («macro gastritis»)
       finals = finals.map(function (x) { var mc = DM && DM.macros && DM.macros.find(x); return mc ? mc.t : DM && DM.dict ? DM.dict.apply(x) : x; });
+      // modo procedimiento: cada frase nueva pasa una vez por pFinal (comandos, pausa, «anota», órgano actual)
+      if (modo === 'proc') {
+        if (!me._pm) me._pm = [];
+        for (var pi = me._pm.length; pi < finals.length; pi++) me._pm[pi] = talking ? null : pFinal(finals[pi]);
+        finals = me._pm.filter(function (x) { return x != null && x !== ''; });
+        if (talking || pPaused) interim = '';
+        pLive(interim);
+      }
       // cada pausa larga del reconocedor = fin de frase
       ta.value = base + (base && finals.length ? (/[.\n]$/.test(base) ? '\n' : '.\n') : '') + finals.join('.\n');
       // «cambia 6 por 8» / «corrige sigmoide por sigmoides» dicho como frase sola: edita lo ya dictado y no queda escrito.
@@ -22886,6 +23138,8 @@ function open(initial) {
       var er = e && e.error;
       if (DM && DM.phraseError(er) && !retried) { retried = true; me.onend = null; rec = null; startRec(me.lang); return; }
       if (er === 'language-not-supported' && !retried && me.lang !== 'es-ES' && motor !== 'dev') { retried = true; me.onend = null; rec = null; setListening(false); startRec('es-ES'); return; }
+      // silencio largo (normal durante un examen) o corte nuestro: sigue escuchando (onend lo reinicia)
+      if (er === 'no-speech' || (er === 'aborted' && me._cut)) return;
       userStop = true;
       if (er === 'network') RP.toast('Dictado no disponible sin internet en este navegador', 5000);
       else if (er === 'not-allowed' || er === 'service-not-allowed') RP.toast('Micrófono bloqueado: permite el acceso en el navegador', 5000);
@@ -22921,7 +23175,7 @@ function open(initial) {
     var cmds = model.items.filter(function (it) { return it.kind === 'cmd'; }).map(function (it) { return it.cmd; });
     draw();
     // comandos dichos en voz alta: se ejecutan una vez (y se quitan del texto)
-    if (cmds.length && listening) {
+    if (cmds.length && listening && modo !== 'proc') {
       var last = cmds[cmds.length - 1];
       ta.value = ta.value.replace(/(^|[.\n]\s*)(listo|fin del dictado|terminar( dictado)?|termin[eé]|eso es todo|pausa(r)?|pausa dictado|aplicar( todo| al informe)?|aplica(lo)?)\s*\.?\s*$/i, '$1').replace(/\s+$/, '');
       if (last === 'apply') { stopRec(); setTimeout(doApply, 50); return; }
@@ -23033,8 +23287,9 @@ function open(initial) {
     drawMap(); drawCopilot();
     var last = cards.querySelector('.dx-c.new'); if (last && listening) last.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     sum.textContent = vis.length ? nOn + ' para aplicar' + (nWarn ? ' · ' + nWarn + ' por revisar' : '') + (nBad ? ' · ' + nBad + ' no entendido' + (nBad > 1 ? 's' : '') : '') : '';
-    applyB.disabled = !nOn && !(modo === 'dir' && QS.some(gHas));
+    applyB.disabled = !nOn && !(modo === 'dir' && QS.some(gHas)) && !(modo === 'proc' && (pHdr.ind || pHdr.der || pHdr.pre));
     if (modo === 'dir' && gDone) gDraw();
+    if (modo === 'proc') pDraw();
   }
   // «Enseñar»: escribe cómo lo buscarías (como en Ctrl+K); la app lo recuerda para esa frase en este equipo
   function teach(it) {
@@ -23060,19 +23315,19 @@ function open(initial) {
     refresh();
     var res = { n: 0, notes: 0 }, nh = 0;
     // un solo Ctrl+Z deshace todo: el encabezado del modo dirigido y los hallazgos
-    RP.undoGroup(function () { if (dir) nh = gHdrApply(); res = apply(model.items, choice); });
-    if (dir) { try { RP.renderAll(); } catch (e) { } gSaved = null; }
+    RP.undoGroup(function () { if (dir) nh = gHdrApply(); if (modo === 'proc') nh = pHdrApply(); res = apply(model.items, choice); });
+    if (dir || nh) { try { RP.renderAll(); } catch (e) { } gSaved = null; }
     draft = '';
     close(true);
     var tot = res.n + res.notes + nh;
-    RP.toast(tot || dir ? '✓ ' + res.n + (res.n === 1 ? ' hallazgo aplicado' : ' aplicados') + (res.notes ? ' · ' + res.notes + ' como texto' : '') + (dir ? ' · encabezado listo' : '') + ' · revisa lo «por confirmar» · Ctrl+Z deshace todo' : 'Nada para aplicar', 6000);
+    RP.toast(tot || dir ? '✓ ' + res.n + (res.n === 1 ? ' hallazgo aplicado' : ' aplicados') + (res.notes ? ' · ' + res.notes + ' como texto' : '') + (dir || nh ? ' · encabezado listo' : '') + ' · revisa lo «por confirmar» · Ctrl+Z deshace todo' : 'Nada para aplicar', 6000);
   }
   function close(applied) {
     stopRec(); clearTimeout(tmr);
     if (!applied && (model.items.filter(function (it) { return it.kind !== 'cmd'; }).length || (modo === 'dir' && QS.some(gHas))) && !window.confirm('¿Cerrar sin aplicar lo dictado? Podrás retomarlo al volver a abrir «Dictar examen».')) return;
     if (!applied) { var ft = modo === 'dir' ? freeText : ta.value; if (ft.trim()) draft = ft.trim(); }
     clearTimeout(autoT); try { if (talking && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { }
-    clearInterval(tick);
+    clearInterval(tick); pWake(false);
     ta.value = ''; ov.remove(); document.removeEventListener('keydown', key, true); document.removeEventListener('keyup', keyUp, true);
   }
   function key(e) {
@@ -27304,7 +27559,7 @@ UI.vozLocal = {
 };
 
 })();}catch(e){console.error("Feature vozlocal.js",e);}
-window.ENDO_VERSION="202612180315";window.ENDO_APPVER="1.2.50";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202612180346";window.ENDO_APPVER="1.2.50";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */
