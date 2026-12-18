@@ -105,7 +105,7 @@ function cue(kind) {
 // medidor de nivel: barras dentro de `el` (span.dxm). Devuelve stop(). onLow(true/false): voz muy baja por varios segundos
 function meter(stream, el, onLow) {
   var c = ac(); if (!c || !stream || !el) return function () { };
-  var src, an, buf, raf = 0, lvl = 0, quiet = 0, voiced = 0, low = false, alive = true, last = 0;
+  var src, an, buf, raf = 0, lvl = 0, quiet = 0, voiced = 0, clipMs = 0, low = false, alive = true, last = 0;
   try { if (c.state === 'suspended') c.resume(); src = c.createMediaStreamSource(stream); an = c.createAnalyser(); an.fftSize = 512; src.connect(an); buf = new Uint8Array(an.fftSize); }
   catch (e) { return function () { }; }
   el.innerHTML = '<i></i><i></i><i></i><i></i><i></i>'; el.classList.add('on');
@@ -120,10 +120,13 @@ function meter(stream, el, onLow) {
     lvl = v > lvl ? v : lvl * 0.82 + v * 0.18;
     for (var b = 0; b < bars.length; b++) bars[b].className = lvl > (b + 0.6) / bars.length ? 'l' : '';
     el.classList.toggle('clip', pk > 0.98);
+    // saturación sostenida (no un golpe aislado): más de ~1,2 s con picos al tope dentro de los últimos segundos
+    if (pk > 0.98) clipMs += dt; else clipMs = Math.max(0, clipMs - dt * 0.25);
     // «voz baja»: hubo sonido (no silencio total) pero muy débil durante ~3 s
     if (rms > 0.004 && rms < 0.02) quiet += dt; else if (rms >= 0.03) { quiet = 0; voiced += dt; }
     var nowLow = quiet > 3000 && voiced < 400;
     if (rms >= 0.03 && voiced > 400) nowLow = false;
+    if (clipMs > 1200) nowLow = 'clip'; else if (low === 'clip' && clipMs > 300) nowLow = 'clip';
     if (nowLow !== low) { low = nowLow; if (onLow) try { onLow(low); } catch (e) { } }
     if (voiced > 4000) voiced = 4000;
   }
@@ -233,6 +236,25 @@ function dicApply(text) {
   return text;
 }
 function replaceAll(text, from, to) { var out = text, guard = 0, r; while (guard++ < 20 && (r = replaceLast(out, from, to)) != null && r !== out) out = r; return guard > 1 ? out : null; }
+// ---------- Varias versiones de lo oído: se elige la que más calza con el vocabulario de endoscopia ----------
+// Chrome puede entregar hasta 4 versiones de cada frase (maxAlternatives). La primera es la más probable para un texto
+// cualquiera; si otra trae claramente más términos de endoscopia («pólipo sésil» vs «pólipo cecil»), se usa esa.
+var altN = 0;
+function altScore(t) {
+  var L = UI.dxLex; if (!L || !L.TERMS) return 0;
+  if (!altScore.T) { altScore.T = {}; L.TERMS.forEach(function (w) { altScore.T[w] = 1; }); }
+  var n = 0; L.norm(t).split(/[^a-zñ0-9]+/).forEach(function (w) { if (altScore.T[w] || /^\d/.test(w)) n++; });
+  return n;
+}
+function pickAlt(r) {
+  if (!r || !r.length) return '';
+  var t0 = String(r[0] && r[0].transcript || '');
+  if (r.length < 2) return t0;
+  var best = 0, bs = altScore(t0) + 0.5; // la primera parte con ventaja: otra debe traer al menos un término más
+  for (var i = 1; i < r.length; i++) { var t = String(r[i] && r[i].transcript || ''), sc = altScore(t); if (t.trim() && sc > bs) { best = i; bs = sc + 0.5; } }
+  if (best) altN++;
+  return String(r[best].transcript || '');
+}
 // ---------- Macros: frases frecuentes que se insertan diciendo «macro <nombre>» ----------
 var KMAC = 'endoinforme.v1.dxmacros';
 function macGet() { try { var a = JSON.parse(localStorage.getItem(KMAC) || '[]'); return Array.isArray(a) ? a.filter(function (m) { return m && m.n && m.t; }) : []; } catch (e) { return []; } }
@@ -248,5 +270,6 @@ UI.dxMotor = {
   vocab: VOCAB, phrases: phrases, configure: configure, phraseError: phraseError, phrasesOn: function () { return !!(SRP && PH_OK); },
   deviceApi: deviceApi, deviceStatus: deviceStatus, deviceInstall: deviceInstall,
   cue: cue, meter: meter, tono: function (v) { if (v !== undefined) { tono = !!v; ls(KTONO, tono ? null : '0'); } return tono; },
+  pickAlt: pickAlt, altUsed: function () { return altN; }, altScore: altScore,
   clinicalText: clinicalText, parseReplace: parseReplace, replaceLast: replaceLast, isDelete: isDelete, fold: fold
 };

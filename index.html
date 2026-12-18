@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-dvz8sLz7fLapQuObOQr24D0K0Yav5swjfK2P1L3yE3Q=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-fWJ5IYwAFuoTI5XmGv+F5pUjC7gtnRqtF4vXviWhLN0=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>EndoInforme</title>
 <meta name="description" content="Redacción de informes de endoscopia digestiva alta y colonoscopia en clics.">
 <meta name="theme-color" content="#0d7480">
@@ -20469,6 +20469,7 @@ var CTX = {
 var MISH_RE = MISHEAR.map(function (m) { return [new RegExp('\\b(?:' + alt(m.from) + ')\\b' + (CTX[m.ctx || ''] || ''), 'g'), m.to]; });
 function mishear(q) { MISH_RE.forEach(function (p) { q = q.replace(p[0], p[1]); }); return q; }
 
+
 // ---------- 3) Adjetivos: masculino/femenino/plural → raíz (el buscador compara por inicio de palabra) ----------
 // "gastropatía de aspecto erosivo" debe calzar con "Erosiva"; "aspecto eritematoso" con "Eritematosa"
 var STEMS = ['erosiv', 'eritematos', 'atrofic', 'congestiv', 'hemorragic', 'edematos', 'ulcerad', 'elevad', 'deprimid', 'aftoid', 'serpiginos', 'friabl', 'exudativ', 'hiperplasic', 'granular'];
@@ -20492,6 +20493,55 @@ var NONCLIN = ('paciente pacientes quien cual encuentra encuentran se el la los 
   'bueno ya vamos ver ahora luego despues entonces bien ok listo aqui alla ahi eso esto lo le les me mi su sus tu nos mas muy poco algo todo toda todos todas otro otra otros otras ' +
   'tiene tienen tenia hay hace hizo dice dijo valdo doctor doctora dr dra senor senora examen informe dictado dictar texto nota cosa cosas parte vez veces como cuando donde ' +
   'tipo grado clase aspecto estadio nivel tamano tambien ademas realiza realizan realizo efectua efectuan coloca colocan aplica deja dejan luz hasta tolero tolera toleraron toleracion puede pueden podemos mover mueve muevo movemos pasamos pasar seguimos sigue favor gracias tranquilo tranquila').split(' ');
+
+// ---------- 2b) Términos médicos mal oídos que no están en la tabla: corrección por parecido ----------
+// Se compara por cómo SUENA (en español c/s/z, b/v, h muda, ll/y, qu/k suenan igual) y por pocas letras de diferencia.
+// Solo palabras de 5+ letras, que no sean palabras comunes, con UN término claramente más cercano: «erosiba» → erosiva,
+// «angiodisplacia» → angiodisplasia, «cecil» → sesil. Nunca toca números ni palabras conocidas («color» no es colon).
+var TERMS = ('eritematosa eritematoso erosiva erosivo erosiones erosion gastropatia duodenitis esofagitis metaplasia intestinal subepitelial hernia hiatal ' +
+  'varices esofagicas esofagica esofago estomago gastrico gastrica ulcera ulceras ulcerosa atrofica atrofico atrofia polipo polipos sesil pediculado semipediculado ' +
+  'barrett candidiasis xantoma xantomas diverticulos diverticulo diverticular angiodisplasia angiodisplasias angiectasia angiectasias hemorroides polipectomia ' +
+  'mucosectomia pseudopolipos colitis proctitis ascendente descendente transverso sigmoides ciego ileon ileocecal apendicular antro cuerpo fondo incisura cardias ' +
+  'piloro bulbo duodeno duodenal retrovision retroflexion lesion lesiones extension lateral granular hemorragica friable edematosa congestiva nodular nodularidad ' +
+  'linfangiectasia melanosis fibrina estigmas sangrado coagulo biopsias biopsia ureasa sydney kimura takemoto forrest goligher boston paris hill praga ' +
+  'hiperplasico hiperplasica neoplasia estenosis anastomosis cicatriz eritema exudado hematina hemostasia esclerosis ligadura escleroterapia argon clip clips ' +
+  'adenoma adenomatoso pliegues mucosa vascular pseudomembranas colonoscopio endoscopio esofagogastrica papila ampolla espiculado deprimida elevada plana').split(' ');
+var KNOWN = {}; NONCLIN.concat(('normal normales aspecto bordes borde forma lisa liso regular regulares irregular conservado conservada presencia ausencia signos ' +
+  'inflamatorios inflamatoria internas interna externas externo pequeno pequena pequenos pequenas grande grandes multiples unico unica sin color calibre ' +
+  'contenido liquido claro bilioso residuos restos limpio limpia observa observan aprecia aprecian evidencia identifica toman tomaron muestras muestra ' +
+  'resecado resecada reseca resecan recupera recuperado asa fria caliente centimetros milimetros minutos tiempo retiro preparacion completa incompleta ' +
+  'hasta llega llegamos segunda porcion tercio distal proximal medio superior inferior anterior posterior pared curvatura menor mayor cara ' +
+  'esofagicas coli dos tres cuatro cinco seis siete ocho nueve diez cero uno').split(' ')).forEach(function (w) { KNOWN[w] = 1; });
+TERMS.forEach(function (w) { KNOWN[w] = 1; });
+function sound(w) {
+  return w.replace(/ch/g, '§').replace(/h/g, '').replace(/§/g, 'ch').replace(/qu/g, 'k').replace(/c([ei])/g, 's$1').replace(/c/g, 'k').replace(/z/g, 's')
+    .replace(/v/g, 'b').replace(/ll/g, 'y').replace(/x/g, 'ks').replace(/(.)\1+/g, '$1');
+}
+function lev(a, b, cap) {
+  if (Math.abs(a.length - b.length) > cap) return cap + 1;
+  var p = [], i, j; for (j = 0; j <= b.length; j++) p[j] = j;
+  for (i = 1; i <= a.length; i++) { var c = [i], mn = i; for (j = 1; j <= b.length; j++) { c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (c[j] < mn) mn = c[j]; } if (mn > cap) return cap + 1; p = c; }
+  return p[b.length];
+}
+var TSND = TERMS.map(function (t) { return [t, sound(t)]; });
+function stripEnd(w) { return w.replace(/(es|os|as|s|o|a|e)$/, ''); }
+var KSTRIP = {}; Object.keys(KNOWN).forEach(function (w) { KSTRIP[stripEnd(w)] = 1; });
+var fuzzyLog = [];
+function fuzzyWord(w) {
+  if (w.length < 5 || /\d/.test(w) || KNOWN[w] || KSTRIP[stripEnd(w)]) return w;
+  var sw = sound(w), best = null, bd = 9, tie = false;
+  for (var i = 0; i < TSND.length; i++) {
+    var t = TSND[i], d = t[1] === sw ? 0 : lev(sw, t[1], 2);
+    if (d > 2) continue;
+    // 1 diferencia desde 6 letras; 2 solo en términos largos (10+); igual sonido vale siempre
+    if (d === 1 && sw.length < 6) continue; if (d === 2 && t[0].length < 10) continue;
+    if (d < bd) { bd = d; best = t[0]; tie = false; } else if (d === bd && best !== t[0] && stripEnd(best) !== stripEnd(t[0])) tie = true;
+  }
+  if (!best || tie) return w;
+  fuzzyLog.push([w, best]); if (fuzzyLog.length > 50) fuzzyLog.shift();
+  return best;
+}
+function fuzzy(q) { return q.replace(/[a-zñ]+/g, fuzzyWord); }
 
 // ---------- 5) Correcciones y comandos ----------
 // "pólipo de 5 perdón 6 mm": lo que sigue a la corrección reemplaza lo último del mismo tipo (número, sitio) o la frase entera
@@ -20549,6 +20599,7 @@ function base(text) {
   var q = norm(text).replace(/(\d)[,.](\d)/g, '$1qdecq$2').replace(/[,:;()"¿?¡!]/g, ' ').replace(/qdecq/g, ',').replace(/(\d)\.(\d)/g, '$1,$2').replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
   q = words2num(q);
   q = mishear(q);
+  q = fuzzy(q);
   q = units(q);
   q = stems(q);
   q = q.replace(/\b([a-z]) ?- ?(\d)\b/g, '$1$2'); // "c-2" → "c2"
@@ -20590,7 +20641,7 @@ function corrections(q, isLocWord, isNoun) {
   }
   return q;
 }
-UI.dxLex = { norm: norm, esc: esc, alt: alt, NUM: NUM, MISHEAR: MISHEAR, FILLERS: FILLERS, NONCLIN: NONCLIN, CORR: CORR, DEL_LAST: DEL_LAST, NEG: NEG,
+UI.dxLex = { fuzzy: fuzzy, fuzzyLog: fuzzyLog, sound: sound, TERMS: TERMS, norm: norm, esc: esc, alt: alt, NUM: NUM, MISHEAR: MISHEAR, FILLERS: FILLERS, NONCLIN: NONCLIN, CORR: CORR, DEL_LAST: DEL_LAST, NEG: NEG,
   base: base, words2num: words2num, negScan: negScan, own: own, units: units, mishear: mishear, stems: stems, fillers: fillers, corrections: corrections,
   isDelLast: function (n) { return DEL_LAST_RE.test(n); }, delTail: function (n) { return DEL_TAIL_RE.test(' ' + n); }, isDelAll: function (n) { return DEL_ALL_RE.test(n); },
   neg: function (n) { var m = n.match(NEG_RE); return m ? { cue: m[0].trim(), rest: n.slice(m[0].length).trim() } : null; },
@@ -20707,7 +20758,7 @@ function cue(kind) {
 // medidor de nivel: barras dentro de `el` (span.dxm). Devuelve stop(). onLow(true/false): voz muy baja por varios segundos
 function meter(stream, el, onLow) {
   var c = ac(); if (!c || !stream || !el) return function () { };
-  var src, an, buf, raf = 0, lvl = 0, quiet = 0, voiced = 0, low = false, alive = true, last = 0;
+  var src, an, buf, raf = 0, lvl = 0, quiet = 0, voiced = 0, clipMs = 0, low = false, alive = true, last = 0;
   try { if (c.state === 'suspended') c.resume(); src = c.createMediaStreamSource(stream); an = c.createAnalyser(); an.fftSize = 512; src.connect(an); buf = new Uint8Array(an.fftSize); }
   catch (e) { return function () { }; }
   el.innerHTML = '<i></i><i></i><i></i><i></i><i></i>'; el.classList.add('on');
@@ -20722,10 +20773,13 @@ function meter(stream, el, onLow) {
     lvl = v > lvl ? v : lvl * 0.82 + v * 0.18;
     for (var b = 0; b < bars.length; b++) bars[b].className = lvl > (b + 0.6) / bars.length ? 'l' : '';
     el.classList.toggle('clip', pk > 0.98);
+    // saturación sostenida (no un golpe aislado): más de ~1,2 s con picos al tope dentro de los últimos segundos
+    if (pk > 0.98) clipMs += dt; else clipMs = Math.max(0, clipMs - dt * 0.25);
     // «voz baja»: hubo sonido (no silencio total) pero muy débil durante ~3 s
     if (rms > 0.004 && rms < 0.02) quiet += dt; else if (rms >= 0.03) { quiet = 0; voiced += dt; }
     var nowLow = quiet > 3000 && voiced < 400;
     if (rms >= 0.03 && voiced > 400) nowLow = false;
+    if (clipMs > 1200) nowLow = 'clip'; else if (low === 'clip' && clipMs > 300) nowLow = 'clip';
     if (nowLow !== low) { low = nowLow; if (onLow) try { onLow(low); } catch (e) { } }
     if (voiced > 4000) voiced = 4000;
   }
@@ -20835,6 +20889,25 @@ function dicApply(text) {
   return text;
 }
 function replaceAll(text, from, to) { var out = text, guard = 0, r; while (guard++ < 20 && (r = replaceLast(out, from, to)) != null && r !== out) out = r; return guard > 1 ? out : null; }
+// ---------- Varias versiones de lo oído: se elige la que más calza con el vocabulario de endoscopia ----------
+// Chrome puede entregar hasta 4 versiones de cada frase (maxAlternatives). La primera es la más probable para un texto
+// cualquiera; si otra trae claramente más términos de endoscopia («pólipo sésil» vs «pólipo cecil»), se usa esa.
+var altN = 0;
+function altScore(t) {
+  var L = UI.dxLex; if (!L || !L.TERMS) return 0;
+  if (!altScore.T) { altScore.T = {}; L.TERMS.forEach(function (w) { altScore.T[w] = 1; }); }
+  var n = 0; L.norm(t).split(/[^a-zñ0-9]+/).forEach(function (w) { if (altScore.T[w] || /^\d/.test(w)) n++; });
+  return n;
+}
+function pickAlt(r) {
+  if (!r || !r.length) return '';
+  var t0 = String(r[0] && r[0].transcript || '');
+  if (r.length < 2) return t0;
+  var best = 0, bs = altScore(t0) + 0.5; // la primera parte con ventaja: otra debe traer al menos un término más
+  for (var i = 1; i < r.length; i++) { var t = String(r[i] && r[i].transcript || ''), sc = altScore(t); if (t.trim() && sc > bs) { best = i; bs = sc + 0.5; } }
+  if (best) altN++;
+  return String(r[best].transcript || '');
+}
 // ---------- Macros: frases frecuentes que se insertan diciendo «macro <nombre>» ----------
 var KMAC = 'endoinforme.v1.dxmacros';
 function macGet() { try { var a = JSON.parse(localStorage.getItem(KMAC) || '[]'); return Array.isArray(a) ? a.filter(function (m) { return m && m.n && m.t; }) : []; } catch (e) { return []; } }
@@ -20850,6 +20923,7 @@ UI.dxMotor = {
   vocab: VOCAB, phrases: phrases, configure: configure, phraseError: phraseError, phrasesOn: function () { return !!(SRP && PH_OK); },
   deviceApi: deviceApi, deviceStatus: deviceStatus, deviceInstall: deviceInstall,
   cue: cue, meter: meter, tono: function (v) { if (v !== undefined) { tono = !!v; ls(KTONO, tono ? null : '0'); } return tono; },
+  pickAlt: pickAlt, altUsed: function () { return altN; }, altScore: altScore,
   clinicalText: clinicalText, parseReplace: parseReplace, replaceLast: replaceLast, isDelete: isDelete, fold: fold
 };
 
@@ -23057,12 +23131,13 @@ function open(initial) {
   // reinicio tras una pausa volvía a preguntar. Con el micrófono abierto, el permiso se pide una vez y dura toda la sesión.
   var mic = null, micPend = false;
   var stopMeter = null;
+  var trkBad = (function () { try { return localStorage.getItem('endoinforme.v1.dxpista') === '0'; } catch (e) { return false; } })();
   function releaseMic() { if (stopMeter) { stopMeter(); stopMeter = null; } if (mic) { try { mic.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { } } mic = null; }
-  function startMeter() { if (!DM || !mic || stopMeter) return; stopMeter = DM.meter(mic, meterEl, function (low) { lowEl.textContent = low ? 'Te escucho muy bajo: acércate al micrófono o súbele el volumen' : ''; }); }
+  function startMeter() { if (!DM || !mic || stopMeter) return; stopMeter = DM.meter(mic, meterEl, function (low) { lowEl.textContent = low === 'clip' ? 'El audio llega saturado: aleja un poco el micrófono o baja su volumen' : low ? 'Te escucho muy bajo: acércate al micrófono o súbele el volumen' : ''; }); }
   function needMic() { return !mic && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
   function grabMic(lang) {
     if (micPend) return; micPend = true; setListening(true); micL.textContent = 'Permite el micrófono en el aviso de Chrome…';
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }).then(function (s) {
       micPend = false; mic = s; startMeter();
       try { s.getTracks().forEach(function (t) { t.onended = function () { if (mic === s) mic = null; }; }); } catch (e) { }
       if (!document.body.contains(ov) || userStop) { releaseMic(); setListening(false); return; }
@@ -23081,7 +23156,7 @@ function open(initial) {
     userStop = false;
     if (needMic()) { grabMic(lang); return; }
     try { rec = new SR(); } catch (e) { RP.toast('Dictado no disponible en este navegador'); return; }
-    rec.lang = lang || (motor === 'dev' ? devSt.lang : 'es-CL'); rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+    rec.lang = lang || (motor === 'dev' ? devSt.lang : 'es-CL'); rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 4;
     if (DM) DM.configure(rec, { local: motor === 'dev' });
     userStop = false; base = ta.value.replace(/\s+$/, ''); finals = []; interim = '';
     var me = rec, retried = false; me._t0 = Date.now(); me._got = false;
@@ -23089,7 +23164,7 @@ function open(initial) {
       if (me._cut) return;
       me._got = true; quick = 0;
       finals = []; interim = '';
-      for (var i = 0; i < e.results.length; i++) { var r = e.results[i], t = (r[0] && r[0].transcript || '').trim(); if (!t) continue; if (r.isFinal) finals.push(t); else interim += (interim ? ' ' : '') + t; }
+      for (var i = 0; i < e.results.length; i++) { var r = e.results[i], t = (r.isFinal && DM && DM.pickAlt ? DM.pickAlt(r) : (r[0] && r[0].transcript || '')).trim(); if (!t) continue; if (r.isFinal) finals.push(t); else interim += (interim ? ' ' : '') + t; }
       // modo dirigido: cada frase nueva va a la pregunta en pantalla (o es un comando); lo que se oye mientras la app habla se descarta
       if (modo === 'dir') {
         var nw = finals.slice(me._used || 0), shown = interim; me._used = finals.length; interim = '';
@@ -23137,6 +23212,7 @@ function open(initial) {
     rec.onerror = function (e) {
       var er = e && e.error;
       if (DM && DM.phraseError(er) && !retried) { retried = true; me.onend = null; rec = null; startRec(me.lang); return; }
+      if (me._trk && !me._got && !retried && er && er !== 'no-speech' && er !== 'aborted') { retried = true; trkBad = true; try { localStorage.setItem('endoinforme.v1.dxpista', '0'); } catch (x) { } me.onend = null; rec = null; startRec(me.lang); return; }
       if (er === 'language-not-supported' && !retried && me.lang !== 'es-ES' && motor !== 'dev') { retried = true; me.onend = null; rec = null; setListening(false); startRec('es-ES'); return; }
       // silencio largo (normal durante un examen) o corte nuestro: sigue escuchando (onend lo reinicia)
       if (er === 'no-speech' || (er === 'aborted' && me._cut)) return;
@@ -23158,7 +23234,11 @@ function open(initial) {
       if (!userStop && document.body.contains(ov)) { setTimeout(function () { if (document.body.contains(ov) && !rec) startRec(me.lang); }, 120); return; }
       setListening(false); releaseMic(); refresh();
     };
-    try { rec.start(); setListening(true); } catch (e) { rec = null; setListening(false); releaseMic(); RP.toast('No se pudo iniciar el dictado'); }
+    // Chrome nuevo acepta el audio ya limpio (supresión de ruido y eco) del micrófono abierto: se le pasa esa pista.
+    // Si esa forma falla una vez, se recuerda y se vuelve a la de siempre (Chrome abre el micrófono por su cuenta).
+    var trk = null; try { trk = !trkBad && mic && mic.getAudioTracks ? mic.getAudioTracks()[0] : null; if (trk && trk.readyState !== 'live') trk = null; } catch (e) { trk = null; }
+    me._trk = false;
+    try { if (trk) { try { rec.start(trk); me._trk = true; } catch (e1) { rec.start(); } } else rec.start(); setListening(true); } catch (e) { rec = null; setListening(false); releaseMic(); RP.toast('No se pudo iniciar el dictado'); }
   }
   function stopRec() { userStop = true; releaseMic(); if (rec) { try { rec.stop(); } catch (e) { } } if (localOn) { localOn = false; try { VL.stop(); } catch (e) { } micB.classList.remove('hear'); } setListening(false); }
   micB.onclick = function () { if (listening) { stopRec(); announce(); } else startRec(); };
@@ -27559,7 +27639,7 @@ UI.vozLocal = {
 };
 
 })();}catch(e){console.error("Feature vozlocal.js",e);}
-window.ENDO_VERSION="202612180346";window.ENDO_APPVER="1.2.50";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202612180400";window.ENDO_APPVER="1.2.50";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */

@@ -104,6 +104,7 @@ var CTX = {
 var MISH_RE = MISHEAR.map(function (m) { return [new RegExp('\\b(?:' + alt(m.from) + ')\\b' + (CTX[m.ctx || ''] || ''), 'g'), m.to]; });
 function mishear(q) { MISH_RE.forEach(function (p) { q = q.replace(p[0], p[1]); }); return q; }
 
+
 // ---------- 3) Adjetivos: masculino/femenino/plural → raíz (el buscador compara por inicio de palabra) ----------
 // "gastropatía de aspecto erosivo" debe calzar con "Erosiva"; "aspecto eritematoso" con "Eritematosa"
 var STEMS = ['erosiv', 'eritematos', 'atrofic', 'congestiv', 'hemorragic', 'edematos', 'ulcerad', 'elevad', 'deprimid', 'aftoid', 'serpiginos', 'friabl', 'exudativ', 'hiperplasic', 'granular'];
@@ -127,6 +128,55 @@ var NONCLIN = ('paciente pacientes quien cual encuentra encuentran se el la los 
   'bueno ya vamos ver ahora luego despues entonces bien ok listo aqui alla ahi eso esto lo le les me mi su sus tu nos mas muy poco algo todo toda todos todas otro otra otros otras ' +
   'tiene tienen tenia hay hace hizo dice dijo valdo doctor doctora dr dra senor senora examen informe dictado dictar texto nota cosa cosas parte vez veces como cuando donde ' +
   'tipo grado clase aspecto estadio nivel tamano tambien ademas realiza realizan realizo efectua efectuan coloca colocan aplica deja dejan luz hasta tolero tolera toleraron toleracion puede pueden podemos mover mueve muevo movemos pasamos pasar seguimos sigue favor gracias tranquilo tranquila').split(' ');
+
+// ---------- 2b) Términos médicos mal oídos que no están en la tabla: corrección por parecido ----------
+// Se compara por cómo SUENA (en español c/s/z, b/v, h muda, ll/y, qu/k suenan igual) y por pocas letras de diferencia.
+// Solo palabras de 5+ letras, que no sean palabras comunes, con UN término claramente más cercano: «erosiba» → erosiva,
+// «angiodisplacia» → angiodisplasia, «cecil» → sesil. Nunca toca números ni palabras conocidas («color» no es colon).
+var TERMS = ('eritematosa eritematoso erosiva erosivo erosiones erosion gastropatia duodenitis esofagitis metaplasia intestinal subepitelial hernia hiatal ' +
+  'varices esofagicas esofagica esofago estomago gastrico gastrica ulcera ulceras ulcerosa atrofica atrofico atrofia polipo polipos sesil pediculado semipediculado ' +
+  'barrett candidiasis xantoma xantomas diverticulos diverticulo diverticular angiodisplasia angiodisplasias angiectasia angiectasias hemorroides polipectomia ' +
+  'mucosectomia pseudopolipos colitis proctitis ascendente descendente transverso sigmoides ciego ileon ileocecal apendicular antro cuerpo fondo incisura cardias ' +
+  'piloro bulbo duodeno duodenal retrovision retroflexion lesion lesiones extension lateral granular hemorragica friable edematosa congestiva nodular nodularidad ' +
+  'linfangiectasia melanosis fibrina estigmas sangrado coagulo biopsias biopsia ureasa sydney kimura takemoto forrest goligher boston paris hill praga ' +
+  'hiperplasico hiperplasica neoplasia estenosis anastomosis cicatriz eritema exudado hematina hemostasia esclerosis ligadura escleroterapia argon clip clips ' +
+  'adenoma adenomatoso pliegues mucosa vascular pseudomembranas colonoscopio endoscopio esofagogastrica papila ampolla espiculado deprimida elevada plana').split(' ');
+var KNOWN = {}; NONCLIN.concat(('normal normales aspecto bordes borde forma lisa liso regular regulares irregular conservado conservada presencia ausencia signos ' +
+  'inflamatorios inflamatoria internas interna externas externo pequeno pequena pequenos pequenas grande grandes multiples unico unica sin color calibre ' +
+  'contenido liquido claro bilioso residuos restos limpio limpia observa observan aprecia aprecian evidencia identifica toman tomaron muestras muestra ' +
+  'resecado resecada reseca resecan recupera recuperado asa fria caliente centimetros milimetros minutos tiempo retiro preparacion completa incompleta ' +
+  'hasta llega llegamos segunda porcion tercio distal proximal medio superior inferior anterior posterior pared curvatura menor mayor cara ' +
+  'esofagicas coli dos tres cuatro cinco seis siete ocho nueve diez cero uno').split(' ')).forEach(function (w) { KNOWN[w] = 1; });
+TERMS.forEach(function (w) { KNOWN[w] = 1; });
+function sound(w) {
+  return w.replace(/ch/g, '§').replace(/h/g, '').replace(/§/g, 'ch').replace(/qu/g, 'k').replace(/c([ei])/g, 's$1').replace(/c/g, 'k').replace(/z/g, 's')
+    .replace(/v/g, 'b').replace(/ll/g, 'y').replace(/x/g, 'ks').replace(/(.)\1+/g, '$1');
+}
+function lev(a, b, cap) {
+  if (Math.abs(a.length - b.length) > cap) return cap + 1;
+  var p = [], i, j; for (j = 0; j <= b.length; j++) p[j] = j;
+  for (i = 1; i <= a.length; i++) { var c = [i], mn = i; for (j = 1; j <= b.length; j++) { c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (c[j] < mn) mn = c[j]; } if (mn > cap) return cap + 1; p = c; }
+  return p[b.length];
+}
+var TSND = TERMS.map(function (t) { return [t, sound(t)]; });
+function stripEnd(w) { return w.replace(/(es|os|as|s|o|a|e)$/, ''); }
+var KSTRIP = {}; Object.keys(KNOWN).forEach(function (w) { KSTRIP[stripEnd(w)] = 1; });
+var fuzzyLog = [];
+function fuzzyWord(w) {
+  if (w.length < 5 || /\d/.test(w) || KNOWN[w] || KSTRIP[stripEnd(w)]) return w;
+  var sw = sound(w), best = null, bd = 9, tie = false;
+  for (var i = 0; i < TSND.length; i++) {
+    var t = TSND[i], d = t[1] === sw ? 0 : lev(sw, t[1], 2);
+    if (d > 2) continue;
+    // 1 diferencia desde 6 letras; 2 solo en términos largos (10+); igual sonido vale siempre
+    if (d === 1 && sw.length < 6) continue; if (d === 2 && t[0].length < 10) continue;
+    if (d < bd) { bd = d; best = t[0]; tie = false; } else if (d === bd && best !== t[0] && stripEnd(best) !== stripEnd(t[0])) tie = true;
+  }
+  if (!best || tie) return w;
+  fuzzyLog.push([w, best]); if (fuzzyLog.length > 50) fuzzyLog.shift();
+  return best;
+}
+function fuzzy(q) { return q.replace(/[a-zñ]+/g, fuzzyWord); }
 
 // ---------- 5) Correcciones y comandos ----------
 // "pólipo de 5 perdón 6 mm": lo que sigue a la corrección reemplaza lo último del mismo tipo (número, sitio) o la frase entera
@@ -184,6 +234,7 @@ function base(text) {
   var q = norm(text).replace(/(\d)[,.](\d)/g, '$1qdecq$2').replace(/[,:;()"¿?¡!]/g, ' ').replace(/qdecq/g, ',').replace(/(\d)\.(\d)/g, '$1,$2').replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
   q = words2num(q);
   q = mishear(q);
+  q = fuzzy(q);
   q = units(q);
   q = stems(q);
   q = q.replace(/\b([a-z]) ?- ?(\d)\b/g, '$1$2'); // "c-2" → "c2"
@@ -225,7 +276,7 @@ function corrections(q, isLocWord, isNoun) {
   }
   return q;
 }
-UI.dxLex = { norm: norm, esc: esc, alt: alt, NUM: NUM, MISHEAR: MISHEAR, FILLERS: FILLERS, NONCLIN: NONCLIN, CORR: CORR, DEL_LAST: DEL_LAST, NEG: NEG,
+UI.dxLex = { fuzzy: fuzzy, fuzzyLog: fuzzyLog, sound: sound, TERMS: TERMS, norm: norm, esc: esc, alt: alt, NUM: NUM, MISHEAR: MISHEAR, FILLERS: FILLERS, NONCLIN: NONCLIN, CORR: CORR, DEL_LAST: DEL_LAST, NEG: NEG,
   base: base, words2num: words2num, negScan: negScan, own: own, units: units, mishear: mishear, stems: stems, fillers: fillers, corrections: corrections,
   isDelLast: function (n) { return DEL_LAST_RE.test(n); }, delTail: function (n) { return DEL_TAIL_RE.test(' ' + n); }, isDelAll: function (n) { return DEL_ALL_RE.test(n); },
   neg: function (n) { var m = n.match(NEG_RE); return m ? { cue: m[0].trim(), rest: n.slice(m[0].length).trim() } : null; },

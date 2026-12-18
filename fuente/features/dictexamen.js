@@ -1785,12 +1785,13 @@ function open(initial) {
   // reinicio tras una pausa volvía a preguntar. Con el micrófono abierto, el permiso se pide una vez y dura toda la sesión.
   var mic = null, micPend = false;
   var stopMeter = null;
+  var trkBad = (function () { try { return localStorage.getItem('endoinforme.v1.dxpista') === '0'; } catch (e) { return false; } })();
   function releaseMic() { if (stopMeter) { stopMeter(); stopMeter = null; } if (mic) { try { mic.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { } } mic = null; }
-  function startMeter() { if (!DM || !mic || stopMeter) return; stopMeter = DM.meter(mic, meterEl, function (low) { lowEl.textContent = low ? 'Te escucho muy bajo: acércate al micrófono o súbele el volumen' : ''; }); }
+  function startMeter() { if (!DM || !mic || stopMeter) return; stopMeter = DM.meter(mic, meterEl, function (low) { lowEl.textContent = low === 'clip' ? 'El audio llega saturado: aleja un poco el micrófono o baja su volumen' : low ? 'Te escucho muy bajo: acércate al micrófono o súbele el volumen' : ''; }); }
   function needMic() { return !mic && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
   function grabMic(lang) {
     if (micPend) return; micPend = true; setListening(true); micL.textContent = 'Permite el micrófono en el aviso de Chrome…';
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }).then(function (s) {
       micPend = false; mic = s; startMeter();
       try { s.getTracks().forEach(function (t) { t.onended = function () { if (mic === s) mic = null; }; }); } catch (e) { }
       if (!document.body.contains(ov) || userStop) { releaseMic(); setListening(false); return; }
@@ -1809,7 +1810,7 @@ function open(initial) {
     userStop = false;
     if (needMic()) { grabMic(lang); return; }
     try { rec = new SR(); } catch (e) { RP.toast('Dictado no disponible en este navegador'); return; }
-    rec.lang = lang || (motor === 'dev' ? devSt.lang : 'es-CL'); rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+    rec.lang = lang || (motor === 'dev' ? devSt.lang : 'es-CL'); rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 4;
     if (DM) DM.configure(rec, { local: motor === 'dev' });
     userStop = false; base = ta.value.replace(/\s+$/, ''); finals = []; interim = '';
     var me = rec, retried = false; me._t0 = Date.now(); me._got = false;
@@ -1817,7 +1818,7 @@ function open(initial) {
       if (me._cut) return;
       me._got = true; quick = 0;
       finals = []; interim = '';
-      for (var i = 0; i < e.results.length; i++) { var r = e.results[i], t = (r[0] && r[0].transcript || '').trim(); if (!t) continue; if (r.isFinal) finals.push(t); else interim += (interim ? ' ' : '') + t; }
+      for (var i = 0; i < e.results.length; i++) { var r = e.results[i], t = (r.isFinal && DM && DM.pickAlt ? DM.pickAlt(r) : (r[0] && r[0].transcript || '')).trim(); if (!t) continue; if (r.isFinal) finals.push(t); else interim += (interim ? ' ' : '') + t; }
       // modo dirigido: cada frase nueva va a la pregunta en pantalla (o es un comando); lo que se oye mientras la app habla se descarta
       if (modo === 'dir') {
         var nw = finals.slice(me._used || 0), shown = interim; me._used = finals.length; interim = '';
@@ -1865,6 +1866,7 @@ function open(initial) {
     rec.onerror = function (e) {
       var er = e && e.error;
       if (DM && DM.phraseError(er) && !retried) { retried = true; me.onend = null; rec = null; startRec(me.lang); return; }
+      if (me._trk && !me._got && !retried && er && er !== 'no-speech' && er !== 'aborted') { retried = true; trkBad = true; try { localStorage.setItem('endoinforme.v1.dxpista', '0'); } catch (x) { } me.onend = null; rec = null; startRec(me.lang); return; }
       if (er === 'language-not-supported' && !retried && me.lang !== 'es-ES' && motor !== 'dev') { retried = true; me.onend = null; rec = null; setListening(false); startRec('es-ES'); return; }
       // silencio largo (normal durante un examen) o corte nuestro: sigue escuchando (onend lo reinicia)
       if (er === 'no-speech' || (er === 'aborted' && me._cut)) return;
@@ -1886,7 +1888,11 @@ function open(initial) {
       if (!userStop && document.body.contains(ov)) { setTimeout(function () { if (document.body.contains(ov) && !rec) startRec(me.lang); }, 120); return; }
       setListening(false); releaseMic(); refresh();
     };
-    try { rec.start(); setListening(true); } catch (e) { rec = null; setListening(false); releaseMic(); RP.toast('No se pudo iniciar el dictado'); }
+    // Chrome nuevo acepta el audio ya limpio (supresión de ruido y eco) del micrófono abierto: se le pasa esa pista.
+    // Si esa forma falla una vez, se recuerda y se vuelve a la de siempre (Chrome abre el micrófono por su cuenta).
+    var trk = null; try { trk = !trkBad && mic && mic.getAudioTracks ? mic.getAudioTracks()[0] : null; if (trk && trk.readyState !== 'live') trk = null; } catch (e) { trk = null; }
+    me._trk = false;
+    try { if (trk) { try { rec.start(trk); me._trk = true; } catch (e1) { rec.start(); } } else rec.start(); setListening(true); } catch (e) { rec = null; setListening(false); releaseMic(); RP.toast('No se pudo iniciar el dictado'); }
   }
   function stopRec() { userStop = true; releaseMic(); if (rec) { try { rec.stop(); } catch (e) { } } if (localOn) { localOn = false; try { VL.stop(); } catch (e) { } micB.classList.remove('hear'); } setListening(false); }
   micB.onclick = function () { if (listening) { stopRec(); announce(); } else startRec(); };
