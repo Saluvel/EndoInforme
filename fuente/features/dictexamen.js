@@ -14,6 +14,13 @@ var UI = window.EndoUI, RP = UI && UI.rapido, RG = window.EndoApp && EndoApp._R,
 if (!UI || !RP || !RP.resolver || !RG || !LX || !DXS) return;
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 var IS_MAC = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent || '');
+// motor premium (features/dictado-motor.js): vocabulario médico, voz de Chrome en el equipo, tonos, medidor, «cambia X por Y»
+var DM = UI.dxMotor || null, devSt = null;
+try { if (DM && SR && localStorage.getItem('endoinforme.v1.dxmotor') === 'dev') DM.deviceStatus().then(function (s) { devSt = s; }); } catch (e) { }
+// lo dictado y no aplicado queda en memoria (nunca en disco) para retomarlo si el panel se cerró; se borra al aplicar
+// o al empezar otro informe
+var draft = '';
+document.addEventListener('endo:newreport', function () { draft = ''; });
 
 var norm = LX.norm, own = LX.own;
 function mk(tag, a, kids) {
@@ -1143,25 +1150,48 @@ function open(initial) {
   var consent = null;
   // motor de voz: el del navegador (Google/Apple/Microsoft) o el LOCAL (Whisper en este equipo, el audio no sale)
   var VL = UI.vozLocal, KMOT = 'endoinforme.v1.dxmotor';
-  var motor = (function () { try { return localStorage.getItem(KMOT) === 'local' && VL && VL.supported() ? 'local' : 'nav'; } catch (e) { return 'nav'; } })();
+  var motor = (function () { try { var m = localStorage.getItem(KMOT); return m === 'local' && VL && VL.supported() ? 'local' : m === 'dev' && DM && SR && DM.deviceApi() ? 'dev' : 'nav'; } catch (e) { return 'nav'; } })();
   var privEl = mk('span', {});
-  function privTxt() { privEl.textContent = motor === 'local' ? 'Voz local: el audio se procesa en este equipo y no sale de él. No dictes nombres ni RUT. La app no guarda el audio.' : WARN; }
+  function privTxt() { privEl.textContent = motor === 'local' ? 'Voz local: el audio se procesa en este equipo y no sale de él. No dictes nombres ni RUT. La app no guarda el audio.' : motor === 'dev' ? 'Voz de Chrome en el equipo: el audio no sale del computador. No dictes nombres ni RUT. La app no guarda el audio.' : WARN; }
   privTxt();
   var motEl = null;
   if (VL) {
     var mkOpt = function (k, label, sub) {
       var dis = k === 'local' && !VL.supported();
-      var b = mk('button', { type: 'button', class: 'dx-mo' + (motor === k ? ' on' : ''), 'aria-pressed': motor === k ? 'true' : 'false', disabled: dis ? 'disabled' : null, title: dis ? VL.why() : sub, html: '<b>' + label + '</b><small>' + sub + '</small>', onclick: function () {
-        if (motor === k) return; var was = listening; if (was) stopRec();
+      var b = mk('button', { type: 'button', class: 'dx-mo' + (motor === k ? ' on' : '') + (k === 'dev' ? ' dx-dev' : ''), 'aria-pressed': motor === k ? 'true' : 'false', disabled: dis ? 'disabled' : null, title: dis ? VL.why() : sub, html: '<b>' + label + '</b><small>' + sub + '</small>', onclick: function () {
+        if (motor === k) return;
+        // voz de Chrome en el equipo: si falta el idioma, se instala con este mismo clic (Chrome lo exige así)
+        if (k === 'dev' && (!devSt || devSt.status !== 'available')) {
+          var sm = b.querySelector('small'); b.disabled = true;
+          var fin = function (s2) {
+            devSt = s2; b.disabled = false;
+            if (s2.status === 'available') { sm.textContent = sub; b.click(); }
+            else { sm.textContent = /downloadable|downloading/.test(s2.status) ? 'Aún descargando el español en Chrome: vuelve a tocar en un rato' : 'Este Chrome no reconoce español sin internet todavía'; if (!/downloadable|downloading/.test(s2.status)) b.disabled = true; }
+          };
+          if (devSt && /downloadable|downloading/.test(devSt.status)) {
+            sm.textContent = 'Chrome está descargando el español para reconocer sin internet…';
+            DM.deviceInstall(devSt.lang).then(function () { return DM.deviceStatus(true); }).then(fin);
+          } else {
+            sm.textContent = 'Revisando si Chrome puede reconocer sin internet…';
+            DM.deviceStatus(true).then(function (s1) {
+              if (/downloadable|downloading/.test(s1.status)) { devSt = s1; sm.textContent = 'Chrome está descargando el español para reconocer sin internet…'; return DM.deviceInstall(s1.lang).then(function () { return DM.deviceStatus(true); }); }
+              return s1;
+            }).then(fin);
+          }
+          return;
+        }
+        var was = listening; if (was) stopRec();
         motor = k; try { localStorage.setItem(KMOT, k); } catch (e) { }
         Array.prototype.forEach.call(motEl.querySelectorAll('.dx-mo'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
         privTxt(); if (consent && k === 'local') { consent.remove(); consent = null; }
         micL.textContent = 'Toca para dictar' + (k === 'local' ? ' (voz local)' : '');
         if (k === 'local' && !VL.loaded()) micL.textContent = 'Toca para dictar: la primera vez se descarga el modelo de voz (~' + VL.models[VL.model()].mb + ' MB)';
+        if (k === 'dev') micL.textContent = 'Toca para dictar (Chrome en el equipo)';
       } });
       return b;
     };
-    motEl = mk('div', { class: 'dx-mot', role: 'group', 'aria-label': 'Motor de voz' }, [mkOpt('nav', 'Voz del navegador', 'Rápida; el audio pasa por Google/Apple/Microsoft'), mkOpt('local', 'Voz local · beta', VL.supported() ? 'Whisper en este equipo: el audio no sale del computador' : VL.why())]);
+    var devB = DM && DM.deviceApi() ? mkOpt('dev', 'Chrome en el equipo · beta', 'Sin internet: el audio no sale del computador') : null;
+    motEl = mk('div', { class: 'dx-mot', role: 'group', 'aria-label': 'Motor de voz' }, [mkOpt('nav', 'Voz del navegador', 'Rápida; el audio pasa por Google/Apple/Microsoft'), devB, mkOpt('local', 'Voz local · beta', VL.supported() ? 'Whisper en este equipo: el audio no sale del computador' : VL.why())]);
   }
   var help = mk('details', { class: 'dx-help' }, [mk('summary', { text: 'Qué puedo decir' }), mk('div', { class: 'dx-hb' }, [
     mk('p', { html: 'Dicta como dictas siempre. Haz una pausa o di <b>«punto»</b> entre hallazgos. Nombra el órgano para cambiar de sección (<i>«Estómago: …»</i>).' }),
@@ -1171,15 +1201,26 @@ function open(initial) {
       mk('li', { html: '<b>Biopsias</b>: «biopsias Sydney» (tus frascos de siempre), «biopsias de antro, 2 muestras»' }),
       mk('li', { html: '<b>Normal</b>: «duodeno normal», «esófago sin lesiones»' }),
       mk('li', { html: '<b>En cualquier orden</b>: «volviendo al esófago, …» · las tarjetas se ordenan por órgano' }),
-      mk('li', { html: '<b>Biopsias no</b>: «sin biopsias» · <b>Correcciones</b>: «borrar lo último»' }),
+      mk('li', { html: '<b>Biopsias no</b>: «sin biopsias» · <b>Correcciones</b>: «borrar lo último», «pólipo de 5, perdón, 6 mm» o, después, <b>«cambia 6 por 8»</b> / «corrige ascendente por descendente»' }),
       mk('li', { html: '<b>Comandos</b>: <b>«listo»</b> (termina y el copiloto revisa lo que falta) · «pausa» · «aplicar»' }),
-      mk('li', { html: '<b>Manos libres</b>: <b>F9</b> abre el panel y prende/apaga el micrófono. Un pedal USB configurado para enviar F9 sirve igual' })
+      mk('li', { html: '<b>Manos libres</b>: <b>F9</b> abre el panel y prende/apaga el micrófono; <b>mantener F9</b> apretado dicta solo mientras lo sostienes (como el botón del SpeechMike). Un pedal USB configurado para enviar F9 sirve igual' }),
+      mk('li', { html: '<b>Señales</b>: un tono al empezar y otro al pausar; las barras muestran si el micrófono te escucha bien' })
     ]),
     (function () { var n = learnCount(); if (!n) return null; var p = mk('p', { class: 'dx-hn' }, ['Aprendido en este equipo: ' + n + (n === 1 ? ' frase. ' : ' frases. '), mk('button', { type: 'button', class: 'btn sm ghost', text: 'Olvidar lo aprendido', onclick: function () { if (!window.confirm('¿Olvidar las ' + n + ' frases aprendidas en este equipo?')) return; learnSet({ alias: {}, pick: {}, note: {} }); p.remove(); refresh(); } })]); return p; })(),
     mk('p', { class: 'dx-hn', text: 'La conclusión no se dicta: la app la arma con los hallazgos. Nada se aplica hasta que aprietas «Aplicar».' }),
     mk('button', { type: 'button', class: 'btn sm ghost', text: 'Probar con un ejemplo', onclick: function () { ta.value = exs.map(function (x) { return EX_TXT[x]; }).join('\n'); refresh(); } })
   ])]);
-  var left = mk('div', { class: 'dx-l' }, [mk('div', { class: 'dx-mw' }, [micB, micL]), motEl, ta, interimEl, help]);
+  var meterEl = mk('span', { class: 'dxm', 'aria-hidden': 'true' }), timeEl = mk('span', { class: 'dx-time', 'aria-hidden': 'true' }), lowEl = mk('span', { class: 'dx-low', role: 'status' });
+  var tonoB = null;
+  if (DM) { tonoB = mk('label', { class: 'dx-tono', title: 'Tono corto al empezar y al pausar el micrófono' }, [mk('input', { type: 'checkbox' }), mk('span', { text: 'Tonos' })]); tonoB.firstChild.checked = DM.tono(); tonoB.firstChild.onchange = function () { DM.tono(this.checked); }; }
+  var resumeEl = null;
+  if (draft && !initial) {
+    var dw = draft.split(/\s+/).filter(Boolean).length;
+    resumeEl = mk('div', { class: 'dx-resume', role: 'note' }, [mk('span', { text: 'Tienes un dictado sin aplicar (' + dw + (dw === 1 ? ' palabra).' : ' palabras).') }),
+      mk('button', { type: 'button', class: 'btn sm primary', text: 'Retomar', onclick: function () { ta.value = draft + (ta.value ? '\n' + ta.value : ''); draft = ''; resumeEl.remove(); refresh(); } }),
+      mk('button', { type: 'button', class: 'btn sm ghost', text: 'Descartar', onclick: function () { draft = ''; resumeEl.remove(); } })]);
+  }
+  var left = mk('div', { class: 'dx-l' }, [mk('div', { class: 'dx-mw' }, [micB, micL, mk('div', { class: 'dx-meta' }, [meterEl, timeEl, tonoB]), lowEl]), resumeEl, motEl, ta, interimEl, help]);
   var right = mk('div', { class: 'dx-r' }, [mapEl, path, cards, copEl]);
   var head = mk('div', { class: 'dx-h' }, [mk('span', { class: 'dx-ic', html: MIC_S }), mk('b', { text: 'Dictar examen' }), mk('span', { class: 'dx-ex', text: exs.map(function (x) { return x === 'eda' ? 'EDA' : 'Colonoscopia'; }).join(' + ') }),
     mk('button', { type: 'button', class: 'btn ghost sm dx-x', 'aria-label': 'Cerrar', text: '✕', onclick: function () { close(); } })]);
@@ -1189,7 +1230,7 @@ function open(initial) {
   ov.onclick = function (e) { if (e.target === ov) close(); };
 
   // el dictado por voz está apagado por defecto (aviso de privacidad): se activa aquí la primera vez
-  function needConsent() { return motor !== 'local' && SR && UI.dictado && UI.dictado.isOn && !UI.dictado.isOn(); }
+  function needConsent() { return motor === 'nav' && SR && UI.dictado && UI.dictado.isOn && !UI.dictado.isOn(); }
   if (needConsent()) {
     consent = mk('div', { class: 'dx-cons', role: 'note' }, [mk('span', { html: LOCK + ' <b>Activar dictado por voz.</b> ' + WARN }),
       mk('button', { type: 'button', class: 'btn primary sm', text: 'Activar y dictar', onclick: function () { UI.dictado.setOn(true); consent.remove(); consent = null; startRec(); } })]);
@@ -1198,7 +1239,16 @@ function open(initial) {
   if (!SR && !(VL && VL.supported())) micB.disabled = true;
 
   // ---------- voz ----------
-  function setListening(on) { listening = on; micB.classList.toggle('on', on); micB.setAttribute('aria-pressed', on ? 'true' : 'false'); micL.textContent = on ? 'Escuchando… (toca para pausar)' : (SR ? 'Toca para dictar' : micL.textContent); ov.classList.toggle('dx-live', on); }
+  var t0 = 0, tick = null;
+  function fmtT(ms) { var s = Math.floor(ms / 1000); return (s / 60 | 0) + ':' + ('0' + s % 60).slice(-2); }
+  function setListening(on) {
+    if (on !== listening) {
+      if (DM) DM.cue(on ? 'on' : 'off');
+      clearInterval(tick); tick = null;
+      if (on) { t0 = Date.now(); timeEl.textContent = '● 0:00'; tick = setInterval(function () { if (!document.body.contains(ov)) { clearInterval(tick); return; } timeEl.textContent = '● ' + fmtT(Date.now() - t0); }, 500); }
+      else { timeEl.textContent = t0 ? fmtT(Date.now() - t0) : ''; lowEl.textContent = ''; }
+    }
+    listening = on; micB.classList.toggle('on', on); micB.setAttribute('aria-pressed', on ? 'true' : 'false'); micL.textContent = on ? 'Escuchando… (toca para pausar)' : (SR ? 'Toca para dictar' : micL.textContent); ov.classList.toggle('dx-live', on); }
   // ---------- voz local (Whisper en este equipo) ----------
   var localOn = false;
   function addLine(t) {
@@ -1231,12 +1281,14 @@ function open(initial) {
   // abierto desde el disco (file://) el permiso es de una sola vez y se pierde al soltar el micrófono, así que cada
   // reinicio tras una pausa volvía a preguntar. Con el micrófono abierto, el permiso se pide una vez y dura toda la sesión.
   var mic = null, micPend = false;
-  function releaseMic() { if (mic) { try { mic.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { } } mic = null; }
+  var stopMeter = null;
+  function releaseMic() { if (stopMeter) { stopMeter(); stopMeter = null; } if (mic) { try { mic.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { } } mic = null; }
+  function startMeter() { if (!DM || !mic || stopMeter) return; stopMeter = DM.meter(mic, meterEl, function (low) { lowEl.textContent = low ? 'Te escucho muy bajo: acércate al micrófono o súbele el volumen' : ''; }); }
   function needMic() { return !mic && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
   function grabMic(lang) {
     if (micPend) return; micPend = true; setListening(true); micL.textContent = 'Permite el micrófono en el aviso de Chrome…';
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
-      micPend = false; mic = s;
+      micPend = false; mic = s; startMeter();
       try { s.getTracks().forEach(function (t) { t.onended = function () { if (mic === s) mic = null; }; }); } catch (e) { }
       if (!document.body.contains(ov) || userStop) { releaseMic(); setListening(false); return; }
       startRec(lang);
@@ -1250,24 +1302,40 @@ function open(initial) {
     if (motor === 'local' && VL) { startLocal(); return; }
     if (!SR || rec) return;
     if (needConsent()) { if (consent) consent.classList.add('flash'); return; }
+    if (motor === 'dev' && (!devSt || devSt.status !== 'available')) { RP.toast('La voz de Chrome en el equipo aún no está lista: elige otra voz o instálala con su botón', 6000); return; }
     userStop = false;
     if (needMic()) { grabMic(lang); return; }
     try { rec = new SR(); } catch (e) { RP.toast('Dictado no disponible en este navegador'); return; }
-    rec.lang = lang || 'es-CL'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+    rec.lang = lang || (motor === 'dev' ? devSt.lang : 'es-CL'); rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+    if (DM) DM.configure(rec, { local: motor === 'dev' });
     userStop = false; base = ta.value.replace(/\s+$/, ''); finals = []; interim = '';
     var me = rec, retried = false; me._t0 = Date.now(); me._got = false;
     rec.onresult = function (e) {
+      if (me._cut) return;
       me._got = true; quick = 0;
       finals = []; interim = '';
       for (var i = 0; i < e.results.length; i++) { var r = e.results[i], t = (r[0] && r[0].transcript || '').trim(); if (!t) continue; if (r.isFinal) finals.push(t); else interim += (interim ? ' ' : '') + t; }
       // cada pausa larga del reconocedor = fin de frase
       ta.value = base + (base && finals.length ? (/[.\n]$/.test(base) ? '\n' : '.\n') : '') + finals.join('.\n');
+      // «cambia 6 por 8» / «corrige sigmoide por sigmoides» dicho como frase sola: edita lo ya dictado y no queda escrito.
+      // El reconocedor se reinicia para que lo editado no vuelva a escribirse encima
+      var lf = finals.length ? finals[finals.length - 1] : '', rp = lf && DM && DM.parseReplace(lf);
+      if (rp) {
+        me._cut = true;
+        var prev = base + (base && finals.length > 1 ? (/[.\n]$/.test(base) ? '\n' : '.\n') : '') + finals.slice(0, -1).join('.\n');
+        var nx = DM.replaceLast(prev, rp.from, rp.to, rp.raw);
+        ta.value = nx != null ? nx : prev; interim = ''; interimEl.textContent = '';
+        if (nx != null) { DM.cue('cmd'); RP.toast('Cambiado: «' + (rp.raw ? rp.raw.from : rp.from) + '» → «' + (rp.raw ? rp.raw.to : rp.to) + '»', 3000); } else { DM.cue('err'); RP.toast('No encontré «' + (rp.raw ? rp.raw.from : rp.from) + '» en lo dictado', 4000); }
+        try { me.abort(); } catch (x) { }
+        refreshSoon(true); return;
+      }
       interimEl.textContent = interim; micB.classList.add('hear'); clearTimeout(micB._t); micB._t = setTimeout(function () { micB.classList.remove('hear'); }, 260);
       ta.scrollTop = ta.scrollHeight; refreshSoon(true);
     };
     rec.onerror = function (e) {
       var er = e && e.error;
-      if (er === 'language-not-supported' && !retried && me.lang !== 'es-ES') { retried = true; me.onend = null; rec = null; setListening(false); startRec('es-ES'); return; }
+      if (DM && DM.phraseError(er) && !retried) { retried = true; me.onend = null; rec = null; startRec(me.lang); return; }
+      if (er === 'language-not-supported' && !retried && me.lang !== 'es-ES' && motor !== 'dev') { retried = true; me.onend = null; rec = null; setListening(false); startRec('es-ES'); return; }
       userStop = true;
       if (er === 'network') RP.toast('Dictado no disponible sin internet en este navegador', 5000);
       else if (er === 'not-allowed' || er === 'service-not-allowed') RP.toast('Micrófono bloqueado: permite el acceso en el navegador', 5000);
@@ -1435,22 +1503,38 @@ function open(initial) {
     if (listening) stopRec();
     refresh();
     var res = apply(model.items, choice);
+    draft = '';
     close(true);
     var tot = res.n + res.notes;
     RP.toast(tot ? '✓ ' + res.n + (res.n === 1 ? ' hallazgo aplicado' : ' aplicados') + (res.notes ? ' · ' + res.notes + ' como texto' : '') + ' · revisa lo «por confirmar» · Ctrl+Z deshace todo' : 'Nada para aplicar', 6000);
   }
   function close(applied) {
     stopRec(); clearTimeout(tmr);
-    if (!applied && model.items.filter(function (it) { return it.kind !== 'cmd'; }).length && !window.confirm('¿Cerrar sin aplicar lo dictado?')) return;
-    ta.value = ''; ov.remove(); document.removeEventListener('keydown', key, true);
+    if (!applied && model.items.filter(function (it) { return it.kind !== 'cmd'; }).length && !window.confirm('¿Cerrar sin aplicar lo dictado? Podrás retomarlo al volver a abrir «Dictar examen».')) return;
+    if (!applied && ta.value.trim()) draft = ta.value.trim();
+    clearInterval(tick);
+    ta.value = ''; ov.remove(); document.removeEventListener('keydown', key, true); document.removeEventListener('keyup', keyUp, true);
   }
   function key(e) {
     if (!document.body.contains(ov)) { document.removeEventListener('keydown', key, true); return; }
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (listening) stopRec(); else close(); }
     else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); if (!applyB.disabled) doApply(); }
-    else if ((String(e.key).toLowerCase() === 'm' && e.ctrlKey && !e.shiftKey && !e.altKey) || e.key === 'F9') { e.preventDefault(); e.stopPropagation(); if (listening) { stopRec(); announce(); } else micB.click(); }
+    else if (String(e.key).toLowerCase() === 'm' && e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); if (listening) { stopRec(); announce(); } else micB.click(); }
+    else if (e.key === 'F9') {
+      // toque = prende/apaga · mantener apretado (pedal o botón) = dicta solo mientras se sostiene
+      e.preventDefault(); e.stopPropagation(); if (e.repeat) return;
+      if (listening) { ptt = 0; stopRec(); announce(); } else { ptt = Date.now(); micB.click(); }
+    }
+  }
+  var ptt = 0;
+  function keyUp(e) {
+    if (e.key !== 'F9' || !document.body.contains(ov)) return;
+    e.preventDefault(); e.stopPropagation();
+    if (ptt && Date.now() - ptt > 700 && listening) { stopRec(); announce(); }
+    ptt = 0;
   }
   document.addEventListener('keydown', key, true);
+  document.addEventListener('keyup', keyUp, true);
   document.body.appendChild(ov);
   if (initial) ta.value = initial;
   refresh();

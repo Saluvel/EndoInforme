@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-r3gU/QSjJb/u7qq6STA3jt6A7Rpix3N9WEHUG3kYdcs=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-DjkMC//jkjIsuieSRthKW9YnjWsJeCYDicqN+UlD2vo=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>EndoInforme</title>
 <meta name="description" content="Redacción de informes de endoscopia digestiva alta y colonoscopia en clics.">
 <meta name="theme-color" content="#0d7480">
@@ -1348,6 +1348,27 @@ html.acc-locked body>*:not(.acclock){filter:blur(14px);pointer-events:none;user-
 .creds>b{color:var(--ink,#0f172a)}
 @media print{.credh,.creds{display:none!important}}
 
+/* dictado premium: medidor de voz, cronómetro, tonos, retomar dictado (features/dictado-motor.js) */
+.dxm{display:inline-flex;align-items:flex-end;gap:2px;height:18px;opacity:.35;transition:opacity .2s}
+.dxm.on{opacity:1}
+.dxm i{display:block;width:4px;height:4px;border-radius:2px;background:var(--line);transition:height .08s,background .12s}
+.dxm i.l{background:#3a9d6a}
+.dxm i.l:nth-child(1){height:5px}.dxm i.l:nth-child(2){height:8px}.dxm i.l:nth-child(3){height:11px}.dxm i.l:nth-child(4){height:14px}.dxm i.l:nth-child(5){height:18px}
+.dxm.clip i.l{background:#c43a4c}
+.dxm.sm{height:12px;margin-left:6px;vertical-align:middle}
+.dxm.sm i{width:3px}
+.dxm.sm i.l:nth-child(5){height:12px}.dxm.sm i.l:nth-child(4){height:10px}
+.dx-meta{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:12px;color:var(--ink3)}
+.dx-time{font-variant-numeric:tabular-nums;min-width:3.4em}
+.dx-live .dx-time{color:#c43a4c;font-weight:700}
+.dx-tono{display:inline-flex;align-items:center;gap:4px;cursor:pointer;user-select:none}
+.dx-tono input{margin:0}
+.dx-low{flex-basis:100%;font-size:12px;color:#a86a00;min-height:0}
+.dx-low:empty{display:none}
+.dx-resume{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--accent);border-radius:10px;background:var(--accentSoft);font-size:13px}
+.dx-resume span{flex:1;min-width:12em}
+@media (prefers-reduced-motion:reduce){.dxm i{transition:none}}
+
 /* Dictado por voz en campos de texto libre */
 .dk-w{position:relative;display:block;width:100%}
 .dk-w>input[type=text]{width:100%;padding-right:36px}
@@ -1388,7 +1409,7 @@ body:not(.dk-on) .rp-mic{display:none!important}
 .dx-b{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,5fr) 7fr}
 .dx-l{display:flex;flex-direction:column;gap:10px;padding:16px;border-right:1px solid var(--line);overflow:auto;background:var(--panel2)}
 .dx-r{display:flex;flex-direction:column;min-height:0}
-.dx-mw{display:flex;align-items:center;gap:14px}
+.dx-mw{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}
 .dx-mic{position:relative;flex:none;width:74px;height:74px;border-radius:50%;border:0;background:var(--accent);color:var(--onAccent,#fff);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 40%,transparent);transition:transform .15s,background .2s}
 .dx-mic svg{position:relative;z-index:1}
 .dx-mic:hover{transform:scale(1.04)}
@@ -1452,7 +1473,7 @@ span.dx-ck.i:not(:empty){background:var(--panel3);color:var(--ink3)}
 .dx-sum{font-size:12.5px;font-weight:700;color:var(--ink2);white-space:nowrap}
 .dx-apply:disabled{opacity:.5;cursor:not-allowed}
 /* motor de voz: navegador / local */
-.dx-mot{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dx-mot{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
 .dx-mo{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;font:inherit}
 .dx-mo b{font-size:12.5px}.dx-mo small{font-size:11px;color:var(--ink3);line-height:1.25}
 .dx-mo.on{border-color:var(--accent);background:var(--accentSoft);box-shadow:0 0 0 2px var(--ring)}
@@ -20221,6 +20242,222 @@ UI.dxLex = { norm: norm, esc: esc, alt: alt, NUM: NUM, MISHEAR: MISHEAR, FILLERS
 
 })();}catch(e){console.error("Feature dictado-lexico.js",e);}
 ;
+/* ===== feature dictado-motor.js ===== */
+try{(function(){
+// Motor de voz «premium» compartido por el dictado de campos (dictado.js) y «Dictar examen» (dictexamen.js).
+// Lo que hacen las apps de dictado de radiología y se puede hacer en el navegador sin costo:
+//  1) Vocabulario médico propio: Chrome 140+ acepta una lista de frases que el reconocedor debe preferir
+//     (SpeechRecognition.phrases, "contextual biasing"). Se le pasan las escalas, epónimos y términos endoscópicos.
+//     Si el reconocedor no lo acepta (error «phrases-not-supported»), se recuerda y se sigue sin la lista.
+//  2) Reconocimiento en el equipo: Chrome puede reconocer sin internet y sin enviar el audio (processLocally), si el
+//     idioma está instalado. Se consulta con SpeechRecognition.available() y se instala con install() (un clic).
+//  3) Medidor de nivel del micrófono (VU) con aviso de «voz baja» y tonos de inicio/fin (como el SpeechMike).
+//  4) Texto libre con la ortografía clínica correcta: «quimura» → «Kimura», «tres milímetros» → «3 mm».
+//  5) Comandos de edición por voz en el texto: «cambia 6 por 8», «corrige sigmoide por sigmoides».
+// Sin dependencias, sin red propia. Se carga antes que dictado.js y dictexamen.js (orden alfabético de features/).
+'use strict';
+var UI = window.EndoUI; if (!UI) return;
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+var SRP = window.SpeechRecognitionPhrase || window.webkitSpeechRecognitionPhrase;
+function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } return null; }
+
+// ---------- 1) Vocabulario médico (frase, refuerzo 0–10) ----------
+var VOCAB = [
+  // escalas y epónimos: lo que más se oye mal
+  ['Kimura-Takemoto', 4], ['Kimura', 4], ['Hill', 3], ['Forrest', 4], ['Los Ángeles', 3], ['Sydney', 4], ['Goligher', 4], ['Barrett', 4], ['Praga', 2],
+  ['Boston', 3], ['Paris', 2], ['NICE', 2], ['JNET', 3], ['Kudo', 3], ['Mayo', 2], ['UCEIS', 3], ['SES-CD', 3], ['Rutgeerts', 4], ['Spigelman', 4], ['Zargar', 4],
+  ['Borrmann', 4], ['Siewert', 4], ['Toronto', 2], ['EGGIM', 3], ['Baveno', 3], ['Sakita', 3], ['Kodsi', 3], ['Ménétrier', 3], ['Mallory-Weiss', 4], ['LST', 3],
+  ['Helicobacter pylori', 4], ['test de ureasa', 4], ['ureasa', 4],
+  // anatomía
+  ['línea Z', 3], ['unión esofagogástrica', 2], ['hernia hiatal', 3], ['pinzamiento diafragmático', 2], ['cardias', 2], ['fondo gástrico', 2], ['antro', 2], ['incisura angular', 3],
+  ['curvatura menor', 2], ['curvatura mayor', 2], ['píloro', 2], ['bulbo duodenal', 2], ['segunda porción duodenal', 2], ['papila', 1], ['retrovisión', 2],
+  ['íleon terminal', 3], ['válvula ileocecal', 3], ['ciego', 1], ['colon ascendente', 1], ['ángulo hepático', 2], ['colon transverso', 1], ['ángulo esplénico', 2],
+  ['colon descendente', 1], ['sigmoides', 3], ['unión rectosigmoidea', 2], ['recto', 1], ['canal anal', 1], ['orificio apendicular', 2], ['polo cecal', 2],
+  // hallazgos y terapéutica
+  ['esofagitis', 2], ['gastropatía', 3], ['eritematosa', 2], ['erosiva', 2], ['atrófica', 2], ['metaplasia intestinal', 3], ['angiectasias', 3], ['várices esofágicas', 3],
+  ['signos rojos', 2], ['estómago en sandía', 3], ['xantoma', 3], ['lipoma', 2], ['divertículos', 2], ['hemorroides internas', 3], ['melanosis coli', 3], ['pólipo', 2],
+  ['sésil', 3], ['pediculado', 2], ['semipediculado', 2], ['granular homogénea', 2], ['pseudodeprimida', 3], ['asa fría', 3], ['asa caliente', 3], ['pinza fría', 2],
+  ['hemoclip', 3], ['argón plasma', 3], ['ligadura con bandas', 3], ['adrenalina', 2], ['mucosectomía', 3], ['polipectomía', 3], ['tatuaje', 2], ['biopsias', 2],
+  ['frasco', 2], ['tiempo de retiro', 3], ['preparación', 1], ['restos fecales', 2], ['candidiasis', 2], ['duodenitis', 2], ['bulbitis', 2], ['fibrina', 2], ['coágulo adherido', 3],
+  ['vaso visible', 3], ['hematina', 3], ['lugol', 2], ['cromoendoscopía', 3], ['NBI', 2]
+];
+var PH_OK = ls('endoinforme.v1.dxfrases') !== '0'; // se apaga solo si el reconocedor dijo «phrases-not-supported»
+function phrases() {
+  if (!SRP || !PH_OK) return null;
+  try { return VOCAB.map(function (p) { return new SRP(p[0], p[1]); }); } catch (e) { PH_OK = false; return null; }
+}
+
+// ---------- 2) Reconocimiento en el equipo (Chrome) ----------
+var DEV_LANGS = ['es-CL', 'es-419', 'es-US', 'es-ES', 'es'];
+var devCache = null; // Promise<{status, lang}>
+function deviceStatus(force) {
+  if (devCache && !force) return devCache;
+  devCache = new Promise(function (res) {
+    if (!SR || typeof SR.available !== 'function' || !('processLocally' in SR.prototype)) { res({ status: 'unsupported', lang: '' }); return; }
+    var i = 0, best = null;
+    (function next() {
+      if (i >= DEV_LANGS.length) { res(best || { status: 'unavailable', lang: '' }); return; }
+      var lang = DEV_LANGS[i++];
+      Promise.resolve().then(function () { return SR.available({ langs: [lang], processLocally: true }); }).then(function (st) {
+        if (st === 'available') { res({ status: st, lang: lang }); return; }
+        if ((st === 'downloadable' || st === 'downloading') && !best) best = { status: st, lang: lang };
+        next();
+      }, next);
+    })();
+  });
+  return devCache;
+}
+// ¿el navegador ofrece reconocer en el equipo? (sin consultarlo todavía: la consulta se hace solo cuando el usuario elige esa voz)
+function deviceApi() { return !!(SR && typeof SR.available === 'function' && 'processLocally' in SR.prototype); }
+// install() necesita un gesto del usuario (clic): se llama directo desde el botón
+function deviceInstall(lang) {
+  if (!SR || typeof SR.install !== 'function') return Promise.resolve(false);
+  try { return Promise.resolve(SR.install({ langs: [lang], processLocally: true })).then(function (ok) { devCache = null; return !!ok; }, function () { return false; }); }
+  catch (e) { return Promise.resolve(false); }
+}
+
+// configura un reconocedor ya creado. o.local: reconocer en el equipo (o.lang = idioma instalado)
+function configure(rec, o) {
+  o = o || {};
+  if (o.local && 'processLocally' in rec) { try { rec.processLocally = true; } catch (e) { } }
+  var ph = phrases();
+  if (ph && 'phrases' in rec) { try { rec.phrases = ph; rec._dxPh = true; } catch (e) { } }
+  return rec;
+}
+// true si el error se debió a la lista de frases (y desde ya no se usa): el llamador reintenta igual que antes
+function phraseError(er) {
+  if (er !== 'phrases-not-supported') return false;
+  PH_OK = false; ls('endoinforme.v1.dxfrases', '0'); return true;
+}
+
+// ---------- 3) Tonos y medidor ----------
+var KTONO = 'endoinforme.v1.dxtono', tono = ls(KTONO) !== '0', AC = null;
+function ac() { if (AC) return AC; var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { AC = new C(); } catch (e) { AC = null; } return AC; }
+function cue(kind) {
+  if (!tono) return;
+  var c = ac(); if (!c) return;
+  try {
+    if (c.state === 'suspended') c.resume();
+    var seq = kind === 'on' ? [660, 880] : kind === 'off' ? [880, 590] : kind === 'err' ? [330, 250] : [990];
+    var t = c.currentTime + 0.01;
+    seq.forEach(function (f, i) {
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t + i * 0.09); g.gain.exponentialRampToValueAtTime(0.07, t + i * 0.09 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.09 + 0.08);
+      o.connect(g); g.connect(c.destination); o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.09);
+    });
+  } catch (e) { }
+}
+// medidor de nivel: barras dentro de `el` (span.dxm). Devuelve stop(). onLow(true/false): voz muy baja por varios segundos
+function meter(stream, el, onLow) {
+  var c = ac(); if (!c || !stream || !el) return function () { };
+  var src, an, buf, raf = 0, lvl = 0, quiet = 0, voiced = 0, low = false, alive = true, last = 0;
+  try { if (c.state === 'suspended') c.resume(); src = c.createMediaStreamSource(stream); an = c.createAnalyser(); an.fftSize = 512; src.connect(an); buf = new Uint8Array(an.fftSize); }
+  catch (e) { return function () { }; }
+  el.innerHTML = '<i></i><i></i><i></i><i></i><i></i>'; el.classList.add('on');
+  var bars = el.children;
+  function tick(ts) {
+    if (!alive) return;
+    raf = requestAnimationFrame(tick);
+    if (ts - last < 45) return; var dt = last ? ts - last : 45; last = ts;
+    an.getByteTimeDomainData(buf);
+    var s = 0, pk = 0; for (var i = 0; i < buf.length; i++) { var x = (buf[i] - 128) / 128; s += x * x; if (Math.abs(x) > pk) pk = Math.abs(x); }
+    var rms = Math.sqrt(s / buf.length), v = Math.min(1, rms * 6);
+    lvl = v > lvl ? v : lvl * 0.82 + v * 0.18;
+    for (var b = 0; b < bars.length; b++) bars[b].className = lvl > (b + 0.6) / bars.length ? 'l' : '';
+    el.classList.toggle('clip', pk > 0.98);
+    // «voz baja»: hubo sonido (no silencio total) pero muy débil durante ~3 s
+    if (rms > 0.004 && rms < 0.02) quiet += dt; else if (rms >= 0.03) { quiet = 0; voiced += dt; }
+    var nowLow = quiet > 3000 && voiced < 400;
+    if (rms >= 0.03 && voiced > 400) nowLow = false;
+    if (nowLow !== low) { low = nowLow; if (onLow) try { onLow(low); } catch (e) { } }
+    if (voiced > 4000) voiced = 4000;
+  }
+  raf = requestAnimationFrame(tick);
+  return function () { alive = false; cancelAnimationFrame(raf); try { src.disconnect(); } catch (e) { } el.classList.remove('on', 'clip'); el.innerHTML = ''; };
+}
+
+// ---------- 4) Ortografía clínica para texto libre ----------
+// (en «Dictar examen» el intérprete ya normaliza; esto es para lo que queda escrito tal cual en notas y observaciones)
+var A = 'a-záéíóúñü';
+var VAL = '(?=\\s+(?:(?:tipo|grado|clase)\\s+)?(?:[0-4]\\b|[0-4][a-c]\\b|i{1,3}[abc]?\\b|iv\\b|uno\\b|dos\\b|tres\\b|cuatro\\b))';
+var SC = { uno: '1', dos: '2', tres: '3', cuatro: '4' };
+var CLIN = [
+  [/\b(?:helico\s?bacter|elico\s?bacter)(?:\s+p[iy]lori)?\b/gi, 'Helicobacter pylori'], [/\b(?:h|hache)\.?\s+p[iy]lori\b/gi, 'H. pylori'],
+  [/\b(?:kimura|quimura|kimora|quimora|chimura|kimula|quimula)\s*(?:-|y)?\s*(?:takemoto|tacamoto|takamoto|take moto|taque moto|taquemoto)\b/gi, 'Kimura-Takemoto'],
+  [/\b(?:kimura|quimura|kimora|quimora|chimura|kimula|quimula|kymura)\b/gi, 'Kimura'],
+  [/\b(?:forrest|forest|fores|forres|florest)\b(?=\s+(?:tipo\s+|grado\s+)?(?:i{1,3}[abc]?|iv|[123][abc]?|uno|dos|tres)\b)/gi, 'Forrest'],
+  [/\b(?:goligher|goliger|golijer|goliguer|golier|goliher|gollier|golliger)\b/gi, 'Goligher'],
+  [/\b(?:barrett|barret|barrette|baret)\b/gi, 'Barrett'], [/\b(?:sidney|sidni|sindi|sidnei|sitney|sydney)\b/gi, 'Sydney'],
+  [/\b(?:urea\s?sa|ure\s?asa|ureaza|uriasa|urasa)\b/gi, 'ureasa'], [/\b(?:borman|bormann|borrman|borrmann)\b/gi, 'Borrmann'],
+  [/\b(?:sievert|siebert|sibert|sivert|siewert)\b/gi, 'Siewert'], [/\b(?:rutgers|rugers|rutgerts|rudgers|rutgeerts)\b/gi, 'Rutgeerts'],
+  [/\b(?:gil|gill|jill|jil|hil|yil|hill)\b/gi, 'Hill', VAL], [/\b(?:nais|naiz|nays|nice)\b/gi, 'NICE', VAL], [/\b(?:jota\s?net|j\s?net|jinet|yinet|jnet)\b/gi, 'JNET'],
+  [/\bmallory\s*(?:-|y)?\s*(?:weiss|wais|guais|bais|vais)\b/gi, 'Mallory-Weiss'], [/\b(?:menetrie|menetriere|menetrier|ménétrier)\b/gi, 'Ménétrier'],
+  [/\blos [aá]ngeles\s+(?:grado\s+)?([abcd])\b/gi, function (m, g) { return 'Los Ángeles ' + g.toUpperCase(); }],
+  [/\b(?:iatal|hiatall|diatal)\b/gi, 'hiatal'], [/\b(?:esofaguitis|esofajitis|exofagitis)\b/gi, 'esofagitis'], [/\b(?:barices|varises|barises)\b/gi, 'várices'],
+  [/\b(Kimura(?:-Takemoto)?)\s+([co])\s?-?\s?([1-3]|uno|dos|tres)\b/gi, function (m, k, l, n) { return k + ' ' + l.toUpperCase() + (SC[n.toLowerCase()] || n); }],
+  // «Hill dos», «Forrest tres», «Goligher cuatro» → número (solo justo después del nombre de la escala)
+  [/\b(Hill|Goligher|Forrest|Boston|Mayo|Rutgeerts i?|Spigelman|Kodsi|Baveno)\s+(?:(grado|tipo|clase)\s+)?(uno|dos|tres|cuatro)\b/g, function (m, k, g, n) { return k + ' ' + (g ? g + ' ' : '') + SC[n.toLowerCase()]; }],
+  [/\b(?:emorroides)\b/gi, 'hemorroides'], [/\b(?:cecil|cesil|sessil)\b/gi, 'sésil'], [/\bcolon sigmoide\b/gi, 'colon sigmoides']
+];
+var NUMS = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15,
+  dieciséis: 16, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20, veinticinco: 25, treinta: 30, cuarenta: 40, cincuenta: 50 };
+var NUMW = Object.keys(NUMS).sort(function (a, b) { return b.length - a.length; }).join('|');
+var UNIT = [[/mil[ií]metros?/, 'mm'], [/cent[ií]metros?/, 'cm'], [/minutos?/, 'min']];
+var NUM_UNIT = new RegExp('\\b(\\d+|' + NUMW + ')(?:\\s+(?:coma|punto)\\s+(\\d+|' + NUMW + '))?(\\s+y\\s+medio)?\\s+(mil[ií]metros?|cent[ií]metros?|minutos?)\\b(\\s+y\\s+medio)?', 'gi');
+function num(w) { w = String(w).toLowerCase(); return /^\d+$/.test(w) ? +w : NUMS[w]; }
+function clinicalText(s) {
+  var t = String(s || '');
+  CLIN.forEach(function (r) {
+    if (r[2]) { t = t.replace(new RegExp(r[0].source + r[2], 'gi'), r[1]); return; }
+    t = t.replace(r[0], r[1]);
+  });
+  t = t.replace(NUM_UNIT, function (m, a, b, med1, u, med2) {
+    var n = num(a); if (n == null) return m;
+    var d = b != null ? num(b) : null, v = String(n) + (d != null ? ',' + d : (med1 || med2) ? ',5' : '');
+    var un = UNIT.filter(function (x) { return x[0].test(u.toLowerCase()); })[0];
+    return v + ' ' + (un ? un[1] : u);
+  });
+  return t;
+}
+
+// ---------- 5) Edición por voz sobre el texto ----------
+// «cambia 6 por 8», «corrige sigmoide por sigmoides», «reemplaza ascendente por descendente»: cambia la ÚLTIMA vez que
+// aparece lo primero (sin importar tildes ni mayúsculas) por lo segundo.
+var CMD_RE = new RegExp('^(?:cambia|cambiar|corrige|corregir|reemplaza|reemplazar)\\s+(?:la palabra\\s+|el\\s+|la\\s+)?([' + A + '0-9 ,]+?)\\s+por\\s+([' + A + '0-9 ,]+?)\\s*\\.?$', 'i');
+function fold(s) { return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+// una frase dicha sola → {from, to} o null
+function parseReplace(cmd) {
+  var m = String(cmd || '').trim().match(CMD_RE); if (!m) return null;
+  var from = m[1].trim(), to = m[2].trim(), nf = num(from), nt = num(to), raw = null;
+  // «cambia seis por ocho»: busca «6» y, si lo dictado quedó en palabras, «seis»
+  if (nf != null && nt != null && (String(nf) !== from || String(nt) !== to)) { raw = { from: from, to: to }; from = String(nf); to = String(nt); }
+  return { from: from, to: to, raw: raw };
+}
+// cambia la última aparición de `from` en `text`. Devuelve el texto nuevo, o null si no aparece
+function replaceLast(text, from, to, alt) {
+  text = String(text || '');
+  if (alt) { var r1 = replaceLast(text, from, to); return r1 != null ? r1 : replaceLast(text, alt.from, alt.to); }
+  var ff = fold(from), fb = fold(text);
+  if (fb.length !== text.length) return null; // (no debería pasar: NFD de letras latinas se recompone con fold)
+  var re = new RegExp('(^|[^a-z0-9ñ])(' + ff.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+') + ')(?![a-z0-9ñ])', 'g');
+  var hit = null, mm; while ((mm = re.exec(fb))) hit = { i: mm.index + mm[1].length, n: mm[2].length };
+  if (!hit) return null;
+  var orig = text.substr(hit.i, hit.n), rep = /^[A-ZÁÉÍÓÚÑ]/.test(orig) ? to.charAt(0).toUpperCase() + to.slice(1) : to;
+  return text.slice(0, hit.i) + rep + text.slice(hit.i + hit.n);
+}
+// borrar por voz lo último dicho (solo la frase sola)
+function isDelete(cmd) { return /^(?:borra|borrar|elimina|eliminar|quita|quitar)(?: (?:eso|esto|lo ultimo|lo anterior|la ultima frase|ultima frase))?\.?$/.test(fold(cmd).trim()); }
+
+UI.dxMotor = {
+  vocab: VOCAB, phrases: phrases, configure: configure, phraseError: phraseError, phrasesOn: function () { return !!(SRP && PH_OK); },
+  deviceApi: deviceApi, deviceStatus: deviceStatus, deviceInstall: deviceInstall,
+  cue: cue, meter: meter, tono: function (v) { if (v !== undefined) { tono = !!v; ls(KTONO, tono ? null : '0'); } return tono; },
+  clinicalText: clinicalText, parseReplace: parseReplace, replaceLast: replaceLast, isDelete: isDelete, fold: fold
+};
+
+})();}catch(e){console.error("Feature dictado-motor.js",e);}
+;
 /* ===== feature dictado-vozescalas.js ===== */
 try{(function(){
 // Gramática de clasificaciones de «Dictar examen» (dictado-vozescalas.js; se carga después de dictado-lexico.js y antes de dictexamen.js). La usa features/dictexamen.js. Cada escala que la app maneja
@@ -20449,19 +20686,25 @@ var SKIP_F = { h_ini: 1, h_fin: 1, equipo: 1 };
 var SEL = '#ed textarea, #ed .fld[data-f] input[type=text], #ed #sec-concl input[type=text]';
 
 function toast(m, ms) { try { UI.rapido.toast(m, ms); } catch (e) { } }
+// motor premium (features/dictado-motor.js): vocabulario médico, voz en el equipo, tonos, medidor y ortografía clínica
+var DM = UI.dxMotor, devSt = null;
+// solo se consulta si el usuario ya eligió «Chrome en el equipo» en «Dictar examen»
+try { if (DM && SR && localStorage.getItem('endoinforme.v1.dxmotor') === 'dev') DM.deviceStatus().then(function (s) { devSt = s; }); } catch (e) { }
+function wantDev() { try { return localStorage.getItem('endoinforme.v1.dxmotor') === 'dev' && devSt && devSt.status === 'available'; } catch (e) { return false; } }
 
 // ---------- puntuación por voz ----------
 function punct(raw, multiline) {
   var t = ' ' + String(raw || '').replace(/\s+/g, ' ') + ' ';
   t = t.replace(/\s(punto y aparte|punto aparte|nueva l[ií]nea|nuevo p[aá]rrafo)(?=\s)/gi, multiline ? '.\n' : '. ');
   t = t.replace(/\spunto y coma(?=\s)/gi, ';');
+  t = t.replace(/\sabre(?:r)? par[eé]ntesis(?=\s)/gi, ' (').replace(/\scierra(?:r)? par[eé]ntesis(?=\s)/gi, ')');
   var NOP = '(?!\\s+(?:rojos?|hemorr[aá]gicos?|blancos?|hem[aá]ticos?)\\b)'; // "puntos rojos", "punto hemorrágico": término clínico, no puntuación
   t = t.replace(new RegExp('\\sdos puntos(?=\\s)' + NOP, 'gi'), ':');
   t = t.replace(/\spunto final(?=\s)/gi, '.');
   t = t.replace(new RegExp('\\spunto(?=\\s)' + NOP, 'gi'), '.');
   t = t.replace(/\scoma(?=\s)/gi, ',');
   t = t.replace(/[ \t]+/g, ' ').replace(/ +([.,;:])/g, '$1').replace(/([.,;:])(?=[A-Za-zÁÉÍÓÚÑáéíóúñü])/g, '$1 ')
-    .replace(/([,;:])\s*\./g, '.').replace(/\.{2,}/g, '.').replace(/ *\n */g, '\n').replace(/^ +| +$/g, '');
+    .replace(/\( +/g, '(').replace(/ +\)/g, ')').replace(/([,;:])\s*\./g, '.').replace(/\.{2,}/g, '.').replace(/ *\n */g, '\n').replace(/^ +| +$/g, '');
   // mayúscula tras punto o salto de línea
   t = t.replace(/([.!?]\s+|\n)([a-záéíóúñü])/g, function (m, a, b) { return a + b.toUpperCase(); });
   return t;
@@ -20489,7 +20732,8 @@ function disableAll(keepAvail) {
 // (si lo pide SpeechRecognition, al dar «Permitir» el reconocedor se cerraba solo, y en archivos abiertos desde el
 // disco el permiso es de una sola vez)
 var held = null, holding = false;
-function release() { if (held) { try { held.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { } } held = null; }
+var stopMeter = null;
+function release() { if (stopMeter) { stopMeter(); stopMeter = null; } if (held) { try { held.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { } } held = null; }
 function start(target, btn, lang) {
   if (holding) return;
   if (cur) { var same = cur.target === target; stop(); if (same) return; }
@@ -20508,20 +20752,32 @@ function start(target, btn, lang) {
   }
   var rec;
   try { rec = new SR(); } catch (e) { toast(NA_TXT); disableAll(); return; }
-  var multi = target.tagName === 'TEXTAREA';
-  rec.lang = lang || 'es-CL'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
-  var base = target.value || '', retried = false, me = { rec: rec, target: target, btn: btn };
+  var multi = target.tagName === 'TEXTAREA', dev = wantDev();
+  rec.lang = lang || (dev ? devSt.lang : 'es-CL'); rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+  if (DM) DM.configure(rec, { local: dev });
+  var base = target.value || '', retried = false, me = { rec: rec, target: target, btn: btn }, done = {};
   cur = me;
   rec.onresult = function (e) {
     if (!document.body.contains(target)) { stop(); return; }
-    var all = '';
-    for (var i = 0; i < e.results.length; i++) { var r = e.results[i]; all += (r[0] && r[0].transcript || '') + ' '; }
-    target.value = join(base, punct(all, multi));
+    // cada resultado del reconocedor se agrega por turno; los comandos de edición dichos solos («borra eso»,
+    // «cambia 6 por 8») actúan sobre lo ya escrito y no quedan en el texto
+    var full = base, stack = [];
+    for (var i = 0; i < e.results.length; i++) {
+      var r = e.results[i], tr = (r[0] && r[0].transcript || '').trim(); if (!tr) continue;
+      if (r.isFinal && DM && DM.isDelete(tr)) { if (stack.length) full = stack.pop(); if (!done[i]) { done[i] = 1; DM.cue('cmd'); } continue; }
+      var rp = r.isFinal && DM && DM.parseReplace(tr);
+      if (rp) { var nx = DM.replaceLast(full, rp.from, rp.to, rp.raw); if (!done[i]) { done[i] = 1; if (nx == null) { DM.cue('err'); toast('No encontré «' + (rp.raw ? rp.raw.from : rp.from) + '» para cambiarlo'); } else DM.cue('cmd'); } if (nx != null) { stack.push(full); full = nx; } continue; }
+      stack.push(full);
+      var piece = punct(tr, multi); if (DM) piece = DM.clinicalText(piece);
+      full = join(full, piece);
+    }
+    target.value = full;
     fire(target, 'input');
     if (multi && target.scrollHeight > target.clientHeight) { target.style.height = (target.scrollHeight + 2) + 'px'; }
   };
   rec.onerror = function (e) {
     var er = e && e.error;
+    if (DM && DM.phraseError(er) && !retried) { retried = true; rec.onend = null; cur = null; setBtn(btn, false); start(target, btn, rec.lang); return; }
     if (er === 'language-not-supported' && rec.lang !== 'es-ES' && !retried) { retried = true; rec.onend = null; cur = null; setBtn(btn, false); start(target, btn, 'es-ES'); return; }
     if (er === 'service-not-allowed') { toast(NA_TXT, 4000); disableAll(); }
     else if (er === 'network') toast('Dictado no disponible sin internet en este navegador', 5000);
@@ -20530,11 +20786,14 @@ function start(target, btn, lang) {
     else if (er && er !== 'aborted') toast('Dictado interrumpido');
   };
   rec.onend = function () {
-    if (cur === me) { cur = null; release(); }
+    if (cur === me) { cur = null; release(); if (DM) DM.cue('off'); }
     setBtn(btn, false);
     if (document.body.contains(target)) { var v = target.value.replace(/[ \t]+$/, ''); if (v !== target.value) { target.value = v; fire(target, 'input'); } fire(target, 'change'); }
   };
-  try { rec.start(); setBtn(btn, true); try { target.focus({ preventScroll: true }); } catch (x) { } }
+  try {
+    rec.start(); setBtn(btn, true); try { target.focus({ preventScroll: true }); } catch (x) { }
+    if (DM) { DM.cue('on'); if (held && !stopMeter) { var lv = btn.querySelector('.dxm') || btn.appendChild(document.createElement('span')); lv.className = 'dxm sm'; stopMeter = DM.meter(held, lv); } }
+  }
   catch (e) { cur = null; release(); setBtn(btn, false); toast('No se pudo iniciar el dictado'); }
 }
 
@@ -20550,7 +20809,7 @@ function addMic(t) {
   var inline = t.classList.contains('cxe') || !!t.closest('#sec-concl');
   var b = document.createElement('button');
   b.type = 'button'; b.className = 'dk-mic'; b.innerHTML = MIC_SVG;
-  b.title = 'Dictar por voz (' + KEYTXT + '). Di "punto", "coma" o "punto aparte". El audio puede ir a Google, Apple o Microsoft: no dictes nombres ni RUT';
+  b.title = 'Dictar por voz (' + KEYTXT + '). Di "punto", "coma", "punto aparte", "abre/cierra paréntesis"; "borra eso" quita lo último y "cambia 6 por 8" corrige. El audio puede ir a Google, Apple o Microsoft: no dictes nombres ni RUT';
   b.setAttribute('aria-label', 'Dictar por voz'); b.setAttribute('aria-pressed', 'false'); b.setAttribute('tabindex', '-1');
   // no quitar el foco al campo (la conclusión editada se guarda al perder el foco)
   b.addEventListener('mousedown', function (e) { e.preventDefault(); });
@@ -20630,6 +20889,13 @@ var UI = window.EndoUI, RP = UI && UI.rapido, RG = window.EndoApp && EndoApp._R,
 if (!UI || !RP || !RP.resolver || !RG || !LX || !DXS) return;
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 var IS_MAC = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent || '');
+// motor premium (features/dictado-motor.js): vocabulario médico, voz de Chrome en el equipo, tonos, medidor, «cambia X por Y»
+var DM = UI.dxMotor || null, devSt = null;
+try { if (DM && SR && localStorage.getItem('endoinforme.v1.dxmotor') === 'dev') DM.deviceStatus().then(function (s) { devSt = s; }); } catch (e) { }
+// lo dictado y no aplicado queda en memoria (nunca en disco) para retomarlo si el panel se cerró; se borra al aplicar
+// o al empezar otro informe
+var draft = '';
+document.addEventListener('endo:newreport', function () { draft = ''; });
 
 var norm = LX.norm, own = LX.own;
 function mk(tag, a, kids) {
@@ -21759,25 +22025,48 @@ function open(initial) {
   var consent = null;
   // motor de voz: el del navegador (Google/Apple/Microsoft) o el LOCAL (Whisper en este equipo, el audio no sale)
   var VL = UI.vozLocal, KMOT = 'endoinforme.v1.dxmotor';
-  var motor = (function () { try { return localStorage.getItem(KMOT) === 'local' && VL && VL.supported() ? 'local' : 'nav'; } catch (e) { return 'nav'; } })();
+  var motor = (function () { try { var m = localStorage.getItem(KMOT); return m === 'local' && VL && VL.supported() ? 'local' : m === 'dev' && DM && SR && DM.deviceApi() ? 'dev' : 'nav'; } catch (e) { return 'nav'; } })();
   var privEl = mk('span', {});
-  function privTxt() { privEl.textContent = motor === 'local' ? 'Voz local: el audio se procesa en este equipo y no sale de él. No dictes nombres ni RUT. La app no guarda el audio.' : WARN; }
+  function privTxt() { privEl.textContent = motor === 'local' ? 'Voz local: el audio se procesa en este equipo y no sale de él. No dictes nombres ni RUT. La app no guarda el audio.' : motor === 'dev' ? 'Voz de Chrome en el equipo: el audio no sale del computador. No dictes nombres ni RUT. La app no guarda el audio.' : WARN; }
   privTxt();
   var motEl = null;
   if (VL) {
     var mkOpt = function (k, label, sub) {
       var dis = k === 'local' && !VL.supported();
-      var b = mk('button', { type: 'button', class: 'dx-mo' + (motor === k ? ' on' : ''), 'aria-pressed': motor === k ? 'true' : 'false', disabled: dis ? 'disabled' : null, title: dis ? VL.why() : sub, html: '<b>' + label + '</b><small>' + sub + '</small>', onclick: function () {
-        if (motor === k) return; var was = listening; if (was) stopRec();
+      var b = mk('button', { type: 'button', class: 'dx-mo' + (motor === k ? ' on' : '') + (k === 'dev' ? ' dx-dev' : ''), 'aria-pressed': motor === k ? 'true' : 'false', disabled: dis ? 'disabled' : null, title: dis ? VL.why() : sub, html: '<b>' + label + '</b><small>' + sub + '</small>', onclick: function () {
+        if (motor === k) return;
+        // voz de Chrome en el equipo: si falta el idioma, se instala con este mismo clic (Chrome lo exige así)
+        if (k === 'dev' && (!devSt || devSt.status !== 'available')) {
+          var sm = b.querySelector('small'); b.disabled = true;
+          var fin = function (s2) {
+            devSt = s2; b.disabled = false;
+            if (s2.status === 'available') { sm.textContent = sub; b.click(); }
+            else { sm.textContent = /downloadable|downloading/.test(s2.status) ? 'Aún descargando el español en Chrome: vuelve a tocar en un rato' : 'Este Chrome no reconoce español sin internet todavía'; if (!/downloadable|downloading/.test(s2.status)) b.disabled = true; }
+          };
+          if (devSt && /downloadable|downloading/.test(devSt.status)) {
+            sm.textContent = 'Chrome está descargando el español para reconocer sin internet…';
+            DM.deviceInstall(devSt.lang).then(function () { return DM.deviceStatus(true); }).then(fin);
+          } else {
+            sm.textContent = 'Revisando si Chrome puede reconocer sin internet…';
+            DM.deviceStatus(true).then(function (s1) {
+              if (/downloadable|downloading/.test(s1.status)) { devSt = s1; sm.textContent = 'Chrome está descargando el español para reconocer sin internet…'; return DM.deviceInstall(s1.lang).then(function () { return DM.deviceStatus(true); }); }
+              return s1;
+            }).then(fin);
+          }
+          return;
+        }
+        var was = listening; if (was) stopRec();
         motor = k; try { localStorage.setItem(KMOT, k); } catch (e) { }
         Array.prototype.forEach.call(motEl.querySelectorAll('.dx-mo'), function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
         privTxt(); if (consent && k === 'local') { consent.remove(); consent = null; }
         micL.textContent = 'Toca para dictar' + (k === 'local' ? ' (voz local)' : '');
         if (k === 'local' && !VL.loaded()) micL.textContent = 'Toca para dictar: la primera vez se descarga el modelo de voz (~' + VL.models[VL.model()].mb + ' MB)';
+        if (k === 'dev') micL.textContent = 'Toca para dictar (Chrome en el equipo)';
       } });
       return b;
     };
-    motEl = mk('div', { class: 'dx-mot', role: 'group', 'aria-label': 'Motor de voz' }, [mkOpt('nav', 'Voz del navegador', 'Rápida; el audio pasa por Google/Apple/Microsoft'), mkOpt('local', 'Voz local · beta', VL.supported() ? 'Whisper en este equipo: el audio no sale del computador' : VL.why())]);
+    var devB = DM && DM.deviceApi() ? mkOpt('dev', 'Chrome en el equipo · beta', 'Sin internet: el audio no sale del computador') : null;
+    motEl = mk('div', { class: 'dx-mot', role: 'group', 'aria-label': 'Motor de voz' }, [mkOpt('nav', 'Voz del navegador', 'Rápida; el audio pasa por Google/Apple/Microsoft'), devB, mkOpt('local', 'Voz local · beta', VL.supported() ? 'Whisper en este equipo: el audio no sale del computador' : VL.why())]);
   }
   var help = mk('details', { class: 'dx-help' }, [mk('summary', { text: 'Qué puedo decir' }), mk('div', { class: 'dx-hb' }, [
     mk('p', { html: 'Dicta como dictas siempre. Haz una pausa o di <b>«punto»</b> entre hallazgos. Nombra el órgano para cambiar de sección (<i>«Estómago: …»</i>).' }),
@@ -21787,15 +22076,26 @@ function open(initial) {
       mk('li', { html: '<b>Biopsias</b>: «biopsias Sydney» (tus frascos de siempre), «biopsias de antro, 2 muestras»' }),
       mk('li', { html: '<b>Normal</b>: «duodeno normal», «esófago sin lesiones»' }),
       mk('li', { html: '<b>En cualquier orden</b>: «volviendo al esófago, …» · las tarjetas se ordenan por órgano' }),
-      mk('li', { html: '<b>Biopsias no</b>: «sin biopsias» · <b>Correcciones</b>: «borrar lo último»' }),
+      mk('li', { html: '<b>Biopsias no</b>: «sin biopsias» · <b>Correcciones</b>: «borrar lo último», «pólipo de 5, perdón, 6 mm» o, después, <b>«cambia 6 por 8»</b> / «corrige ascendente por descendente»' }),
       mk('li', { html: '<b>Comandos</b>: <b>«listo»</b> (termina y el copiloto revisa lo que falta) · «pausa» · «aplicar»' }),
-      mk('li', { html: '<b>Manos libres</b>: <b>F9</b> abre el panel y prende/apaga el micrófono. Un pedal USB configurado para enviar F9 sirve igual' })
+      mk('li', { html: '<b>Manos libres</b>: <b>F9</b> abre el panel y prende/apaga el micrófono; <b>mantener F9</b> apretado dicta solo mientras lo sostienes (como el botón del SpeechMike). Un pedal USB configurado para enviar F9 sirve igual' }),
+      mk('li', { html: '<b>Señales</b>: un tono al empezar y otro al pausar; las barras muestran si el micrófono te escucha bien' })
     ]),
     (function () { var n = learnCount(); if (!n) return null; var p = mk('p', { class: 'dx-hn' }, ['Aprendido en este equipo: ' + n + (n === 1 ? ' frase. ' : ' frases. '), mk('button', { type: 'button', class: 'btn sm ghost', text: 'Olvidar lo aprendido', onclick: function () { if (!window.confirm('¿Olvidar las ' + n + ' frases aprendidas en este equipo?')) return; learnSet({ alias: {}, pick: {}, note: {} }); p.remove(); refresh(); } })]); return p; })(),
     mk('p', { class: 'dx-hn', text: 'La conclusión no se dicta: la app la arma con los hallazgos. Nada se aplica hasta que aprietas «Aplicar».' }),
     mk('button', { type: 'button', class: 'btn sm ghost', text: 'Probar con un ejemplo', onclick: function () { ta.value = exs.map(function (x) { return EX_TXT[x]; }).join('\n'); refresh(); } })
   ])]);
-  var left = mk('div', { class: 'dx-l' }, [mk('div', { class: 'dx-mw' }, [micB, micL]), motEl, ta, interimEl, help]);
+  var meterEl = mk('span', { class: 'dxm', 'aria-hidden': 'true' }), timeEl = mk('span', { class: 'dx-time', 'aria-hidden': 'true' }), lowEl = mk('span', { class: 'dx-low', role: 'status' });
+  var tonoB = null;
+  if (DM) { tonoB = mk('label', { class: 'dx-tono', title: 'Tono corto al empezar y al pausar el micrófono' }, [mk('input', { type: 'checkbox' }), mk('span', { text: 'Tonos' })]); tonoB.firstChild.checked = DM.tono(); tonoB.firstChild.onchange = function () { DM.tono(this.checked); }; }
+  var resumeEl = null;
+  if (draft && !initial) {
+    var dw = draft.split(/\s+/).filter(Boolean).length;
+    resumeEl = mk('div', { class: 'dx-resume', role: 'note' }, [mk('span', { text: 'Tienes un dictado sin aplicar (' + dw + (dw === 1 ? ' palabra).' : ' palabras).') }),
+      mk('button', { type: 'button', class: 'btn sm primary', text: 'Retomar', onclick: function () { ta.value = draft + (ta.value ? '\n' + ta.value : ''); draft = ''; resumeEl.remove(); refresh(); } }),
+      mk('button', { type: 'button', class: 'btn sm ghost', text: 'Descartar', onclick: function () { draft = ''; resumeEl.remove(); } })]);
+  }
+  var left = mk('div', { class: 'dx-l' }, [mk('div', { class: 'dx-mw' }, [micB, micL, mk('div', { class: 'dx-meta' }, [meterEl, timeEl, tonoB]), lowEl]), resumeEl, motEl, ta, interimEl, help]);
   var right = mk('div', { class: 'dx-r' }, [mapEl, path, cards, copEl]);
   var head = mk('div', { class: 'dx-h' }, [mk('span', { class: 'dx-ic', html: MIC_S }), mk('b', { text: 'Dictar examen' }), mk('span', { class: 'dx-ex', text: exs.map(function (x) { return x === 'eda' ? 'EDA' : 'Colonoscopia'; }).join(' + ') }),
     mk('button', { type: 'button', class: 'btn ghost sm dx-x', 'aria-label': 'Cerrar', text: '✕', onclick: function () { close(); } })]);
@@ -21805,7 +22105,7 @@ function open(initial) {
   ov.onclick = function (e) { if (e.target === ov) close(); };
 
   // el dictado por voz está apagado por defecto (aviso de privacidad): se activa aquí la primera vez
-  function needConsent() { return motor !== 'local' && SR && UI.dictado && UI.dictado.isOn && !UI.dictado.isOn(); }
+  function needConsent() { return motor === 'nav' && SR && UI.dictado && UI.dictado.isOn && !UI.dictado.isOn(); }
   if (needConsent()) {
     consent = mk('div', { class: 'dx-cons', role: 'note' }, [mk('span', { html: LOCK + ' <b>Activar dictado por voz.</b> ' + WARN }),
       mk('button', { type: 'button', class: 'btn primary sm', text: 'Activar y dictar', onclick: function () { UI.dictado.setOn(true); consent.remove(); consent = null; startRec(); } })]);
@@ -21814,7 +22114,16 @@ function open(initial) {
   if (!SR && !(VL && VL.supported())) micB.disabled = true;
 
   // ---------- voz ----------
-  function setListening(on) { listening = on; micB.classList.toggle('on', on); micB.setAttribute('aria-pressed', on ? 'true' : 'false'); micL.textContent = on ? 'Escuchando… (toca para pausar)' : (SR ? 'Toca para dictar' : micL.textContent); ov.classList.toggle('dx-live', on); }
+  var t0 = 0, tick = null;
+  function fmtT(ms) { var s = Math.floor(ms / 1000); return (s / 60 | 0) + ':' + ('0' + s % 60).slice(-2); }
+  function setListening(on) {
+    if (on !== listening) {
+      if (DM) DM.cue(on ? 'on' : 'off');
+      clearInterval(tick); tick = null;
+      if (on) { t0 = Date.now(); timeEl.textContent = '● 0:00'; tick = setInterval(function () { if (!document.body.contains(ov)) { clearInterval(tick); return; } timeEl.textContent = '● ' + fmtT(Date.now() - t0); }, 500); }
+      else { timeEl.textContent = t0 ? fmtT(Date.now() - t0) : ''; lowEl.textContent = ''; }
+    }
+    listening = on; micB.classList.toggle('on', on); micB.setAttribute('aria-pressed', on ? 'true' : 'false'); micL.textContent = on ? 'Escuchando… (toca para pausar)' : (SR ? 'Toca para dictar' : micL.textContent); ov.classList.toggle('dx-live', on); }
   // ---------- voz local (Whisper en este equipo) ----------
   var localOn = false;
   function addLine(t) {
@@ -21847,12 +22156,14 @@ function open(initial) {
   // abierto desde el disco (file://) el permiso es de una sola vez y se pierde al soltar el micrófono, así que cada
   // reinicio tras una pausa volvía a preguntar. Con el micrófono abierto, el permiso se pide una vez y dura toda la sesión.
   var mic = null, micPend = false;
-  function releaseMic() { if (mic) { try { mic.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { } } mic = null; }
+  var stopMeter = null;
+  function releaseMic() { if (stopMeter) { stopMeter(); stopMeter = null; } if (mic) { try { mic.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { } } mic = null; }
+  function startMeter() { if (!DM || !mic || stopMeter) return; stopMeter = DM.meter(mic, meterEl, function (low) { lowEl.textContent = low ? 'Te escucho muy bajo: acércate al micrófono o súbele el volumen' : ''; }); }
   function needMic() { return !mic && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
   function grabMic(lang) {
     if (micPend) return; micPend = true; setListening(true); micL.textContent = 'Permite el micrófono en el aviso de Chrome…';
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
-      micPend = false; mic = s;
+      micPend = false; mic = s; startMeter();
       try { s.getTracks().forEach(function (t) { t.onended = function () { if (mic === s) mic = null; }; }); } catch (e) { }
       if (!document.body.contains(ov) || userStop) { releaseMic(); setListening(false); return; }
       startRec(lang);
@@ -21866,24 +22177,40 @@ function open(initial) {
     if (motor === 'local' && VL) { startLocal(); return; }
     if (!SR || rec) return;
     if (needConsent()) { if (consent) consent.classList.add('flash'); return; }
+    if (motor === 'dev' && (!devSt || devSt.status !== 'available')) { RP.toast('La voz de Chrome en el equipo aún no está lista: elige otra voz o instálala con su botón', 6000); return; }
     userStop = false;
     if (needMic()) { grabMic(lang); return; }
     try { rec = new SR(); } catch (e) { RP.toast('Dictado no disponible en este navegador'); return; }
-    rec.lang = lang || 'es-CL'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+    rec.lang = lang || (motor === 'dev' ? devSt.lang : 'es-CL'); rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+    if (DM) DM.configure(rec, { local: motor === 'dev' });
     userStop = false; base = ta.value.replace(/\s+$/, ''); finals = []; interim = '';
     var me = rec, retried = false; me._t0 = Date.now(); me._got = false;
     rec.onresult = function (e) {
+      if (me._cut) return;
       me._got = true; quick = 0;
       finals = []; interim = '';
       for (var i = 0; i < e.results.length; i++) { var r = e.results[i], t = (r[0] && r[0].transcript || '').trim(); if (!t) continue; if (r.isFinal) finals.push(t); else interim += (interim ? ' ' : '') + t; }
       // cada pausa larga del reconocedor = fin de frase
       ta.value = base + (base && finals.length ? (/[.\n]$/.test(base) ? '\n' : '.\n') : '') + finals.join('.\n');
+      // «cambia 6 por 8» / «corrige sigmoide por sigmoides» dicho como frase sola: edita lo ya dictado y no queda escrito.
+      // El reconocedor se reinicia para que lo editado no vuelva a escribirse encima
+      var lf = finals.length ? finals[finals.length - 1] : '', rp = lf && DM && DM.parseReplace(lf);
+      if (rp) {
+        me._cut = true;
+        var prev = base + (base && finals.length > 1 ? (/[.\n]$/.test(base) ? '\n' : '.\n') : '') + finals.slice(0, -1).join('.\n');
+        var nx = DM.replaceLast(prev, rp.from, rp.to, rp.raw);
+        ta.value = nx != null ? nx : prev; interim = ''; interimEl.textContent = '';
+        if (nx != null) { DM.cue('cmd'); RP.toast('Cambiado: «' + (rp.raw ? rp.raw.from : rp.from) + '» → «' + (rp.raw ? rp.raw.to : rp.to) + '»', 3000); } else { DM.cue('err'); RP.toast('No encontré «' + (rp.raw ? rp.raw.from : rp.from) + '» en lo dictado', 4000); }
+        try { me.abort(); } catch (x) { }
+        refreshSoon(true); return;
+      }
       interimEl.textContent = interim; micB.classList.add('hear'); clearTimeout(micB._t); micB._t = setTimeout(function () { micB.classList.remove('hear'); }, 260);
       ta.scrollTop = ta.scrollHeight; refreshSoon(true);
     };
     rec.onerror = function (e) {
       var er = e && e.error;
-      if (er === 'language-not-supported' && !retried && me.lang !== 'es-ES') { retried = true; me.onend = null; rec = null; setListening(false); startRec('es-ES'); return; }
+      if (DM && DM.phraseError(er) && !retried) { retried = true; me.onend = null; rec = null; startRec(me.lang); return; }
+      if (er === 'language-not-supported' && !retried && me.lang !== 'es-ES' && motor !== 'dev') { retried = true; me.onend = null; rec = null; setListening(false); startRec('es-ES'); return; }
       userStop = true;
       if (er === 'network') RP.toast('Dictado no disponible sin internet en este navegador', 5000);
       else if (er === 'not-allowed' || er === 'service-not-allowed') RP.toast('Micrófono bloqueado: permite el acceso en el navegador', 5000);
@@ -22051,22 +22378,38 @@ function open(initial) {
     if (listening) stopRec();
     refresh();
     var res = apply(model.items, choice);
+    draft = '';
     close(true);
     var tot = res.n + res.notes;
     RP.toast(tot ? '✓ ' + res.n + (res.n === 1 ? ' hallazgo aplicado' : ' aplicados') + (res.notes ? ' · ' + res.notes + ' como texto' : '') + ' · revisa lo «por confirmar» · Ctrl+Z deshace todo' : 'Nada para aplicar', 6000);
   }
   function close(applied) {
     stopRec(); clearTimeout(tmr);
-    if (!applied && model.items.filter(function (it) { return it.kind !== 'cmd'; }).length && !window.confirm('¿Cerrar sin aplicar lo dictado?')) return;
-    ta.value = ''; ov.remove(); document.removeEventListener('keydown', key, true);
+    if (!applied && model.items.filter(function (it) { return it.kind !== 'cmd'; }).length && !window.confirm('¿Cerrar sin aplicar lo dictado? Podrás retomarlo al volver a abrir «Dictar examen».')) return;
+    if (!applied && ta.value.trim()) draft = ta.value.trim();
+    clearInterval(tick);
+    ta.value = ''; ov.remove(); document.removeEventListener('keydown', key, true); document.removeEventListener('keyup', keyUp, true);
   }
   function key(e) {
     if (!document.body.contains(ov)) { document.removeEventListener('keydown', key, true); return; }
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (listening) stopRec(); else close(); }
     else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); if (!applyB.disabled) doApply(); }
-    else if ((String(e.key).toLowerCase() === 'm' && e.ctrlKey && !e.shiftKey && !e.altKey) || e.key === 'F9') { e.preventDefault(); e.stopPropagation(); if (listening) { stopRec(); announce(); } else micB.click(); }
+    else if (String(e.key).toLowerCase() === 'm' && e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); e.stopPropagation(); if (listening) { stopRec(); announce(); } else micB.click(); }
+    else if (e.key === 'F9') {
+      // toque = prende/apaga · mantener apretado (pedal o botón) = dicta solo mientras se sostiene
+      e.preventDefault(); e.stopPropagation(); if (e.repeat) return;
+      if (listening) { ptt = 0; stopRec(); announce(); } else { ptt = Date.now(); micB.click(); }
+    }
+  }
+  var ptt = 0;
+  function keyUp(e) {
+    if (e.key !== 'F9' || !document.body.contains(ov)) return;
+    e.preventDefault(); e.stopPropagation();
+    if (ptt && Date.now() - ptt > 700 && listening) { stopRec(); announce(); }
+    ptt = 0;
   }
   document.addEventListener('keydown', key, true);
+  document.addEventListener('keyup', keyUp, true);
   document.body.appendChild(ov);
   if (initial) ta.value = initial;
   refresh();
@@ -26275,7 +26618,7 @@ UI.vozLocal = {
 };
 
 })();}catch(e){console.error("Feature vozlocal.js",e);}
-window.ENDO_VERSION="202612180200";window.ENDO_APPVER="1.2.50";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202612180222";window.ENDO_APPVER="1.2.50";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */
