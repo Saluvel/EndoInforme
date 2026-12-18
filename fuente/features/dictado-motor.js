@@ -203,7 +203,48 @@ function replaceLast(text, from, to, alt) {
 // borrar por voz lo último dicho (solo la frase sola)
 function isDelete(cmd) { return /^(?:borra|borrar|elimina|eliminar|quita|quitar)(?: (?:eso|esto|lo ultimo|lo anterior|la ultima frase|ultima frase))?\.?$/.test(fold(cmd).trim()); }
 
+// ---------- Diccionario personal: lo que corriges con «cambia X por Y» se recuerda en este equipo ----------
+// Solo palabras (no números) de 4+ letras: «quimura → Kimura», «sigmoide → sigmoides». Se aplica a lo que llega del
+// reconocedor antes de escribirlo. Sin datos del paciente: son palabras sueltas del vocabulario.
+var KDIC = 'endoinforme.v1.dxdicc';
+function dicGet() { try { var o = JSON.parse(localStorage.getItem(KDIC) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+function dicSet(o) { try { localStorage.setItem(KDIC, JSON.stringify(o)); } catch (e) { } }
+// Se aprende solo lo que el reconocedor oyó mal: una palabra que no es del vocabulario médico (si el médico cambia
+// «ascendente» por «descendente» es una corrección de ese informe, no un error de oído) y la misma corrección dos veces
+// antes de aplicarla sola. Devuelve 1 (anotada), 2 (ya se aplica sola) o 0 (no se aprende).
+var VOC_W = null;
+function vocWords() {
+  if (VOC_W) return VOC_W; VOC_W = {};
+  VOCAB.forEach(function (p) { fold(p[0]).split(/[^a-z0-9]+/).forEach(function (w) { if (w.length > 3) VOC_W[w] = 1; }); });
+  return VOC_W;
+}
+function dicLearn(from, to) {
+  var f = fold(from).trim(), t = String(to || '').trim();
+  if (!f || !t || /\d/.test(f + t) || f.length < 4 || f.split(/\s+/).length > 3 || fold(t) === f) return 0;
+  if (/^(normal|normales|sin|con|no|si|biopsias?|ureasa)$/.test(f)) return 0; // palabras que cambian el sentido: nunca automáticas
+  var V = vocWords(); if (f.split(/\s+/).every(function (w) { return V[w]; })) return 0;
+  var o = dicGet(), e = o[f], n = e && typeof e === 'object' && fold(e.t) === fold(t) ? (e.n || 1) + 1 : 1;
+  o[f] = { t: t, n: n }; dicSet(o); return n >= 2 ? 2 : 1;
+}
+function dicActive() { var o = dicGet(), r = {}; Object.keys(o).forEach(function (k) { var e = o[k]; if (e && typeof e === 'object' && e.n >= 2 && e.t) r[k] = e.t; }); return r; }
+function dicApply(text) {
+  var o = dicActive(), ks = Object.keys(o); if (!ks.length || !text) return text;
+  ks.sort(function (a, b) { return b.length - a.length; }).forEach(function (k) { var r = replaceAll(text, k, o[k]); if (r != null) text = r; });
+  return text;
+}
+function replaceAll(text, from, to) { var out = text, guard = 0, r; while (guard++ < 20 && (r = replaceLast(out, from, to)) != null && r !== out) out = r; return guard > 1 ? out : null; }
+// ---------- Macros: frases frecuentes que se insertan diciendo «macro <nombre>» ----------
+var KMAC = 'endoinforme.v1.dxmacros';
+function macGet() { try { var a = JSON.parse(localStorage.getItem(KMAC) || '[]'); return Array.isArray(a) ? a.filter(function (m) { return m && m.n && m.t; }) : []; } catch (e) { return []; } }
+function macSet(a) { try { localStorage.setItem(KMAC, JSON.stringify(a)); } catch (e) { } }
+// «macro gastritis» / «plantilla gastritis» → el texto guardado, o null
+function macFind(cmd) {
+  var m = fold(cmd).trim().replace(/[.,;:]+$/, '').match(/^(?:macro|plantilla|frase)\s+(.+)$/); if (!m) return null;
+  var k = m[1].trim(); return macGet().filter(function (x) { return fold(x.n).trim() === k; })[0] || null;
+}
 UI.dxMotor = {
+  dict: { get: dicGet, set: dicSet, learn: dicLearn, apply: dicApply, active: dicActive },
+  macros: { get: macGet, set: macSet, find: macFind },
   vocab: VOCAB, phrases: phrases, configure: configure, phraseError: phraseError, phrasesOn: function () { return !!(SRP && PH_OK); },
   deviceApi: deviceApi, deviceStatus: deviceStatus, deviceInstall: deviceInstall,
   cue: cue, meter: meter, tono: function (v) { if (v !== undefined) { tono = !!v; ls(KTONO, tono ? null : '0'); } return tono; },

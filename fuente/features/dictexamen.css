@@ -126,3 +126,49 @@ span.dx-ck.i:not(:empty){background:var(--panel3);color:var(--ink3)}
 .dx-hb2{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);background:var(--accent);color:var(--onAccent,#fff);border-radius:99px;padding:5px 13px;font-weight:700;font-size:13.5px;cursor:pointer;box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 30%,transparent);transition:transform .15s}
 .dx-hb2:hover{transform:translateY(-1px)}
 .dx-cop li.dx-contra{border-left-color:var(--bad,#c0392b);background:rgba(192,57,43,.08);font-weight:600}
+/* Modo dirigido, botón de ayuda y macros */
+.dx-modo{margin-left:auto;display:inline-flex;border:1px solid var(--line2);border-radius:99px;padding:2px;background:var(--panel2)}
+.dx-h .dx-modo~.dx-x{margin-left:0}
+.dx-mb{border:0;background:transparent;color:var(--ink2);font:inherit;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:99px;cursor:pointer}
+.dx-mb.on{background:var(--accent);color:var(--onAccent,#fff)}
+.dx-mb:focus-visible,.dx-gpc:focus-visible{outline:none;box-shadow:0 0 0 3px var(--ring)}
+.dx-hq{font-weight:800;min-width:30px;border-radius:99px}
+.dx-box:not(.dx-dir) .dx-gd,.dx-box:not(.dx-dir) .dx-gopt{display:none}
+.dx-box.dx-dir .dx-ta,.dx-box.dx-dir .dx-int,.dx-box.dx-dir .dx-resume{display:none}
+.dx-gd{display:flex;flex-direction:column;gap:10px}
+.dx-gp{display:flex;flex-wrap:wrap;gap:4px}
+.dx-gpc{border:1px solid var(--line2);background:var(--panel);color:var(--ink2);border-radius:99px;padding:3px 9px;font:inherit;font-size:11.5px;cursor:pointer}
+.dx-gpc.ok{border-color:var(--accent);color:var(--accentInk);background:var(--accentSoft)}
+.dx-gpc.nrm{border-color:var(--ok,#2e8b57);color:var(--ok,#2e8b57)}
+.dx-gpc.nrm::before{content:'✓ '}
+.dx-gpc.pend{border-style:dashed;border-color:var(--warn,#c47a00);color:var(--warn,#c47a00)}
+.dx-gpc.fu{font-style:italic}
+.dx-gpc.cur{background:var(--accent);border-color:var(--accent);color:var(--onAccent,#fff);font-weight:700}
+.dx-gpc.sum{font-weight:700}
+.dx-gq{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px;display:flex;flex-direction:column;gap:8px;animation:dxIn .18s ease-out}
+.dx-gq.fu{border-left:4px solid var(--accent)}
+.dx-gn{font-size:11.5px;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.03em}
+.dx-gt{font-size:19px;font-weight:800;line-height:1.25}
+.dx-gex{font-size:12.5px;color:var(--ink3)}
+.dx-gin{width:100%;box-sizing:border-box;font:inherit;font-size:15px;line-height:1.5;border:1px solid var(--line2);border-radius:10px;padding:9px 11px;background:var(--panel);color:var(--ink);resize:vertical;min-height:52px}
+.dx-gin:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
+.dx-gint{font-size:13px;color:var(--ink3);font-style:italic;min-height:1.2em}
+.dx-gbig{display:flex;flex-wrap:wrap;gap:8px;min-height:0}
+.dx-gbig .n{font-size:26px;font-weight:800;letter-spacing:.01em;color:var(--accentInk);background:var(--accentSoft);border-radius:10px;padding:2px 12px;font-variant-numeric:tabular-nums}
+.dx-gbig .n.nrm{font-size:15px;color:var(--ok,#2e8b57);background:transparent;padding:0}
+.dx-gbig .n.pend{font-size:15px;color:var(--warn,#c47a00);background:transparent;padding:0}
+.dx-gb{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dx-gb .primary{margin-left:auto}
+.dx-gpl{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.dx-gpl li{color:var(--warn,#c47a00);font-weight:600}
+.dx-ghd{display:flex;flex-direction:column;gap:3px;font-size:13px;border-top:1px solid var(--line);padding-top:8px}
+.dx-gopt{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.dx-gopt .btn{margin-left:auto}
+.dx-hg h4{margin:10px 0 2px;font-size:12.5px;color:var(--ink)}
+.dx-mac{display:flex;flex-direction:column;gap:5px;margin:4px 0 6px}
+.dx-macr{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.dx-macr span{flex:1;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dx-macn{display:flex;flex-wrap:wrap;gap:6px}
+.dx-macn .dx-ti{flex:1 1 140px;min-width:0}
+.dx-macn .dx-mt{flex:3 1 220px}
+@media (prefers-reduced-motion:reduce){.dx-gq{animation:none}}

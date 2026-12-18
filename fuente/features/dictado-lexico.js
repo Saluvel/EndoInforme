@@ -36,8 +36,9 @@ function words2num(q) {
 }
 function units(q) {
   UNIT_RE.forEach(function (u) { q = q.replace(u[1], '$1' + u[0]); });
-  q = q.replace(/\b(\d+(?:[.,]\d+)?) (?:por|x) (\d+(?:[.,]\d+)?) ?(mm|cm)\b/g, '$1$3'); // "10 por 8 mm": el mayor diámetro, dicho primero
-  q = q.replace(/\b(\d+(?:[.,]\d+)?)(mm|cm) (?:por|x) (\d+(?:[.,]\d+)?) ?(mm|cm)\b/g, '$1$2');
+  // "10 por 8 mm": el mayor diámetro primero; el segundo va como «x8mm» (solo llena la 2ª dimensión si el hallazgo la tiene)
+  q = q.replace(/\b(\d+(?:[.,]\d+)?) (?:por|x) (\d+(?:[.,]\d+)?) ?(mm|cm)\b/g, '$1$3 x$2$3');
+  q = q.replace(/\b(\d+(?:[.,]\d+)?)(mm|cm) (?:por|x) (\d+(?:[.,]\d+)?) ?(mm|cm)\b/g, '$1$2 x$3$4');
   return q;
 }
 
@@ -180,7 +181,7 @@ function negScan(q, isContent) {
 // ---------- normalización completa ----------
 // "Esófago: hernia hiatal de tres centímetros" → "esofago hernia hiatal de 3cm" (sin muletillas: ver fillers)
 function base(text) {
-  var q = norm(text).replace(/[,:;()"¿?¡!]/g, ' ').replace(/(\d)\.(\d)/g, '$1,$2').replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
+  var q = norm(text).replace(/(\d)[,.](\d)/g, '$1qdecq$2').replace(/[,:;()"¿?¡!]/g, ' ').replace(/qdecq/g, ',').replace(/(\d)\.(\d)/g, '$1,$2').replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
   q = words2num(q);
   q = mishear(q);
   q = units(q);

@@ -253,6 +253,7 @@
           if (def.numbered) { n++; v._tag = '(#' + n + ')'; fi._tag = v._tag; } else { fi._tag = ''; v._tag = ''; }
           var ctx = ctxOf(s, ex);
           var at = String(call(def.text, [v, h, ctx], def.id + '.text')).trim(), ac = String(call(def.concl, [v, h, ctx], def.id + '.concl')).trim();
+          if (v._ucm) { at = mmToCm(at); ac = mmToCm(ac); } // dictado en cm: el informe lo dice en cm (Lucho)
           fi._at = at; fi._ac = ac;
           // rango de gravedad declarativo opcional (def.rank número o función (v, ctx)); si no, lo infiere el texto
           var rk = typeof def.rank === 'function' ? call(def.rank, [v, ctx], def.id + '.rank') : def.rank;
@@ -408,6 +409,13 @@
     if (fu === 'mcg') t = t.replace(/µg(?![A-Za-z])/g, 'mcg');
     if (fu === 'mg') t = t.replace(new RegExp(UN + '[ \\u00a0]?µg(?![A-Za-z\\/])', 'g'), function (m, a) { return cv(0.001)(a) + 'mg'; });
     return t;
+  }
+  // tamaños guardados en mm de un hallazgo dictado en cm → se escriben en cm («3 × 3 cm», no «30 × 30 mm»)
+  function mmToCm(t) {
+    if (typeof t !== 'string') return t;
+    var c = function (n) { return numES(parseFloat(n.replace(',', '.')) / 10); };
+    return t.replace(new RegExp(UN + '(\\s*(?:×|x)\\s*)' + UN + '[ \\u00a0]?mm(?![A-Za-z])', 'g'), function (m, a, sep, b) { return c(a) + sep + c(b) + ' cm'; })
+      .replace(new RegExp(UN + '[ \\u00a0]?mm(?![A-Za-z])', 'g'), function (m, a) { return c(a) + ' cm'; });
   }
   var UNIT_RE = /(\d)[ \u00a0]+(mg|mcg|µg|μg|ug|g|kg|ml|mL|L|cc|cm|mm|min|seg|UI|mEq|h)(?![A-Za-z0-9áéíóúñÁÉÍÓÚÑ])/g;
   // v1.2.43 (Lucho): «pinza», nunca «pinza fría»
@@ -2423,6 +2431,8 @@
   function palQuery(raw) {
     var q = norm(raw).replace(/\s+/g, ' ').trim();
     PHR.forEach(function (p) { q = q.replace(p[0], p[1]); });
+    // «3 x 3 cm», «3 por 2,5 cm»: la unidad vale para las dos medidas (Lucho, dictado)
+    q = q.replace(/(\d+(?:[.,]\d+)?)\s*(?:x|×|por)\s*(\d+(?:[.,]\d+)?)\s*(mm|cm)\b/g, '$1$3 x$2$3');
     q = q.replace(/(\d+(?:[.,]\d+)?)\s*(mm|cm)\b/g, '$1$2'); // "4 cm" → un token
     var toks = q.split(/\s+/).filter(Boolean);
     if (toks.length > 1) toks = toks.filter(function (t) { return !STOP[t] || ACR[t]; });
@@ -2456,6 +2466,7 @@
     if (it.prev != null && it.prevK === pk) return it.prev;
     var v = Object.assign(initVals(it.s.id, it.f.id), pk ? clone(it.pv.vals) : {}, { _tag: it.f.numbered ? '(#n)' : '' });
     var t = String(call(it.f.text, [v, h, ctxOf(it.s, it.ex)], it.f.id + '.text')).replace(/\s+/g, ' ').trim();
+    if (v._ucm) t = mmToCm(t); // dictado en cm: la tarjeta lo muestra igual que el informe
     it.prev = t.length > 140 ? t.slice(0, 137).replace(/\s+\S*$/, '') + '…' : t; it.prevK = pk;
     return it.prev;
   }
@@ -2580,6 +2591,12 @@
         if (it.lab.indexOf(t) >= 0 && t.length > 1 && !/^\d/.test(t) && !VALSYN[t]) return;
         var cl = t.match(/^(\d)([a-c])$/), cf0 = cl && classField(prev); // "forrest 2a" = Forrest IIa
         if (cf0) { var c2 = norm((ROMAN[+cl[1]] || '') + cl[2]), o2 = optsOf(cf0).filter(function (o) { return norm(o.v) === c2 || norm(o.label) === c2; })[0]; if (o2) { setOpt(cf0, o2, t); return; } }
+        var x2 = t.match(/^x(\d+(?:[.,]\d+)?)(mm|cm)$/); // 2ª medida («3 x 3 cm»): solo a la 2ª dimensión del hallazgo
+        if (x2) {
+          var f2 = F.filter(function (f) { return f.type === 'size' && free(f) && /2|segund|dimens/.test(norm(f.id + ' ' + (f.label || ''))); })[0];
+          if (f2) { var v2 = Number(x2[1].replace(',', '.')); vals[f2.id] = x2[2] === 'cm' ? v2 * 10 : v2; desc.push('× ' + x2[1] + ' ' + x2[2]); }
+          used[t] = 1; return;
+        }
         var nm = t.match(/^(\d+(?:[.,]\d+)?)(mm|cm)?$/);
         if (nm) {
           var x = Number(nm[1].replace(',', '.')), un = nm[2] || '';
@@ -2600,10 +2617,10 @@
           if (un) {
             var same = nf.filter(function (f) { return unitOf(f) === un; });
             sf = same.filter(sizeLike)[0] || null; // el tamaño en la unidad escrita
-            if (!sf) { var alt = best(nf.filter(function (f) { return unitOf(f) === (un === 'cm' ? 'mm' : 'cm') && sizeLike(f); })); if (alt) { sf = alt; val = un === 'cm' ? x * 10 : x / 10; } }
+            if (!sf) { var alt = best(nf.filter(function (f) { return unitOf(f) === (un === 'cm' ? 'mm' : 'cm') && sizeLike(f); })); if (alt) { sf = alt; val = un === 'cm' ? x * 10 : x / 10; if (un === 'cm' && alt.type === 'size') vals._ucm = 1; } }
             if (!sf) sf = same[0] || null;
           } else sf = nf.filter(function (f) { return f.type === 'size'; })[0] || nf.filter(sizeLike)[0] || nf[0];
-          if (sf) { vals[sf.id] = val; desc.push(fmtN(val) + (unitOf(sf) ? ' ' + unitOf(sf) : '')); used[t] = 1; }
+          if (sf) { vals[sf.id] = val; desc.push(un === 'cm' && vals._ucm ? fmtN(x) + ' cm' : fmtN(val) + (unitOf(sf) ? ' ' + unitOf(sf) : '')); used[t] = 1; }
           return;
         }
         var vs = (VALSYN[t] || []).filter(function (p) { return F.some(function (f) { return f.id === p[0] && free(f); }); })[0];

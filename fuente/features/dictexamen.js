@@ -20,6 +20,7 @@ try { if (DM && SR && localStorage.getItem('endoinforme.v1.dxmotor') === 'dev') 
 // lo dictado y no aplicado queda en memoria (nunca en disco) para retomarlo si el panel se cerró; se borra al aplicar
 // o al empezar otro informe
 var draft = '';
+var gSaved = null; // respuestas del dictado dirigido sin aplicar (solo en memoria)
 document.addEventListener('endo:newreport', function () { draft = ''; });
 
 var norm = LX.norm, own = LX.own;
@@ -72,7 +73,9 @@ var PHR = [
   [/\b(?:con )?atrofia (parcial |total )?de (?:las )?vellosidades\b/g, 'vellosidades atrofia $1'], [/\bvellosidades (?:de aspecto )?(?:normal|normales)\b/g, 'vellosidades normales'],
   // LST: subtipos dichos en palabras → la opción
   [/\b(?:lesion(?:es)? )?(?:de )?extension lateral\b/g, 'lst'], [/\bgranular homogene[oa]s?\b/g, 'lst-g-h'], [/\bgranular nodular(?: mixt[oa])?\b/g, 'lst-g-nm'],
-  [/\bno granular (?:pseudo ?deprimid[oa]?|pseudodeprimid[oa]?)\b/g, 'lst-ng-pd'], [/\bno granular (?:plan[oa] )?elevad[oa]?\b/g, 'lst-ng-fe']
+  [/\bno granular (?:pseudo ?deprimid[oa]?|pseudodeprimid[oa]?)\b/g, 'lst-ng-pd'], [/\bno granular (?:plan[oa] )?elevad[oa]?\b/g, 'lst-ng-fe'],
+  // «lesión antral de aspecto subepitelial», «pólipo corporal»: el adjetivo de sitio es el sitio (Lucho, dictado)
+  [/\b(lesion(?:es)?|polipos?|ulceras?|nodulos?|xantomas?|erosion(?:es)?|lipomas?|tumor(?:es)?|masas?) (antral(?:es)?|corporal(?:es)?|fundic[oa]s?)\b/g, function (m, a, b) { return a + ' en ' + (/^antral/.test(b) ? 'antro' : /^corporal/.test(b) ? 'cuerpo' : 'fondo gastrico'); }]
 ];
 function prep0(text) {
   var q = LX.base(text);
@@ -196,6 +199,25 @@ function siteBinding(ps) {
   return ps;
 }
 var NUMW = '(?:\\d+|' + Object.keys(LX.NUM).join('|') + ')', NUMCOMA = new RegExp('\\b(' + NUMW + ') (coma|punto) (' + NUMW + ')\\b', 'gi');
+// «no se tomó test de ureasa», «no se hicieron biopsias», «sin toma de biopsias»: negaciones de ureasa y biopsias dichas de
+// muchas formas → la forma que el resto entiende («test de ureasa no realizado», «sin biopsias») (Lucho, dictado)
+var V_NO = '(?:no se (?:le |les )?(?:tom[oóa]|tomaron|toman|realiz[oóa]|realizaron|realizan|hizo|hicieron|hace|hacen|efectu[oóa]|efectuaron|practic[oóa]|practicaron|obtuvo|obtuvieron|obtienen|dej[oó]|dejaron|envi[oóa]|enviaron)|no (?:tomamos|tome|tomé|hicimos|hice|realizamos|realicé|realice|obtuvimos|hay|hubo|se dej[oó]|fue necesario tomar|se consider[oó] necesario tomar))';
+var URE_W = '(?:(?:el |la |un |una )?(?:test|prueba|examen|clo ?test)(?: r[aá]pido)?(?: de)?(?: la)? ureasa|(?:el |la )?(?:test|prueba)(?: r[aá]pido)? para (?:h\\.? ?pylori|helicobacter)|(?:la )?ureasa|clo ?test)';
+var BX_W = '(?:(?:ninguna |ningun |ningún |las |los |)?(?:biopsias?|muestras?(?: para (?:biopsia|histolog[ií]a|estudio))?))';
+var NEG_TAIL = '(?: (?:en|durante) (?:este|el) (?:examen|procedimiento|estudio))?';
+var RE_URE_BX = new RegExp('\\b' + V_NO + ' ' + URE_W + ' (?:ni|y tampoco|tampoco) ' + BX_W + NEG_TAIL, 'gi');
+var RE_BX_URE = new RegExp('\\b' + V_NO + ' ' + BX_W + ' (?:ni|y tampoco|tampoco) ' + URE_W + NEG_TAIL, 'gi');
+var RE_URE = [new RegExp('\\b' + V_NO + ' ' + URE_W + NEG_TAIL, 'gi'), new RegExp('\\bsin (?:toma de |realizar |realizaci[oó]n de )?' + URE_W, 'gi'),
+  new RegExp('\\b' + URE_W + ' no (?:se )?(?:tom[oóa]|realiz[oóa]|hizo|efectu[oó]|realizad[oa]|tomad[oa])' + NEG_TAIL, 'gi')];
+var RE_BX = [new RegExp('\\b' + V_NO + ' ' + BX_W + NEG_TAIL, 'gi'), new RegExp('\\bsin (?:toma de |tomar |obtenci[oó]n de )?' + BX_W + NEG_TAIL, 'gi'),
+  new RegExp('\\b(?:las )?biopsias? no (?:se )?(?:tomaron|tom[oó]|hicieron|realizaron|tomadas|realizadas|fueron necesarias)' + NEG_TAIL, 'gi')];
+function negBxUre(line) {
+  var U = '. test de ureasa no realizado. ', B = '. sin biopsias. ';
+  line = line.replace(RE_URE_BX, U + B).replace(RE_BX_URE, B + U);
+  RE_URE.forEach(function (re) { line = line.replace(re, U); });
+  RE_BX.forEach(function (re) { line = line.replace(re, B); });
+  return line.replace(/^\s*\.\s*/, '').replace(/\.\s*\.\s*/g, '. ').replace(/\s+\./g, '.');
+}
 function splitSegments(raw) {
   // cada línea (cada pausa del reconocedor) va por separado; puntuación por voz ("punto", "coma") con el convertidor de los campos de texto
   var out = [];
@@ -203,6 +225,8 @@ function splitSegments(raw) {
     // Boston por segmento ("colon derecho dos, colon transverso tres…"): una sola expresión, no tres secciones
     line = line.replace(/\b(?:boston\s+(?:de\s+)?)?(?:colon\s+)?derecho\s+(\S+)\s+(?:colon\s+)?transverso\s+(\S+)\s+(?:colon\s+)?izquierdo\s+(\S+)/gi, 'boston $1 $2 $3');
     // "tres coma cinco centímetros": la coma entre números es decimal, no puntuación
+    line = line.replace(/(\d),(\d)/g, '$1qdecq$2'); // «1,5 cm»: decimal escrito, no pausa
+    line = negBxUre(line);
     line = line.replace(NUMCOMA, function (m, a, sep, b) { return a + ' ' + (/^coma$/i.test(sep) ? 'qqcomaqq' : 'qqpuntoqq') + ' ' + b; });
     var t = UI.dictado && UI.dictado.punct ? UI.dictado.punct(line, true) : line;
     t = t.replace(/qqcomaqq/gi, 'coma').replace(/qqpuntoqq/gi, 'punto');
@@ -232,7 +256,7 @@ function splitSegments(raw) {
       });
     });
   });
-  return otros(out);
+  return otros(out.map(function (x) { return x.replace(/qdecq/g, ','); }));
 }
 // línea que continúa el hallazgo anterior: sin sustantivo de hallazgo propio, sin título de sección ni comando o biopsia
 var CONT_NOUN = /^(pediculo|pediculos|clip|clips|hemoclip|hemoclips|adrenalina|asa|pinza|argon|apc|lecho|base|bordes?|nice|jnet|kudo|paris|inyeccion|ligadura|bandas?|endoloop|tinta|suero|margen|margenes|fragmentos?|pieza|piezas|cuello|cupula|sangrado|hemostasia|coagulacion|lifting|elevacion|resto|restos|signos|patron|superficie|criptas|vasos|vaso)$/;
@@ -850,7 +874,7 @@ function parse(raw) {
   var st = UI.state() || { exam: 'eda' }, items = [], sec = '', secs = [];
   var setSec = function (id) { if (id && secOk(id)) { sec = id; if (secs.indexOf(id) < 0) secs.push(id); } };
   splitSegments(raw).forEach(function (seg) {
-    var n0 = norm(seg).replace(/[,:]/g, ' ').replace(/\s+/g, ' ').trim(), n1 = LX.fillers(n0);
+    var n0 = norm(seg).replace(/(\d),(\d)/g, '$1qdecq$2').replace(/[,:]/g, ' ').replace(/qdecq/g, ',').replace(/\s+/g, ' ').trim(), n1 = LX.fillers(n0);
     // comandos de voz
     if (LX.isDelAll(n1)) { items = []; return; }
     if (LX.isDelLast(n1) || /^(borra|borrar|elimina|eliminar|anula|anular|quita|quitar|cancela) (lo|la|el|eso|esto)?\s*(ultim[oa]|anterior)?$/.test(n0)) { if (items.length) items.pop(); return; }
@@ -917,7 +941,7 @@ function parse(raw) {
       return;
     }
     // frase con comas: cada parte que nombra un hallazgo empieza uno nuevo; el resto (", sésil, en sigmoides") sigue al anterior
-    var parts = String(body).split(/,/).map(function (x) { return x.trim(); }).filter(Boolean), groups = [];
+    var parts = String(body).replace(/(\d),(\d)/g, '$1qdecq$2').split(/,/).map(function (x) { return x.replace(/qdecq/g, ','); }).map(function (x) { return x.trim(); }).filter(Boolean), groups = [];
     var pend = '';
     parts.forEach(function (p, i) {
       if (pend) { p = pend + ', ' + p; pend = ''; }
@@ -1005,10 +1029,10 @@ function parse(raw) {
 }
 // quita las primeras n palabras del texto original (conserva comas y tildes del resto)
 function dropWords(orig, n) {
-  var toks = String(orig).replace(/([,:])/g, ' $1 ').split(/\s+/).filter(Boolean), k = 0, i = 0;
+  var toks = String(orig).replace(/(\d),(\d)/g, '$1qdecq$2').replace(/([,:])/g, ' $1 ').split(/\s+/).filter(Boolean), k = 0, i = 0;
   while (i < toks.length && k < n) { if (!/^[,:]$/.test(toks[i])) k++; i++; }
   while (i < toks.length && /^[,:]$/.test(toks[i])) i++;
-  return toks.slice(i).join(' ').replace(/ ([,:])/g, '$1');
+  return toks.slice(i).join(' ').replace(/ ([,:])/g, '$1').replace(/qdecq/g, ',');
 }
 // palabras del texto original que corresponden a lo normalizado (para conservar tildes en el sitio de la biopsia)
 function origWords(orig, nq) {
@@ -1101,15 +1125,18 @@ function copilot(model) {
   return out;
 }
 // voz del copiloto: solo voces instaladas en el equipo (no se envía texto a internet)
-function speak(txt) {
+// done (opcional): se llama al terminar de hablar (o al tiro si no hay voz del equipo)
+function speak(txt, done) {
+  var fin = function () { if (done) { var d = done; done = null; d(); } };
   try {
-    var S = window.speechSynthesis; if (!S || !txt) return false;
+    var S = window.speechSynthesis; if (!S || !txt) { fin(); return false; }
     var vs = S.getVoices().filter(function (v) { return /^es/i.test(v.lang) && v.localService; });
-    if (!vs.length) return false;
+    if (!vs.length) { fin(); return false; }
     var pick = vs.filter(function (v) { return /es-(CL|419|MX|US|AR|CO)/i.test(v.lang); })[0] || vs[0];
     var u = new SpeechSynthesisUtterance(txt); u.voice = pick; u.lang = pick.lang; u.rate = 1.05;
+    u.onend = u.onerror = fin; setTimeout(fin, 1500 + txt.length * 90); // por si el navegador no avisa el final
     S.cancel(); S.speak(u); return true;
-  } catch (e) { return false; }
+  } catch (e) { fin(); return false; }
 }
 function joinY(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1]; }
 UI.dictexamen = { parse: parse, apply: apply, copilot: copilot, learn: { get: learnGet, set: learnSet, count: learnCount, key: learnKey }, open: function (txt) { open(txt); } };
@@ -1193,23 +1220,68 @@ function open(initial) {
     var devB = DM && DM.deviceApi() ? mkOpt('dev', 'Chrome en el equipo · beta', 'Sin internet: el audio no sale del computador') : null;
     motEl = mk('div', { class: 'dx-mot', role: 'group', 'aria-label': 'Motor de voz' }, [mkOpt('nav', 'Voz del navegador', 'Rápida; el audio pasa por Google/Apple/Microsoft'), devB, mkOpt('local', 'Voz local · beta', VL.supported() ? 'Whisper en este equipo: el audio no sale del computador' : VL.why())]);
   }
+  var hList = function (title, rows) { return mk('div', { class: 'dx-hg' }, [mk('h4', { text: title }), mk('ul', {}, rows.map(function (r) { return mk('li', { html: r }); }))]); };
+  function macroBox() {
+    if (!DM || !DM.macros) return null;
+    var w = mk('div', { class: 'dx-mac' });
+    var drawM = function () {
+      w.innerHTML = '';
+      DM.macros.get().forEach(function (m, i) {
+        w.appendChild(mk('div', { class: 'dx-macr' }, [mk('b', { text: '«macro ' + m.n + '»' }), mk('span', { text: m.t }), mk('button', { type: 'button', class: 'btn sm ghost', text: 'Quitar', onclick: function () { var A = DM.macros.get(); A.splice(i, 1); DM.macros.set(A); drawM(); } })]));
+      });
+      var nI = mk('input', { type: 'text', class: 'dx-ti', placeholder: 'Nombre (ej.: gastritis)', 'aria-label': 'Nombre de la macro' });
+      var tI = mk('input', { type: 'text', class: 'dx-ti dx-mt', placeholder: 'Texto (ej.: Estómago: eritema antral leve, sin erosiones)', 'aria-label': 'Texto de la macro' });
+      nI.onkeydown = tI.onkeydown = function (e) { e.stopPropagation(); };
+      w.appendChild(mk('div', { class: 'dx-macn' }, [nI, tI, mk('button', { type: 'button', class: 'btn sm', text: 'Guardar macro', onclick: function () {
+        var nn = nI.value.trim(), tt = tI.value.trim(); if (!nn || !tt) { RP.toast('Escribe el nombre y el texto de la macro', 3000); return; }
+        var A = DM.macros.get().filter(function (m) { return DM.fold(m.n).trim() !== DM.fold(nn).trim(); }); A.push({ n: nn, t: tt }); DM.macros.set(A); drawM();
+        RP.toast('Macro guardada: di «macro ' + nn + '»', 3500);
+      } })]));
+    };
+    drawM(); return w;
+  }
   var help = mk('details', { class: 'dx-help' }, [mk('summary', { text: 'Qué puedo decir' }), mk('div', { class: 'dx-hb' }, [
-    mk('p', { html: 'Dicta como dictas siempre. Haz una pausa o di <b>«punto»</b> entre hallazgos. Nombra el órgano para cambiar de sección (<i>«Estómago: …»</i>).' }),
-    mk('ul', {}, [
-      mk('li', { html: '<b>Hallazgos con valores</b>: «hernia hiatal de 3 cm», «esofagitis Los Ángeles B», «úlcera bulbar de 10 mm Forrest 3», «pólipo de 6 mm en sigmoides, sésil, resecado con asa fría»' }),
-      mk('li', { html: '<b>Campos y escalas</b>: «línea Z a 38 cm», «Hill 2», «Kimura C2», «Boston 3 3 2», «tiempo de retiro 8 minutos», «test de ureasa negativo»' }),
-      mk('li', { html: '<b>Biopsias</b>: «biopsias Sydney» (tus frascos de siempre), «biopsias de antro, 2 muestras»' }),
-      mk('li', { html: '<b>Normal</b>: «duodeno normal», «esófago sin lesiones»' }),
-      mk('li', { html: '<b>En cualquier orden</b>: «volviendo al esófago, …» · las tarjetas se ordenan por órgano' }),
-      mk('li', { html: '<b>Biopsias no</b>: «sin biopsias» · <b>Correcciones</b>: «borrar lo último», «pólipo de 5, perdón, 6 mm» o, después, <b>«cambia 6 por 8»</b> / «corrige ascendente por descendente»' }),
-      mk('li', { html: '<b>Comandos</b>: <b>«listo»</b> (termina y el copiloto revisa lo que falta) · «pausa» · «aplicar»' }),
-      mk('li', { html: '<b>Manos libres</b>: <b>F9</b> abre el panel y prende/apaga el micrófono; <b>mantener F9</b> apretado dicta solo mientras lo sostienes (como el botón del SpeechMike). Un pedal USB configurado para enviar F9 sirve igual' }),
-      mk('li', { html: '<b>Señales</b>: un tono al empezar y otro al pausar; las barras muestran si el micrófono te escucha bien' })
+    mk('p', { html: 'Di <b>«ayuda»</b> en cualquier momento para abrir esta lista. Todo funciona igual hablando o escribiendo.' }),
+    hList('Dictar de corrido (modo Libre)', [
+      'Haz una pausa o di <b>«punto»</b> entre hallazgos. Nombra el órgano para cambiar de sección: <i>«Estómago: …»</i>',
+      '<b>Hallazgos con valores</b>: «hernia hiatal de 3 cm», «lesión subepitelial antral de 3 x 3 cm», «úlcera bulbar de 10 mm Forrest 3»',
+      '<b>Campos y escalas</b>: «línea Z a 38 cm», «Hill 2», «Kimura C2», «Boston 3 3 2», «tiempo de retiro 8 minutos»',
+      '<b>Ureasa y biopsias</b>: «test de ureasa negativo», «no se tomó test de ureasa», «biopsias Sydney», «biopsias de antro, 2 muestras», «no se hicieron biopsias»',
+      '<b>En cualquier orden</b>: «volviendo al esófago, …»; las tarjetas se ordenan por órgano'
+    ]),
+    hList('Dictado dirigido (la app pregunta)', [
+      '<b>«siguiente»</b>, <b>«no sé»</b> u <b>«omitir»</b>: pasa y lo deja pendiente. En indicación y médico que solicita queda el espacio ' + (G ? G.BLANK : '____') + ' en el informe',
+      '<b>«atrás»</b> · <b>«repetir»</b> (vuelve a leer la pregunta) · <b>«ir a estómago»</b>',
+      '<b>«en el duodeno, úlcera bulbar de 8 mm»</b>: lo anota en esa sección aunque estés en otra pregunta',
+      '<b>«borra»</b>: limpia la respuesta · <b>«listo»</b> o <b>«resumen»</b>: muestra lo pendiente · <b>«aplicar»</b>: pasa todo al informe',
+      'Las respuestas cortas avanzan solas (línea Z, ureasa, biopsias, retiro) y los números quedan en grande para que los revises'
+    ]),
+    hList('Normalidad', [
+      '<b>«normal»</b> en una pregunta: usa el texto normal de esa sección · en modo Libre: «duodeno normal», «esófago sin lesiones»',
+      '<b>«todo normal»</b>: las secciones que faltan quedan normales'
+    ]),
+    hList('Corregir', [
+      '<b>«borrar lo último»</b> o <b>«borra eso»</b> · <b>«pólipo de 5, perdón, 6 mm»</b>',
+      '<b>«cambia 6 por 8»</b> · <b>«corrige sigmoide por sigmoides»</b>',
+      'Si corriges dos veces la misma palabra mal oída, desde ahí la escribe bien sola (solo palabras mal oídas, nunca términos médicos)'
+    ]),
+    hList('Macros: tus frases frecuentes', ['Di <b>«macro</b> <i>nombre</i><b>»</b> y se escribe el texto que guardaste aquí. Ej.: «macro gastritis»']),
+    macroBox(),
+    hList('Comandos y manos libres', [
+      '<b>«listo»</b> (el copiloto revisa lo que falta) · <b>«pausa»</b> · <b>«aplicar»</b> · <b>«ayuda»</b>',
+      '<b>F9</b> abre el panel y prende/apaga el micrófono; <b>mantener F9</b> dicta solo mientras lo sostienes (como el botón del SpeechMike). Un pedal USB que envíe F9 sirve igual',
+      'Un tono al empezar y otro al pausar; las barras muestran si el micrófono te escucha bien'
     ]),
     (function () { var n = learnCount(); if (!n) return null; var p = mk('p', { class: 'dx-hn' }, ['Aprendido en este equipo: ' + n + (n === 1 ? ' frase. ' : ' frases. '), mk('button', { type: 'button', class: 'btn sm ghost', text: 'Olvidar lo aprendido', onclick: function () { if (!window.confirm('¿Olvidar las ' + n + ' frases aprendidas en este equipo?')) return; learnSet({ alias: {}, pick: {}, note: {} }); p.remove(); refresh(); } })]); return p; })(),
+    (function () {
+      if (!DM || !DM.dict) return null; var D = DM.dict.active(), ks = Object.keys(D); if (!ks.length) return null;
+      var p = mk('p', { class: 'dx-hn' }, ['Palabras que ya corrige sola: ' + ks.slice(0, 8).map(function (k) { return '«' + k + '» → «' + D[k] + '»'; }).join(', ') + (ks.length > 8 ? '…' : '') + ' ', mk('button', { type: 'button', class: 'btn sm ghost', text: 'Olvidar', onclick: function () { if (!window.confirm('¿Olvidar las palabras corregidas?')) return; DM.dict.set({}); p.remove(); } })]);
+      return p;
+    })(),
     mk('p', { class: 'dx-hn', text: 'La conclusión no se dicta: la app la arma con los hallazgos. Nada se aplica hasta que aprietas «Aplicar».' }),
-    mk('button', { type: 'button', class: 'btn sm ghost', text: 'Probar con un ejemplo', onclick: function () { ta.value = exs.map(function (x) { return EX_TXT[x]; }).join('\n'); refresh(); } })
+    mk('button', { type: 'button', class: 'btn sm ghost', text: 'Probar con un ejemplo', onclick: function () { if (modo === 'dir') setModo('libre'); ta.value = exs.map(function (x) { return EX_TXT[x]; }).join('\n'); refresh(); } })
   ])]);
+  function openHelp() { help.open = true; try { help.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { } }
   var meterEl = mk('span', { class: 'dxm', 'aria-hidden': 'true' }), timeEl = mk('span', { class: 'dx-time', 'aria-hidden': 'true' }), lowEl = mk('span', { class: 'dx-low', role: 'status' });
   var tonoB = null;
   if (DM) { tonoB = mk('label', { class: 'dx-tono', title: 'Tono corto al empezar y al pausar el micrófono' }, [mk('input', { type: 'checkbox' }), mk('span', { text: 'Tonos' })]); tonoB.firstChild.checked = DM.tono(); tonoB.firstChild.onchange = function () { DM.tono(this.checked); }; }
@@ -1220,14 +1292,247 @@ function open(initial) {
       mk('button', { type: 'button', class: 'btn sm primary', text: 'Retomar', onclick: function () { ta.value = draft + (ta.value ? '\n' + ta.value : ''); draft = ''; resumeEl.remove(); refresh(); } }),
       mk('button', { type: 'button', class: 'btn sm ghost', text: 'Descartar', onclick: function () { draft = ''; resumeEl.remove(); } })]);
   }
-  var left = mk('div', { class: 'dx-l' }, [mk('div', { class: 'dx-mw' }, [micB, micL, mk('div', { class: 'dx-meta' }, [meterEl, timeEl, tonoB]), lowEl]), resumeEl, motEl, ta, interimEl, help]);
+  // ================= Dictado dirigido: una pregunta por sección =================
+  // La lógica (preguntas, comandos, preguntas derivadas, coherencia, encabezado) está en dictado-dirigido.js. Aquí la pantalla:
+  // las respuestas de las secciones se convierten en el texto del dictado libre (ta) y pasan por el mismo intérprete.
+  var G = UI.dxGuide, KMODO = 'endoinforme.v1.dxmodo', KLEER = 'endoinforme.v1.dxleer', KAUTO = 'endoinforme.v1.dxauto';
+  var lsGet = function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
+  var lsSet = function (k, v) { try { localStorage.setItem(k, v); } catch (e) { } };
+  var modo = G && !initial && lsGet(KMODO, 'libre') === 'dir' ? 'dir' : 'libre';
+  var exKey = exs.length > 1 ? 'ambos' : exs[0] === 'colono' ? 'colono' : 'eda';
+  var QS = [], ans = {}, qi = 0, gDone = false, talking = false, autoT = null, freeText = '', gResumed = false;
+  if (G) { if (gSaved && gSaved.exKey === exKey) { QS = gSaved.QS; ans = gSaved.ans; qi = gSaved.qi; gDone = !!gSaved.done; gResumed = true; } else QS = G.questions(exKey); }
+  var gLeer = lsGet(KLEER, '0') === '1', gAuto = lsGet(KAUTO, '0') === '1';
+  var gEl = mk('div', { class: 'dx-gd' });
+  var gInt = mk('div', { class: 'dx-gint', 'aria-live': 'polite' });
+  function gFold(t) { return G.fold(t).replace(/[.,;:!¡?¿]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function gClean(t) { return String(t || '').replace(/\s+/g, ' ').trim(); }
+  function gQ(q) { return q.q.replace(/^¿|\?$/g, ''); }
+  function gHas(q) { var a = ans[q.k]; return !!a && (a.st === 'normal' || (a.st === 'ok' && !!gClean(a.t))); }
+  // respuesta de una pregunta + lo contestado en sus preguntas derivadas (Forrest, Los Ángeles, de dónde…)
+  function gMerged(q) {
+    var a = ans[q.k]; if (!a || a.st !== 'ok') return a || null;
+    var t = gClean(a.t);
+    QS.forEach(function (f) { if (f.kind === 'fu' && f.of === q.k) { var b = ans[f.k]; if (b && b.st === 'ok' && gClean(b.t)) t += ' ' + f.fmt(gClean(b.t)); } });
+    return { t: t, st: 'ok' };
+  }
+  function gText() { return QS.filter(function (q) { return q.kind !== 'fu' && q.kind !== 'hdr'; }).map(function (q) { return G.toText(q, gMerged(q)); }).filter(Boolean).join('\n'); }
+  function gSave() { gSaved = { exKey: exKey, QS: QS, ans: ans, qi: qi, done: gDone }; }
+  function regen() { if (modo !== 'dir') return; ta.value = gText(); gSave(); refreshSoon(true); }
+  // voz alta (opcional): mientras la app habla, lo que oiga el micrófono no se escribe (sería su propia voz)
+  function gSay(txt) {
+    if (!gLeer || !txt) return;
+    talking = true; gInt.textContent = '';
+    speak(txt, function () { setTimeout(function () { talking = false; }, 400); });
+  }
+  function gPend() { return G.coherence(model, ans, QS); }
+  function gAsk() {
+    if (gDone) { var p = gPend().length; gSay(p ? 'Resumen. ' + (p === 1 ? 'Queda un punto por revisar' : 'Quedan ' + p + ' puntos por revisar') + '. Di aplicar, o atrás.' : 'Todo contestado. Di aplicar.'); }
+    else if (QS[qi]) gSay(QS[qi].say);
+  }
+  function gFollow(q) {
+    if (!q || q.kind === 'fu') return;
+    var fus = G.followUps(q, ans[q.k]), keep = {}; fus.forEach(function (f) { keep[f.k] = 1; });
+    // derivadas que ya no corresponden (se corrigió la respuesta) y no se contestaron: fuera
+    for (var i = QS.length - 1; i >= 0; i--) if (QS[i].kind === 'fu' && QS[i].of === q.k && !keep[QS[i].k] && !gHas(QS[i])) { QS.splice(i, 1); if (i < qi) qi--; }
+    var at = QS.indexOf(q) + 1; while (QS[at] && QS[at].kind === 'fu' && QS[at].of === q.k) at++;
+    fus.forEach(function (f) { if (QS.some(function (x) { return x.k === f.k; })) return; QS.splice(at++, 0, f); });
+  }
+  function gGo(i, quiet) {
+    clearTimeout(autoT);
+    if (i >= QS.length) { gDone = true; qi = QS.length - 1; } else { gDone = false; qi = Math.max(0, i); }
+    gDraw(); regen(); if (!quiet) gAsk();
+  }
+  function gClose(q) {
+    var a = ans[q.k];
+    if (!a || (a.st !== 'normal' && !gClean(a.t))) ans[q.k] = { t: '', st: 'skip' };
+    else if (a.st !== 'normal') a.st = 'ok';
+    gFollow(q);
+  }
+  function gNext() { var q = QS[qi]; if (q && !gDone) { gClose(q); return gGo(QS.indexOf(q) + 1); } gGo(QS.length); }
+  function gSet(q, t, st) { ans[q.k] = { t: t, st: st }; gFollow(q); }
+  function gAppend(q, t) {
+    var a = ans[q.k], cur = a && a.st === 'ok' ? gClean(a.t) : '';
+    gSet(q, cur ? cur + (/[.,;:]$/.test(cur) ? ' ' : ', ') + t : t, 'ok');
+  }
+  // respuestas cortas que se entienden completas: avanza sola tras mostrar el número un momento
+  function gComplete(q) {
+    var a = gMerged(q); if (!a || a.st !== 'ok') return false;
+    var tx = G.toText(q, a), n = gFold(a.t);
+    if (q.kind === 'lz') return /linea z a \d/.test(G.fold(tx));
+    if (q.kind === 'ret' || q.kind === 'prep') return /\d/.test(tx);
+    if (q.kind === 'ure') return !!tx || /^(si|se tomo)\b/.test(n);
+    if (q.kind === 'bx') return !!tx || /^(si|se tomaron)\b/.test(n);
+    if (q.kind === 'fu') return !!n;
+    return false;
+  }
+  function gAfter(q) {
+    clearTimeout(autoT);
+    if (gComplete(q)) { autoT = setTimeout(function () { if (QS[qi] === q && !gDone) gNext(); }, 1200); return; }
+    if (gAuto && (q.kind === 'sec' || q.kind === 'hdr' || q.kind === 'alc')) autoT = setTimeout(function () { if (QS[qi] === q && !gDone && gHas(q)) gNext(); }, 2800);
+  }
+  function gUpd(q) { gDraw(); regen(); if (q) gAfter(q); }
+  // una frase final del reconocedor (o escrita), en modo dirigido
+  function gFinal(t) {
+    t = gClean(t); if (!t || !G) return;
+    if (DM && DM.dict) t = DM.dict.apply(t);
+    var q = gDone ? null : QS[qi], n = gFold(t);
+    if (/^(aplicar|aplica|aplicalo|aplicar al informe)$/.test(n)) { if (gDone) doApply(); else { if (q) gClose(q); gGo(QS.length); } return; }
+    // «cambia 6 por 8»: en la respuesta actual (o en la última que lo tenga)
+    var rp = DM && DM.parseReplace(t);
+    if (rp) {
+      var order = (q ? [q] : []).concat(QS.slice(0, gDone ? QS.length : qi).reverse(), gDone ? [] : QS.slice(qi + 1)), hit = null;
+      order.some(function (x) { var a = x && ans[x.k]; if (!a || !a.t) return false; var nx = DM.replaceLast(a.t, rp.from, rp.to, rp.raw); if (nx == null) return false; a.t = nx; a.st = 'ok'; hit = x; return true; });
+      var fr = rp.raw ? rp.raw.from : rp.from, to = rp.raw ? rp.raw.to : rp.to;
+      if (hit) { DM.cue('cmd'); var lr = DM.dict ? DM.dict.learn(fr, to) : 0; RP.toast('Cambiado: «' + fr + '» → «' + to + '»' + (hit !== q ? ' (en ' + gQ(hit) + ')' : '') + (lr === 2 ? ' · de ahora en adelante lo escribo así' : ''), 3500); }
+      else { DM.cue('err'); RP.toast('No encontré «' + fr + '» en lo contestado', 4000); }
+      return gUpd(null);
+    }
+    var mac = DM && DM.macros && DM.macros.find(t);
+    if (mac) { if (!q) return; gAppend(q, mac.t); return gUpd(q); }
+    var c = G.command(t);
+    if (c) {
+      if (DM) DM.cue('cmd');
+      if (c.cmd === 'next') return q ? gNext() : undefined;
+      if (c.cmd === 'done') { if (q) gClose(q); return gGo(QS.length); }
+      if (c.cmd === 'back') return gGo(gDone ? QS.length - 1 : qi - 1);
+      if (c.cmd === 'repeat') { if (gDone || !gLeer) { var sv = gLeer; gLeer = true; gAsk(); gLeer = sv; } else gAsk(); return; }
+      if (c.cmd === 'help') { openHelp(); return; }
+      if (c.cmd === 'clear') { if (q) { delete ans[q.k]; gFollow(q); gUpd(null); } return; }
+      if (c.cmd === 'normal') { if (!q) return; if (q.kind === 'sec' || q.kind === 'lz') { gSet(q, '', 'normal'); return gNext(); } gAppend(q, t); return gUpd(q); }
+      if (c.cmd === 'allnormal') return gAllNormal();
+      if (c.cmd === 'goto') { var so = G.sectionOf(c.to), tq = so && G.findQ(QS, so.k, q && q.ex0); if (tq) return gGo(QS.indexOf(tq)); RP.toast('No encontré la pregunta «' + c.to + '»', 3000); return; }
+    }
+    if (!q) { RP.toast('Estás en el resumen: di «aplicar», «atrás» o «ir a estómago»', 3500); return; }
+    // «en el duodeno, úlcera…» dicho en otra pregunta: va a esa sección y se sigue donde estaba
+    var so2 = G.sectionOf(t);
+    if (so2) {
+      var tq2 = G.findQ(QS, so2.k, q.ex0), rest = gClean(t.slice(so2.len).replace(/^[\s,.:;]+/, ''));
+      if (tq2 && tq2.kind !== 'hdr' && tq2.kind !== 'fu') {
+        if (!rest) { if (tq2 !== q) return gGo(QS.indexOf(tq2)); }
+        else {
+          var c2 = G.command(rest);
+          if (c2 && c2.cmd === 'normal' && (tq2.kind === 'sec' || tq2.kind === 'lz')) gSet(tq2, '', 'normal');
+          else gAppend(tq2, tq2.kind === 'sec' ? rest : t);
+          if (tq2 !== q) { RP.toast('Anotado en ' + gQ(tq2), 2500); return gUpd(null); }
+          if (ans[q.k] && ans[q.k].st === 'normal') return gNext();
+          return gUpd(q);
+        }
+      }
+    }
+    gAppend(q, t); gUpd(q);
+  }
+  function gAllNormal() {
+    var from = gDone ? 0 : qi;
+    QS.forEach(function (x, i) { if (i >= from && (x.kind === 'sec' || x.kind === 'lz') && !gHas(x)) ans[x.k] = { t: '', st: 'normal' }; });
+    if (!gDone && QS[qi] && !gHas(QS[qi])) gClose(QS[qi]);
+    // sigue en la primera pregunta sin contestar que no sea de sección (ureasa, biopsias…); si no queda ninguna, al resumen
+    var nx = -1; QS.some(function (x, i) { if (i > from && !gHas(x) && !(ans[x.k] && ans[x.k].st === 'skip')) { nx = i; return true; } return false; });
+    RP.toast('Las secciones sin contestar quedan normales', 2500);
+    gGo(nx < 0 ? QS.length : nx);
+  }
+  function gHdrApply() {
+    var st = UI.state(), n = 0;
+    QS.forEach(function (q) { if (q.kind !== 'hdr') return; var ex = q.ex0 === 'c' || exKey === 'colono' ? 'colono' : 'eda'; if (G.hdrApply(st, ex, q.hdr, ans[q.k]) && gHas(q)) n++; });
+    return n;
+  }
+  function gHdrLine(q) {
+    var a = ans[q.k];
+    if (gHas(q)) return gClean(a.t);
+    return q.hdr === 'pre' ? 'la de siempre (por confirmar)' : 'queda el espacio ' + G.BLANK;
+  }
+  function gDraw() {
+    if (!G) return;
+    gEl.innerHTML = '';
+    // progreso: una pastilla por pregunta; se toca para ir a ella
+    var prog = mk('div', { class: 'dx-gp', role: 'list', 'aria-label': 'Preguntas' });
+    QS.forEach(function (x, i) {
+      var a = ans[x.k], cls = a ? (a.st === 'normal' ? ' nrm' : a.st === 'skip' ? ' pend' : gHas(x) ? ' ok' : '') : '';
+      prog.appendChild(mk('button', { type: 'button', role: 'listitem', class: 'dx-gpc' + cls + (i === qi && !gDone ? ' cur' : '') + (x.kind === 'fu' ? ' fu' : ''), title: x.q + (a && a.st === 'skip' ? ' · pendiente' : ''), text: x.kind === 'fu' ? '↳ ' + x.say.split(/[,]/)[0] : x.say.split(/[,]/)[0], onclick: function () { gGo(i, true); } }));
+    });
+    prog.appendChild(mk('button', { type: 'button', class: 'dx-gpc sum' + (gDone ? ' cur' : ''), text: 'Resumen', onclick: function () { gGo(QS.length, true); } }));
+    gEl.appendChild(prog);
+    if (gDone) {
+      var P = gPend(), box2 = mk('div', { class: 'dx-gq dx-gs' }, [mk('div', { class: 'dx-gt', text: P.length ? 'Antes de aplicar, revisa' : 'Todo contestado ✓' })]);
+      if (P.length) { var ul = mk('ul', { class: 'dx-gpl' }); P.forEach(function (p) { ul.appendChild(mk('li', { text: p })); }); box2.appendChild(ul); }
+      var hq = QS.filter(function (q) { return q.kind === 'hdr'; });
+      if (hq.length) box2.appendChild(mk('div', { class: 'dx-ghd' }, hq.map(function (q) { return mk('div', {}, [mk('b', { text: q.q + (exKey === 'ambos' ? (q.ex0 === 'c' ? ' (colonoscopia)' : ' (EDA)') : '') + ': ' }), mk('span', { text: gHdrLine(q) })]); })));
+      box2.appendChild(mk('div', { class: 'dx-gex', text: 'Las tarjetas de la derecha muestran lo que irá al informe. Di «aplicar» o toca «Aplicar al informe». «Atrás» vuelve a la última pregunta.' }));
+      box2.appendChild(mk('div', { class: 'dx-gb' }, [mk('button', { type: 'button', class: 'btn sm ghost', text: '← Atrás', onclick: function () { gGo(QS.length - 1); } })]));
+      gEl.appendChild(box2); return;
+    }
+    var q = QS[qi]; if (!q) return;
+    var a = ans[q.k] || {};
+    var main = QS.filter(function (x) { return x.kind !== 'fu'; }), mq = q.kind === 'fu' ? QS.filter(function (x) { return x.k === q.of; })[0] : q;
+    var inp = mk('textarea', { class: 'dx-gin', rows: '2', 'aria-label': 'Respuesta: ' + q.q, placeholder: 'Dicta o escribe la respuesta (Enter = siguiente)' });
+    inp.value = a.st === 'ok' ? a.t : '';
+    var big = mk('div', { class: 'dx-gbig', 'aria-live': 'polite' });
+    var nums = function () {
+      big.innerHTML = ''; var A = gMerged(q);
+      if (A && A.st === 'normal') { big.appendChild(mk('span', { class: 'n nrm', text: '✓ Normal: se usa el texto normal de la sección' })); return; }
+      if (A && A.st === 'skip') { big.appendChild(mk('span', { class: 'n pend', text: 'Pendiente' })); return; }
+      G.bigNums(A && A.t || '').forEach(function (x) { big.appendChild(mk('span', { class: 'n', text: x })); });
+    };
+    inp.oninput = function () { var v = inp.value; ans[q.k] = { t: v, st: v.trim() ? 'ok' : '' }; nums(); regen(); };
+    inp.onkeydown = function (e) {
+      if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault(); e.stopPropagation();
+        var v = gClean(inp.value), c = v && G.command(v);
+        if (c && c.cmd !== 'goto') { delete ans[q.k]; gFinal(v); } else gNext();
+      }
+    };
+    var isSec = q.kind === 'sec' || q.kind === 'lz';
+    gEl.appendChild(mk('div', { class: 'dx-gq' + (q.kind === 'fu' ? ' fu' : '') }, [
+      mk('div', { class: 'dx-gn', text: 'Pregunta ' + (main.indexOf(mq) + 1) + ' de ' + main.length + (exKey === 'ambos' ? (q.k.charAt(0) === 'c' ? ' · Colonoscopia' : ' · EDA') : '') + (q.kind === 'fu' ? ' · pregunta derivada' : '') }),
+      mk('div', { class: 'dx-gt', text: q.q }),
+      mk('div', { class: 'dx-gex', text: 'Ej.: ' + q.ex + (isSec ? ' · «normal» usa el texto normal' : '') }),
+      inp, gInt, big,
+      mk('div', { class: 'dx-gb' }, [
+        mk('button', { type: 'button', class: 'btn sm ghost', text: '← Atrás', disabled: qi === 0 ? 'disabled' : null, onclick: function () { gGo(qi - 1); } }),
+        isSec ? mk('button', { type: 'button', class: 'btn sm', text: 'Normal', title: 'Usa el texto normal de la sección (di «normal»)', onclick: function () { gSet(q, '', 'normal'); gNext(); } }) : null,
+        mk('button', { type: 'button', class: 'btn sm ghost', text: 'No sé · omitir', title: 'Queda pendiente (di «siguiente» o «no sé»)', onclick: function () { ans[q.k] = { t: '', st: 'skip' }; gFollow(q); gGo(qi + 1); } }),
+        mk('button', { type: 'button', class: 'btn sm ghost', text: 'Todo lo demás normal', title: 'Las secciones sin contestar quedan normales (di «todo normal»)', onclick: gAllNormal }),
+        mk('button', { type: 'button', class: 'btn sm primary', text: 'Siguiente →', onclick: function () { gNext(); } })
+      ])
+    ]));
+    nums();
+    if (!listening && document.body.contains(gEl)) setTimeout(function () { try { inp.focus(); } catch (e) { } }, 0);
+  }
+  var gOpt = null;
+  if (G) {
+    var ck = function (label, title, on, fn) { var l = mk('label', { class: 'dx-voz', title: title }, [mk('input', { type: 'checkbox' }), mk('span', { text: label })]); l.firstChild.checked = on; l.firstChild.onchange = function () { fn(this.checked); }; return l; };
+    gOpt = mk('div', { class: 'dx-gopt' }, [
+      ck('Leer las preguntas en voz alta', 'La app lee cada pregunta con la voz del equipo (sin internet); mientras habla no escribe lo que oye', gLeer, function (v) { gLeer = v; lsSet(KLEER, v ? '1' : '0'); if (v) gAsk(); }),
+      ck('Avanzar solo tras una pausa', 'Después de contestar una sección, pasa a la siguiente pregunta tras unos segundos de silencio', gAuto, function (v) { gAuto = v; lsSet(KAUTO, v ? '1' : '0'); }),
+      mk('button', { type: 'button', class: 'btn sm ghost', text: 'Empezar de nuevo', onclick: function () { if (QS.some(gHas) && !window.confirm('¿Borrar las respuestas y empezar de nuevo?')) return; QS = G.questions(exKey); ans = {}; gSaved = null; gGo(0); } })
+    ]);
+  }
+  var modeEl = G ? mk('div', { class: 'dx-modo', role: 'group', 'aria-label': 'Modo de dictado' }, [
+    mk('button', { type: 'button', class: 'dx-mb', 'data-m': 'libre', text: 'Libre', title: 'Dictas el examen de corrido' }),
+    mk('button', { type: 'button', class: 'dx-mb', 'data-m': 'dir', text: 'Dirigido', title: 'La app pregunta sección por sección para que no falte nada' })
+  ]) : null;
+  if (modeEl) Array.prototype.forEach.call(modeEl.children, function (b) { b.onclick = function () { setModo(b.getAttribute('data-m')); }; });
+  function setModo(m, first) {
+    if (!G || (m === modo && !first)) return;
+    if (!first) { if (m === 'dir') freeText = ta.value; else { clearTimeout(autoT); try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) { } talking = false; } }
+    modo = m; lsSet(KMODO, m);
+    Array.prototype.forEach.call(modeEl.children, function (b) { var on = b.getAttribute('data-m') === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    box.classList.toggle('dx-dir', m === 'dir');
+    if (m === 'dir') { gDraw(); regen(); if (!first) gAsk(); }
+    else if (!first) { ta.value = freeText; refreshSoon(true); }
+    // lo que ya se dictó en el otro modo no debe volver a escribirse: el reconocedor parte de cero
+    if (!first && rec) { try { rec.abort(); } catch (e) { } }
+  }
+  var left = mk('div', { class: 'dx-l' }, [mk('div', { class: 'dx-mw' }, [micB, micL, mk('div', { class: 'dx-meta' }, [meterEl, timeEl, tonoB]), lowEl]), resumeEl, motEl, gEl, gOpt, ta, interimEl, help]);
   var right = mk('div', { class: 'dx-r' }, [mapEl, path, cards, copEl]);
-  var head = mk('div', { class: 'dx-h' }, [mk('span', { class: 'dx-ic', html: MIC_S }), mk('b', { text: 'Dictar examen' }), mk('span', { class: 'dx-ex', text: exs.map(function (x) { return x === 'eda' ? 'EDA' : 'Colonoscopia'; }).join(' + ') }),
+  var head = mk('div', { class: 'dx-h' }, [mk('span', { class: 'dx-ic', html: MIC_S }), mk('b', { text: 'Dictar examen' }), mk('span', { class: 'dx-ex', text: exs.map(function (x) { return x === 'eda' ? 'EDA' : 'Colonoscopia'; }).join(' + ') }), modeEl,
+    mk('button', { type: 'button', class: 'btn ghost sm dx-hq', 'aria-label': 'Qué puedo decir', title: 'Qué puedo decir (o di «ayuda»)', text: '?', onclick: function () { if (help.open) help.open = false; else openHelp(); } }),
     mk('button', { type: 'button', class: 'btn ghost sm dx-x', 'aria-label': 'Cerrar', text: '✕', onclick: function () { close(); } })]);
   var foot = mk('div', { class: 'dx-f' }, [mk('span', { class: 'dx-priv', html: LOCK }, [privEl]), sum, mk('button', { type: 'button', class: 'btn', text: 'Cancelar', onclick: function () { close(); } }), applyB]);
   var box = mk('div', { class: 'dx-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Dictar examen completo' }, [head, mk('div', { class: 'dx-b' }, [left, right]), foot]);
   var ov = mk('div', { class: 'ov dx-ov' }, [box]);
   ov.onclick = function (e) { if (e.target === ov) close(); };
+  if (modeEl) setModo(modo, true);
 
   // el dictado por voz está apagado por defecto (aviso de privacidad): se activa aquí la primera vez
   function needConsent() { return motor === 'nav' && SR && UI.dictado && UI.dictado.isOn && !UI.dictado.isOn(); }
@@ -1315,6 +1620,17 @@ function open(initial) {
       me._got = true; quick = 0;
       finals = []; interim = '';
       for (var i = 0; i < e.results.length; i++) { var r = e.results[i], t = (r[0] && r[0].transcript || '').trim(); if (!t) continue; if (r.isFinal) finals.push(t); else interim += (interim ? ' ' : '') + t; }
+      // modo dirigido: cada frase nueva va a la pregunta en pantalla (o es un comando); lo que se oye mientras la app habla se descarta
+      if (modo === 'dir') {
+        var nw = finals.slice(me._used || 0), shown = interim; me._used = finals.length; interim = '';
+        if (talking) { gInt.textContent = ''; return; }
+        gInt.textContent = shown; micB.classList.add('hear'); clearTimeout(micB._t); micB._t = setTimeout(function () { micB.classList.remove('hear'); }, 260);
+        if (shown) clearTimeout(autoT);
+        nw.forEach(function (x) { gInt.textContent = ''; gFinal(x); });
+        return;
+      }
+      // palabras mal oídas que ya corregiste dos veces y macros («macro gastritis»)
+      finals = finals.map(function (x) { var mc = DM && DM.macros && DM.macros.find(x); return mc ? mc.t : DM && DM.dict ? DM.dict.apply(x) : x; });
       // cada pausa larga del reconocedor = fin de frase
       ta.value = base + (base && finals.length ? (/[.\n]$/.test(base) ? '\n' : '.\n') : '') + finals.join('.\n');
       // «cambia 6 por 8» / «corrige sigmoide por sigmoides» dicho como frase sola: edita lo ya dictado y no queda escrito.
@@ -1325,7 +1641,15 @@ function open(initial) {
         var prev = base + (base && finals.length > 1 ? (/[.\n]$/.test(base) ? '\n' : '.\n') : '') + finals.slice(0, -1).join('.\n');
         var nx = DM.replaceLast(prev, rp.from, rp.to, rp.raw);
         ta.value = nx != null ? nx : prev; interim = ''; interimEl.textContent = '';
-        if (nx != null) { DM.cue('cmd'); RP.toast('Cambiado: «' + (rp.raw ? rp.raw.from : rp.from) + '» → «' + (rp.raw ? rp.raw.to : rp.to) + '»', 3000); } else { DM.cue('err'); RP.toast('No encontré «' + (rp.raw ? rp.raw.from : rp.from) + '» en lo dictado', 4000); }
+        if (nx != null) { DM.cue('cmd'); var lr = DM.dict ? DM.dict.learn(rp.raw ? rp.raw.from : rp.from, rp.raw ? rp.raw.to : rp.to) : 0; RP.toast('Cambiado: «' + (rp.raw ? rp.raw.from : rp.from) + '» → «' + (rp.raw ? rp.raw.to : rp.to) + '»' + (lr === 2 ? ' · de ahora en adelante lo escribo así' : ''), 3500); } else { DM.cue('err'); RP.toast('No encontré «' + (rp.raw ? rp.raw.from : rp.from) + '» en lo dictado', 4000); }
+        try { me.abort(); } catch (x) { }
+        refreshSoon(true); return;
+      }
+      // «ayuda» dicho solo: abre la lista de frases y no queda escrito
+      if (lf && /^(ayuda|que puedo decir)$/.test(DM ? DM.fold(lf).replace(/[.,;:!?¿¡]/g, '').trim() : '')) {
+        me._cut = true;
+        ta.value = base + (base && finals.length > 1 ? (/[.\n]$/.test(base) ? '\n' : '.\n') : '') + finals.slice(0, -1).join('.\n');
+        interim = ''; interimEl.textContent = ''; openHelp();
         try { me.abort(); } catch (x) { }
         refreshSoon(true); return;
       }
@@ -1381,6 +1705,7 @@ function open(initial) {
   function secTitle(id) { var s = SECD(id); return s ? s.title : 'General'; }
   // al terminar de dictar: el copiloto dice lo que falta
   function announce() {
+    if (modo === 'dir') return;
     var f = copilot(model).filter(function (x) { return x.lvl === 'falta'; });
     copEl.classList.remove('ping'); void copEl.offsetWidth; copEl.classList.add('ping');
     if (!voz) return;
@@ -1389,6 +1714,8 @@ function open(initial) {
   function drawCopilot() {
     copEl.innerHTML = '';
     var L = model.items.filter(function (it) { return it.kind !== 'cmd'; }).length ? copilot(model) : [];
+    // avisos de coherencia (úlcera sin Forrest, Barrett sin Praga, biopsias sin sitio…): no bloquean
+    if (G && L.length) G.coherence(model).forEach(function (t) { if (!L.some(function (x) { return x.text === t; })) L.push({ lvl: 'conf', text: 'Revisa: ' + t }); });
     if (!L.length && !model.items.length) return;
     var nF = L.filter(function (x) { return x.lvl === 'falta'; }).length;
     copEl.appendChild(mk('div', { class: 'dx-coph' }, [mk('b', { text: nF ? 'Copiloto · falta ' + nF : 'Copiloto · completo ✓' }), vozB]));
@@ -1480,7 +1807,8 @@ function open(initial) {
     drawMap(); drawCopilot();
     var last = cards.querySelector('.dx-c.new'); if (last && listening) last.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     sum.textContent = vis.length ? nOn + ' para aplicar' + (nWarn ? ' · ' + nWarn + ' por revisar' : '') + (nBad ? ' · ' + nBad + ' no entendido' + (nBad > 1 ? 's' : '') : '') : '';
-    applyB.disabled = !nOn;
+    applyB.disabled = !nOn && !(modo === 'dir' && QS.some(gHas));
+    if (modo === 'dir' && gDone) gDraw();
   }
   // «Enseñar»: escribe cómo lo buscarías (como en Ctrl+K); la app lo recuerda para esa frase en este equipo
   function teach(it) {
@@ -1501,17 +1829,23 @@ function open(initial) {
   }
   function doApply() {
     if (listening) stopRec();
+    var dir = modo === 'dir' && G;
+    if (dir) { clearTimeout(autoT); if (QS[qi] && !gDone) gClose(QS[qi]); ta.value = gText(); }
     refresh();
-    var res = apply(model.items, choice);
+    var res = { n: 0, notes: 0 }, nh = 0;
+    // un solo Ctrl+Z deshace todo: el encabezado del modo dirigido y los hallazgos
+    RP.undoGroup(function () { if (dir) nh = gHdrApply(); res = apply(model.items, choice); });
+    if (dir) { try { RP.renderAll(); } catch (e) { } gSaved = null; }
     draft = '';
     close(true);
-    var tot = res.n + res.notes;
-    RP.toast(tot ? '✓ ' + res.n + (res.n === 1 ? ' hallazgo aplicado' : ' aplicados') + (res.notes ? ' · ' + res.notes + ' como texto' : '') + ' · revisa lo «por confirmar» · Ctrl+Z deshace todo' : 'Nada para aplicar', 6000);
+    var tot = res.n + res.notes + nh;
+    RP.toast(tot || dir ? '✓ ' + res.n + (res.n === 1 ? ' hallazgo aplicado' : ' aplicados') + (res.notes ? ' · ' + res.notes + ' como texto' : '') + (dir ? ' · encabezado listo' : '') + ' · revisa lo «por confirmar» · Ctrl+Z deshace todo' : 'Nada para aplicar', 6000);
   }
   function close(applied) {
     stopRec(); clearTimeout(tmr);
-    if (!applied && model.items.filter(function (it) { return it.kind !== 'cmd'; }).length && !window.confirm('¿Cerrar sin aplicar lo dictado? Podrás retomarlo al volver a abrir «Dictar examen».')) return;
-    if (!applied && ta.value.trim()) draft = ta.value.trim();
+    if (!applied && (model.items.filter(function (it) { return it.kind !== 'cmd'; }).length || (modo === 'dir' && QS.some(gHas))) && !window.confirm('¿Cerrar sin aplicar lo dictado? Podrás retomarlo al volver a abrir «Dictar examen».')) return;
+    if (!applied) { var ft = modo === 'dir' ? freeText : ta.value; if (ft.trim()) draft = ft.trim(); }
+    clearTimeout(autoT); try { if (talking && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { }
     clearInterval(tick);
     ta.value = ''; ov.remove(); document.removeEventListener('keydown', key, true); document.removeEventListener('keyup', keyUp, true);
   }
@@ -1538,6 +1872,7 @@ function open(initial) {
   document.body.appendChild(ov);
   if (initial) ta.value = initial;
   refresh();
+  if (modo === 'dir') { if (gResumed && QS.some(gHas)) RP.toast('Retomando tus respuestas sin aplicar · «Empezar de nuevo» las borra', 4500); gAsk(); }
   if (motor === 'local' ? VL.loaded() && !initial : SR && !needConsent() && !initial) startRec(); else try { ta.focus(); } catch (e) { }
 }
 

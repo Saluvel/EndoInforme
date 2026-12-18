@@ -1044,5 +1044,164 @@
    "escala:paris",
    "anatomia"
   ]
+ },
+ {
+  "id": "dev-71",
+  "ex": "eda",
+  "txt": "estómago: lesión antral de aspecto subepitelial de 3 x 3 cm",
+  "expect": [
+   "lesión subepitelial \\(#1\\).*3 × 3cm",
+   "EN ANTRO"
+  ],
+  "forbid": [
+   "30mm",
+   "30 mm"
+  ],
+  "tags": [
+   "medida",
+   "cm"
+  ]
+ },
+ {
+  "id": "dev-72",
+  "ex": "eda",
+  "txt": "estómago lesión subepitelial de tres por tres centímetros en el antro",
+  "expect": [
+   "3 × 3cm"
+  ],
+  "forbid": [
+   "30"
+  ],
+  "tags": [
+   "medida",
+   "cm",
+   "palabras"
+  ]
+ },
+ {
+  "id": "dev-73",
+  "ex": "eda",
+  "txt": "estómago: pólipo de 1,5 cm en el cuerpo",
+  "expect": [
+   "1,5cm"
+  ],
+  "forbid": [
+   "DE 5cm",
+   "15mm"
+  ],
+  "tags": [
+   "medida",
+   "decimal"
+  ]
+ },
+ {
+  "id": "dev-74",
+  "ex": "eda",
+  "txt": "estómago pólipo de uno coma cinco centímetros en el cuerpo",
+  "expect": [
+   "1,5cm"
+  ],
+  "forbid": [
+   "15mm"
+  ],
+  "tags": [
+   "medida",
+   "decimal",
+   "palabras"
+  ]
+ },
+ {
+  "id": "dev-75",
+  "ex": "colono",
+  "txt": "sigmoides: pólipo de 8 mm sésil resecado con asa fría",
+  "expect": [
+   "8mm"
+  ],
+  "forbid": [
+   "0,8"
+  ],
+  "tags": [
+   "medida",
+   "mm"
+  ]
+ },
+ {
+  "id": "dev-76",
+  "ex": "colono",
+  "txt": "sigmoides pólipo de 10 por 8 mm sésil",
+  "expect": [
+   "10 × 8mm|10mm"
+  ],
+  "forbid": [
+   "80"
+  ],
+  "tags": [
+   "medida",
+   "dos dimensiones"
+  ]
+ },
+ {
+  "id": "dev-77",
+  "ex": "eda",
+  "txt": "duodeno normal\nno se tomó test de ureasa\nno se hicieron biopsias",
+  "expect": [
+   "TEST DE UREASA: NO",
+   "BIOPSIAS: No"
+  ],
+  "forbid": [
+   "Frasco 1"
+  ],
+  "tags": [
+   "negacion",
+   "ureasa",
+   "biopsias"
+  ]
+ },
+ {
+  "id": "dev-78",
+  "ex": "eda",
+  "txt": "estómago normal. no se tomó test de ureasa ni biopsias",
+  "expect": [
+   "TEST DE UREASA: NO",
+   "BIOPSIAS: No"
+  ],
+  "forbid": [
+   "Frasco 1",
+   "POSITIVO"
+  ],
+  "tags": [
+   "negacion",
+   "ureasa",
+   "biopsias"
+  ]
+ },
+ {
+  "id": "dev-79",
+  "ex": "eda",
+  "txt": "sin toma de biopsias en este examen. test de ureasa no se realizó",
+  "expect": [
+   "TEST DE UREASA: NO",
+   "BIOPSIAS: No"
+  ],
+  "forbid": [
+   "Frasco 1"
+  ],
+  "tags": [
+   "negacion"
+  ]
+ },
+ {
+  "id": "dev-80",
+  "ex": "eda",
+  "txt": "no se realizó test de ureasa y se tomaron biopsias del antro",
+  "expect": [
+   "TEST DE UREASA: NO",
+   "Frasco 1: Antro"
+  ],
+  "forbid": [],
+  "tags": [
+   "negacion",
+   "biopsias"
+  ]
  }
 ]
