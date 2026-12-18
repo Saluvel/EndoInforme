@@ -1226,10 +1226,32 @@ function open(initial) {
     });
   }
   var quick = 0;
+  // Micrófono tomado ANTES de arrancar el reconocedor y mantenido abierto mientras se dicta. Sin esto, Chrome pedía el
+  // permiso desde dentro de SpeechRecognition y, al dar «Permitir», el reconocedor se cerraba solo; y en un archivo
+  // abierto desde el disco (file://) el permiso es de una sola vez y se pierde al soltar el micrófono, así que cada
+  // reinicio tras una pausa volvía a preguntar. Con el micrófono abierto, el permiso se pide una vez y dura toda la sesión.
+  var mic = null, micPend = false;
+  function releaseMic() { if (mic) { try { mic.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { } } mic = null; }
+  function needMic() { return !mic && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+  function grabMic(lang) {
+    if (micPend) return; micPend = true; setListening(true); micL.textContent = 'Permite el micrófono en el aviso de Chrome…';
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
+      micPend = false; mic = s;
+      try { s.getTracks().forEach(function (t) { t.onended = function () { if (mic === s) mic = null; }; }); } catch (e) { }
+      if (!document.body.contains(ov) || userStop) { releaseMic(); setListening(false); return; }
+      startRec(lang);
+    }, function (er) {
+      micPend = false; setListening(false);
+      var n = String(er && er.name || er);
+      RP.toast(/NotAllowed|Permission|Security/i.test(n) ? 'Micrófono bloqueado: toca el candado junto a la dirección, permite el micrófono y vuelve a tocar el botón' : /NotFound|Overconstrained/i.test(n) ? 'No se encontró un micrófono conectado' : /NotReadable|Abort/i.test(n) ? 'El micrófono está ocupado por otra aplicación' : 'No se pudo abrir el micrófono', 7000);
+    });
+  }
   function startRec(lang) {
     if (motor === 'local' && VL) { startLocal(); return; }
     if (!SR || rec) return;
     if (needConsent()) { if (consent) consent.classList.add('flash'); return; }
+    userStop = false;
+    if (needMic()) { grabMic(lang); return; }
     try { rec = new SR(); } catch (e) { RP.toast('Dictado no disponible en este navegador'); return; }
     rec.lang = lang || 'es-CL'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
     userStop = false; base = ta.value.replace(/\s+$/, ''); finals = []; interim = '';
@@ -1257,16 +1279,16 @@ function open(initial) {
       // Chrome corta solo tras un silencio largo: si no lo pausó el médico, sigue escuchando
       // se cortó al tiro sin oír nada (p. ej. Chrome vuelve a pedir el permiso en cada inicio en archivos abiertos desde el disco): no insistir en bucle
       if (!userStop && !me._got && Date.now() - me._t0 < 4000 && ++quick >= 2) {
-        quick = 0; setListening(false); refresh();
-        RP.toast(location.protocol === 'file:' ? 'Chrome no recuerda el permiso del micrófono en un archivo abierto desde el disco: abre la app desde «Abrir dictado.command» o desde la versión web' : 'El micrófono se detuvo: revisa el permiso del micrófono y vuelve a tocar el botón', 8000);
+        quick = 0; setListening(false); releaseMic(); refresh();
+        RP.toast('El micrófono se detuvo: revisa el permiso del micrófono (candado junto a la dirección) y vuelve a tocar el botón', 8000);
         return;
       }
       if (!userStop && document.body.contains(ov)) { setTimeout(function () { if (document.body.contains(ov) && !rec) startRec(me.lang); }, 120); return; }
-      setListening(false); refresh();
+      setListening(false); releaseMic(); refresh();
     };
-    try { rec.start(); setListening(true); } catch (e) { rec = null; setListening(false); RP.toast('No se pudo iniciar el dictado'); }
+    try { rec.start(); setListening(true); } catch (e) { rec = null; setListening(false); releaseMic(); RP.toast('No se pudo iniciar el dictado'); }
   }
-  function stopRec() { userStop = true; if (rec) { try { rec.stop(); } catch (e) { } } if (localOn) { localOn = false; try { VL.stop(); } catch (e) { } micB.classList.remove('hear'); } setListening(false); }
+  function stopRec() { userStop = true; releaseMic(); if (rec) { try { rec.stop(); } catch (e) { } } if (localOn) { localOn = false; try { VL.stop(); } catch (e) { } micB.classList.remove('hear'); } setListening(false); }
   micB.onclick = function () { if (listening) { stopRec(); announce(); } else startRec(); };
 
   // ---------- tarjetas ----------

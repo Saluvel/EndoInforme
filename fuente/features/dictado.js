@@ -65,8 +65,27 @@ function disableAll(keepAvail) {
   Array.prototype.forEach.call(document.querySelectorAll('.dk-mic'), function (b) { var t = b._dkT; if (t) { t._dk = 0; t._dkMic = null; } b.remove(); });
   Array.prototype.forEach.call(document.querySelectorAll('.dk-w'), function (w) { w.classList.add('dk-off'); });
 }
+// el micrófono se toma ANTES de arrancar el reconocedor y se suelta al terminar: así Chrome pide el permiso una sola vez
+// (si lo pide SpeechRecognition, al dar «Permitir» el reconocedor se cerraba solo, y en archivos abiertos desde el
+// disco el permiso es de una sola vez)
+var held = null, holding = false;
+function release() { if (held) { try { held.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { } } held = null; }
 function start(target, btn, lang) {
+  if (holding) return;
   if (cur) { var same = cur.target === target; stop(); if (same) return; }
+  if (!held && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    holding = true; setBtn(btn, true);
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
+      holding = false; held = s;
+      if (!document.body.contains(target)) { release(); setBtn(btn, false); return; }
+      start(target, btn, lang);
+    }, function (er) {
+      holding = false; setBtn(btn, false);
+      var n = String(er && er.name || er);
+      toast(/NotAllowed|Permission|Security/i.test(n) ? (TAURI_MAC ? 'Micrófono bloqueado: permítelo en Ajustes del Sistema → Privacidad y seguridad → Micrófono' : 'Micrófono bloqueado: toca el candado junto a la dirección y permite el micrófono') : /NotFound|Overconstrained/i.test(n) ? 'No se encontró un micrófono conectado' : 'No se pudo abrir el micrófono', 6000);
+    });
+    return;
+  }
   var rec;
   try { rec = new SR(); } catch (e) { toast(NA_TXT); disableAll(); return; }
   var multi = target.tagName === 'TEXTAREA';
@@ -91,12 +110,12 @@ function start(target, btn, lang) {
     else if (er && er !== 'aborted') toast('Dictado interrumpido');
   };
   rec.onend = function () {
-    if (cur === me) cur = null;
+    if (cur === me) { cur = null; release(); }
     setBtn(btn, false);
     if (document.body.contains(target)) { var v = target.value.replace(/[ \t]+$/, ''); if (v !== target.value) { target.value = v; fire(target, 'input'); } fire(target, 'change'); }
   };
   try { rec.start(); setBtn(btn, true); try { target.focus({ preventScroll: true }); } catch (x) { } }
-  catch (e) { cur = null; setBtn(btn, false); toast('No se pudo iniciar el dictado'); }
+  catch (e) { cur = null; release(); setBtn(btn, false); toast('No se pudo iniciar el dictado'); }
 }
 
 // ---------- botones 🎤 ----------
