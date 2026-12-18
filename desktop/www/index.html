@@ -20427,7 +20427,11 @@ var MISHEAR = [
   { to: 'sakita', from: ['saquita', 'sakita miwa', 'saquita miwa', 'sakita miua', 'sakita mihua'] },
   { to: 'rutgeerts', from: ['rutgers', 'rugers', 'rutgerts', 'rudgers', 'rotgers'] },
   { to: 'menetrier', from: ['menetrie', 'menetriere'] },
-  { to: 'nice', from: ['nais', 'naiz', 'nays'], ctx: 'val' },
+  { to: 'nice', from: ['nais', 'naiz', 'nays', 'naice', 'naise', 'naiss'], ctx: 'val' },
+  { to: 'mayo', from: ['mallo', 'maio', 'mallos'], ctx: 'val' },
+  { to: 'schatzki', from: ['chatski', 'chaski', 'shatski', 'schatski', 'chatzki', 'shatzki', 'satzki'] },
+  { to: 'zenker', from: ['senker', 'zenquer', 'senquer', 'zenquer'] },
+  { to: 'mallory weiss', from: ['malori weis', 'mallori weis', 'malory weiss', 'malory weis', 'mallory weis', 'malori weiss', 'malory vais', 'malori vais', 'mallory vais'] },
   { to: 'jnet', from: ['jota net', 'j net', 'jinet', 'yinet', 'jeinet', 'jey net'] },
   { to: 'kudo', from: ['cudo'], ctx: 'val' },
   { to: 'lst', from: ['ele ese te', 'l s t', 'elesete'] },
@@ -20444,7 +20448,7 @@ var MISHEAR = [
   { to: 'incisura', from: ['insisura', 'incisora', 'insisora', 'incisura angularis', 'insisura angularis'] },
   { to: 'cardias', from: ['cardia'] },
   { to: 'angiectasias', from: ['angiodisplasias', 'angio displasias', 'angiodisplasia', 'ectasias vasculares', 'angiectasia'] },
-  { to: 'gastropatia', from: ['gastro patia', 'gastropatias'] },
+  { to: 'gastropatia', from: ['gastro patia', 'gastropatias', 'gastropopatia', 'gastropopati', 'gastro popatia', 'gastro popati', 'gastrotopatia'] },
   { to: 'sesil', from: ['cecil', 'cesil', 'sessil', 'sesiles'] },
   { to: 'diverticulos', from: ['diverticulosis', 'diverticulo'] },
   { to: 'erosiones', from: ['erociones', 'erosion'] },
@@ -20504,17 +20508,24 @@ var TERMS = ('eritematosa eritematoso erosiva erosivo erosiones erosion gastropa
   'piloro bulbo duodeno duodenal retrovision retroflexion lesion lesiones extension lateral granular hemorragica friable edematosa congestiva nodular nodularidad ' +
   'linfangiectasia melanosis fibrina estigmas sangrado coagulo biopsias biopsia ureasa sydney kimura takemoto forrest goligher boston paris hill praga ' +
   'hiperplasico hiperplasica neoplasia estenosis anastomosis cicatriz eritema exudado hematina hemostasia esclerosis ligadura escleroterapia argon clip clips ' +
-  'adenoma adenomatoso pliegues mucosa vascular pseudomembranas colonoscopio endoscopio esofagogastrica papila ampolla espiculado deprimida elevada plana').split(' ');
+  'adenoma adenomatoso pliegues mucosa vascular pseudomembranas colonoscopio endoscopio esofagogastrica papila ampolla espiculado deprimida elevada plana ' +
+  // dictado (dic 2026): términos que el reconocedor parte o deforma («hiper emia», «eosino filica», «li poma», «homo genea»)
+  'hiperemia hipertensiva eosinofilica schatzki zenker mallory lipoma fisura esplenico hepatico homogenea externas internas linfangiectasias ' +
+  'melanosis tatuaje glandulas fundicas ectasia diverticulosis proctitis telangiectasias pediculada semipediculada congestivo nodulares ' +
+  'hiperplasicos hiperplasicas angulo retiro gastritis').split(' ');
 var KNOWN = {}; NONCLIN.concat(('normal normales aspecto bordes borde forma lisa liso regular regulares irregular conservado conservada presencia ausencia signos ' +
   'inflamatorios inflamatoria internas interna externas externo pequeno pequena pequenos pequenas grande grandes multiples unico unica sin color calibre ' +
   'contenido liquido claro bilioso residuos restos limpio limpia observa observan aprecia aprecian evidencia identifica toman tomaron muestras muestra ' +
   'resecado resecada reseca resecan recupera recuperado asa fria caliente centimetros milimetros minutos tiempo retiro preparacion completa incompleta ' +
   'hasta llega llegamos segunda porcion tercio distal proximal medio superior inferior anterior posterior pared curvatura menor mayor cara ' +
-  'esofagicas coli dos tres cuatro cinco seis siete ocho nueve diez cero uno').split(' ')).forEach(function (w) { KNOWN[w] = 1; });
+  'esofagicas coli dos tres cuatro cinco seis siete ocho nueve diez cero uno ' +
+  // palabras reales parecidas a términos (no se «corrigen»): hemático ≠ hepático, hipertensión ≠ hipertensiva…
+  'cronica cronico cronicas cronicos hematico hematica hipertension hiperemica hiperemico glandular diverticulitis neoterminal ' +
+  'bilioduodenal anastomotica anastomotico gastroparesia gastropexia gastrostomia retraccion eosinofilos lesional hepatica urea').split(' ')).forEach(function (w) { KNOWN[w] = 1; });
 TERMS.forEach(function (w) { KNOWN[w] = 1; });
 function sound(w) {
-  return w.replace(/ch/g, '§').replace(/h/g, '').replace(/§/g, 'ch').replace(/qu/g, 'k').replace(/c([ei])/g, 's$1').replace(/c/g, 'k').replace(/z/g, 's')
-    .replace(/v/g, 'b').replace(/ll/g, 'y').replace(/x/g, 'ks').replace(/(.)\1+/g, '$1');
+  return w.replace(/ch/g, '§').replace(/h/g, '').replace(/§/g, 'ch').replace(/g([ei])/g, 'j$1').replace(/qu/g, 'k').replace(/c([ei])/g, 's$1').replace(/c/g, 'k').replace(/z/g, 's')
+    .replace(/^ps/, 's').replace(/v/g, 'b').replace(/ll/g, 'y').replace(/x(?=[^aeiou]|$)/g, 's').replace(/x/g, 'ks').replace(/(.)\1+/g, '$1');
 }
 function lev(a, b, cap) {
   if (Math.abs(a.length - b.length) > cap) return cap + 1;
@@ -20533,6 +20544,8 @@ function fuzzyWord(w) {
     var t = TSND[i], d = t[1] === sw ? 0 : lev(sw, t[1], 2);
     if (d > 2) continue;
     // 1 diferencia desde 6 letras; 2 solo en términos largos (10+); igual sonido vale siempre
+    // (una palabra suelta no tolera más: «gastroparesia», «retracción» o «anastomótica» no son otro término; con más
+    // diferencias solo se corrige dentro de una frase conocida, ver 2c)
     if (d === 1 && sw.length < 6) continue; if (d === 2 && t[0].length < 10) continue;
     if (d < bd) { bd = d; best = t[0]; tie = false; } else if (d === bd && best !== t[0] && stripEnd(best) !== stripEnd(t[0])) tie = true;
   }
@@ -20541,6 +20554,102 @@ function fuzzyWord(w) {
   return best;
 }
 function fuzzy(q) { return q.replace(/[a-zñ]+/g, fuzzyWord); }
+
+// ---------- 2c) Frases: palabras partidas, pegadas y términos de varias palabras ----------
+// El reconocedor parte palabras largas («a trófica», «eritema tosa», «sub epitelial», «angio displasia»), las pega
+// («metaplasiaintestinal», «hiatalde», «losangeles») o deforma un término de varias palabras («gastropopati crónica a
+// trófica», «metaplasi intestinal»). Se juntan de 1 a 4 palabras seguidas y se comparan por cómo SUENAN, sin espacios,
+// con los términos de una palabra (TERMS) y con estos términos de varias palabras. Mientras más largo el término, más
+// diferencias se toleran (frase de 20+ letras: 3), siempre con la misma primera letra y un único candidato claro.
+// Nunca se toca una ventana hecha solo de palabras conocidas, ni se «corrige» a un término que solo cambia una
+// terminación (polipos/polipo), ni se absorbe una palabra conocida del borde al juntar con diferencias («pólipo ce sil»
+// no es «polipos sil»).
+var PHRASES = ['gastropatia cronica atrofica', 'gastropatia atrofica', 'gastropatia eritematosa', 'gastropatia erosiva', 'gastropatia congestiva',
+  'gastropatia nodular', 'gastropatia hemorragica', 'gastropatia hipertensiva portal', 'gastropatia portal hipertensiva', 'gastritis cronica atrofica',
+  'metaplasia intestinal', 'hernia hiatal', 'esofago de barrett', 'los angeles', 'kimura takemoto', 'lesion subepitelial', 'ulcera gastrica',
+  'ulcera duodenal', 'ulcera bulbar', 'varices esofagicas', 'varices gastricas', 'estomago en sandia', 'ectasia vascular antral', 'mallory weiss',
+  'anillo de schatzki', 'diverticulo de zenker', 'esofagitis eosinofilica', 'glandulas fundicas', 'colitis ulcerosa', 'enfermedad de crohn',
+  'melanosis coli', 'angulo hepatico', 'angulo esplenico', 'valvula ileocecal', 'orificio apendicular', 'ileon terminal', 'extension lateral',
+  'granular homogenea', 'tiempo de retiro', 'test de ureasa', 'protocolo sydney', 'segunda porcion', 'bulbo duodenal', 'incisura angularis',
+  'union esofagogastrica', 'pinzamiento diafragmatico', 'duodenitis erosiva', 'colitis pseudomembranosa', 'polipo pediculado', 'polipo sesil'];
+// palabras chicas que el reconocedor pega a un término: «hiatalde» → hiatal de, «enantro» → en antro
+var GLUE = { de: 1, en: 1, del: 1, con: 1, el: 1, la: 1, sin: 1, y: 1 }; // sin «al»: «lesional», «hiatal» terminan así
+var PH_T = [];
+PHRASES.forEach(function (t) { PH_T.push({ t: t, k: sound(t.replace(/ /g, '')), nw: t.split(' ').length }); });
+TERMS.forEach(function (t) { PH_T.push({ t: t, k: sound(t), nw: 1 }); });
+// palabras conocidas largas («retiro», «contenido»): solo se juntan si calzan exacto («re tiro»)
+Object.keys(KNOWN).forEach(function (w) { if (w.length >= 6 && TERMS.indexOf(w) < 0) PH_T.push({ t: w, k: sound(w), nw: 1, exact: 1 }); });
+// diferencias toleradas según largo (sin espacios): término de varias palabras 18+ → 3, 12+ → 2, 7+ → 1; palabra partida 12+ → 2, 7+ → 1
+function phCap(t) { return t.exact ? 0 : t.k.length >= 18 && t.nw > 1 ? 3 : t.k.length >= 12 ? 2 : t.k.length >= 7 ? 1 : 0; }
+function isWord(x) { return /^[a-zñ]+$/.test(x); }
+function sameStem(a, b) { var x = a.split(' '), y = b.split(' '); if (x.length !== y.length) return false; for (var i = 0; i < x.length; i++) if (stripEnd(x[i]) !== stripEnd(y[i])) return false; return true; }
+// mejor término para las palabras w[i..i+n-1] (o null)
+function phMatch(win) {
+  var txt = win.join(' ');
+  if (win.length === 1 && (KNOWN[win[0]] || win[0].length < 7)) return null; // una palabra suelta: solo si viene pegada
+  if (win.every(function (x) { return KNOWN[x]; })) return null;
+  var sk = sound(win.join('')), best = null, bd = 9, tie = false;
+  for (var i = 0; i < PH_T.length; i++) {
+    var T = PH_T[i];
+    if (win.length === 1 && T.nw === 1) continue; // palabra contra palabra: eso lo hace fuzzy()
+    if (T.k.charAt(0) !== sk.charAt(0)) continue;
+    var cap = phCap(T), d = T.k === sk ? 0 : cap ? lev(sk, T.k, cap) : 1;
+    if (d > cap) continue;
+    if (d > 0 && win.length === 1) continue; // pegadas: solo si suenan igual («losangeles», «metaplasiaintestinal»)
+    if (d > 0) { // con diferencias: no comerse una palabra del borde («de», «b», «pólipo») que no es parte del término
+      var tw = ' ' + T.t + ' ', e0 = win[0], e1 = win[win.length - 1];
+      if (((KNOWN[e0] || e0.length <= 2) && tw.indexOf(' ' + e0 + ' ') < 0) || ((KNOWN[e1] || e1.length <= 2) && tw.indexOf(' ' + e1 + ' ') < 0)) continue;
+    }
+    // una letra suelta al final es un valor de escala («forrest 2 b», «c 2»), no el final de una palabra partida
+    if (win.length > 1 && win[win.length - 1].length === 1 && T.t.indexOf(' ' + win[win.length - 1]) < 0) continue;
+    if (T.t === txt || sameStem(T.t, txt)) return { t: txt, d: 0, same: 1 }; // ya está bien dicho: no se toca
+    // una palabra del borde que no aporta nada al sonido («eh esófago», «a antro»): no se junta
+    if (win.length > 1 && (sound(win.slice(1).join('')) === T.k || sound(win.slice(0, -1).join('')) === T.k)) continue;
+    if (d < bd) { bd = d; best = T.t; tie = false; } else if (d === bd && best !== T.t && stripEnd(best) !== stripEnd(T.t)) tie = true;
+  }
+  return best && !tie ? { t: best, d: bd } : null;
+}
+// «hiatalde» → «hiatal de», «enantro» → «en antro»: palabra desconocida = término + palabra chica (exacto)
+function unglue(x) {
+  if (x.length < 6 || KNOWN[x] || !isWord(x)) return null;
+  for (var k = 2; k <= x.length - 2; k++) {
+    var a = x.slice(0, k), b = x.slice(k);
+    if (GLUE[b] && TERMS.indexOf(a) >= 0 && a.length >= 4) return a + ' ' + b;
+    if (GLUE[a] && a.length >= 2 && TERMS.indexOf(b) >= 0 && b.length >= 4) return a + ' ' + b;
+  }
+  return null;
+}
+function phrases(q) {
+  var w = q.split(' '), out = [], i = 0;
+  while (i < w.length) {
+    var best = null, bn = 0;
+    for (var n = Math.min(4, w.length - i); n >= 1; n--) {
+      var win = w.slice(i, i + n);
+      if (!win.every(isWord)) continue;
+      var m = phMatch(win);
+      if (m && (!best || m.d < best.d)) { best = m; bn = n; }
+    }
+    if (best && best.same) { for (var k = 0; k < bn; k++) out.push(w[i + k]); i += bn; continue; }
+    if (best) { fuzzyLog.push([w.slice(i, i + bn).join(' '), best.t]); if (fuzzyLog.length > 50) fuzzyLog.shift(); out.push(best.t); i += bn; continue; }
+    var u = unglue(w[i]);
+    out.push(u || w[i]); i++;
+  }
+  return out.join(' ');
+}
+// Reescrituras de frases ya corregidas (lo que el médico dice de otra forma que el informe)
+var PH_RULES = [
+  // «gastropatía crónica atrófica»: el informe ya escribe «crónica»; sin esto, «crónica» cortaba el hallazgo
+  [/\bgastropatia cronica (?=(?:de aspecto |de tipo |tipo )?(?:atrofic|erosiv|eritematos|nodular|congestiv|hemorragic|hipertensiv))/g, 'gastropatia '],
+  [/\bgastritis (?:cronica )?(?:de aspecto |tipo )?(atrofica|atrofico|erosiva|eritematosa|nodular|congestiva|hemorragica)\b/g, 'gastropatia $1'],
+  // estómago en sandía = ectasia vascular antral (GAVE)
+  [/\b(?:estomago (?:en|de) sandia|estomago sandia|watermelon(?: stomach)?)\b/g, 'ectasia vascular antral'],
+  // Los Ángeles dicho con el nombre de la letra: «be», «ce», «de» (esta solo al final o antes de otra frase)
+  [/\blos angeles (?:grado |tipo |clase )?(be|ce)\b(?! ?\d)/g, function (m, l) { return 'los angeles ' + l.charAt(0); }],
+  [/\blos angeles (?:grado |tipo |clase )?de(?=$| (?:y|e|en|con|sin|se|hernia|hill|kimura|estomago|duodeno)\b)/g, 'los angeles d'],
+  // París dicho en cifras: «paris 0 2 a», «pari 0 1 s», «paris 0 is» → «paris 0-iia», «paris 0-is»
+  [/\b(?:paris|pari|parisi) 0 ?-? ?(iii|ii|i|1|2|3) ?(sp|s|p|a|b|c)\b/g, function (m, r, l) { return 'paris 0-' + ({ 1: 'i', 2: 'ii', 3: 'iii' }[r] || r) + l; }]
+];
+function phRules(q) { PH_RULES.forEach(function (p) { q = q.replace(p[0], p[1]); }); return q; }
 
 // ---------- 5) Correcciones y comandos ----------
 // "pólipo de 5 perdón 6 mm": lo que sigue a la corrección reemplaza lo último del mismo tipo (número, sitio) o la frase entera
@@ -20592,13 +20701,24 @@ function negScan(q, isContent) {
   return { q: keep.join(' '), negs: negs };
 }
 
+// ---------- capas apagables (para medir el aporte de cada una) ----------
+// localStorage 'endoinforme.v1.dxcapas' = lista con las capas APAGADAS, p. ej. "frases,fuzzy" o "alt".
+// frases = juntar palabras partidas y términos de varias palabras; fuzzy = corrección por sonido; alt = elegir entre versiones de Chrome.
+function capaOff(n) { try { return (',' + (localStorage.getItem('endoinforme.v1.dxcapas') || '') + ',').indexOf(',' + n + ',') >= 0; } catch (e) { return false; } }
+
 // ---------- normalización completa ----------
 // "Esófago: hernia hiatal de tres centímetros" → "esofago hernia hiatal de 3cm" (sin muletillas: ver fillers)
 function base(text) {
   var q = norm(text).replace(/(\d)[,.](\d)/g, '$1qdecq$2').replace(/[,:;()"¿?¡!]/g, ' ').replace(/qdecq/g, ',').replace(/(\d)\.(\d)/g, '$1,$2').replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
+  q = q.replace(/\b([a-z]{3,})-([a-z]{3,})\b/g, '$1 $2'); // «kimura-takemoto», «mallory-weiss»
   q = words2num(q);
   q = mishear(q);
-  q = fuzzy(q);
+  if (!capaOff('frases')) {
+    q = phrases(q); // palabras partidas, pegadas y términos de varias palabras
+    q = mishear(q); // lo que quedó entero tras juntar («angio displasia» → angiodisplasia → angiectasias)
+  }
+  if (!capaOff('fuzzy')) q = fuzzy(q);
+  if (!capaOff('frases')) q = phRules(q);
   q = units(q);
   q = stems(q);
   q = q.replace(/\b([a-z]) ?- ?(\d)\b/g, '$1$2'); // "c-2" → "c2"
@@ -20640,7 +20760,7 @@ function corrections(q, isLocWord, isNoun) {
   }
   return q;
 }
-UI.dxLex = { fuzzy: fuzzy, fuzzyLog: fuzzyLog, sound: sound, TERMS: TERMS, norm: norm, esc: esc, alt: alt, NUM: NUM, MISHEAR: MISHEAR, FILLERS: FILLERS, NONCLIN: NONCLIN, CORR: CORR, DEL_LAST: DEL_LAST, NEG: NEG,
+UI.dxLex = { capaOff: capaOff, fuzzy: fuzzy, fuzzyLog: fuzzyLog, phrases: phrases, phRules: phRules, PHRASES: PHRASES, unglue: unglue, lev: lev, sound: sound, TERMS: TERMS, norm: norm, esc: esc, alt: alt, NUM: NUM, MISHEAR: MISHEAR, FILLERS: FILLERS, NONCLIN: NONCLIN, CORR: CORR, DEL_LAST: DEL_LAST, NEG: NEG,
   base: base, words2num: words2num, negScan: negScan, own: own, units: units, mishear: mishear, stems: stems, fillers: fillers, corrections: corrections,
   isDelLast: function (n) { return DEL_LAST_RE.test(n); }, delTail: function (n) { return DEL_TAIL_RE.test(' ' + n); }, isDelAll: function (n) { return DEL_ALL_RE.test(n); },
   neg: function (n) { var m = n.match(NEG_RE); return m ? { cue: m[0].trim(), rest: n.slice(m[0].length).trim() } : null; },
@@ -20726,7 +20846,9 @@ function deviceInstall(lang) {
 function configure(rec, o) {
   o = o || {};
   if (o.local && 'processLocally' in rec) { try { rec.processLocally = true; } catch (e) { } }
-  var ph = phrases();
+  // La lista de frases solo la acepta el reconocimiento EN EL EQUIPO: con la voz en la nube (la de siempre) Chrome responde
+  // «phrases-not-supported» y el dictado se cortaba y reiniciaba al partir. Con la voz de la nube no se toca nada.
+  var ph = o.local ? phrases() : null;
   if (ph && 'phrases' in rec) { try { rec.phrases = ph; rec._dxPh = true; } catch (e) { } }
   return rec;
 }
@@ -20888,24 +21010,67 @@ function dicApply(text) {
   return text;
 }
 function replaceAll(text, from, to) { var out = text, guard = 0, r; while (guard++ < 20 && (r = replaceLast(out, from, to)) != null && r !== out) out = r; return guard > 1 ? out : null; }
-// ---------- Varias versiones de lo oído: se elige la que más calza con el vocabulario de endoscopia ----------
-// Chrome puede entregar hasta 4 versiones de cada frase (maxAlternatives). La primera es la más probable para un texto
-// cualquiera; si otra trae claramente más términos de endoscopia («pólipo sésil» vs «pólipo cecil»), se usa esa.
+// ---------- Varias versiones de lo oído: solo se cambia la primera si trae un término claramente mal oído ----------
+// Chrome puede entregar hasta 4 versiones de cada frase (maxAlternatives), ordenadas de más a menos probable. La primera
+// es la que Chrome considera mejor y se respeta SIEMPRE, salvo evidencia fuerte: otra versión es idéntica salvo en uno o
+// más trozos cortos, y en cada trozo la primera trae palabras que no son términos y la otra trae un término de endoscopia
+// que SUENA casi igual («gastropopati» → «gastropatía», «a trófica» → «atrófica», «y a tal» → «hiatal»). Nunca por cantidad
+// de términos, nunca si cambian números, negaciones o un término ya presente, nunca si la otra versión agrega o quita
+// palabras sueltas. Ante la duda queda la primera.
 var altN = 0;
-function altScore(t) {
-  var L = UI.dxLex; if (!L || !L.TERMS) return 0;
-  if (!altScore.T) { altScore.T = {}; L.TERMS.forEach(function (w) { altScore.T[w] = 1; }); }
-  var n = 0; L.norm(t).split(/[^a-zñ0-9]+/).forEach(function (w) { if (altScore.T[w] || /^\d/.test(w)) n++; });
-  return n;
+var ALT_FN = { de: 1, del: 1, en: 1, la: 1, el: 1, los: 1, las: 1, y: 1, a: 1, con: 1 };
+var ALT_NEG = /^(no|sin|ni|nunca|negativo|negativa|positivo|positiva)$/;
+function altToks(t) { var L = UI.dxLex; return (L ? L.norm(t) : String(t || '').toLowerCase()).split(/[^a-zñ0-9]+/).filter(Boolean); }
+function altTerms() { var L = UI.dxLex; if (!L || !L.TERMS) return null; if (!altTerms.T) { altTerms.T = {}; L.TERMS.forEach(function (w) { altTerms.T[w] = 1; }); } return altTerms.T; }
+function altLev(a, b) {
+  var p = [], i, j; for (j = 0; j <= b.length; j++) p[j] = j;
+  for (i = 1; i <= a.length; i++) { var c = [i]; for (j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
+  return p[b.length];
 }
+// trozos distintos entre dos listas de palabras (alineación por subsecuencia común más larga)
+function altHunks(x, y) {
+  var n = x.length, m = y.length, D = [], i, j;
+  for (i = 0; i <= n; i++) { D[i] = []; for (j = 0; j <= m; j++) D[i][j] = 0; }
+  for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) D[i][j] = x[i] === y[j] ? D[i + 1][j + 1] + 1 : Math.max(D[i + 1][j], D[i][j + 1]);
+  var out = [], cur = null; i = 0; j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && x[i] === y[j]) { if (cur) { out.push(cur); cur = null; } i++; j++; continue; }
+    if (!cur) cur = { a: [], b: [] };
+    if (j >= m || (i < n && D[i + 1][j] >= D[i][j + 1])) cur.a.push(x[i++]); else cur.b.push(y[j++]);
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+function altRepair(h, T) {
+  var a = h.a, b = h.b, L = UI.dxLex, i, term = '';
+  if (!a.length || !b.length || a.length > 3 || b.length > 2) return false;
+  var all = a.concat(b);
+  for (i = 0; i < all.length; i++) if (/\d/.test(all[i]) || ALT_NEG.test(all[i])) return false;
+  for (i = 0; i < a.length; i++) if (T[a[i]]) return false;          // la primera ya tenía un término ahí: no se toca
+  for (i = 0; i < b.length; i++) { if (T[b[i]]) { if (b[i].length > term.length) term = b[i]; } else if (!ALT_FN[b[i]]) return false; }
+  if (term.length < 6) return false;                                   // términos cortos se confunden con palabras comunes
+  var sa = a.join(''), sb = b.join(''); if (L && L.sound) { sa = L.sound(sa); sb = L.sound(sb); }
+  var cap = sb.length >= 11 ? 3 : sb.length >= 8 ? 2 : 1;            // letras de diferencia según el largo del término
+  return altLev(sa, sb) <= cap;
+}
+function altBetter(t0, t) {
+  var T = altTerms(); if (!T) return false;
+  var x = altToks(t0), y = altToks(t); if (!x.length || !y.length || x.length > 60 || y.length > 60) return false;
+  var hs = altHunks(x, y); if (!hs.length) return false;
+  for (var i = 0; i < hs.length; i++) if (!altRepair(hs[i], T)) return false;
+  return true;
+}
+// cuántos términos de endoscopia trae un texto (se mantiene para diagnóstico; ya no decide la elección)
+function altScore(t) { var T = altTerms(); if (!T) return 0; var n = 0; altToks(t).forEach(function (w) { if (T[w]) n++; }); return n; }
 function pickAlt(r) {
   if (!r || !r.length) return '';
   var t0 = String(r[0] && r[0].transcript || '');
   if (r.length < 2) return t0;
-  var best = 0, bs = altScore(t0) + 0.5; // la primera parte con ventaja: otra debe traer al menos un término más
-  for (var i = 1; i < r.length; i++) { var t = String(r[i] && r[i].transcript || ''), sc = altScore(t); if (t.trim() && sc > bs) { best = i; bs = sc + 0.5; } }
-  if (best) altN++;
-  return String(r[best].transcript || '');
+  for (var i = 1; i < r.length; i++) {
+    var t = String(r[i] && r[i].transcript || '');
+    if (t.trim() && altBetter(t0, t)) { altN++; return t; }
+  }
+  return t0;
 }
 // ---------- Macros: frases frecuentes que se insertan diciendo «macro <nombre>» ----------
 var KMAC = 'endoinforme.v1.dxmacros';
@@ -22018,7 +22183,16 @@ var MOTIVO = [[/\b(preparacion|restos fecales|deposiciones)\b/, /^prep/], [/\ban
 var HASTA_W = [[/\brecto\b/, 'recto'], [/\bsigmoides\b/, 'colon sigmoides'], [/\bdescendente\b/, 'colon descendente'], [/\bangulo esplenico\b/, 'ángulo esplénico'], [/\btransverso\b/, 'colon transverso'], [/\bangulo hepatico\b/, 'ángulo hepático'], [/\bascendente\b/, 'colon ascendente']];
 
 // Una frase (grupo) → tarjetas. ctx: { items, sec, LRN, setSec }
+// una frase que el análisis no pudo leer queda como tarjeta «No entendido» y no bota el examen entero
 function interpret(src, ctx) {
+  var n0 = ctx.items.length;
+  try { return interpret0(src, ctx); } catch (e) {
+    ctx.items.length = n0;
+    try { console.warn('dictado: frase no analizada', e); } catch (e2) { }
+    ctx.items.push({ kind: 'bad', src: src, sec: ctx.sec, q: norm(src), lk: '' });
+  }
+}
+function interpret0(src, ctx) {
   var items = ctx.items, sec = ctx.sec, LRN = ctx.LRN;
   var lk = learnKey(src), learned = '', q0 = prep0(src);
   if (lk && own(LRN.alias, lk)) { q0 = prep0(LRN.alias[lk]); learned = 'alias'; } // lo enseñado en este equipo manda
@@ -22170,7 +22344,7 @@ function interpret(src, ctx) {
     if (host && !noun && !locSec(rest, '')) { guess.push('«' + fscales.map(function (h) { return h.raw; }).join(', ') + '» dicho solo: confirma el hallazgo y su sitio'); var hostAlone = fscales; }
     audit(top, res, guess, top.it.s.id);
     // campos que el texto siempre afirma aunque no se digan ("sin estigmas"): sin dictarlos, la tarjeta queda por confirmar
-    if (own(NEEDF, top.it.f.id)) { var nfd = NEEDF[top.it.f.id]; var ef = (top.it.f.fields || []).filter(function (f) { return f.id === nfd[0]; })[0];
+    if (top.it.f && own(NEEDF, top.it.f.id)) { var nfd = NEEDF[top.it.f.id]; var ef = (top.it.f.fields || []).filter(function (f) { return f.id === nfd[0]; })[0];
       if (nfd[2] && nfd[2].test(' ' + rest + ' ') && !nfd[3].test(' ' + rest + ' ') && ef && optsList(ef).some(function (o) { return o.v === 'activo'; })) { pv.vals[nfd[0]] = 'activo'; pv.desc.push('sangrado activo'); } else if (!own(pv.vals, nfd[0]) || (nfd[2] && nfd[2].test(' ' + rest + ' ') && !nfd[3].test(' ' + rest + ' '))) { delete pv.vals[nfd[0]]; guess.push(nfd[2] && nfd[2].test(' ' + rest + ' ') ? nfd[4] : nfd[1]); } }
   }
   // nombrado por un signo propio dicho completo ("atrofia vellositaria" → Signos de enteropatía)
@@ -22193,6 +22367,7 @@ function interpret(src, ctx) {
 }
 // la palabra está en una opción elegida del hallazgo ("festoneado de pliegues")
 function selWord(top, w) {
+  if (!top.it.f) return false;
   var V = top.pv && top.pv.vals || {}, st = w.slice(0, 5);
   return (top.it.f.fields || []).some(function (f) { var sel = Array.isArray(V[f.id]) ? V[f.id] : V[f.id] ? [V[f.id]] : []; return sel.length && optsList(f).some(function (o) { return sel.indexOf(o.v) >= 0 && (norm(o.l) + ' ' + norm(String(o.v))).split(/[^a-z0-9]+/).some(function (x) { return x.slice(0, 5) === st; }); }); });
 }
@@ -22202,6 +22377,7 @@ var MORPH = [[/^pediculos?$/, /^0-Ip$/], [/^plan[oa]s?$/, /^0-II/], [/^sesil(es)
 var MORPH_F = [['forrest', /^(coagulo|adherid[oa])$/, /^IIb$/], ['forrest', /^(vaso|visible)$/, /^IIa$/], ['forrest', /^(hematina|pigmentad[oa]|plan[oa])$/, /^IIc$/], ['forrest', /^(sangrado|activo|activa|jet|chorro|babeo|rezumante)$/, /^I[ab]$/], ['forrest', /^(fibrina|limpi[oa])$/, /^III$/],
   ['montreal', /^(extensa|extensiva|pancolitis)$/, /^E3$/], ['montreal', /^izquierda$/, /^E2$/], ['montreal', /^proctitis$/, /^E1$/]];
 function morphOk(top, w) {
+  if (!top.it.f) return false;
   var V = top.pv && top.pv.vals || {}, p = V.paris;
   if (p && MORPH.some(function (m) { return m[0].test(w) && m[1].test(p); })) return true;
   return MORPH_F.some(function (m) { return V[m[0]] && m[1].test(w) && m[2].test(V[m[0]]); });
@@ -22423,7 +22599,7 @@ function apply(items, choice) {
 }
 // ================= Copiloto: lo que falta antes de cerrar el informe =================
 // Mira lo dictado (aún sin aplicar) y el informe actual. lvl: 'falta' (se pide), 'conf' (valor asumido que conviene decir), 'info'.
-function copilot(model) {
+function copilot(model, choice) {
   var st = UI.state(), out = [], exs = examsOf(st.exam), its = model.items, q = st._qc || {};
   var acts = its.filter(function (it) { return it.kind === 'act'; }).map(function (it) { return norm(it.r.label); }).join(' | ');
   var said = function (re) { return re.test(acts); };
@@ -22442,6 +22618,13 @@ function copilot(model) {
   var bxSaid = its.some(function (it) { return it.kind === 'sydney' || it.kind === 'frasco' || it.kind === 'nobx' || (it.kind === 'find' && it.r.pv && it.r.pv.vals && !isEmpty(it.r.pv.vals.recup)); });
   if (!bxSaid && !q['dc|bx'] && !(st.frascos || []).some(function (f) { return f && f.sitio; }))
     out.push({ lvl: 'falta', text: 'Biopsias', say: 'biopsias', hint: exs.indexOf('eda') >= 0 ? 'di «biopsias Sydney», «biopsias de antro, 2 muestras» o «sin biopsias»' : 'di «biopsias de sigmoides, 2 muestras» o «sin biopsias»' });
+  // un hallazgo dictado que quedó sin marcar no se pierde en silencio: se nombra como pendiente
+  its.forEach(function (it) {
+    if (it.kind !== 'find' || !it.r || !it.r.label) return;
+    var c = choice && choice[it.key] || {};
+    if (c.on != null ? c.on : defOn(it)) return;
+    out.push({ lvl: 'falta', text: 'Sin aplicar: ' + it.r.label, say: it.r.label + ' sin aplicar', hint: 'márcalo para que entre al informe, o di «borra eso»' });
+  });
   // lo que el propio hallazgo pide (su aviso en la app: tamaño del pólipo, Mayo…), solo para lo dictado
   its.forEach(function (it) {
     if (it.kind !== 'find' || typeof it.r.it.f.warn !== 'function') return;
@@ -22677,7 +22860,8 @@ function open(initial) {
     talking = true; gInt.textContent = '';
     speak(txt, function () { setTimeout(function () { talking = false; }, 400); });
   }
-  function gPend() { return G.coherence(model, ans, QS); }
+  // lo que falta contestar y los hallazgos dictados que quedaron sin marcar (nunca se pierden en silencio)
+  function gPend() { var P = G.coherence(model, ans, QS) || []; try { copilot(model, choice).forEach(function (x) { if (/^Sin aplicar: /.test(x.text)) P = P.concat([x.text]); }); } catch (e) { } return P; }
   function gAsk() {
     if (gDone) { var p = gPend().length; gSay(p ? 'Resumen. ' + (p === 1 ? 'Queda un punto por revisar' : 'Quedan ' + p + ' puntos por revisar') + '. Di aplicar, o atrás.' : 'Todo contestado. Di aplicar.'); }
     else if (QS[qi]) gSay(QS[qi].say);
@@ -22953,7 +23137,7 @@ function open(initial) {
     else if (c === 'where') pSay(pCur ? 'Estás en ' + secTitle(pCur) + (pSub ? ', ' + pSub : '') : 'Aún no nombras un órgano');
     pDraw();
   }
-  function pMissing() { return copilot(model).filter(function (x) { return x.lvl === 'falta'; }).map(function (x) { return x.say || x.text; }); }
+  function pMissing() { return copilot(model, choice).filter(function (x) { return x.lvl === 'falta'; }).map(function (x) { return x.say || x.text; }); }
   function pConcl() {
     var seen = {}, out = [];
     model.items.forEach(function (it) { var c = choice[it.key] || {}; if (it.kind !== 'find' || (c.on != null ? !c.on : !defOn(it))) return; var r = c.alt != null && it.alts[c.alt] ? it.alts[c.alt] : it.r, l = r && r.label; if (l && !seen[l]) { seen[l] = 1; out.push(l); } });
@@ -23130,13 +23314,17 @@ function open(initial) {
   // reinicio tras una pausa volvía a preguntar. Con el micrófono abierto, el permiso se pide una vez y dura toda la sesión.
   var mic = null, micPend = false;
   var stopMeter = null;
-  var trkBad = (function () { try { return localStorage.getItem('endoinforme.v1.dxpista') === '0'; } catch (e) { return false; } })();
+  // Pasarle al reconocedor la pista del micrófono abierto (rec.start(pista), Chrome 133+) le entrega audio ya procesado por
+  // WebRTC (supresión de ruido, control de ganancia), que puede borrar detalles que el reconocedor usa para distinguir sílabas.
+  // Por defecto NO se hace: Chrome abre el micrófono por su cuenta para reconocer (como en la versión que funcionaba bien).
+  // Solo se usa si alguien lo activa a propósito: localStorage 'endoinforme.v1.dxpista' = '1'.
+  var trkBad = (function () { try { return localStorage.getItem('endoinforme.v1.dxpista') !== '1'; } catch (e) { return true; } })();
   function releaseMic() { if (stopMeter) { stopMeter(); stopMeter = null; } if (mic) { try { mic.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { } } mic = null; }
   function startMeter() { if (!DM || !mic || stopMeter) return; stopMeter = DM.meter(mic, meterEl, function (low) { lowEl.textContent = low === 'clip' ? 'El audio llega saturado: aleja un poco el micrófono o baja su volumen' : low ? 'Te escucho muy bajo: acércate al micrófono o súbele el volumen' : ''; }); }
   function needMic() { return !mic && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
   function grabMic(lang) {
     if (micPend) return; micPend = true; setListening(true); micL.textContent = 'Permite el micrófono en el aviso de Chrome…';
-    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }).then(function (s) {
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) { // solo para mantener el permiso y el medidor de nivel
       micPend = false; mic = s; startMeter();
       try { s.getTracks().forEach(function (t) { t.onended = function () { if (mic === s) mic = null; }; }); } catch (e) { }
       if (!document.body.contains(ov) || userStop) { releaseMic(); setListening(false); return; }
@@ -23163,7 +23351,7 @@ function open(initial) {
       if (me._cut) return;
       me._got = true; quick = 0;
       finals = []; interim = '';
-      for (var i = 0; i < e.results.length; i++) { var r = e.results[i], t = (r.isFinal && DM && DM.pickAlt ? DM.pickAlt(r) : (r[0] && r[0].transcript || '')).trim(); if (!t) continue; if (r.isFinal) finals.push(t); else interim += (interim ? ' ' : '') + t; }
+      for (var i = 0; i < e.results.length; i++) { var r = e.results[i], t = (r.isFinal && DM && DM.pickAlt && !(UI.dxLex && UI.dxLex.capaOff('alt')) ? DM.pickAlt(r) : (r[0] && r[0].transcript || '')).trim(); if (!t) continue; if (r.isFinal) finals.push(t); else interim += (interim ? ' ' : '') + t; }
       // modo dirigido: cada frase nueva va a la pregunta en pantalla (o es un comando); lo que se oye mientras la app habla se descarta
       if (modo === 'dir') {
         var nw = finals.slice(me._used || 0), shown = interim; me._used = finals.length; interim = '';
@@ -23233,8 +23421,8 @@ function open(initial) {
       if (!userStop && document.body.contains(ov)) { setTimeout(function () { if (document.body.contains(ov) && !rec) startRec(me.lang); }, 120); return; }
       setListening(false); releaseMic(); refresh();
     };
-    // Chrome nuevo acepta el audio ya limpio (supresión de ruido y eco) del micrófono abierto: se le pasa esa pista.
-    // Si esa forma falla una vez, se recuerda y se vuelve a la de siempre (Chrome abre el micrófono por su cuenta).
+    // Por defecto Chrome toma el micrófono por su cuenta (rec.start() sin pista). La pista solo se pasa si se activó a mano
+    // (ver trkBad); si esa forma falla una vez, se recuerda y se vuelve a la de siempre.
     var trk = null; try { trk = !trkBad && mic && mic.getAudioTracks ? mic.getAudioTracks()[0] : null; if (trk && trk.readyState !== 'live') trk = null; } catch (e) { trk = null; }
     me._trk = false;
     try { if (trk) { try { rec.start(trk); me._trk = true; } catch (e1) { rec.start(); } } else rec.start(); setListening(true); } catch (e) { rec = null; setListening(false); releaseMic(); RP.toast('No se pudo iniciar el dictado'); }
@@ -23265,14 +23453,14 @@ function open(initial) {
   // al terminar de dictar: el copiloto dice lo que falta
   function announce() {
     if (modo === 'dir') return;
-    var f = copilot(model).filter(function (x) { return x.lvl === 'falta'; });
+    var f = copilot(model, choice).filter(function (x) { return x.lvl === 'falta'; });
     copEl.classList.remove('ping'); void copEl.offsetWidth; copEl.classList.add('ping');
     if (!voz) return;
     speak(f.length ? 'Falta ' + joinY(f.slice(0, 4).map(function (x) { return x.say || x.text; })) + '.' : 'Informe completo. Revisa y aplica.');
   }
   function drawCopilot() {
     copEl.innerHTML = '';
-    var L = model.items.filter(function (it) { return it.kind !== 'cmd'; }).length ? copilot(model) : [];
+    var L = model.items.filter(function (it) { return it.kind !== 'cmd'; }).length ? copilot(model, choice) : [];
     // avisos de coherencia (úlcera sin Forrest, Barrett sin Praga, biopsias sin sitio…): no bloquean
     if (G && L.length) G.coherence(model).forEach(function (t) { if (!L.some(function (x) { return x.text === t; })) L.push({ lvl: 'conf', text: 'Revisa: ' + t }); });
     if (!L.length && !model.items.length) return;
@@ -27638,7 +27826,7 @@ UI.vozLocal = {
 };
 
 })();}catch(e){console.error("Feature vozlocal.js",e);}
-window.ENDO_VERSION="202612181024";window.ENDO_APPVER="1.2.51";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202612181243";window.ENDO_APPVER="1.2.52";window.ENDO_WEB_URL="";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */

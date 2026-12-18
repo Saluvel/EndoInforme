@@ -52,9 +52,9 @@ function block(name, x) {
   const page = await browser.newPage();
   const pageErrors = [];
   page.on('pageerror', e => pageErrors.push(String(e && e.message || e)));
-  await page.addInitScript(() => {
-    try { sessionStorage.setItem('endoinforme.v1.desbloqueo', '1'); localStorage.setItem('endoinforme.v1.bienvenida', '1'); } catch (e) { }
-  });
+  await page.addInitScript(c => {
+    try { if (c) localStorage.setItem('endoinforme.v1.dxcapas', c); sessionStorage.setItem('endoinforme.v1.desbloqueo', '1'); localStorage.setItem('endoinforme.v1.bienvenida', '1'); } catch (e) { }
+  }, process.env.DXCAPAS || '');
   await page.goto('file://' + html);
   await page.waitForFunction(() => window.EndoUI && EndoUI.dictexamen && EndoUI.loadNormal, null, { timeout: 15000 }).catch(() => { });
   await page.waitForTimeout(300);
