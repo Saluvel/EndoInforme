@@ -1785,13 +1785,17 @@ function open(initial) {
   // reinicio tras una pausa volvía a preguntar. Con el micrófono abierto, el permiso se pide una vez y dura toda la sesión.
   var mic = null, micPend = false;
   var stopMeter = null;
-  var trkBad = (function () { try { return localStorage.getItem('endoinforme.v1.dxpista') === '0'; } catch (e) { return false; } })();
+  // Pasarle al reconocedor la pista del micrófono abierto (rec.start(pista), Chrome 133+) le entrega audio ya procesado por
+  // WebRTC (supresión de ruido, control de ganancia), que puede borrar detalles que el reconocedor usa para distinguir sílabas.
+  // Por defecto NO se hace: Chrome abre el micrófono por su cuenta para reconocer (como en la versión que funcionaba bien).
+  // Solo se usa si alguien lo activa a propósito: localStorage 'endoinforme.v1.dxpista' = '1'.
+  var trkBad = (function () { try { return localStorage.getItem('endoinforme.v1.dxpista') !== '1'; } catch (e) { return true; } })();
   function releaseMic() { if (stopMeter) { stopMeter(); stopMeter = null; } if (mic) { try { mic.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { } } mic = null; }
   function startMeter() { if (!DM || !mic || stopMeter) return; stopMeter = DM.meter(mic, meterEl, function (low) { lowEl.textContent = low === 'clip' ? 'El audio llega saturado: aleja un poco el micrófono o baja su volumen' : low ? 'Te escucho muy bajo: acércate al micrófono o súbele el volumen' : ''; }); }
   function needMic() { return !mic && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
   function grabMic(lang) {
     if (micPend) return; micPend = true; setListening(true); micL.textContent = 'Permite el micrófono en el aviso de Chrome…';
-    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }).then(function (s) {
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) { // solo para mantener el permiso y el medidor de nivel
       micPend = false; mic = s; startMeter();
       try { s.getTracks().forEach(function (t) { t.onended = function () { if (mic === s) mic = null; }; }); } catch (e) { }
       if (!document.body.contains(ov) || userStop) { releaseMic(); setListening(false); return; }
@@ -1888,8 +1892,8 @@ function open(initial) {
       if (!userStop && document.body.contains(ov)) { setTimeout(function () { if (document.body.contains(ov) && !rec) startRec(me.lang); }, 120); return; }
       setListening(false); releaseMic(); refresh();
     };
-    // Chrome nuevo acepta el audio ya limpio (supresión de ruido y eco) del micrófono abierto: se le pasa esa pista.
-    // Si esa forma falla una vez, se recuerda y se vuelve a la de siempre (Chrome abre el micrófono por su cuenta).
+    // Por defecto Chrome toma el micrófono por su cuenta (rec.start() sin pista). La pista solo se pasa si se activó a mano
+    // (ver trkBad); si esa forma falla una vez, se recuerda y se vuelve a la de siempre.
     var trk = null; try { trk = !trkBad && mic && mic.getAudioTracks ? mic.getAudioTracks()[0] : null; if (trk && trk.readyState !== 'live') trk = null; } catch (e) { trk = null; }
     me._trk = false;
     try { if (trk) { try { rec.start(trk); me._trk = true; } catch (e1) { rec.start(); } } else rec.start(); setListening(true); } catch (e) { rec = null; setListening(false); releaseMic(); RP.toast('No se pudo iniciar el dictado'); }

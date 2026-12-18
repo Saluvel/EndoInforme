@@ -74,7 +74,9 @@ function deviceInstall(lang) {
 function configure(rec, o) {
   o = o || {};
   if (o.local && 'processLocally' in rec) { try { rec.processLocally = true; } catch (e) { } }
-  var ph = phrases();
+  // La lista de frases solo la acepta el reconocimiento EN EL EQUIPO: con la voz en la nube (la de siempre) Chrome responde
+  // «phrases-not-supported» y el dictado se cortaba y reiniciaba al partir. Con la voz de la nube no se toca nada.
+  var ph = o.local ? phrases() : null;
   if (ph && 'phrases' in rec) { try { rec.phrases = ph; rec._dxPh = true; } catch (e) { } }
   return rec;
 }
@@ -236,24 +238,67 @@ function dicApply(text) {
   return text;
 }
 function replaceAll(text, from, to) { var out = text, guard = 0, r; while (guard++ < 20 && (r = replaceLast(out, from, to)) != null && r !== out) out = r; return guard > 1 ? out : null; }
-// ---------- Varias versiones de lo oído: se elige la que más calza con el vocabulario de endoscopia ----------
-// Chrome puede entregar hasta 4 versiones de cada frase (maxAlternatives). La primera es la más probable para un texto
-// cualquiera; si otra trae claramente más términos de endoscopia («pólipo sésil» vs «pólipo cecil»), se usa esa.
+// ---------- Varias versiones de lo oído: solo se cambia la primera si trae un término claramente mal oído ----------
+// Chrome puede entregar hasta 4 versiones de cada frase (maxAlternatives), ordenadas de más a menos probable. La primera
+// es la que Chrome considera mejor y se respeta SIEMPRE, salvo evidencia fuerte: otra versión es idéntica salvo en uno o
+// más trozos cortos, y en cada trozo la primera trae palabras que no son términos y la otra trae un término de endoscopia
+// que SUENA casi igual («gastropopati» → «gastropatía», «a trófica» → «atrófica», «y a tal» → «hiatal»). Nunca por cantidad
+// de términos, nunca si cambian números, negaciones o un término ya presente, nunca si la otra versión agrega o quita
+// palabras sueltas. Ante la duda queda la primera.
 var altN = 0;
-function altScore(t) {
-  var L = UI.dxLex; if (!L || !L.TERMS) return 0;
-  if (!altScore.T) { altScore.T = {}; L.TERMS.forEach(function (w) { altScore.T[w] = 1; }); }
-  var n = 0; L.norm(t).split(/[^a-zñ0-9]+/).forEach(function (w) { if (altScore.T[w] || /^\d/.test(w)) n++; });
-  return n;
+var ALT_FN = { de: 1, del: 1, en: 1, la: 1, el: 1, los: 1, las: 1, y: 1, a: 1, con: 1 };
+var ALT_NEG = /^(no|sin|ni|nunca|negativo|negativa|positivo|positiva)$/;
+function altToks(t) { var L = UI.dxLex; return (L ? L.norm(t) : String(t || '').toLowerCase()).split(/[^a-zñ0-9]+/).filter(Boolean); }
+function altTerms() { var L = UI.dxLex; if (!L || !L.TERMS) return null; if (!altTerms.T) { altTerms.T = {}; L.TERMS.forEach(function (w) { altTerms.T[w] = 1; }); } return altTerms.T; }
+function altLev(a, b) {
+  var p = [], i, j; for (j = 0; j <= b.length; j++) p[j] = j;
+  for (i = 1; i <= a.length; i++) { var c = [i]; for (j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
+  return p[b.length];
 }
+// trozos distintos entre dos listas de palabras (alineación por subsecuencia común más larga)
+function altHunks(x, y) {
+  var n = x.length, m = y.length, D = [], i, j;
+  for (i = 0; i <= n; i++) { D[i] = []; for (j = 0; j <= m; j++) D[i][j] = 0; }
+  for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) D[i][j] = x[i] === y[j] ? D[i + 1][j + 1] + 1 : Math.max(D[i + 1][j], D[i][j + 1]);
+  var out = [], cur = null; i = 0; j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && x[i] === y[j]) { if (cur) { out.push(cur); cur = null; } i++; j++; continue; }
+    if (!cur) cur = { a: [], b: [] };
+    if (j >= m || (i < n && D[i + 1][j] >= D[i][j + 1])) cur.a.push(x[i++]); else cur.b.push(y[j++]);
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+function altRepair(h, T) {
+  var a = h.a, b = h.b, L = UI.dxLex, i, term = '';
+  if (!a.length || !b.length || a.length > 3 || b.length > 2) return false;
+  var all = a.concat(b);
+  for (i = 0; i < all.length; i++) if (/\d/.test(all[i]) || ALT_NEG.test(all[i])) return false;
+  for (i = 0; i < a.length; i++) if (T[a[i]]) return false;          // la primera ya tenía un término ahí: no se toca
+  for (i = 0; i < b.length; i++) { if (T[b[i]]) { if (b[i].length > term.length) term = b[i]; } else if (!ALT_FN[b[i]]) return false; }
+  if (term.length < 6) return false;                                   // términos cortos se confunden con palabras comunes
+  var sa = a.join(''), sb = b.join(''); if (L && L.sound) { sa = L.sound(sa); sb = L.sound(sb); }
+  var cap = sb.length >= 11 ? 3 : sb.length >= 8 ? 2 : 1;            // letras de diferencia según el largo del término
+  return altLev(sa, sb) <= cap;
+}
+function altBetter(t0, t) {
+  var T = altTerms(); if (!T) return false;
+  var x = altToks(t0), y = altToks(t); if (!x.length || !y.length || x.length > 60 || y.length > 60) return false;
+  var hs = altHunks(x, y); if (!hs.length) return false;
+  for (var i = 0; i < hs.length; i++) if (!altRepair(hs[i], T)) return false;
+  return true;
+}
+// cuántos términos de endoscopia trae un texto (se mantiene para diagnóstico; ya no decide la elección)
+function altScore(t) { var T = altTerms(); if (!T) return 0; var n = 0; altToks(t).forEach(function (w) { if (T[w]) n++; }); return n; }
 function pickAlt(r) {
   if (!r || !r.length) return '';
   var t0 = String(r[0] && r[0].transcript || '');
   if (r.length < 2) return t0;
-  var best = 0, bs = altScore(t0) + 0.5; // la primera parte con ventaja: otra debe traer al menos un término más
-  for (var i = 1; i < r.length; i++) { var t = String(r[i] && r[i].transcript || ''), sc = altScore(t); if (t.trim() && sc > bs) { best = i; bs = sc + 0.5; } }
-  if (best) altN++;
-  return String(r[best].transcript || '');
+  for (var i = 1; i < r.length; i++) {
+    var t = String(r[i] && r[i].transcript || '');
+    if (t.trim() && altBetter(t0, t)) { altN++; return t; }
+  }
+  return t0;
 }
 // ---------- Macros: frases frecuentes que se insertan diciendo «macro <nombre>» ----------
 var KMAC = 'endoinforme.v1.dxmacros';
