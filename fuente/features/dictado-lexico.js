@@ -63,7 +63,11 @@ var MISHEAR = [
   { to: 'sakita', from: ['saquita', 'sakita miwa', 'saquita miwa', 'sakita miua', 'sakita mihua'] },
   { to: 'rutgeerts', from: ['rutgers', 'rugers', 'rutgerts', 'rudgers', 'rotgers'] },
   { to: 'menetrier', from: ['menetrie', 'menetriere'] },
-  { to: 'nice', from: ['nais', 'naiz', 'nays'], ctx: 'val' },
+  { to: 'nice', from: ['nais', 'naiz', 'nays', 'naice', 'naise', 'naiss'], ctx: 'val' },
+  { to: 'mayo', from: ['mallo', 'maio', 'mallos'], ctx: 'val' },
+  { to: 'schatzki', from: ['chatski', 'chaski', 'shatski', 'schatski', 'chatzki', 'shatzki', 'satzki'] },
+  { to: 'zenker', from: ['senker', 'zenquer', 'senquer', 'zenquer'] },
+  { to: 'mallory weiss', from: ['malori weis', 'mallori weis', 'malory weiss', 'malory weis', 'mallory weis', 'malori weiss', 'malory vais', 'malori vais', 'mallory vais'] },
   { to: 'jnet', from: ['jota net', 'j net', 'jinet', 'yinet', 'jeinet', 'jey net'] },
   { to: 'kudo', from: ['cudo'], ctx: 'val' },
   { to: 'lst', from: ['ele ese te', 'l s t', 'elesete'] },
@@ -80,7 +84,7 @@ var MISHEAR = [
   { to: 'incisura', from: ['insisura', 'incisora', 'insisora', 'incisura angularis', 'insisura angularis'] },
   { to: 'cardias', from: ['cardia'] },
   { to: 'angiectasias', from: ['angiodisplasias', 'angio displasias', 'angiodisplasia', 'ectasias vasculares', 'angiectasia'] },
-  { to: 'gastropatia', from: ['gastro patia', 'gastropatias'] },
+  { to: 'gastropatia', from: ['gastro patia', 'gastropatias', 'gastropopatia', 'gastropopati', 'gastro popatia', 'gastro popati', 'gastrotopatia'] },
   { to: 'sesil', from: ['cecil', 'cesil', 'sessil', 'sesiles'] },
   { to: 'diverticulos', from: ['diverticulosis', 'diverticulo'] },
   { to: 'erosiones', from: ['erociones', 'erosion'] },
@@ -140,17 +144,24 @@ var TERMS = ('eritematosa eritematoso erosiva erosivo erosiones erosion gastropa
   'piloro bulbo duodeno duodenal retrovision retroflexion lesion lesiones extension lateral granular hemorragica friable edematosa congestiva nodular nodularidad ' +
   'linfangiectasia melanosis fibrina estigmas sangrado coagulo biopsias biopsia ureasa sydney kimura takemoto forrest goligher boston paris hill praga ' +
   'hiperplasico hiperplasica neoplasia estenosis anastomosis cicatriz eritema exudado hematina hemostasia esclerosis ligadura escleroterapia argon clip clips ' +
-  'adenoma adenomatoso pliegues mucosa vascular pseudomembranas colonoscopio endoscopio esofagogastrica papila ampolla espiculado deprimida elevada plana').split(' ');
+  'adenoma adenomatoso pliegues mucosa vascular pseudomembranas colonoscopio endoscopio esofagogastrica papila ampolla espiculado deprimida elevada plana ' +
+  // dictado (dic 2026): términos que el reconocedor parte o deforma («hiper emia», «eosino filica», «li poma», «homo genea»)
+  'hiperemia hipertensiva eosinofilica schatzki zenker mallory lipoma fisura esplenico hepatico homogenea externas internas linfangiectasias ' +
+  'melanosis tatuaje glandulas fundicas ectasia diverticulosis proctitis telangiectasias pediculada semipediculada congestivo nodulares ' +
+  'hiperplasicos hiperplasicas angulo retiro gastritis').split(' ');
 var KNOWN = {}; NONCLIN.concat(('normal normales aspecto bordes borde forma lisa liso regular regulares irregular conservado conservada presencia ausencia signos ' +
   'inflamatorios inflamatoria internas interna externas externo pequeno pequena pequenos pequenas grande grandes multiples unico unica sin color calibre ' +
   'contenido liquido claro bilioso residuos restos limpio limpia observa observan aprecia aprecian evidencia identifica toman tomaron muestras muestra ' +
   'resecado resecada reseca resecan recupera recuperado asa fria caliente centimetros milimetros minutos tiempo retiro preparacion completa incompleta ' +
   'hasta llega llegamos segunda porcion tercio distal proximal medio superior inferior anterior posterior pared curvatura menor mayor cara ' +
-  'esofagicas coli dos tres cuatro cinco seis siete ocho nueve diez cero uno').split(' ')).forEach(function (w) { KNOWN[w] = 1; });
+  'esofagicas coli dos tres cuatro cinco seis siete ocho nueve diez cero uno ' +
+  // palabras reales parecidas a términos (no se «corrigen»): hemático ≠ hepático, hipertensión ≠ hipertensiva…
+  'cronica cronico cronicas cronicos hematico hematica hipertension hiperemica hiperemico glandular diverticulitis neoterminal ' +
+  'bilioduodenal anastomotica anastomotico gastroparesia gastropexia gastrostomia retraccion eosinofilos lesional hepatica urea').split(' ')).forEach(function (w) { KNOWN[w] = 1; });
 TERMS.forEach(function (w) { KNOWN[w] = 1; });
 function sound(w) {
-  return w.replace(/ch/g, '§').replace(/h/g, '').replace(/§/g, 'ch').replace(/qu/g, 'k').replace(/c([ei])/g, 's$1').replace(/c/g, 'k').replace(/z/g, 's')
-    .replace(/v/g, 'b').replace(/ll/g, 'y').replace(/x/g, 'ks').replace(/(.)\1+/g, '$1');
+  return w.replace(/ch/g, '§').replace(/h/g, '').replace(/§/g, 'ch').replace(/g([ei])/g, 'j$1').replace(/qu/g, 'k').replace(/c([ei])/g, 's$1').replace(/c/g, 'k').replace(/z/g, 's')
+    .replace(/^ps/, 's').replace(/v/g, 'b').replace(/ll/g, 'y').replace(/x(?=[^aeiou]|$)/g, 's').replace(/x/g, 'ks').replace(/(.)\1+/g, '$1');
 }
 function lev(a, b, cap) {
   if (Math.abs(a.length - b.length) > cap) return cap + 1;
@@ -169,6 +180,8 @@ function fuzzyWord(w) {
     var t = TSND[i], d = t[1] === sw ? 0 : lev(sw, t[1], 2);
     if (d > 2) continue;
     // 1 diferencia desde 6 letras; 2 solo en términos largos (10+); igual sonido vale siempre
+    // (una palabra suelta no tolera más: «gastroparesia», «retracción» o «anastomótica» no son otro término; con más
+    // diferencias solo se corrige dentro de una frase conocida, ver 2c)
     if (d === 1 && sw.length < 6) continue; if (d === 2 && t[0].length < 10) continue;
     if (d < bd) { bd = d; best = t[0]; tie = false; } else if (d === bd && best !== t[0] && stripEnd(best) !== stripEnd(t[0])) tie = true;
   }
@@ -177,6 +190,102 @@ function fuzzyWord(w) {
   return best;
 }
 function fuzzy(q) { return q.replace(/[a-zñ]+/g, fuzzyWord); }
+
+// ---------- 2c) Frases: palabras partidas, pegadas y términos de varias palabras ----------
+// El reconocedor parte palabras largas («a trófica», «eritema tosa», «sub epitelial», «angio displasia»), las pega
+// («metaplasiaintestinal», «hiatalde», «losangeles») o deforma un término de varias palabras («gastropopati crónica a
+// trófica», «metaplasi intestinal»). Se juntan de 1 a 4 palabras seguidas y se comparan por cómo SUENAN, sin espacios,
+// con los términos de una palabra (TERMS) y con estos términos de varias palabras. Mientras más largo el término, más
+// diferencias se toleran (frase de 20+ letras: 3), siempre con la misma primera letra y un único candidato claro.
+// Nunca se toca una ventana hecha solo de palabras conocidas, ni se «corrige» a un término que solo cambia una
+// terminación (polipos/polipo), ni se absorbe una palabra conocida del borde al juntar con diferencias («pólipo ce sil»
+// no es «polipos sil»).
+var PHRASES = ['gastropatia cronica atrofica', 'gastropatia atrofica', 'gastropatia eritematosa', 'gastropatia erosiva', 'gastropatia congestiva',
+  'gastropatia nodular', 'gastropatia hemorragica', 'gastropatia hipertensiva portal', 'gastropatia portal hipertensiva', 'gastritis cronica atrofica',
+  'metaplasia intestinal', 'hernia hiatal', 'esofago de barrett', 'los angeles', 'kimura takemoto', 'lesion subepitelial', 'ulcera gastrica',
+  'ulcera duodenal', 'ulcera bulbar', 'varices esofagicas', 'varices gastricas', 'estomago en sandia', 'ectasia vascular antral', 'mallory weiss',
+  'anillo de schatzki', 'diverticulo de zenker', 'esofagitis eosinofilica', 'glandulas fundicas', 'colitis ulcerosa', 'enfermedad de crohn',
+  'melanosis coli', 'angulo hepatico', 'angulo esplenico', 'valvula ileocecal', 'orificio apendicular', 'ileon terminal', 'extension lateral',
+  'granular homogenea', 'tiempo de retiro', 'test de ureasa', 'protocolo sydney', 'segunda porcion', 'bulbo duodenal', 'incisura angularis',
+  'union esofagogastrica', 'pinzamiento diafragmatico', 'duodenitis erosiva', 'colitis pseudomembranosa', 'polipo pediculado', 'polipo sesil'];
+// palabras chicas que el reconocedor pega a un término: «hiatalde» → hiatal de, «enantro» → en antro
+var GLUE = { de: 1, en: 1, del: 1, con: 1, el: 1, la: 1, sin: 1, y: 1 }; // sin «al»: «lesional», «hiatal» terminan así
+var PH_T = [];
+PHRASES.forEach(function (t) { PH_T.push({ t: t, k: sound(t.replace(/ /g, '')), nw: t.split(' ').length }); });
+TERMS.forEach(function (t) { PH_T.push({ t: t, k: sound(t), nw: 1 }); });
+// palabras conocidas largas («retiro», «contenido»): solo se juntan si calzan exacto («re tiro»)
+Object.keys(KNOWN).forEach(function (w) { if (w.length >= 6 && TERMS.indexOf(w) < 0) PH_T.push({ t: w, k: sound(w), nw: 1, exact: 1 }); });
+// diferencias toleradas según largo (sin espacios): término de varias palabras 18+ → 3, 12+ → 2, 7+ → 1; palabra partida 12+ → 2, 7+ → 1
+function phCap(t) { return t.exact ? 0 : t.k.length >= 18 && t.nw > 1 ? 3 : t.k.length >= 12 ? 2 : t.k.length >= 7 ? 1 : 0; }
+function isWord(x) { return /^[a-zñ]+$/.test(x); }
+function sameStem(a, b) { var x = a.split(' '), y = b.split(' '); if (x.length !== y.length) return false; for (var i = 0; i < x.length; i++) if (stripEnd(x[i]) !== stripEnd(y[i])) return false; return true; }
+// mejor término para las palabras w[i..i+n-1] (o null)
+function phMatch(win) {
+  var txt = win.join(' ');
+  if (win.length === 1 && (KNOWN[win[0]] || win[0].length < 7)) return null; // una palabra suelta: solo si viene pegada
+  if (win.every(function (x) { return KNOWN[x]; })) return null;
+  var sk = sound(win.join('')), best = null, bd = 9, tie = false;
+  for (var i = 0; i < PH_T.length; i++) {
+    var T = PH_T[i];
+    if (win.length === 1 && T.nw === 1) continue; // palabra contra palabra: eso lo hace fuzzy()
+    if (T.k.charAt(0) !== sk.charAt(0)) continue;
+    var cap = phCap(T), d = T.k === sk ? 0 : cap ? lev(sk, T.k, cap) : 1;
+    if (d > cap) continue;
+    if (d > 0 && win.length === 1) continue; // pegadas: solo si suenan igual («losangeles», «metaplasiaintestinal»)
+    if (d > 0) { // con diferencias: no comerse una palabra del borde («de», «b», «pólipo») que no es parte del término
+      var tw = ' ' + T.t + ' ', e0 = win[0], e1 = win[win.length - 1];
+      if (((KNOWN[e0] || e0.length <= 2) && tw.indexOf(' ' + e0 + ' ') < 0) || ((KNOWN[e1] || e1.length <= 2) && tw.indexOf(' ' + e1 + ' ') < 0)) continue;
+    }
+    // una letra suelta al final es un valor de escala («forrest 2 b», «c 2»), no el final de una palabra partida
+    if (win.length > 1 && win[win.length - 1].length === 1 && T.t.indexOf(' ' + win[win.length - 1]) < 0) continue;
+    if (T.t === txt || sameStem(T.t, txt)) return { t: txt, d: 0, same: 1 }; // ya está bien dicho: no se toca
+    // una palabra del borde que no aporta nada al sonido («eh esófago», «a antro»): no se junta
+    if (win.length > 1 && (sound(win.slice(1).join('')) === T.k || sound(win.slice(0, -1).join('')) === T.k)) continue;
+    if (d < bd) { bd = d; best = T.t; tie = false; } else if (d === bd && best !== T.t && stripEnd(best) !== stripEnd(T.t)) tie = true;
+  }
+  return best && !tie ? { t: best, d: bd } : null;
+}
+// «hiatalde» → «hiatal de», «enantro» → «en antro»: palabra desconocida = término + palabra chica (exacto)
+function unglue(x) {
+  if (x.length < 6 || KNOWN[x] || !isWord(x)) return null;
+  for (var k = 2; k <= x.length - 2; k++) {
+    var a = x.slice(0, k), b = x.slice(k);
+    if (GLUE[b] && TERMS.indexOf(a) >= 0 && a.length >= 4) return a + ' ' + b;
+    if (GLUE[a] && a.length >= 2 && TERMS.indexOf(b) >= 0 && b.length >= 4) return a + ' ' + b;
+  }
+  return null;
+}
+function phrases(q) {
+  var w = q.split(' '), out = [], i = 0;
+  while (i < w.length) {
+    var best = null, bn = 0;
+    for (var n = Math.min(4, w.length - i); n >= 1; n--) {
+      var win = w.slice(i, i + n);
+      if (!win.every(isWord)) continue;
+      var m = phMatch(win);
+      if (m && (!best || m.d < best.d)) { best = m; bn = n; }
+    }
+    if (best && best.same) { for (var k = 0; k < bn; k++) out.push(w[i + k]); i += bn; continue; }
+    if (best) { fuzzyLog.push([w.slice(i, i + bn).join(' '), best.t]); if (fuzzyLog.length > 50) fuzzyLog.shift(); out.push(best.t); i += bn; continue; }
+    var u = unglue(w[i]);
+    out.push(u || w[i]); i++;
+  }
+  return out.join(' ');
+}
+// Reescrituras de frases ya corregidas (lo que el médico dice de otra forma que el informe)
+var PH_RULES = [
+  // «gastropatía crónica atrófica»: el informe ya escribe «crónica»; sin esto, «crónica» cortaba el hallazgo
+  [/\bgastropatia cronica (?=(?:de aspecto |de tipo |tipo )?(?:atrofic|erosiv|eritematos|nodular|congestiv|hemorragic|hipertensiv))/g, 'gastropatia '],
+  [/\bgastritis (?:cronica )?(?:de aspecto |tipo )?(atrofica|atrofico|erosiva|eritematosa|nodular|congestiva|hemorragica)\b/g, 'gastropatia $1'],
+  // estómago en sandía = ectasia vascular antral (GAVE)
+  [/\b(?:estomago (?:en|de) sandia|estomago sandia|watermelon(?: stomach)?)\b/g, 'ectasia vascular antral'],
+  // Los Ángeles dicho con el nombre de la letra: «be», «ce», «de» (esta solo al final o antes de otra frase)
+  [/\blos angeles (?:grado |tipo |clase )?(be|ce)\b(?! ?\d)/g, function (m, l) { return 'los angeles ' + l.charAt(0); }],
+  [/\blos angeles (?:grado |tipo |clase )?de(?=$| (?:y|e|en|con|sin|se|hernia|hill|kimura|estomago|duodeno)\b)/g, 'los angeles d'],
+  // París dicho en cifras: «paris 0 2 a», «pari 0 1 s», «paris 0 is» → «paris 0-iia», «paris 0-is»
+  [/\b(?:paris|pari|parisi) 0 ?-? ?(iii|ii|i|1|2|3) ?(sp|s|p|a|b|c)\b/g, function (m, r, l) { return 'paris 0-' + ({ 1: 'i', 2: 'ii', 3: 'iii' }[r] || r) + l; }]
+];
+function phRules(q) { PH_RULES.forEach(function (p) { q = q.replace(p[0], p[1]); }); return q; }
 
 // ---------- 5) Correcciones y comandos ----------
 // "pólipo de 5 perdón 6 mm": lo que sigue a la corrección reemplaza lo último del mismo tipo (número, sitio) o la frase entera
@@ -232,9 +341,13 @@ function negScan(q, isContent) {
 // "Esófago: hernia hiatal de tres centímetros" → "esofago hernia hiatal de 3cm" (sin muletillas: ver fillers)
 function base(text) {
   var q = norm(text).replace(/(\d)[,.](\d)/g, '$1qdecq$2').replace(/[,:;()"¿?¡!]/g, ' ').replace(/qdecq/g, ',').replace(/(\d)\.(\d)/g, '$1,$2').replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
+  q = q.replace(/\b([a-z]{3,})-([a-z]{3,})\b/g, '$1 $2'); // «kimura-takemoto», «mallory-weiss»
   q = words2num(q);
   q = mishear(q);
+  q = phrases(q); // palabras partidas, pegadas y términos de varias palabras
+  q = mishear(q); // lo que quedó entero tras juntar («angio displasia» → angiodisplasia → angiectasias)
   q = fuzzy(q);
+  q = phRules(q);
   q = units(q);
   q = stems(q);
   q = q.replace(/\b([a-z]) ?- ?(\d)\b/g, '$1$2'); // "c-2" → "c2"
@@ -276,7 +389,7 @@ function corrections(q, isLocWord, isNoun) {
   }
   return q;
 }
-UI.dxLex = { fuzzy: fuzzy, fuzzyLog: fuzzyLog, sound: sound, TERMS: TERMS, norm: norm, esc: esc, alt: alt, NUM: NUM, MISHEAR: MISHEAR, FILLERS: FILLERS, NONCLIN: NONCLIN, CORR: CORR, DEL_LAST: DEL_LAST, NEG: NEG,
+UI.dxLex = { fuzzy: fuzzy, fuzzyLog: fuzzyLog, phrases: phrases, phRules: phRules, PHRASES: PHRASES, unglue: unglue, lev: lev, sound: sound, TERMS: TERMS, norm: norm, esc: esc, alt: alt, NUM: NUM, MISHEAR: MISHEAR, FILLERS: FILLERS, NONCLIN: NONCLIN, CORR: CORR, DEL_LAST: DEL_LAST, NEG: NEG,
   base: base, words2num: words2num, negScan: negScan, own: own, units: units, mishear: mishear, stems: stems, fillers: fillers, corrections: corrections,
   isDelLast: function (n) { return DEL_LAST_RE.test(n); }, delTail: function (n) { return DEL_TAIL_RE.test(' ' + n); }, isDelAll: function (n) { return DEL_ALL_RE.test(n); },
   neg: function (n) { var m = n.match(NEG_RE); return m ? { cue: m[0].trim(), rest: n.slice(m[0].length).trim() } : null; },
