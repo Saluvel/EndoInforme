@@ -13,7 +13,7 @@ const html = path.resolve(pos[0]), corpus = JSON.parse(fs.readFileSync(pos[1], '
 (async () => {
   const { chromium } = require('playwright');
   const b = await chromium.launch(), p = await b.newPage();
-  await p.addInitScript(() => { try { sessionStorage.setItem('endoinforme.v1.desbloqueo', '1'); localStorage.setItem('endoinforme.v1.bienvenida', '1'); ['usage', 'lastloc', 'dxaprende'].forEach(function (k) { localStorage.removeItem('endoinforme.v1.' + k); }); } catch (e) { } });
+  await p.addInitScript(c => { try { if (c) localStorage.setItem('endoinforme.v1.dxcapas', c); sessionStorage.setItem('endoinforme.v1.desbloqueo', '1'); localStorage.setItem('endoinforme.v1.bienvenida', '1'); ['usage', 'lastloc', 'dxaprende'].forEach(function (k) { localStorage.removeItem('endoinforme.v1.' + k); }); } catch (e) { } }, process.env.DXCAPAS || '');
   await p.goto('file://' + html);
   await p.waitForFunction(() => window.EndoUI && EndoUI.dictexamen && EndoUI.loadNormal, null, { timeout: 15000 });
   const ready = () => p.waitForFunction(() => window.EndoUI && EndoUI.dictexamen && EndoUI.loadNormal, null, { timeout: 15000 });

@@ -337,6 +337,11 @@ function negScan(q, isContent) {
   return { q: keep.join(' '), negs: negs };
 }
 
+// ---------- capas apagables (para medir el aporte de cada una) ----------
+// localStorage 'endoinforme.v1.dxcapas' = lista con las capas APAGADAS, p. ej. "frases,fuzzy" o "alt".
+// frases = juntar palabras partidas y términos de varias palabras; fuzzy = corrección por sonido; alt = elegir entre versiones de Chrome.
+function capaOff(n) { try { return (',' + (localStorage.getItem('endoinforme.v1.dxcapas') || '') + ',').indexOf(',' + n + ',') >= 0; } catch (e) { return false; } }
+
 // ---------- normalización completa ----------
 // "Esófago: hernia hiatal de tres centímetros" → "esofago hernia hiatal de 3cm" (sin muletillas: ver fillers)
 function base(text) {
@@ -344,10 +349,12 @@ function base(text) {
   q = q.replace(/\b([a-z]{3,})-([a-z]{3,})\b/g, '$1 $2'); // «kimura-takemoto», «mallory-weiss»
   q = words2num(q);
   q = mishear(q);
-  q = phrases(q); // palabras partidas, pegadas y términos de varias palabras
-  q = mishear(q); // lo que quedó entero tras juntar («angio displasia» → angiodisplasia → angiectasias)
-  q = fuzzy(q);
-  q = phRules(q);
+  if (!capaOff('frases')) {
+    q = phrases(q); // palabras partidas, pegadas y términos de varias palabras
+    q = mishear(q); // lo que quedó entero tras juntar («angio displasia» → angiodisplasia → angiectasias)
+  }
+  if (!capaOff('fuzzy')) q = fuzzy(q);
+  if (!capaOff('frases')) q = phRules(q);
   q = units(q);
   q = stems(q);
   q = q.replace(/\b([a-z]) ?- ?(\d)\b/g, '$1$2'); // "c-2" → "c2"
@@ -389,7 +396,7 @@ function corrections(q, isLocWord, isNoun) {
   }
   return q;
 }
-UI.dxLex = { fuzzy: fuzzy, fuzzyLog: fuzzyLog, phrases: phrases, phRules: phRules, PHRASES: PHRASES, unglue: unglue, lev: lev, sound: sound, TERMS: TERMS, norm: norm, esc: esc, alt: alt, NUM: NUM, MISHEAR: MISHEAR, FILLERS: FILLERS, NONCLIN: NONCLIN, CORR: CORR, DEL_LAST: DEL_LAST, NEG: NEG,
+UI.dxLex = { capaOff: capaOff, fuzzy: fuzzy, fuzzyLog: fuzzyLog, phrases: phrases, phRules: phRules, PHRASES: PHRASES, unglue: unglue, lev: lev, sound: sound, TERMS: TERMS, norm: norm, esc: esc, alt: alt, NUM: NUM, MISHEAR: MISHEAR, FILLERS: FILLERS, NONCLIN: NONCLIN, CORR: CORR, DEL_LAST: DEL_LAST, NEG: NEG,
   base: base, words2num: words2num, negScan: negScan, own: own, units: units, mishear: mishear, stems: stems, fillers: fillers, corrections: corrections,
   isDelLast: function (n) { return DEL_LAST_RE.test(n); }, delTail: function (n) { return DEL_TAIL_RE.test(' ' + n); }, isDelAll: function (n) { return DEL_ALL_RE.test(n); },
   neg: function (n) { var m = n.match(NEG_RE); return m ? { cue: m[0].trim(), rest: n.slice(m[0].length).trim() } : null; },
