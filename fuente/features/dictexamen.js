@@ -673,7 +673,16 @@ var MOTIVO = [[/\b(preparacion|restos fecales|deposiciones)\b/, /^prep/], [/\ban
 var HASTA_W = [[/\brecto\b/, 'recto'], [/\bsigmoides\b/, 'colon sigmoides'], [/\bdescendente\b/, 'colon descendente'], [/\bangulo esplenico\b/, 'ángulo esplénico'], [/\btransverso\b/, 'colon transverso'], [/\bangulo hepatico\b/, 'ángulo hepático'], [/\bascendente\b/, 'colon ascendente']];
 
 // Una frase (grupo) → tarjetas. ctx: { items, sec, LRN, setSec }
+// una frase que el análisis no pudo leer queda como tarjeta «No entendido» y no bota el examen entero
 function interpret(src, ctx) {
+  var n0 = ctx.items.length;
+  try { return interpret0(src, ctx); } catch (e) {
+    ctx.items.length = n0;
+    try { console.warn('dictado: frase no analizada', e); } catch (e2) { }
+    ctx.items.push({ kind: 'bad', src: src, sec: ctx.sec, q: norm(src), lk: '' });
+  }
+}
+function interpret0(src, ctx) {
   var items = ctx.items, sec = ctx.sec, LRN = ctx.LRN;
   var lk = learnKey(src), learned = '', q0 = prep0(src);
   if (lk && own(LRN.alias, lk)) { q0 = prep0(LRN.alias[lk]); learned = 'alias'; } // lo enseñado en este equipo manda
@@ -825,7 +834,7 @@ function interpret(src, ctx) {
     if (host && !noun && !locSec(rest, '')) { guess.push('«' + fscales.map(function (h) { return h.raw; }).join(', ') + '» dicho solo: confirma el hallazgo y su sitio'); var hostAlone = fscales; }
     audit(top, res, guess, top.it.s.id);
     // campos que el texto siempre afirma aunque no se digan ("sin estigmas"): sin dictarlos, la tarjeta queda por confirmar
-    if (own(NEEDF, top.it.f.id)) { var nfd = NEEDF[top.it.f.id]; var ef = (top.it.f.fields || []).filter(function (f) { return f.id === nfd[0]; })[0];
+    if (top.it.f && own(NEEDF, top.it.f.id)) { var nfd = NEEDF[top.it.f.id]; var ef = (top.it.f.fields || []).filter(function (f) { return f.id === nfd[0]; })[0];
       if (nfd[2] && nfd[2].test(' ' + rest + ' ') && !nfd[3].test(' ' + rest + ' ') && ef && optsList(ef).some(function (o) { return o.v === 'activo'; })) { pv.vals[nfd[0]] = 'activo'; pv.desc.push('sangrado activo'); } else if (!own(pv.vals, nfd[0]) || (nfd[2] && nfd[2].test(' ' + rest + ' ') && !nfd[3].test(' ' + rest + ' '))) { delete pv.vals[nfd[0]]; guess.push(nfd[2] && nfd[2].test(' ' + rest + ' ') ? nfd[4] : nfd[1]); } }
   }
   // nombrado por un signo propio dicho completo ("atrofia vellositaria" → Signos de enteropatía)
@@ -848,6 +857,7 @@ function interpret(src, ctx) {
 }
 // la palabra está en una opción elegida del hallazgo ("festoneado de pliegues")
 function selWord(top, w) {
+  if (!top.it.f) return false;
   var V = top.pv && top.pv.vals || {}, st = w.slice(0, 5);
   return (top.it.f.fields || []).some(function (f) { var sel = Array.isArray(V[f.id]) ? V[f.id] : V[f.id] ? [V[f.id]] : []; return sel.length && optsList(f).some(function (o) { return sel.indexOf(o.v) >= 0 && (norm(o.l) + ' ' + norm(String(o.v))).split(/[^a-z0-9]+/).some(function (x) { return x.slice(0, 5) === st; }); }); });
 }
@@ -857,6 +867,7 @@ var MORPH = [[/^pediculos?$/, /^0-Ip$/], [/^plan[oa]s?$/, /^0-II/], [/^sesil(es)
 var MORPH_F = [['forrest', /^(coagulo|adherid[oa])$/, /^IIb$/], ['forrest', /^(vaso|visible)$/, /^IIa$/], ['forrest', /^(hematina|pigmentad[oa]|plan[oa])$/, /^IIc$/], ['forrest', /^(sangrado|activo|activa|jet|chorro|babeo|rezumante)$/, /^I[ab]$/], ['forrest', /^(fibrina|limpi[oa])$/, /^III$/],
   ['montreal', /^(extensa|extensiva|pancolitis)$/, /^E3$/], ['montreal', /^izquierda$/, /^E2$/], ['montreal', /^proctitis$/, /^E1$/]];
 function morphOk(top, w) {
+  if (!top.it.f) return false;
   var V = top.pv && top.pv.vals || {}, p = V.paris;
   if (p && MORPH.some(function (m) { return m[0].test(w) && m[1].test(p); })) return true;
   return MORPH_F.some(function (m) { return V[m[0]] && m[1].test(w) && m[2].test(V[m[0]]); });
@@ -1078,7 +1089,7 @@ function apply(items, choice) {
 }
 // ================= Copiloto: lo que falta antes de cerrar el informe =================
 // Mira lo dictado (aún sin aplicar) y el informe actual. lvl: 'falta' (se pide), 'conf' (valor asumido que conviene decir), 'info'.
-function copilot(model) {
+function copilot(model, choice) {
   var st = UI.state(), out = [], exs = examsOf(st.exam), its = model.items, q = st._qc || {};
   var acts = its.filter(function (it) { return it.kind === 'act'; }).map(function (it) { return norm(it.r.label); }).join(' | ');
   var said = function (re) { return re.test(acts); };
@@ -1097,6 +1108,13 @@ function copilot(model) {
   var bxSaid = its.some(function (it) { return it.kind === 'sydney' || it.kind === 'frasco' || it.kind === 'nobx' || (it.kind === 'find' && it.r.pv && it.r.pv.vals && !isEmpty(it.r.pv.vals.recup)); });
   if (!bxSaid && !q['dc|bx'] && !(st.frascos || []).some(function (f) { return f && f.sitio; }))
     out.push({ lvl: 'falta', text: 'Biopsias', say: 'biopsias', hint: exs.indexOf('eda') >= 0 ? 'di «biopsias Sydney», «biopsias de antro, 2 muestras» o «sin biopsias»' : 'di «biopsias de sigmoides, 2 muestras» o «sin biopsias»' });
+  // un hallazgo dictado que quedó sin marcar no se pierde en silencio: se nombra como pendiente
+  its.forEach(function (it) {
+    if (it.kind !== 'find' || !it.r || !it.r.label) return;
+    var c = choice && choice[it.key] || {};
+    if (c.on != null ? c.on : defOn(it)) return;
+    out.push({ lvl: 'falta', text: 'Sin aplicar: ' + it.r.label, say: it.r.label + ' sin aplicar', hint: 'márcalo para que entre al informe, o di «borra eso»' });
+  });
   // lo que el propio hallazgo pide (su aviso en la app: tamaño del pólipo, Mayo…), solo para lo dictado
   its.forEach(function (it) {
     if (it.kind !== 'find' || typeof it.r.it.f.warn !== 'function') return;
@@ -1332,7 +1350,8 @@ function open(initial) {
     talking = true; gInt.textContent = '';
     speak(txt, function () { setTimeout(function () { talking = false; }, 400); });
   }
-  function gPend() { return G.coherence(model, ans, QS); }
+  // lo que falta contestar y los hallazgos dictados que quedaron sin marcar (nunca se pierden en silencio)
+  function gPend() { var P = G.coherence(model, ans, QS) || []; try { copilot(model, choice).forEach(function (x) { if (/^Sin aplicar: /.test(x.text)) P = P.concat([x.text]); }); } catch (e) { } return P; }
   function gAsk() {
     if (gDone) { var p = gPend().length; gSay(p ? 'Resumen. ' + (p === 1 ? 'Queda un punto por revisar' : 'Quedan ' + p + ' puntos por revisar') + '. Di aplicar, o atrás.' : 'Todo contestado. Di aplicar.'); }
     else if (QS[qi]) gSay(QS[qi].say);
@@ -1608,7 +1627,7 @@ function open(initial) {
     else if (c === 'where') pSay(pCur ? 'Estás en ' + secTitle(pCur) + (pSub ? ', ' + pSub : '') : 'Aún no nombras un órgano');
     pDraw();
   }
-  function pMissing() { return copilot(model).filter(function (x) { return x.lvl === 'falta'; }).map(function (x) { return x.say || x.text; }); }
+  function pMissing() { return copilot(model, choice).filter(function (x) { return x.lvl === 'falta'; }).map(function (x) { return x.say || x.text; }); }
   function pConcl() {
     var seen = {}, out = [];
     model.items.forEach(function (it) { var c = choice[it.key] || {}; if (it.kind !== 'find' || (c.on != null ? !c.on : !defOn(it))) return; var r = c.alt != null && it.alts[c.alt] ? it.alts[c.alt] : it.r, l = r && r.label; if (l && !seen[l]) { seen[l] = 1; out.push(l); } });
@@ -1822,7 +1841,7 @@ function open(initial) {
       if (me._cut) return;
       me._got = true; quick = 0;
       finals = []; interim = '';
-      for (var i = 0; i < e.results.length; i++) { var r = e.results[i], t = (r.isFinal && DM && DM.pickAlt ? DM.pickAlt(r) : (r[0] && r[0].transcript || '')).trim(); if (!t) continue; if (r.isFinal) finals.push(t); else interim += (interim ? ' ' : '') + t; }
+      for (var i = 0; i < e.results.length; i++) { var r = e.results[i], t = (r.isFinal && DM && DM.pickAlt && !(UI.dxLex && UI.dxLex.capaOff('alt')) ? DM.pickAlt(r) : (r[0] && r[0].transcript || '')).trim(); if (!t) continue; if (r.isFinal) finals.push(t); else interim += (interim ? ' ' : '') + t; }
       // modo dirigido: cada frase nueva va a la pregunta en pantalla (o es un comando); lo que se oye mientras la app habla se descarta
       if (modo === 'dir') {
         var nw = finals.slice(me._used || 0), shown = interim; me._used = finals.length; interim = '';
@@ -1924,14 +1943,14 @@ function open(initial) {
   // al terminar de dictar: el copiloto dice lo que falta
   function announce() {
     if (modo === 'dir') return;
-    var f = copilot(model).filter(function (x) { return x.lvl === 'falta'; });
+    var f = copilot(model, choice).filter(function (x) { return x.lvl === 'falta'; });
     copEl.classList.remove('ping'); void copEl.offsetWidth; copEl.classList.add('ping');
     if (!voz) return;
     speak(f.length ? 'Falta ' + joinY(f.slice(0, 4).map(function (x) { return x.say || x.text; })) + '.' : 'Informe completo. Revisa y aplica.');
   }
   function drawCopilot() {
     copEl.innerHTML = '';
-    var L = model.items.filter(function (it) { return it.kind !== 'cmd'; }).length ? copilot(model) : [];
+    var L = model.items.filter(function (it) { return it.kind !== 'cmd'; }).length ? copilot(model, choice) : [];
     // avisos de coherencia (úlcera sin Forrest, Barrett sin Praga, biopsias sin sitio…): no bloquean
     if (G && L.length) G.coherence(model).forEach(function (t) { if (!L.some(function (x) { return x.text === t; })) L.push({ lvl: 'conf', text: 'Revisa: ' + t }); });
     if (!L.length && !model.items.length) return;
