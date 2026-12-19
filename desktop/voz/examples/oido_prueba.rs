@@ -21,8 +21,8 @@ fn main() {
     let gpu = std::env::var("SIN_GPU").is_err();
     let t0 = std::time::Instant::now();
     let mut oido = Oido::cargar(Path::new(&a[1]), gpu).expect("modelo");
-    // VENTANA_COMPLETA=1: Whisper procesa 30 s por frase (sin recortar el contexto), para comparar
-    oido.contexto_corto = std::env::var("VENTANA_COMPLETA").is_err();
+    // CONTEXTO_CORTO=1: recorta el contexto de audio al largo de la frase, para comparar
+    oido.contexto_corto = std::env::var("CONTEXTO_CORTO").is_ok();
     eprintln!("modelo cargado en {} ms", t0.elapsed().as_millis());
     let mut vad = if a[2] != "-" { Some(Vad::cargar(Path::new(&a[2])).expect("vad")) } else { None };
     for w in &a[3..] {

@@ -17,8 +17,9 @@ pub struct Oido {
     estado: WhisperState,
     hilos: i32,
     pub modelo: String,
-    /// Contexto de audio recortado al largo de la frase (Whisper procesa siempre 30 s si no):
-    /// en una frase de 2 s el codificador trabaja ~10 veces menos. `false` = ventana completa de 30 s.
+    /// Contexto de audio recortado al largo de la frase (Whisper procesa siempre 30 s si no).
+    /// Apagado por defecto: en el banco de CI, turbo con el contexto recortado alucinaba y se enredaba
+    /// («En det문-EC tipo 3») y terminaba más lento; queda para medir con otros modelos.
     pub contexto_corto: bool,
 }
 
@@ -42,7 +43,7 @@ impl Oido {
         let ctx = WhisperContext::new_with_params(ruta, p).map_err(|e| format!("No se pudo cargar el modelo de voz: {e}"))?;
         let estado = ctx.create_state().map_err(|e| format!("Modelo de voz: {e}"))?;
         // el contexto vive mientras viva el estado (whisper-rs guarda una referencia contada)
-        Ok(Oido { estado, hilos: hilos(), modelo: modelo.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(), contexto_corto: true })
+        Ok(Oido { estado, hilos: hilos(), modelo: modelo.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(), contexto_corto: false })
     }
 
     /// Transcribe una frase (16 kHz mono, f32). `pista`: vocabulario extra (p. ej., palabras corregidas por el médico).
