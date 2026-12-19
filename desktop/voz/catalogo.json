@@ -9,13 +9,11 @@
       "url": "https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin", "sha256": "", "bytes": 0, "licencia": "MIT (Silero)" },
     { "id": "ia-qwen3-4b", "tipo": "ia", "nombre": "Qwen3-4B (intérprete)", "archivo": "Qwen3-4B-Q4_K_M.gguf",
       "url": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf", "sha256": "", "bytes": 0, "licencia": "Apache-2.0 (Alibaba Qwen)" },
-    { "id": "motor-ia-mac-arm", "tipo": "motor-ia", "so": "macos", "arch": "aarch64", "zip": true, "nombre": "llama.cpp (motor del intérprete, Mac Apple Silicon)", "archivo": "llama-bin-macos-arm64.zip",
-      "url": "https://github.com/ggml-org/llama.cpp/releases/download/PENDIENTE/llama-bin-macos-arm64.zip", "sha256": "", "bytes": 0, "licencia": "MIT (ggml-org)" },
-    { "id": "motor-ia-mac-x64", "tipo": "motor-ia", "so": "macos", "arch": "x86_64", "zip": true, "nombre": "llama.cpp (motor del intérprete, Mac Intel)", "archivo": "llama-bin-macos-x64.zip",
-      "url": "https://github.com/ggml-org/llama.cpp/releases/download/PENDIENTE/llama-bin-macos-x64.zip", "sha256": "", "bytes": 0, "licencia": "MIT (ggml-org)" },
+    { "id": "motor-ia-mac-arm", "tipo": "motor-ia", "so": "macos", "arch": "aarch64", "zip": true, "nombre": "llama.cpp (motor del intérprete, Mac Apple Silicon)", "archivo": "llama-bin-macos-arm64.tar.gz",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/PENDIENTE/llama-bin-macos-arm64.tar.gz", "sha256": "", "bytes": 0, "licencia": "MIT (ggml-org)" },
     { "id": "motor-ia-win", "tipo": "motor-ia", "so": "windows", "arch": "x86_64", "zip": true, "nombre": "llama.cpp (motor del intérprete, Windows)", "archivo": "llama-bin-win-cpu-x64.zip",
       "url": "https://github.com/ggml-org/llama.cpp/releases/download/PENDIENTE/llama-bin-win-cpu-x64.zip", "sha256": "", "bytes": 0, "licencia": "MIT (ggml-org)" },
-    { "id": "motor-ia-linux", "tipo": "motor-ia", "so": "linux", "arch": "x86_64", "zip": true, "nombre": "llama.cpp (motor del intérprete, Linux; solo pruebas)", "archivo": "llama-bin-ubuntu-x64.zip",
-      "url": "https://github.com/ggml-org/llama.cpp/releases/download/PENDIENTE/llama-bin-ubuntu-x64.zip", "sha256": "", "bytes": 0, "licencia": "MIT (ggml-org)" }
+    { "id": "motor-ia-linux", "tipo": "motor-ia", "so": "linux", "arch": "x86_64", "zip": true, "nombre": "llama.cpp (motor del intérprete, Linux; solo pruebas)", "archivo": "llama-bin-ubuntu-x64.tar.gz",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/PENDIENTE/llama-bin-ubuntu-x64.tar.gz", "sha256": "", "bytes": 0, "licencia": "MIT (ggml-org)" }
   ]
 }

@@ -36,11 +36,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          sudo apt-get install -y -qq libarchive-tools > /dev/null
           mkdir -p "$RUNNER_TEMP/p"; cd "$RUNNER_TEMP/p"
-          # llama.cpp publica versiones vX.Y.Z y compilaciones bNNNNN: usar la más nueva que traiga binarios .zip.
+          # llama.cpp publica versiones vX.Y.Z (sin binarios) y compilaciones bNNNNN: usar la más nueva que traiga binarios para Mac.
           gh api 'repos/ggml-org/llama.cpp/releases?per_page=40' > rels.json
-          REL=$(jq -c '[.[] | select(.draft|not) | select([.assets[].name] | any(test("bin-macos-arm64\\.zip$")))][0] // empty' rels.json)
-          if [ -z "$REL" ]; then echo "Ninguna versión reciente de llama.cpp trae bin-macos-arm64.zip. Nombres vistos:"; jq -r '.[0:3][] | .tag_name, (.assets[].name)' rels.json; exit 1; fi
+          REL=$(jq -c '[.[] | select(.draft|not) | select([.assets[].name] | any(test("bin-macos-arm64\\.(zip|tar\\.gz)$")))][0] // empty' rels.json)
+          if [ -z "$REL" ]; then echo "Ninguna versión reciente de llama.cpp trae bin-macos-arm64. Nombres vistos:"; jq -r '.[0:3][] | .tag_name, (.assets[].name)' rels.json; exit 1; fi
           TAG=$(echo "$REL" | jq -r .tag_name)
           echo "llama.cpp: $TAG"
           echo "$REL" | jq -r '.assets[] | "\(.name) \(.size) \(.digest)"' | { grep -Ei 'macos|win-cpu-x64|ubuntu-x64' || true; } | tee assets.txt
@@ -51,7 +52,7 @@ jobs:
           for l in open('assets.txt'):
               n, s, d = l.split()
               assets[n] = (int(s), d.replace('sha256:', ''))
-          pat = {'motor-ia-mac-arm': r'^llama-.*-bin-macos-arm64\.zip$', 'motor-ia-mac-x64': r'^llama-.*-bin-macos-x64\.zip$', 'motor-ia-win': r'^llama-.*-bin-win-cpu-x64\.zip$', 'motor-ia-linux': r'^llama-.*-bin-ubuntu-x64\.zip$'}
+          pat = {'motor-ia-mac-arm': r'^llama-.*-bin-macos-arm64\.(zip|tar\.gz)$', 'motor-ia-win': r'^llama-.*-bin-win-cpu-x64\.zip$', 'motor-ia-linux': r'^llama-.*-bin-ubuntu-x64\.(zip|tar\.gz)$'}
           out = []
           for p in cat['piezas']:
               if p['id'] in pat:
@@ -59,11 +60,11 @@ jobs:
                   if not m: out.append(f"| {p['id']} | NO ENCONTRADO en {tag} | | |"); continue
                   n = m[0]; p['url'] = f"https://github.com/ggml-org/llama.cpp/releases/download/{tag}/{n}"
                   p['bytes'], p['sha256'] = assets[n]
-                  subprocess.run(['curl', '-fsSL', '-o', 'z.zip', p['url']], check=True)
-                  h = hashlib.sha256(open('z.zip', 'rb').read()).hexdigest()
+                  subprocess.run(['curl', '-fsSL', '-o', 'z.bin', p['url']], check=True); p['archivo'] = n
+                  h = hashlib.sha256(open('z.bin', 'rb').read()).hexdigest()
                   assert p['sha256'] in ('null', '') or h == p['sha256'], (n, h, p['sha256'])
                   p['sha256'] = h
-                  subprocess.run(['unzip', '-l', 'z.zip'], stdout=open(p['id'] + '.lista', 'w'))
+                  subprocess.run(['bsdtar', '-tf', 'z.bin'], stdout=open(p['id'] + '.lista', 'w'))
               else:
                   repo = re.match(r'https://huggingface.co/([^/]+/[^/]+)/resolve/', p['url']).group(1)
                   info = json.load(urllib.request.urlopen(f'https://huggingface.co/api/models/{repo}'))
@@ -224,9 +225,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          URL=$(gh api 'repos/ggml-org/llama.cpp/releases?per_page=40' --jq '[.[] | select(.draft|not) | .assets[] | select(.name|test("bin-ubuntu-x64\\.zip$")) | .browser_download_url][0]')
+          URL=$(gh api 'repos/ggml-org/llama.cpp/releases?per_page=40' --jq '[.[] | select(.draft|not) | .assets[] | select(.name|test("bin-ubuntu-x64\\.(zip|tar\\.gz)$")) | .browser_download_url][0]')
           echo "llama.cpp: $URL"
-          curl -sSfL -o llama.zip "$URL" && unzip -q llama.zip -d llama
+          mkdir -p llama && curl -sSfL -o llama.pkg "$URL" && tar -xzf llama.pkg -C llama
           curl -sSfL --retry 5 -o qwen.gguf https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf
           SRV=$(find llama -name llama-server -type f | head -1); chmod +x "$SRV"
           (cd "$(dirname "$SRV")" && LD_LIBRARY_PATH=. ./llama-server -m "$GITHUB_WORKSPACE/qwen.gguf" --host 127.0.0.1 --port 8080 -c 4096 -t 4 -np 1 --no-webui > "$RUNNER_TEMP/llama.log" 2>&1 &)

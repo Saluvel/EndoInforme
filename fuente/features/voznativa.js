@@ -26,7 +26,8 @@ function info(force) {
 function piece(id) { return INFO && (INFO.piezas || []).filter(function (p) { return p.id === id; })[0]; }
 function have(id) { var p = piece(id); return !!(p && p.presente); }
 function modelKey() { var k = pref().model; if (MODELS[k]) return k; return INFO && INFO.recomendado === 'oido-small' ? 'small' : 'turbo'; }
-function iaOn() { return pref().ia === true; }
+function iaPosible() { return !!INFO && (INFO.piezas || []).some(function (p) { return p.tipo === 'motor-ia'; }); }
+function iaOn() { return pref().ia === true && iaPosible(); }
 function iaIds() { return INFO ? (INFO.piezas || []).filter(function (p) { return p.tipo === 'ia' || p.tipo === 'motor-ia'; }).map(function (p) { return p.id; }) : []; }
 // lo que hace falta descargar para dictar (y, si está activado, para el intérprete)
 function needed(withIA) {
@@ -140,7 +141,7 @@ function section() {
     body.appendChild(og);
     var iaP = iaIds().map(piece).filter(Boolean), iaB = iaP.reduce(function (n, p) { return n + (p.bytes || 0); }, 0), iaHave = iaP.length && iaP.every(function (p) { return p.presente; });
     var ia = h('label', 'vnia', '<input type="checkbox"' + (iaOn() ? ' checked' : '') + '><span><b>Intérprete inteligente · beta</b><small>Qwen3-4B con llama.cpp' + (iaB ? ' · ' + mb(iaB) : '') + (iaHave ? ' · descargado ✓' : '') + '. Entiende frases dichas de otra forma («lesión de 8 milímetros, Paris cero dos a»); solo puede elegir campos y opciones que existen en la app. Necesita 8 GB de RAM o más.</small></span>');
-    if (!iaP.length) { ia.querySelector('input').disabled = true; ia.querySelector('small').textContent = 'No disponible para este sistema.'; }
+    if (!iaPosible()) { ia.querySelector('input').disabled = true; ia.querySelector('small').textContent = 'No disponible en este equipo (llama.cpp no publica su motor para Mac con Intel). El dictado local funciona igual sin el intérprete.'; }
     ia.firstChild.onchange = function () { setPref({ ia: this.checked }); if (!this.checked && UI.dxIA) UI.dxIA.stop(); draw(); };
     body.appendChild(ia);
     var need = needed(iaOn()), tot = need.reduce(function (n, id) { return n + ((piece(id) || {}).bytes || 0); }, 0);

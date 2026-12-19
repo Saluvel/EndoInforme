@@ -27,7 +27,7 @@ pub struct Pieza {
     pub so: String,
     #[serde(default)]
     pub arch: String,
-    /// .zip que se descomprime en una carpeta con el nombre del id
+    /// archivo comprimido (.zip o .tar.gz) que se descomprime en una carpeta con el nombre del id
     #[serde(default)]
     pub zip: bool,
     #[serde(default)]
@@ -84,7 +84,7 @@ fn sh(cmd: &str, args: &[&str]) -> Result<(), String> {
 #[derive(Default)]
 pub struct Progreso { pub bytes: AtomicU64, pub total: AtomicU64, pub cancelar: AtomicBool }
 
-/// Descarga (o reanuda) una pieza, verifica su SHA-256 y, si es .zip, la descomprime. Bloquea: llamar en un hilo.
+/// Descarga (o reanuda) una pieza, verifica su SHA-256 y, si es comprimida, la descomprime. Bloquea: llamar en un hilo.
 pub fn descargar(dir: &Path, p: &Pieza, prog: Arc<Progreso>) -> Result<PathBuf, String> {
     if presente(dir, p) { return Ok(ruta(dir, p)); }
     let sha = p.sha256.trim().to_ascii_lowercase();
@@ -127,12 +127,8 @@ pub fn descargar(dir: &Path, p: &Pieza, prog: Arc<Progreso>) -> Result<PathBuf, 
         let _ = fs::remove_dir_all(&destino);
         fs::create_dir_all(&destino).map_err(|e| e.to_string())?;
         let d = destino.to_string_lossy().to_string();
-        #[cfg(target_os = "macos")]
-        sh("ditto", &["-x", "-k", &parc_s, &d])?;
-        #[cfg(target_os = "windows")]
+        // bsdtar (macOS y Windows 10+) abre .zip y .tar.gz; en Linux (solo pruebas) las piezas son .tar.gz
         sh("tar", &["-xf", &parc_s, "-C", &d])?;
-        #[cfg(all(not(target_os = "macos"), not(target_os = "windows")))]
-        sh("unzip", &["-q", "-o", &parc_s, "-d", &d])?;
         let _ = fs::remove_file(&parcial);
     } else {
         let _ = fs::remove_file(&destino);
@@ -151,7 +147,7 @@ pub fn borrar(dir: &Path, p: &Pieza) {
     let _ = fs::remove_file(dir.join(format!("{}.parcial", p.archivo)));
 }
 
-/// Busca un ejecutable dentro de la carpeta descomprimida (los .zip de llama.cpp lo traen en build/bin/ o en la raíz)
+/// Busca un ejecutable dentro de la carpeta descomprimida (los paquetes de llama.cpp lo traen en build/bin/ o en la raíz)
 pub fn buscar(dir: &Path, nombre: &str) -> Option<PathBuf> {
     let mut pila = vec![dir.to_path_buf()];
     while let Some(d) = pila.pop() {
