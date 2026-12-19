@@ -158,4 +158,18 @@ module.exports = [
     t.ok(/Tatuaje dicho/.test(JSON.stringify(await t.st(function (txt) { return EndoUI.dictexamen.parse(txt).items.map(function (it) { return it.guess || []; }); }, 'neoplasia estenosante de 4 cm en sigmoides\nse toman biopsias y se tatúa'))), 'el tatuaje se perdió: ' + c.join(' | '));
     t.ok(!c.some(function (k) { return /"esten":"no"/.test(k); }), '«estenosante» quedó como «no estenosante»');
   } }
+  ,
+  { n: 122, nombre: 'Dictar examen: frase cortada por una pausa de Chrome («gastropatía | erosiva», «test de ureasa | no se tomó») no crea otro hallazgo ni se pierde; «llegamos al estómago» no es un hallazgo', run: async function (t) {
+    await t.normal('eda');
+    var c = await t.st(cards, 'Estómago.\ngastropatía.\nerosiva.\ntest de ureasa.\nno se tomó');
+    t.ok(!c.some(function (k) { return /esofagitis/.test(k); }), '«erosiva» suelta se volvió esofagitis: ' + c.join(' | '));
+    t.ok(c.some(function (k) { return /^ok:find:est_gastropatia/.test(k) && /eros/.test(k); }), 'gastropatía erosiva no quedó verde: ' + c.join(' | '));
+    t.ok(c.some(function (k) { return /^ok:act:Test de ureasa → No realizado/.test(k); }) && !c.some(function (k) { return /^bad:/.test(k); }), '«test de ureasa | no se tomó»: ' + c.join(' | '));
+    var c2 = await t.st(cards, 'gastropatía, erosiva');
+    t.ok(c2.length === 1 && /^ok:find:est_gastropatia/.test(c2[0]), '«gastropatía, erosiva» (dirigido): ' + c2.join(' | '));
+    var c3 = await t.st(cards, 'llegamos al estómago\nir a duodeno');
+    t.ok(!c3.some(function (k) { return /:find:/.test(k); }), '«llegamos al estómago» creó un hallazgo: ' + c3.join(' | '));
+    var c4 = await t.st(cards, 'erosiva');
+    t.ok(!c4.some(function (k) { return /^ok:find/.test(k); }), 'un adjetivo suelto quedó verde: ' + c4.join(' | '));
+  } }
 ];

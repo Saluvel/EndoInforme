@@ -1,0 +1,271 @@
+[
+ {
+  "id": "pausa-01",
+  "ex": "eda",
+  "txt": "Gastropatía.\nerosiva",
+  "expect": [
+   "(?i)gastropat[ií]a erosiva"
+  ],
+  "forbid": [
+   "(?i)esofagitis"
+  ],
+  "tags": [
+   "pausa"
+  ]
+ },
+ {
+  "id": "pausa-02",
+  "ex": "eda",
+  "txt": "Estómago: gastropatía.\nerosiva en antro",
+  "expect": [
+   "(?i)gastropat[ií]a erosiva",
+   "(?i)antro"
+  ],
+  "forbid": [
+   "(?i)esofagitis"
+  ],
+  "tags": [
+   "pausa"
+  ]
+ },
+ {
+  "id": "pausa-03",
+  "ex": "eda",
+  "txt": "gastropatía, erosiva",
+  "expect": [
+   "(?i)gastropat[ií]a erosiva"
+  ],
+  "forbid": [
+   "(?i)esofagitis"
+  ],
+  "tags": [
+   "pausa"
+  ]
+ },
+ {
+  "id": "pausa-04",
+  "ex": "eda",
+  "txt": "gastropatía eritematosa.\nerosiva",
+  "expect": [
+   "(?i)gastropat[ií]a"
+  ],
+  "forbid": [
+   "(?i)esofagitis"
+  ],
+  "tags": [
+   "pausa"
+  ]
+ },
+ {
+  "id": "pausa-05",
+  "ex": "eda",
+  "txt": "Test de ureasa.\nno se tomó",
+  "expect": [
+   "UREASA: NO\\b"
+  ],
+  "forbid": [
+   "(?i)ureasa.{0,20}positiv"
+  ],
+  "tags": [
+   "pausa"
+  ]
+ },
+ {
+  "id": "pausa-06",
+  "ex": "eda",
+  "txt": "Test de ureasa.\nnegativo",
+  "expect": [
+   "(?i)ureasa.{0,20}negativ"
+  ],
+  "forbid": [],
+  "tags": [
+   "pausa"
+  ]
+ },
+ {
+  "id": "pausa-07",
+  "ex": "eda",
+  "txt": "Test de.\nureasa positivo",
+  "expect": [
+   "(?i)ureasa.{0,20}positiv"
+  ],
+  "forbid": [],
+  "tags": [
+   "pausa"
+  ]
+ },
+ {
+  "id": "pausa-08",
+  "ex": "eda",
+  "txt": "Ureasa.\npositiva",
+  "expect": [
+   "(?i)ureasa.{0,20}positiv"
+  ],
+  "forbid": [],
+  "tags": [
+   "pausa"
+  ]
+ },
+ {
+  "id": "pausa-09",
+  "ex": "eda",
+  "txt": "Kimura.\nC2",
+  "expect": [
+   "(?i)C-?2"
+  ],
+  "forbid": [],
+  "tags": [
+   "pausa"
+  ]
+ },
+ {
+  "id": "pausa-10",
+  "ex": "eda",
+  "txt": "Hernia hiatal.\nde 3 cm",
+  "expect": [
+   "(?i)hernia hiatal.{0,60}3 ?cm"
+  ],
+  "forbid": [],
+  "tags": [
+   "pausa"
+  ]
+ },
+ {
+  "id": "pausa-11",
+  "ex": "eda",
+  "txt": "Esofagitis.\nLos Ángeles B",
+  "expect": [
+   "(?i)los [aá]ngeles b|LA B"
+  ],
+  "forbid": [],
+  "tags": [
+   "pausa"
+  ]
+ },
+ {
+  "id": "pausa-12",
+  "ex": "eda",
+  "txt": "Úlcera en antro.\nForrest 3",
+  "expect": [
+   "(?i)antro.{0,40}[úu]lcera|[úu]lcera.{0,60}antro"
+  ],
+  "forbid": [],
+  "tags": [
+   "pausa"
+  ]
+ },
+ {
+  "id": "pausa-13",
+  "ex": "eda",
+  "txt": "Pólipo de 5 mm.\nsésil.\nen cuerpo",
+  "expect": [
+   "(?i)cuerpo.{0,90}5 ?mm|5 ?mm.{0,90}cuerpo"
+  ],
+  "forbid": [],
+  "tags": [
+   "pausa"
+  ]
+ },
+ {
+  "id": "pausa-14",
+  "ex": "eda",
+  "txt": "Esófago normal.\nEstómago: gastropatía erosiva.\nDuodeno normal.\nTest de ureasa negativo",
+  "expect": [
+   "(?i)gastropat[ií]a erosiva",
+   "(?i)ureasa.{0,20}negativ"
+  ],
+  "forbid": [
+   "(?i)esofagitis"
+  ],
+  "tags": [
+   "pausa"
+  ]
+ },
+ {
+  "id": "pausa-15",
+  "ex": "eda",
+  "txt": "Bulbo con.\nerosiones",
+  "expect": [
+   "(?i)erosion"
+  ],
+  "forbid": [],
+  "tags": [
+   "pausa"
+  ]
+ },
+ {
+  "id": "pausa-16",
+  "ex": "eda",
+  "txt": "Gastropatía erosiva.\nelevada",
+  "expect": [
+   "(?i)gastropat[ií]a erosiva"
+  ],
+  "forbid": [
+   "(?i)esofagitis"
+  ],
+  "tags": [
+   "pausa"
+  ]
+ },
+ {
+  "id": "pausa-17",
+  "ex": "eda",
+  "txt": "Várices esofágicas.\npequeñas",
+  "expect": [
+   "(?i)v[aá]rices"
+  ],
+  "forbid": [],
+  "tags": [
+   "pausa"
+  ]
+ },
+ {
+  "id": "pausa-18",
+  "ex": "colono",
+  "txt": "Pólipo de 6 mm en sigmoides.\nresecado con asa fría",
+  "expect": [
+   "(?i)asa fr[ií]a",
+   "(?i)6 ?mm"
+  ],
+  "forbid": [],
+  "tags": [
+   "pausa"
+  ]
+ },
+ {
+  "id": "pausa-19",
+  "ex": "colono",
+  "txt": "Divertículos.\nen sigmoides",
+  "expect": [
+   "(?i)divert[ií]culo"
+  ],
+  "forbid": [],
+  "tags": [
+   "pausa"
+  ]
+ },
+ {
+  "id": "pausa-20",
+  "ex": "colono",
+  "txt": "Hemorroides.\ninternas grado 2",
+  "expect": [
+   "(?i)hemorroides"
+  ],
+  "forbid": [],
+  "tags": [
+   "pausa"
+  ]
+ },
+ {
+  "id": "pausa-21",
+  "ex": "colono",
+  "txt": "Boston.\n3 3 3",
+  "expect": [
+   "(?i)boston.{0,40}9"
+  ],
+  "forbid": [],
+  "tags": [
+   "pausa"
+  ]
+ }
+]
