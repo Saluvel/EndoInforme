@@ -140,6 +140,52 @@ jobs:
           - os: ubuntu-latest
             feat: ''
             todos: '1'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q libasound2-dev cmake
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: audios
+          path: audios
+      - name: Modelos (Whisper turbo, small y Silero VAD)
+        shell: bash
+        run: |
+          mkdir -p m
+          for f in ggml-large-v3-turbo-q5_0.bin ggml-small-q5_1.bin; do curl -sSfL --retry 5 -o m/$f https://huggingface.co/ggerganov/whisper.cpp/resolve/main/$f; done
+          curl -sSfL --retry 5 -o m/silero.bin https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin
+      - name: Compilar la prueba del oído
+        working-directory: desktop/voz
+        shell: bash
+        run: cargo build --release --example oido_prueba ${{ matrix.feat }}
+      - name: Transcribir
+        shell: bash
+        run: |
+          EXE=desktop/voz/target/release/examples/oido_prueba; [ -f "$EXE.exe" ] && EXE="$EXE.exe"
+          if [ -n "${{ matrix.todos }}" ]; then W=$(ls audios/*.wav); elif [ "$RUNNER_OS" = Windows ]; then W=$(ls audios/*.wav | head -8); else W=$(ls audios/*.wav | head -25); fi
+          # small-corto = small con el contexto de audio recortado al largo de la frase (más rápido), para comparar
+          for m in turbo:ggml-large-v3-turbo-q5_0.bin small:ggml-small-q5_1.bin small-corto:ggml-small-q5_1.bin; do
+            if [ "${m%%:*}" = small-corto ]; then export CONTEXTO_CORTO=1; else unset CONTEXTO_CORTO; fi
+            "$EXE" m/${m#*:} m/silero.bin $W > "whisper-${m%%:*}.jsonl"
+            echo "${{ matrix.os }} · whisper-${m%%:*}: $(wc -l < whisper-${m%%:*}.jsonl) frases, media $(jq -s 'map(.ms)|add/length|floor' whisper-${m%%:*}.jsonl) ms por frase de $(jq -s 'map(.segundos)|add/length*10|floor/10' whisper-${m%%:*}.jsonl) s" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          head -5 whisper-turbo.jsonl
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: oido-${{ matrix.os }}
+          path: whisper-*.jsonl
+
+
+  # Velocidad en Mac y Windows (pocas frases); el banco no la espera
+  velocidad:
+    needs: audios
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
           - os: macos-latest
             feat: '--features metal'
             todos: ''
