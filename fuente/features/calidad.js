@@ -55,10 +55,14 @@ function stats(L) {
   var cec = C.filter(function (r) { return r.cecal === 'Sí' || r.cecal === 'No'; });
   S.cecal = { num: cec.filter(function (r) { return r.cecal === 'Sí'; }).length, den: cec.length, excl: C.filter(function (r) { return r.cecal === 'n/a'; }).length };
   S.pdr = { num: C.filter(function (r) { return n0(r.nPol) > 0; }).length, den: C.length };
-  // ADR verdadera solo si un futuro hook guarda la histología (r.adenoHist = 'Sí'/'No'); si no, sospecha endoscópica
-  var hist = C.filter(function (r) { return r.adenoHist === 'Sí' || r.adenoHist === 'No'; });
-  if (hist.length) S.adr = { num: hist.filter(function (r) { return r.adenoHist === 'Sí'; }).length, den: hist.length, hist: true };
-  else { var withAd = C.filter(function (r) { return r.adeno === 'Sí' || r.adeno === 'No'; }); S.adr = { num: withAd.filter(function (r) { return r.adeno === 'Sí'; }).length, den: withAd.length, hist: false }; }
+  // ADR con histología (v1.2.53): el resultado AP (patologia.js) o el panel «Histología pendiente» marcan r.adenoHist.
+  // Colonoscopia sin pólipos = sin adenoma. Con pólipos y sin resultado: queda fuera (pendiente). Si no hay ninguna
+  // histología registrada, se usa la sospecha endoscópica (NICE 2 / JNET 2A-3 / LST).
+  var isH = function (r) { return r.adenoHist === 'Sí' || r.adenoHist === 'No'; };
+  if (C.some(isH)) {
+    var known = C.filter(function (r) { return isH(r) || n0(r.nPol) === 0; });
+    S.adr = { num: known.filter(function (r) { return r.adenoHist === 'Sí'; }).length, den: known.length, hist: true, pend: C.length - known.length };
+  } else { var withAd = C.filter(function (r) { return r.adeno === 'Sí' || r.adeno === 'No'; }); S.adr = { num: withAd.filter(function (r) { return r.adeno === 'Sí'; }).length, den: withAd.length, hist: false }; }
   var rt = C.filter(function (r) { return typeof r.retiro === 'number' && r.retiro > 0; }), rtD = rt.filter(function (r) { return !(n0(r.nRes) > 0); });
   var use = rtD.length ? rtD : rt;
   S.retiro = { med: median(use.map(function (r) { return r.retiro; })), den: use.length, ge6: use.filter(function (r) { return r.retiro >= 6; }).length, diag: !!rtD.length, all: rt.length };
@@ -75,8 +79,15 @@ function light(v, goal, band) { return v == null ? 'na' : v >= goal ? 'ok' : v >
 var LIGHT_TXT = { ok: 'En meta', warn: 'Cerca de la meta', bad: 'Bajo la meta', na: 'Sin datos' };
 
 // ---------- preferencias (solo comodidad de este navegador) ----------
-var pref = (function () { var p = lsJSON(KPREF, {}); return { per: p && /^(3|12|all)$/.test(p.per) ? p.per : '12' }; })();
-function savePref() { try { localStorage.setItem(KPREF, JSON.stringify({ per: pref.per })); } catch (e) { } }
+var pref = (function () { var p = lsJSON(KPREF, {}); return { per: p && /^(3|12|all)$/.test(p.per) ? p.per : '12', tam: !!(p && p.tam) }; })();
+function savePref() { try { localStorage.setItem(KPREF, JSON.stringify({ per: pref.per, tam: pref.tam })); } catch (e) { } }
+// colonoscopia de tamizaje (v1.2.53): ADR y PDR se miden idealmente en tamizaje; el registro guarda los chips de indicación
+function isTam(r) { return /tamizaje (de )?(ccr|c[aá]ncer colorrectal)|inmunoqu[ií]mico/i.test(String(r.indic || '')); }
+function setHist(id, v) {
+  var raw = lsJSON(KREG, null); if (!Array.isArray(raw)) return;
+  raw.forEach(function (r) { if (r && r.id === id) { if (v) r.adenoHist = v; else delete r.adenoHist; } });
+  try { localStorage.setItem(KREG, JSON.stringify(raw)); } catch (e) { }
+}
 
 // ---------- panel ----------
 var cur = null;
@@ -113,6 +124,7 @@ function open() {
     L = regList(); E = endos(L);
     var cut = cutoff(pref.per), Lp = L.filter(function (r) { return inPer(r, cut); });
     var mine = sel === ALL ? Lp : Lp.filter(function (r) { return endoKey(r) === sel; });
+    if (pref.tam) mine = mine.filter(function (r) { return !isCol(r) || isTam(r); });
     var S = stats(mine), who = sel === ALL ? 'Todos los endoscopistas' : nameOf(sel);
     box.innerHTML = '';
     // encabezado
@@ -137,6 +149,12 @@ function open() {
       b.onclick = function () { pref.per = p[0]; savePref(); draw(true); }; seg.appendChild(b);
     });
     fb.appendChild(seg);
+    var sg2 = mk('div', 'calseg'); sg2.setAttribute('role', 'group'); sg2.setAttribute('aria-label', 'Colonoscopias');
+    [[false, 'Todas', 'Todas las colonoscopias'], [true, 'Tamizaje', 'Solo colonoscopias de tamizaje o test inmunoquímico (+): donde se mide la ADR']].forEach(function (o) {
+      var b = mk('button', pref.tam === o[0] ? 'on' : '', esc(o[1])); b.type = 'button'; b.title = o[2]; b.setAttribute('aria-pressed', pref.tam === o[0] ? 'true' : 'false');
+      b.onclick = function () { pref.tam = o[0]; savePref(); draw(true); }; sg2.appendChild(b);
+    });
+    fb.appendChild(sg2);
     var sp = mk('span', 'calsp'); fb.appendChild(sp);
     var bx = mk('button', 'btn sm', '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>Exportar CSV');
     bx.type = 'button'; bx.title = 'Indicadores resumidos por endoscopista (período elegido)'; bx.disabled = !Lp.length; bx.onclick = function () { exportCSV(Lp); };
@@ -168,6 +186,25 @@ function open() {
     g.appendChild(card(kpiCompl(S), 5));
     g.appendChild(card(kpiVol(S), 6));
     box.appendChild(g);
+    // histología pendiente (v1.2.53): un clic por colonoscopia con pólipos convierte la ADR estimada en ADR real
+    var pend = mine.filter(function (r) { return isCol(r) && n0(r.nPol) > 0 && r.adenoHist !== 'Sí' && r.adenoHist !== 'No'; }).slice(-30).reverse();
+    if (pend.length) {
+      var pc = mk('div', 'calcard calpend');
+      pc.innerHTML = '<div class="calch"><b>Histología pendiente</b><span class="calleg">' + pend.length + ' colonoscopia' + (pend.length === 1 ? '' : 's') + ' con pólipos · marca el resultado de la biopsia y la ADR pasa a ser real</span></div>';
+      pend.forEach(function (r) {
+        var row = mk('div', 'calprow');
+        row.appendChild(mk('span', 'calpd', esc(fechaLarga(r.fecha))));
+        row.appendChild(mk('span', 'calph', esc((n0(r.nPol) ? r.nPol + ' pólipo' + (n0(r.nPol) === 1 ? '' : 's') : '') + (r.hallCol ? ' · ' + r.hallCol : ''))));
+        [['Sí', 'Con adenoma'], ['No', 'Sin adenoma']].forEach(function (o) {
+          var b = mk('button', 'btn sm' + (o[0] === 'Sí' ? '' : ' ghost'), esc(o[1])); b.type = 'button';
+          b.title = o[0] === 'Sí' ? 'Adenoma convencional o adenocarcinoma en la biopsia' : 'Hiperplásico, serrado sésil u otro sin adenoma';
+          b.onclick = function () { setHist(r.id, o[0]); toast('Histología registrada: ' + o[1].toLowerCase()); draw(false); };
+          row.appendChild(b);
+        });
+        pc.appendChild(row);
+      });
+      box.appendChild(pc);
+    }
     // gráfico mensual
     var ch = mk('div', 'calcard calchart');
     ch.innerHTML = '<div class="calch"><b>Exámenes por mes</b><span class="calleg"><i class="c"></i>Colonoscopia<i class="e"></i>EDA</span></div>';
@@ -180,7 +217,7 @@ function open() {
       'Retiro: mediana en colonoscopias sin resección (ESGE: ≥ 6 min en ≥ 90 % de los exámenes). ' +
       'Preparación adecuada: Boston total ≥ 6 con cada segmento ≥ 2. ' +
       'PDR: colonoscopias con ≥ 1 pólipo registrado. ADR estimada: adenoma sospechado por diagnóstico óptico (NICE 2, JNET 2A-3 o LST) mientras la histología no se registre. ' +
-      'Idealmente ADR y PDR se miden en colonoscopias de tamizaje en ≥ 50 años; el registro no guarda edad ni separa la indicación de tamizaje.</p>' +
+      'ADR con histología: resultado de biopsia ingresado en «Resultado AP» o marcado en «Histología pendiente» (colonoscopia sin pólipos = sin adenoma). Idealmente ADR y PDR se miden en colonoscopias de tamizaje en ≥ 50 años: usa el filtro «Tamizaje» (el registro no guarda la edad).</p>' +
       '<p class="calref">Referencias: Kaminski MF et al. Performance measures for lower gastrointestinal endoscopy: ESGE Quality Improvement Initiative. Endoscopy 2017;49:378-97. · Rex DK et al. Quality indicators for colonoscopy (ASGE/ACG). Gastrointest Endosc 2015;81:31-53.</p>'));
     if (anim) countUp(box);
   }
@@ -225,7 +262,7 @@ function kpiCecal(S) {
 function kpiAdr(S) {
   var v = pct(S.adr), hist = S.adr.hist;
   return { id: 'adr', t: hist ? 'ADR' : 'ADR estimada', sub: hist ? 'Tasa de detección de adenomas (histología)' : 'Sospecha endoscópica · histología pendiente', v: v, txt: pctTxt(v, 25), lv: light(v, 25, 5), scale: 50, goal: 25,
-    goalTxt: 'Meta ≥ 25 %', n: frac(S.adr, 'colonoscopias'), src: 'ESGE 2017 · ASGE-ACG 2015', est: !hist };
+    goalTxt: 'Meta ≥ 25 %', n: frac(S.adr, 'colonoscopias') + (hist && S.adr.pend ? ' · ' + S.adr.pend + ' con histología pendiente' : ''), src: 'ESGE 2017 · ASGE-ACG 2015', est: !hist };
 }
 function kpiPdr(S) {
   var v = pct(S.pdr);
