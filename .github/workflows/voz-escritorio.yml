@@ -230,6 +230,32 @@ jobs:
           name: oido-${{ matrix.os }}
           path: whisper-*.jsonl
 
+  # Diagnóstico x86: whisper.cpp oficial (whisper-cli) contra nuestro ejemplo, mismo modelo y mismas frases
+  diagnostico-x86:
+    needs: audios
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - run: sudo apt-get update -q && sudo apt-get install -y -q libasound2-dev cmake
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: audios
+          path: audios
+      - name: Comparar
+        shell: bash
+        run: |
+          curl -sSfL --retry 5 -o turbo.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
+          curl -sSfL --retry 5 -o silero.bin https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin
+          W=$(ls audios/*.wav | head -3)
+          git clone -q --depth 1 https://github.com/ggml-org/whisper.cpp wcpp
+          cmake -S wcpp -B wb -DCMAKE_BUILD_TYPE=Release > /dev/null && cmake --build wb -j 4 --target whisper-cli > /dev/null
+          for w in $W; do /usr/bin/time -f "whisper-cli oficial: %e s" wb/bin/whisper-cli -m turbo.bin -f $w -l es -t 4 -nt 2>&1 | grep -E "oficial|system_info|total time" ; done
+          (cd desktop/voz && cargo build --release --example oido_prueba 2>&1 | tail -1)
+          time desktop/voz/target/release/examples/oido_prueba turbo.bin silero.bin $W > /dev/null
+          (cd desktop/voz && cargo build --release --example oido_prueba -vv 2>&1 | grep -E "CMAKE_BUILD_TYPE|GGML_AVX2|--config|-O[0-3s]" | head -10)
+
   parakeet:
     needs: audios
     runs-on: ubuntu-latest
