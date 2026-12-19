@@ -2271,6 +2271,36 @@ html.intro-on body{overflow:hidden}
 html.acc-locked body>#intro{filter:none;pointer-events:auto}
 .introset{display:flex;align-items:center;gap:8px;margin:10px 0 6px;font-size:13px;cursor:pointer}
 
+/* ===== licencias.css — «Licencias de terceros» (features/licencias.js) y «Dictado local» en Ajustes (voznativa.js) ===== */
+.licbox{width:min(760px,100%)}
+.lictab{width:100%;border-collapse:collapse;font-size:12.5px}
+.lictab th{text-align:left;font-size:11.5px;color:var(--ink3);font-weight:700;padding:4px 6px;border-bottom:1px solid var(--line)}
+.lictab td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.35}
+.lictab td small{display:block;color:var(--ink3);font-size:11px}
+.licdet{border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
+.licdet summary{cursor:pointer;padding:8px 10px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.licpre{margin:0;padding:8px 10px 10px;white-space:pre-wrap;font-size:11px;line-height:1.4;max-height:260px;overflow:auto;color:var(--ink2)}
+.liclist{display:flex;flex-direction:column;gap:2px;padding:4px 10px 10px;font-size:11.5px;max-height:260px;overflow:auto;color:var(--ink2)}
+.licnota{margin:0;font-size:12px;color:var(--ink3);line-height:1.45}
+.creds .licbtn{margin-top:4px;align-self:flex-start;padding-left:0}
+.vnset{display:flex;flex-direction:column;gap:8px;margin:16px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+.vnhd{display:flex;flex-direction:column;gap:3px}
+.vnhd b{font-size:14px;color:var(--ink)}
+.vnhd span,.vnwait{font-size:12px;color:var(--ink3);line-height:1.45}
+.vnbody{display:flex;flex-direction:column;gap:8px}
+.vnopts{display:flex;gap:8px;flex-wrap:wrap}
+.vnopt,.vnia{display:flex;gap:8px;align-items:flex-start;flex:1 1 220px;padding:8px 10px;border:1px solid var(--line2);border-radius:10px;cursor:pointer}
+.vnopt.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--ring)}
+.vnopt span,.vnia span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.vnopt b,.vnia b{font-size:13px;color:var(--ink)}
+.vnopt small,.vnia small{font-size:11.5px;color:var(--ink3);line-height:1.4}
+.vnopt input,.vnia input{margin-top:3px}
+.vnbar{height:6px;border-radius:4px;background:var(--line);overflow:hidden;display:none}
+.vnbar.on{display:block}
+.vnbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.vnst{font-size:12px;color:var(--ink2);min-height:1em}
+.vnrow{display:flex;gap:8px;flex-wrap:wrap}
+
 /* ===== Mapa anatómico interactivo + clic en frase de la hoja ===== */
 .amapbox.mapa{flex-direction:column;align-items:stretch;gap:2px;padding:6px 6px 4px}
 .amapbox.mapa .mmaps{display:flex;gap:4px;justify-content:center}
@@ -20360,6 +20390,153 @@ UI.dxGuide = { questions: questions, command: command, sectionOf: sectionOf, fin
 
 })();}catch(e){console.error("Feature dictado-dirigido.js",e);}
 ;
+/* ===== feature dictado-ia.js ===== */
+try{(function(){
+// Intérprete inteligente de «Dictar examen» (solo app de escritorio, con el dictado local activado):
+// cuando las reglas no entienden bien una frase (tarjeta roja o ámbar), se le pregunta a un modelo de lenguaje pequeño
+// que corre EN ESTE EQUIPO (Qwen3-4B con llama.cpp; desktop/voz/src/interprete.rs). Dos preguntas cortas:
+//   1) ¿qué hallazgo es? → solo puede responder uno de los candidatos que dio el buscador de la app, o «ninguno»;
+//   2) ¿qué valores dijo? → solo campos y opciones reales de ese hallazgo, o «no dicho».
+// La restricción es una gramática (JSON Schema → GBNF en llama.cpp): el modelo no puede escribir texto libre ni
+// inventar un diagnóstico. Las reglas siguen mandando: frases con negación, comandos y lo que ya salió verde no se
+// le preguntan. Un valor que no se encuentra en lo dicho queda en ámbar (sin marcar), nunca verde.
+'use strict';
+var UI = window.EndoUI; if (!UI) return;
+var T = window.__TAURI_INTERNALS__;
+var inv = function (cmd, args) { try { return Promise.resolve(T.invoke(cmd, args || {})); } catch (e) { return Promise.reject(e); } };
+var CACHE = Object.create(null), N = 0, state = '', starting = null, queue = Promise.resolve(), asking = Object.create(null);
+var NO = 'ninguno', ND = 'no_dicho';
+function LX() { return UI.dxLex; }
+function nrm(s) { return LX() ? LX().norm(s) : String(s || '').toLowerCase(); }
+function key(src) { return nrm(src).replace(/[.,;:]/g, ' ').replace(/\s+/g, ' ').trim(); }
+
+function available() { return !!(T && typeof T.invoke === 'function' && UI.vozNativa); }
+function start() {
+  if (!available()) return Promise.reject(new Error('Solo en la app de escritorio'));
+  if (state === 'ready') return Promise.resolve();
+  if (starting) return starting;
+  state = 'starting';
+  starting = inv('ia_iniciar').then(function () { state = 'ready'; starting = null; }, function (e) { state = 'error'; starting = null; throw e; });
+  return starting;
+}
+function stop() { state = ''; if (available()) inv('ia_detener').catch(function () { }); }
+function ready() { return state === 'ready'; }
+
+// Plantilla de chat de Qwen3, sin «pensar» (la respuesta empieza directo en el JSON que exige la gramática)
+var SYS = 'Eres el intérprete del dictado de un informe de endoscopía digestiva (endoscopía alta y colonoscopía), en español de Chile. ' +
+  'Recibes UNA frase dictada por un médico; puede traer errores del reconocedor de voz («quimura» es Kimura, «paris cero dos a» es París 0-IIa). ' +
+  'Solo eliges entre las opciones que se te dan. Nunca inventes ni completes lo que no se dijo. ' +
+  'Si la frase no describe claramente uno de los hallazgos de la lista, o lo niega, respondes «' + NO + '».';
+function chat(user) { return '<|im_start|>system\n' + SYS + '<|im_end|>\n<|im_start|>user\n' + user + '<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'; }
+
+function optLabel(o) { return o && typeof o === 'object' ? String(o.label || o.v) : String(o); }
+function optVal(o) { return o && typeof o === 'object' ? o.v : o; }
+// campos de un hallazgo que el intérprete puede llenar (los de texto libre no: ahí podría escribir cualquier cosa)
+function fieldsOf(c) {
+  var H = UI.dictexamen && UI.dictexamen._ia; if (!H) return [];
+  return (H.fields(c.fid, c.sec) || []).filter(function (f) { return /^(chips|select|multi|num|size|bool|loc|locs)$/.test(f.type) && (!/^(chips|select|multi|loc|locs)$/.test(f.type) || (f.options || []).length); }).slice(0, 14);
+}
+function schemaFind(ids) { return { type: 'object', properties: { hallazgo: { enum: ids.concat([NO]) } }, required: ['hallazgo'] }; }
+function schemaVals(F) {
+  var P = {}, R = [];
+  F.forEach(function (f) {
+    var vs = (f.options || []).map(optVal).map(String);
+    if (f.type === 'multi' || f.type === 'locs') P[f.id] = { type: 'array', items: { enum: vs }, maxItems: 4 };
+    else if (f.type === 'chips' || f.type === 'select' || f.type === 'loc') P[f.id] = { enum: vs.concat([ND]) };
+    else if (f.type === 'bool') P[f.id] = { enum: ['sí', 'no', ND] };
+    else P[f.id] = { anyOf: [{ type: 'number' }, { enum: [ND] }] };
+    R.push(f.id);
+  });
+  return { type: 'object', properties: P, required: R };
+}
+function fieldLine(f) {
+  var u = f.unit ? ' (' + f.unit + ')' : f.type === 'size' ? ' (mm)' : '';
+  if (f.type === 'num' || f.type === 'size') return '- ' + f.id + ': ' + (f.label || f.id) + u + ' → número o «' + ND + '»';
+  if (f.type === 'bool') return '- ' + f.id + ': ' + (f.label || f.id) + ' → sí / no / «' + ND + '»';
+  var o = (f.options || []).map(function (x) { var v = String(optVal(x)), l = optLabel(x); return v === l ? v : v + ' = ' + l; }).join(' | ');
+  return '- ' + f.id + ': ' + (f.label || f.id) + (f.type === 'multi' || f.type === 'locs' ? ' (lista, vacía si no se dijo)' : '') + ' → ' + o + (f.type === 'multi' || f.type === 'locs' ? '' : ' | «' + ND + '»');
+}
+
+// ¿el valor elegido se dijo de verdad? (números: el número está en la frase; opciones: alguna palabra de la opción)
+function said(q, f, v) {
+  if (f.type === 'num' || f.type === 'size') {
+    var nums = (q.match(/\d+(?:[.,]\d+)?/g) || []).map(function (x) { return parseFloat(x.replace(',', '.')); });
+    return nums.some(function (n) { return n === v || (f.type === 'size' && n * 10 === v) || (f.unit === 'cm' && n / 10 === v); });
+  }
+  if (f.type === 'bool') return true;
+  var o = (f.options || []).filter(function (x) { return String(optVal(x)) === String(v); })[0]; if (!o) return false;
+  var words = (nrm(optLabel(o)) + ' ' + nrm(String(optVal(o)))).split(/[^a-z0-9ñ]+/).filter(function (w) { return w.length >= 3 || /\d/.test(w); });
+  var qw = q.split(/[^a-z0-9ñ]+/);
+  return words.some(function (w) { var st = w.slice(0, Math.max(4, Math.min(6, w.length - 1))); return qw.some(function (x) { return x === w || (x.length >= 4 && x.slice(0, st.length) === st); }); });
+}
+
+function ask(src, sec) {
+  var H = UI.dictexamen && UI.dictexamen._ia; if (!H) return Promise.resolve(null);
+  var q = key(src);
+  var C = H.candidates(src, sec).slice(0, 12);
+  if (!C.length) return Promise.resolve(null);
+  var ids = C.map(function (c) { return c.fid; });
+  var u1 = 'Sección en que va el dictado: ' + (H.secTitle(sec) || 'sin sección') + '.\nFrase dictada: «' + src + '»\n\nHallazgos posibles (id: nombre · sección):\n' +
+    C.map(function (c) { return '- ' + c.fid + ': ' + c.label + ' · ' + c.secTitle; }).join('\n') + '\n\n¿Cuál hallazgo describe la frase? Si ninguno calza o la frase lo niega: «' + NO + '».';
+  var t0 = Date.now();
+  return inv('ia_preguntar', { prompt: chat(u1), esquema: schemaFind(ids), max: 40 }).then(function (a) {
+    var fid = a && a.hallazgo; if (!fid || fid === NO) return { none: true, ms: Date.now() - t0 };
+    var c = C.filter(function (x) { return x.fid === fid; })[0]; if (!c) return { none: true };
+    var F = fieldsOf(c);
+    if (!F.length) return { sec: c.sec, fid: fid, vals: {}, guess: [], ms: Date.now() - t0 };
+    var u2 = 'Frase dictada: «' + src + '»\nHallazgo: ' + c.label + ' (' + c.secTitle + ').\n\nCampos (id: nombre → valores posibles):\n' + F.map(fieldLine).join('\n') +
+      '\n\nLlena SOLO lo que la frase dice explícitamente. Todo lo demás: «' + ND + '» (o lista vacía).';
+    return inv('ia_preguntar', { prompt: chat(u2), esquema: schemaVals(F), max: 220 }).then(function (V) {
+      var vals = {}, guess = [];
+      F.forEach(function (f) {
+        var v = V ? V[f.id] : undefined;
+        if (v == null || v === ND || (Array.isArray(v) && !v.length)) return;
+        if (f.type === 'bool') v = v === 'sí';
+        var list = Array.isArray(v) ? v : [v];
+        var ok = list.filter(function (x) { return said(q, f, x); });
+        if (ok.length < list.length) guess.push('El intérprete dedujo ' + (f.label || f.id) + ': ' + list.map(function (x) { var o = (f.options || []).filter(function (y) { return String(optVal(y)) === String(x); })[0]; return o ? optLabel(o) : String(x); }).join(', ') + ' (no lo encontré dicho: revisa)');
+        vals[f.id] = Array.isArray(v) ? v : (f.type === 'num' || f.type === 'size') ? Number(v) : v;
+      });
+      return { sec: c.sec, fid: fid, vals: vals, guess: guess, ms: Date.now() - t0 };
+    });
+  });
+}
+
+// pistas ya resueltas: interpret() de dictexamen.js las usa al rehacer las tarjetas
+function hint(src) { var k = key(src), h = CACHE[k]; return h && !h.none ? h : null; }
+var NEG = /\b(no|sin|niega|descarta\w*|ausencia|ningun\w*|tampoco|ni)\b/;
+// Frases que vale la pena preguntar: tarjeta roja o ámbar, con algo clínico, sin negación, sin comando
+function wants(it) {
+  if (!it || !it.src || it.ghost) return false;
+  if (!(it.kind === 'bad' || ((it.kind === 'find') && it.status === 'warn'))) return false;
+  var q = key(it.src), raw = String(it.src).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (q.split(' ').length < 2 || q.length > 220 || NEG.test(raw) || NEG.test(q)) return false;
+  return !(q in CACHE) && !asking[q];
+}
+// Revisa las tarjetas; cuando llega una respuesta útil, llama a onChange() para que el panel se rehaga
+function pass(items, onChange) {
+  if (!ready()) return;
+  (items || []).filter(wants).slice(0, 6).forEach(function (it) {
+    var q = key(it.src); asking[q] = 1;
+    queue = queue.then(function () { return ask(it.src, it.sec || ''); }).then(function (r) {
+      delete asking[q];
+      if (++N > 300) { CACHE = Object.create(null); N = 0; }
+      CACHE[q] = r || { none: true };
+      if (r && !r.none && onChange) onChange();
+    }, function (e) { delete asking[q]; CACHE[q] = { none: true, error: String(e && e.message || e) }; console.warn('intérprete', e); });
+  });
+}
+// Para pruebas y para el panel: interpreta un texto completo y espera todas las respuestas
+function settle(txt) {
+  var D = UI.dictexamen; if (!D || !ready()) return Promise.resolve(D ? D.parse(txt) : null);
+  var m = D.parse(txt); pass(m.items);
+  return queue.then(function () { return D.parse(txt); });
+}
+
+UI.dxIA = { available: available, start: start, stop: stop, ready: ready, hint: hint, pass: pass, settle: settle, ask: ask, cache: function () { return CACHE; }, clear: function () { CACHE = Object.create(null); N = 0; }, schemaVals: schemaVals, schemaFind: schemaFind, said: said };
+
+})();}catch(e){console.error("Feature dictado-ia.js",e);}
+;
 /* ===== feature dictado-lexico.js ===== */
 try{(function(){
 // Léxico de «Dictar examen» (lo usa features/dictexamen.js): del texto que entrega el reconocedor de voz (es-CL, casi
@@ -22183,10 +22360,42 @@ var NEED = { mayo: function (top) { return top.pv && top.pv.vals && (top.pv.vals
 var MOTIVO = [[/\b(preparacion|restos fecales|deposiciones)\b/, /^prep/], [/\bangulacion\b/, /^angul/], [/\b(asas?|dolicocolon|redundante)\b/, /^dolico/], [/\bestenosis\b/, /^esten/], [/\b(neoplasia|masa|tumor|lesion) (obstructiva|estenosante)\b|\bobstructiva\b/, /^lesion/], [/\b(intolerancia|dolor|tolera)\b/, /^intoler/], [/\bperforacion\b/, /^riesgo/]];
 var HASTA_W = [[/\brecto\b/, 'recto'], [/\bsigmoides\b/, 'colon sigmoides'], [/\bdescendente\b/, 'colon descendente'], [/\bangulo esplenico\b/, 'ángulo esplénico'], [/\btransverso\b/, 'colon transverso'], [/\bangulo hepatico\b/, 'ángulo hepático'], [/\bascendente\b/, 'colon ascendente']];
 
+// ---- intérprete local (dictado-ia.js): candidatos del buscador, campos reales y la tarjeta que resulta ----
+function iaCard(src, ctx, hn) {
+  if (!secOk(hn.sec)) return false;
+  var r = makeFind(hn.sec, hn.fid, JSON.parse(JSON.stringify(hn.vals || {}))); if (!r) return false;
+  var q = prep(src), guess = (hn.guess || []).slice();
+  Object.keys(hn.vals || {}).forEach(function (k) { var v = hn.vals[k], f = (r.it.f.fields || []).filter(function (x) { return x.id === k; })[0]; if (f && v !== '' && !(Array.isArray(v) && !v.length)) r.pv.desc.push(Array.isArray(v) ? v.join(', ') : String(v)); });
+  audit(r, { q: q, full: q }, guess, hn.sec);
+  var it = cardOf(r, src, hn.sec, q, { guess: guess, ia: true });
+  ctx.items.push(it); if (!ctx.sec) ctx.setSec(hn.sec);
+  return true;
+}
+function iaCands(src, sec) {
+  resReset();
+  var q = stripLead(prep(src)), out = [], seen = {};
+  var add = function (res) { (res && res.r || res || []).forEach(function (x) { if (!x || !x.it || x.it.act || !x.it.f || !x.it.s || seen[x.it.f.id] || !secOk(x.it.s.id)) return; seen[x.it.f.id] = 1; out.push({ fid: x.it.f.id, sec: x.it.s.id, label: x.it.f.label, secTitle: x.it.s.title }); }); };
+  if (!q) return out;
+  var ls = locSec(q, sec);
+  add(resolveLoose(ls, q)); if (ls) add(resolveLoose('', q));
+  q.split(' ').filter(nounWord).forEach(function (w) { add(tryRes(ls, w)); add(tryRes('', w)); });
+  return out;
+}
+function iaFields(fid, sec) {
+  var F = FINDD(fid), S = SECD(sec); if (!F) return [];
+  return (F.fields || []).map(function (f) {
+    var o = { id: f.id, label: f.label || f.id, type: f.type, unit: f.unit || '', options: Array.isArray(f.options) ? f.options : [] };
+    if ((f.type === 'loc' || f.type === 'locs') && !o.options.length && S && Array.isArray(S.locations)) o.options = S.locations;
+    return o;
+  });
+}
 // Una frase (grupo) → tarjetas. ctx: { items, sec, LRN, setSec }
 // una frase que el análisis no pudo leer queda como tarjeta «No entendido» y no bota el examen entero
 function interpret(src, ctx) {
   var n0 = ctx.items.length;
+  // el intérprete local (dictado-ia.js) ya respondió por esta frase: su hallazgo, con las mismas reglas de ámbar
+  var hn = UI.dxIA && UI.dxIA.hint ? UI.dxIA.hint(src) : null;
+  if (hn) { try { if (iaCard(src, ctx, hn)) return; } catch (e) { ctx.items.length = n0; } }
   try { return interpret0(src, ctx); } catch (e) {
     ctx.items.length = n0;
     try { console.warn('dictado: frase no analizada', e); } catch (e2) { }
@@ -22735,7 +22944,7 @@ function isEcho(heard) {
 // el médico habla encima de la app: se calla la app y lo dicho SÍ se usa (antes se descartaba y había que repetirlo)
 function bargeIn() { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { } }
 function joinY(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1]; }
-UI.dictexamen = { parse: parse, apply: apply, copilot: copilot, learn: { get: learnGet, set: learnSet, count: learnCount, key: learnKey }, open: function (txt) { open(txt); } };
+UI.dictexamen = { _ia: { candidates: iaCands, fields: iaFields, secTitle: function (id) { var S = SECD(id); return S ? S.title : ''; } }, parse: parse, apply: apply, copilot: copilot, learn: { get: learnGet, set: learnSet, count: learnCount, key: learnKey }, open: function (txt) { open(txt); } };
 
 // ================= 5) Panel =================
 var MIC = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>';
@@ -23513,6 +23722,8 @@ function open(initial) {
   function refresh() {
     var txt = ta.value + (interim ? '\n' + interim : '');
     try { model = parse(txt); } catch (e) { console.error('dictexamen parse', e); model = { items: [], secs: [] }; }
+    // lo que las reglas no entendieron bien se le pregunta al intérprete local (si está activo); al responder, se rehace
+    if (UI.dxIA && UI.dxIA.ready()) UI.dxIA.pass(model.items, function () { refreshSoon(true); });
     // lo que aún se está reconociendo (interino) se muestra tenue
     if (interim) { var gs = norm(interim); model.items.forEach(function (it) { var k = norm(it.src); if (k && gs.indexOf(k) >= 0) it.ghost = true; }); }
     var cmds = model.items.filter(function (it) { return it.kind === 'cmd'; }).map(function (it) { return it.cmd; });
@@ -25339,6 +25550,86 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature intro.js",e);}
+;
+/* ===== feature licencias-datos.js ===== */
+try{(function(){
+// GENERADO por tools/licencias.js desde `cargo metadata` (no editar a mano): bibliotecas de Rust dentro de la app
+// de escritorio, con versión y licencia. Lo muestra «Licencias de terceros» (licencias.js).
+'use strict';
+var UI = window.EndoUI; if (!UI) return;
+UI.licRust = [["adler2","2.0.1","0BSD OR MIT OR Apache-2.0"],["aho-corasick","1.1.5","Unlicense OR MIT"],["alloc-no-stdlib","3.0.0","BSD-3-Clause"],["alloc-stdlib","0.3.0","BSD-3-Clause"],["anyhow","1.0.105","MIT OR Apache-2.0"],["autocfg","1.5.1","Apache-2.0 OR MIT"],["base64","0.21.7","MIT OR Apache-2.0"],["base64","0.23.1","MIT OR Apache-2.0"],["base64ct","1.8.3","Apache-2.0 OR MIT"],["bindgen","0.72.1","BSD-3-Clause"],["bit-set","0.8.0","Apache-2.0 OR MIT"],["bit-vec","0.8.0","Apache-2.0 OR MIT"],["bitflags","2.13.2","MIT OR Apache-2.0"],["block-buffer","0.10.4","MIT OR Apache-2.0"],["block-buffer","0.12.1","MIT OR Apache-2.0"],["block2","0.6.2","MIT"],["brotli","9.1.3","BSD-3-Clause AND MIT"],["brotli-decompressor","6.4.0","BSD-3-Clause OR MIT"],["bs58","0.5.1","MIT OR Apache-2.0"],["byteorder","1.5.0","Unlicense OR MIT"],["bytes","1.12.2","MIT"],["camino","1.2.6","MIT OR Apache-2.0"],["cargo_metadata","0.19.2","MIT"],["cargo_toml","1.0.1","Apache-2.0 OR MIT"],["cargo-platform","0.1.9","MIT OR Apache-2.0"],["cc","1.11.3","MIT OR Apache-2.0"],["cexpr","0.6.0","Apache-2.0 OR MIT"],["cfb","0.14.0","MIT"],["cfg-if","1.0.5","MIT OR Apache-2.0"],["chrono","0.4.45","MIT OR Apache-2.0"],["clang-sys","1.9.1","Apache-2.0"],["cmake","0.1.58","MIT OR Apache-2.0"],["const-oid","0.10.3","Apache-2.0 OR MIT"],["const-oid","0.9.6","Apache-2.0 OR MIT"],["cookie","0.18.3","MIT OR Apache-2.0"],["cookie_store","0.22.1","MIT OR Apache-2.0"],["core-foundation","0.10.1","MIT OR Apache-2.0"],["core-foundation-sys","0.8.7","MIT OR Apache-2.0"],["core-graphics","0.25.0","MIT OR Apache-2.0"],["core-graphics-types","0.2.0","MIT OR Apache-2.0"],["coreaudio-rs","0.14.2","MIT OR Apache-2.0"],["cpal","0.18.2","Apache-2.0"],["cpufeatures","0.2.17","MIT OR Apache-2.0"],["cpufeatures","0.3.1","MIT OR Apache-2.0"],["crc32fast","1.5.6","MIT OR Apache-2.0"],["crossbeam-channel","0.5.17","MIT OR Apache-2.0"],["crossbeam-utils","0.8.23","MIT OR Apache-2.0"],["crypto-common","0.1.7","MIT OR Apache-2.0"],["crypto-common","0.2.2","MIT OR Apache-2.0"],["cssparser","0.37.0","MPL-2.0"],["cssparser-macros","0.7.1","MPL-2.0"],["ctor","1.0.14","Apache-2.0 OR MIT"],["curve25519-dalek","4.1.3","BSD-3-Clause"],["curve25519-dalek-derive","0.1.1","MIT OR Apache-2.0"],["darling","0.24.1","MIT"],["darling_core","0.24.1","MIT"],["darling_macro","0.24.1","MIT"],["dasp_sample","0.11.0","MIT OR Apache-2.0"],["der","0.7.10","Apache-2.0 OR MIT"],["deranged","0.5.9","MIT OR Apache-2.0"],["derive_more","2.1.1","MIT"],["derive_more-impl","2.1.1","MIT"],["digest","0.10.7","MIT OR Apache-2.0"],["digest","0.11.3","MIT OR Apache-2.0"],["dirs","7.0.0","MIT OR Apache-2.0"],["dirs-sys","0.5.0","MIT OR Apache-2.0"],["dispatch2","0.3.1","Zlib OR Apache-2.0 OR MIT"],["displaydoc","0.2.7","MIT OR Apache-2.0"],["document-features","0.2.12","MIT OR Apache-2.0"],["dom_query","0.28.0","MIT"],["dpi","0.1.2","Apache-2.0 AND MIT"],["dtoa","1.0.11","MIT OR Apache-2.0"],["dtoa-short","0.3.5","MPL-2.0"],["dunce","1.0.5","CC0-1.0 OR MIT-0 OR Apache-2.0"],["dyn-clone","1.0.20","MIT OR Apache-2.0"],["ed25519","2.2.3","Apache-2.0 OR MIT"],["ed25519-dalek","2.2.0","BSD-3-Clause"],["either","1.19.0","MIT OR Apache-2.0"],["embed_plist","1.2.2","MIT OR Apache-2.0"],["embed-resource","3.0.12","MIT"],["equivalent","1.0.3","Apache-2.0 OR MIT"],["erased-serde","0.4.11","MIT OR Apache-2.0"],["fastrand","2.5.0","Apache-2.0 OR MIT"],["fdeflate","0.3.7","MIT OR Apache-2.0"],["find-msvc-tools","0.1.15","MIT OR Apache-2.0"],["flate2","1.1.11","MIT OR Apache-2.0"],["fnv","1.0.7","Apache-2.0 OR MIT"],["foldhash","0.2.0","Zlib"],["foreign-types","0.5.0","MIT OR Apache-2.0"],["foreign-types-macros","0.2.4","MIT OR Apache-2.0"],["foreign-types-shared","0.3.1","MIT OR Apache-2.0"],["form_urlencoded","1.2.3","MIT OR Apache-2.0"],["fs_extra","1.3.0","MIT"],["generic-array","0.14.7","MIT"],["getrandom","0.2.17","MIT OR Apache-2.0"],["getrandom","0.3.4","MIT OR Apache-2.0"],["getrandom","0.4.3","MIT OR Apache-2.0"],["glob","0.3.4","MIT OR Apache-2.0"],["hashbrown","0.12.3","MIT OR Apache-2.0"],["hashbrown","0.17.2","MIT OR Apache-2.0"],["heck","0.5.0","MIT OR Apache-2.0"],["hex","0.4.3","MIT OR Apache-2.0"],["html5ever","0.39.0","MIT OR Apache-2.0"],["http","1.5.0","MIT OR Apache-2.0"],["httparse","1.10.1","MIT OR Apache-2.0"],["hybrid-array","0.4.15","MIT OR Apache-2.0"],["iana-time-zone","0.1.65","MIT OR Apache-2.0"],["ico","0.6.0","MIT"],["icu_collections","2.4.0","Unicode-3.0"],["icu_locale_core","2.4.0","Unicode-3.0"],["icu_normalizer","2.4.0","Unicode-3.0"],["icu_normalizer_data","2.4.0","Unicode-3.0"],["icu_properties","2.4.0","Unicode-3.0"],["icu_properties_data","2.4.0","Unicode-3.0"],["icu_provider","2.4.0","Unicode-3.0"],["ident_case","1.0.1","MIT OR Apache-2.0"],["idna","1.1.0","MIT OR Apache-2.0"],["idna_adapter","1.2.2","Apache-2.0 OR MIT"],["indexmap","1.9.3","Apache-2.0 OR MIT"],["indexmap","2.14.2","Apache-2.0 OR MIT"],["infer","0.22.0","MIT"],["itertools","0.13.0","MIT OR Apache-2.0"],["itoa","1.0.19","MIT OR Apache-2.0"],["jiff","0.2.46","Unlicense OR MIT"],["jiff","1.0.3","Unlicense OR MIT"],["jiff-core","0.1.8","Unlicense OR MIT"],["jiff-core","1.0.2","Unlicense OR MIT"],["jiff-tzdb","0.1.10","Unlicense OR MIT"],["jiff-tzdb","1.0.0","Unlicense OR MIT"],["jiff-tzdb-platform","0.1.3","Unlicense OR MIT"],["jiff-tzdb-platform","1.0.0","Unlicense OR MIT"],["json-patch","4.2.0","MIT OR Apache-2.0"],["jsonptr","0.7.1","MIT OR Apache-2.0"],["keyboard-types","0.8.3","MIT OR Apache-2.0"],["libc","0.2.191","MIT OR Apache-2.0"],["libloading","0.8.9","ISC"],["litemap","0.8.3","Unicode-3.0"],["litrs","1.1.0","MIT OR Apache-2.0"],["lock_api","0.4.14","MIT OR Apache-2.0"],["log","0.4.35","MIT OR Apache-2.0"],["mach2","0.6.0","BSD-2-Clause OR MIT OR Apache-2.0"],["markup5ever","0.39.0","MIT OR Apache-2.0"],["memchr","2.8.3","Unlicense OR MIT"],["mime","0.3.18","MIT OR Apache-2.0"],["minimal-lexical","0.2.1","MIT OR Apache-2.0"],["miniz_oxide","0.8.9","MIT OR Zlib OR Apache-2.0"],["miniz_oxide","0.9.1","MIT OR Zlib OR Apache-2.0"],["mio","1.2.5","MIT"],["muda","0.20.0","Apache-2.0 OR MIT"],["new_debug_unreachable","1.0.6","MIT"],["nom","7.1.3","MIT"],["num-conv","0.2.2","MIT OR Apache-2.0"],["num-traits","0.2.19","MIT OR Apache-2.0"],["objc2","0.6.5","MIT"],["objc2-app-kit","0.3.2","Zlib OR Apache-2.0 OR MIT"],["objc2-audio-toolbox","0.3.2","Zlib OR Apache-2.0 OR MIT"],["objc2-core-audio","0.3.2","Zlib OR Apache-2.0 OR MIT"],["objc2-core-audio-types","0.3.2","Zlib OR Apache-2.0 OR MIT"],["objc2-core-foundation","0.3.2","Zlib OR Apache-2.0 OR MIT"],["objc2-core-graphics","0.3.2","Zlib OR Apache-2.0 OR MIT"],["objc2-encode","4.1.0","MIT"],["objc2-exception-helper","0.1.1","Zlib OR Apache-2.0 OR MIT"],["objc2-foundation","0.3.2","MIT"],["objc2-io-surface","0.3.2","Zlib OR Apache-2.0 OR MIT"],["objc2-quartz-core","0.3.2","Zlib OR Apache-2.0 OR MIT"],["objc2-web-kit","0.3.2","Zlib OR Apache-2.0 OR MIT"],["once_cell","1.21.4","MIT OR Apache-2.0"],["option-ext","0.2.0","MPL-2.0"],["parking_lot","0.12.5","MIT OR Apache-2.0"],["parking_lot_core","0.9.12","MIT OR Apache-2.0"],["percent-encoding","2.3.2","MIT OR Apache-2.0"],["phf","0.13.1","MIT"],["phf_codegen","0.13.1","MIT"],["phf_generator","0.13.1","MIT"],["phf_macros","0.13.1","MIT"],["phf_shared","0.13.1","MIT"],["pin-project-lite","0.2.18","Apache-2.0 OR MIT"],["pkcs8","0.10.2","Apache-2.0 OR MIT"],["plist","1.10.4","MIT"],["png","0.18.1","MIT OR Apache-2.0"],["potential_utf","0.1.6","Unicode-3.0"],["powerfmt","0.2.1","MIT OR Apache-2.0"],["precomputed-hash","0.1.1","MIT"],["prettyplease","0.2.37","MIT OR Apache-2.0"],["proc-macro2","1.0.107","MIT OR Apache-2.0"],["quick-xml","0.42.0","MIT"],["quote","1.0.47","MIT OR Apache-2.0"],["rand_core","0.6.4","MIT OR Apache-2.0"],["raw-window-handle","0.6.2","MIT OR Apache-2.0 OR Zlib"],["ref-cast","1.0.27","MIT OR Apache-2.0"],["ref-cast-impl","1.0.27","MIT OR Apache-2.0"],["regex","1.13.2","MIT OR Apache-2.0"],["regex-automata","0.4.19","MIT OR Apache-2.0"],["regex-syntax","0.8.12","MIT OR Apache-2.0"],["rustc_version","0.4.1","MIT OR Apache-2.0"],["rustc-hash","2.1.3","Apache-2.0 OR MIT"],["same-file","1.0.6","Unlicense OR MIT"],["schemars","0.8.22","MIT"],["schemars","0.9.0","MIT"],["schemars","1.2.3","MIT"],["schemars_derive","0.8.22","MIT"],["scopeguard","1.2.0","MIT OR Apache-2.0"],["selectors","0.38.0","MPL-2.0"],["semver","1.0.28","MIT OR Apache-2.0"],["serde","1.0.229","MIT OR Apache-2.0"],["serde_core","1.0.229","MIT OR Apache-2.0"],["serde_derive","1.0.229","MIT OR Apache-2.0"],["serde_derive_internals","0.29.1","MIT OR Apache-2.0"],["serde_json","1.0.154","MIT OR Apache-2.0"],["serde_repr","0.1.21","MIT OR Apache-2.0"],["serde_spanned","1.1.3","MIT OR Apache-2.0"],["serde_with","3.25.0","MIT OR Apache-2.0"],["serde_with_macros","3.25.0","MIT OR Apache-2.0"],["serde-untagged","0.1.9","MIT OR Apache-2.0"],["serialize-to-javascript","0.1.2","MIT OR Apache-2.0"],["serialize-to-javascript-impl","0.1.2","MIT OR Apache-2.0"],["servo_arc","0.4.3","MIT OR Apache-2.0"],["sha2","0.10.9","MIT OR Apache-2.0"],["sha2","0.11.2","MIT OR Apache-2.0"],["shlex","1.3.0","MIT OR Apache-2.0"],["shlex","2.0.1","MIT OR Apache-2.0"],["signature","2.2.0","Apache-2.0 OR MIT"],["simd-adler32","0.3.10","MIT"],["siphasher","1.0.4","MIT OR Apache-2.0"],["smallvec","1.16.6","MIT OR Apache-2.0"],["socket2","0.6.5","MIT OR Apache-2.0"],["softbuffer","0.4.8","MIT OR Apache-2.0"],["spki","0.7.3","Apache-2.0 OR MIT"],["stable_deref_trait","1.2.1","MIT OR Apache-2.0"],["static_vcruntime","3.0.0","MIT OR Apache-2.0 OR Zlib"],["string_cache","0.9.0","MIT OR Apache-2.0"],["string_cache_codegen","0.6.1","MIT OR Apache-2.0"],["strsim","0.11.1","MIT"],["subtle","2.6.1","BSD-3-Clause"],["swift-rs","1.0.9","MIT OR Apache-2.0"],["syn","2.0.119","MIT OR Apache-2.0"],["syn","3.0.10","MIT OR Apache-2.0"],["synstructure","0.14.0","MIT"],["tao","0.37.3","Apache-2.0"],["tauri","2.12.7","Apache-2.0 OR MIT"],["tauri-build","2.7.6","Apache-2.0 OR MIT"],["tauri-codegen","2.7.6","Apache-2.0 OR MIT"],["tauri-macros","2.7.6","Apache-2.0 OR MIT"],["tauri-runtime","2.12.4","Apache-2.0 OR MIT"],["tauri-runtime-wry","2.12.5","Apache-2.0 OR MIT"],["tauri-utils","2.10.4","Apache-2.0 OR MIT"],["tauri-winres","0.3.7","MIT"],["tendril","0.5.1","MIT OR Apache-2.0"],["thiserror","2.0.21","MIT OR Apache-2.0"],["thiserror-impl","2.0.21","MIT OR Apache-2.0"],["time","0.3.55","MIT OR Apache-2.0"],["time-core","0.1.9","MIT OR Apache-2.0"],["time-macros","0.2.32","MIT OR Apache-2.0"],["tinystr","0.8.5","Unicode-3.0"],["tinyvec","1.13.3","Zlib OR Apache-2.0 OR MIT"],["tokio","1.54.1","MIT"],["toml","1.2.3+spec-1.1.0","MIT OR Apache-2.0"],["toml_datetime","1.1.3+spec-1.1.0","MIT OR Apache-2.0"],["toml_parser","1.1.7+spec-1.1.0","MIT OR Apache-2.0"],["toml_writer","1.2.0+spec-1.1.0","MIT OR Apache-2.0"],["tracing","0.1.44","MIT"],["tracing-core","0.1.36","MIT"],["tray-icon","0.25.1","MIT OR Apache-2.0"],["typeid","1.0.3","MIT OR Apache-2.0"],["typenum","1.20.1","MIT OR Apache-2.0"],["unicode-ident","1.0.27","(MIT OR Apache-2.0) AND Unicode-3.0"],["unicode-segmentation","1.13.3","MIT OR Apache-2.0"],["ureq","3.6.0","MIT OR Apache-2.0"],["ureq-proto","0.7.2","MIT OR Apache-2.0"],["url","2.5.9","MIT OR Apache-2.0"],["urlpattern","0.6.0","MIT"],["utf_types","1.0.0","Apache-2.0 OR MIT"],["utf8_iter","1.1.0","Apache-2.0 OR MIT"],["utf8-zero","0.8.1","MIT OR Apache-2.0"],["uuid","1.29.3","Apache-2.0 OR MIT"],["version_check","0.9.5","MIT OR Apache-2.0"],["vswhom","0.1.0","MIT"],["vswhom-sys","0.1.3","MIT"],["walkdir","2.5.1","Unlicense OR MIT"],["web_atoms","0.2.6","MIT OR Apache-2.0"],["web-time","1.1.0","MIT OR Apache-2.0"],["webview2-com","0.39.1","MIT"],["webview2-com-macros","0.8.1","MIT"],["webview2-com-sys","0.39.1","MIT"],["whisper-rs","0.16.0","Unlicense"],["whisper-rs-sys","0.15.0","Unlicense"],["winapi-util","0.1.11","Unlicense OR MIT"],["window-vibrancy","0.8.1","Apache-2.0 OR MIT"],["windows","0.62.2","MIT OR Apache-2.0"],["windows-collections","0.3.2","MIT OR Apache-2.0"],["windows-core","0.62.2","MIT OR Apache-2.0"],["windows-future","0.3.2","MIT OR Apache-2.0"],["windows-implement","0.60.2","MIT OR Apache-2.0"],["windows-interface","0.59.3","MIT OR Apache-2.0"],["windows-link","0.2.1","MIT OR Apache-2.0"],["windows-numerics","0.3.1","MIT OR Apache-2.0"],["windows-result","0.4.1","MIT OR Apache-2.0"],["windows-strings","0.5.1","MIT OR Apache-2.0"],["windows-sys","0.61.2","MIT OR Apache-2.0"],["windows-threading","0.2.1","MIT OR Apache-2.0"],["windows-version","0.1.7","MIT OR Apache-2.0"],["winnow","1.0.5","MIT"],["winreg","0.56.0","MIT"],["writeable","0.6.4","Unicode-3.0"],["wry","0.57.4","Apache-2.0 OR MIT"],["yoke","0.8.4","Unicode-3.0"],["yoke-derive","0.8.4","Unicode-3.0"],["zerofrom","0.1.8","Unicode-3.0"],["zerofrom-derive","0.1.8","Unicode-3.0"],["zeroize","1.9.2","Apache-2.0 OR MIT"],["zerotrie","0.2.5","Unicode-3.0"],["zerovec","0.11.9","Unicode-3.0"],["zerovec-derive","0.11.7","Unicode-3.0"],["zlib-rs","0.6.9","Zlib"],["zmij","1.0.23","MIT"]];
+
+})();}catch(e){console.error("Feature licencias-datos.js",e);}
+;
+/* ===== feature licencias.js ===== */
+try{(function(){
+// «Licencias de terceros» (Ajustes): las piezas de software libre que usa EndoInforme, con su licencia y su texto.
+// Todas permiten uso comercial en una app cerrada (MIT, Apache-2.0, BSD, Unlicense…). Ninguna es GPL ni Llama.
+// La lista completa de bibliotecas de Rust de la app de escritorio sale de licencias-datos.js (tools/licencias.js).
+'use strict';
+var UI = window.EndoUI; if (!UI) return;
+var DESK = !!(window.__TAURI_INTERNALS__ || window.ENDO_DESKTOP);
+// [pieza, para qué, licencia, titulares, dónde va]
+var PIEZAS = [
+  ['Tauri', 'Ventana de la app de escritorio', 'MIT o Apache-2.0', 'The Tauri Programme within The Commons Conservancy', 'esc'],
+  ['whisper.cpp y ggml', 'Motor del oído (reconocimiento de voz en el equipo)', 'MIT', 'The ggml authors (Georgi Gerganov y colaboradores)', 'esc'],
+  ['whisper-rs', 'Conecta whisper.cpp con la app', 'Unlicense', 'tazz4843 y colaboradores', 'esc'],
+  ['Modelos Whisper (large-v3-turbo, small)', 'Oído: modelo de voz (se descarga al activar el dictado local)', 'MIT', 'OpenAI', 'esc'],
+  ['Silero VAD', 'Detecta cuándo hablas (se descarga al activar el dictado local)', 'MIT', 'Silero Team', 'esc'],
+  ['cpal', 'Micrófono', 'Apache-2.0', 'The CPAL contributors (RustAudio)', 'esc'],
+  ['llama.cpp', 'Motor del intérprete (se descarga al activarlo)', 'MIT', 'The ggml authors', 'esc'],
+  ['Qwen3-4B', 'Intérprete: modelo de lenguaje (se descarga al activarlo)', 'Apache-2.0', 'Alibaba Cloud (equipo Qwen)', 'esc'],
+  ['ureq', 'Conexión local con el intérprete', 'MIT o Apache-2.0', 'Martin Algesten y colaboradores', 'esc'],
+  ['ed25519-dalek', 'Verificación de la firma de las actualizaciones', 'BSD-3-Clause', 'isis agora lovecruft, Henry de Valence y colaboradores', 'esc'],
+  ['sha2 (RustCrypto)', 'Huellas SHA-256 de descargas y actualizaciones', 'MIT o Apache-2.0', 'RustCrypto Developers', 'esc'],
+  ['serde / serde_json', 'Lectura y escritura de datos', 'MIT o Apache-2.0', 'Erick Tryzelaar, David Tolnay', 'esc'],
+  ['Transformers.js', 'Voz local beta de la versión web (carpeta voz/)', 'Apache-2.0', 'Hugging Face', 'web'],
+  ['ONNX Runtime Web', 'Voz local beta de la versión web (carpeta voz/)', 'MIT', 'Microsoft Corporation', 'web'],
+  ['Modelos Whisper base/small (ONNX)', 'Voz local beta de la versión web (se descargan al usarla)', 'MIT', 'OpenAI; conversión ONNX de la comunidad de Hugging Face', 'web']
+];
+var TXT = {"MIT": "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.", "Apache-2.0": "\n                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n", "BSD-3-Clause": "Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:\n\n1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.\n2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.\n3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.", "Unlicense": "This is free and unencumbered software released into the public domain.\n\nAnyone is free to copy, modify, publish, use, compile, sell, or distribute this software, either in source code form or as a compiled binary, for any purpose, commercial or non-commercial, and by any means.\n\nIn jurisdictions that recognize copyright laws, the author or authors of this software dedicate any and all copyright interest in the software to the public domain. We make this dedication for the benefit of the public at large and to the detriment of our heirs and successors. We intend this dedication to be an overt act of relinquishment in perpetuity of all present and future rights to this software under copyright law.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.\n\nFor more information, please refer to <https://unlicense.org>"};
+var OTRAS = { 'MPL-2.0': 'Mozilla Public License 2.0 (copyleft solo por archivo; el código de esas bibliotecas, sin cambios, está en crates.io): https://mozilla.org/MPL/2.0/', 'Unicode-3.0': 'Unicode License v3: https://www.unicode.org/license.txt', 'Zlib': 'zlib License: https://zlib.net/zlib_license.html', 'ISC': 'ISC License: https://opensource.org/license/isc-license-txt', 'BSD-2-Clause': 'https://opensource.org/license/bsd-2-clause', 'CC0-1.0': 'https://creativecommons.org/publicdomain/zero/1.0/', '0BSD': 'https://opensource.org/license/0bsd', 'MIT-0': 'https://opensource.org/license/mit-0' };
+function h(tag, cls, html) { var x = document.createElement(tag); if (cls) x.className = cls; if (html != null) x.innerHTML = html; return x; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+var cur = null;
+function open() {
+  if (cur) return;
+  var ov = h('div', 'repov lic'), box = h('div', 'repbox licbox'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'licttl');
+  var close = function () { ov.remove(); document.removeEventListener('keydown', key, true); cur = null; };
+  var key = function (e) { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } };
+  ov.onclick = function (e) { if (e.target === ov) close(); };
+  document.addEventListener('keydown', key, true);
+  cur = { close: close };
+  var hd = h('div', 'rephd', '<span class="repht"><h3 id="licttl">Licencias de terceros</h3><small>EndoInforme © SALUVEL SpA. Usa estas piezas de software libre; todas permiten uso comercial. Gracias a sus autores.</small></span>');
+  var x = h('button', 'btn ghost repx', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Cerrar'); x.onclick = close; hd.appendChild(x); box.appendChild(hd);
+  var tb = h('table', 'lictab');
+  tb.innerHTML = '<thead><tr><th>Pieza</th><th>Para qué</th><th>Licencia</th></tr></thead>';
+  var bd = h('tbody');
+  PIEZAS.filter(function (p) { return DESK || p[4] === 'web'; }).forEach(function (p) { bd.appendChild(h('tr', '', '<td><b>' + esc(p[0]) + '</b><small>© ' + esc(p[3]) + '</small></td><td>' + esc(p[1]) + '</td><td>' + esc(p[2]) + '</td>')); });
+  tb.appendChild(bd); box.appendChild(tb);
+  if (DESK && UI.licRust) {
+    var d = h('details', 'licdet'); d.appendChild(h('summary', '', 'Todas las bibliotecas de Rust de la app de escritorio (' + UI.licRust.length + ')'));
+    d.appendChild(h('div', 'liclist', UI.licRust.map(function (r) { return '<span>' + esc(r[0]) + ' ' + esc(r[1]) + ' · <i>' + esc(r[2]) + '</i></span>'; }).join('')));
+    box.appendChild(d);
+  }
+  Object.keys(TXT).forEach(function (k) { var d = h('details', 'licdet'); d.appendChild(h('summary', '', 'Texto de la licencia ' + k)); d.appendChild(h('pre', 'licpre', esc(TXT[k]))); box.appendChild(d); });
+  var o = h('details', 'licdet'); o.appendChild(h('summary', '', 'Otras licencias de bibliotecas incluidas')); o.appendChild(h('div', 'liclist', Object.keys(OTRAS).map(function (k) { return '<span><b>' + esc(k) + '</b>: ' + esc(OTRAS[k]) + '</span>'; }).join(''))); box.appendChild(o);
+  box.appendChild(h('p', 'licnota', 'Los modelos de voz y del intérprete no vienen en el instalador: se descargan desde sus fuentes oficiales la primera vez que activas el dictado local, y la app comprueba su huella SHA-256 antes de usarlos. Donde dice «MIT o Apache-2.0», EndoInforme usa la pieza bajo la licencia MIT.'));
+  ov.appendChild(box); document.body.appendChild(ov);
+  setTimeout(function () { try { x.focus(); } catch (e) { } }, 30);
+}
+function inject() {
+  document.querySelectorAll('.modal').forEach(function (m) {
+    var t = m.querySelector('h2'); if (!t || t.textContent !== 'Ajustes' || m.querySelector('.licbtn')) return;
+    var cr = m.querySelector('.creds'); if (!cr) return;
+    var b = h('button', 'replink licbtn', 'Licencias de terceros'); b.type = 'button'; b.onclick = open; cr.appendChild(b);
+  });
+}
+new MutationObserver(inject).observe(document.body, { childList: true });
+inject();
+UI.licencias = { open: open, piezas: PIEZAS };
+
+})();}catch(e){console.error("Feature licencias.js",e);}
 ;
 /* ===== feature mapa.js ===== */
 try{(function(){
@@ -27902,7 +28193,191 @@ UI.vozLocal = {
 };
 
 })();}catch(e){console.error("Feature vozlocal.js",e);}
-window.ENDO_VERSION="202612191241";window.ENDO_APPVER="1.2.52";window.ENDO_WEB_URL="";</script>
+;
+/* ===== feature voznativa.js ===== */
+try{(function(){
+// Dictado LOCAL de la app de escritorio (Mac y Windows): Whisper (whisper.cpp) + Silero VAD + micrófono nativo, y el
+// intérprete Qwen3 con llama.cpp. Todo corre en este equipo: sin internet al dictar, sin API key, sin costo por uso.
+// Los modelos NO vienen en el instalador: se descargan la primera vez que se activa el dictado local (Ajustes o el
+// botón «Voz local» de «Dictar examen»), con huella SHA-256 fija (desktop/voz/catalogo.json).
+// Reemplaza a EndoUI.vozLocal (Whisper en el navegador, vozlocal.js) con la misma API, para que «Dictar examen» lo use
+// sin cambios. En el navegador no hace nada. La lógica nativa está en desktop/voz y desktop/src-tauri/src/voz.rs.
+'use strict';
+var UI = window.EndoUI; if (!UI) return;
+var T = window.__TAURI_INTERNALS__;
+if (!T || typeof T.invoke !== 'function') return;
+var inv = function (cmd, args) { try { return Promise.resolve(T.invoke(cmd, args || {})); } catch (e) { return Promise.reject(e); } };
+var KPREF = 'endoinforme.v1.voznativa', KMOT = 'endoinforme.v1.dxmotor';
+function pref() { try { var o = JSON.parse(localStorage.getItem(KPREF) || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+function setPref(o) { try { localStorage.setItem(KPREF, JSON.stringify(Object.assign(pref(), o))); } catch (e) { } }
+// tamaños aproximados mientras no llega la información del programa (voz_info)
+var MODELS = { turbo: { id: 'oido-turbo', mb: 574, label: 'Preciso (recomendado)' }, small: { id: 'oido-small', mb: 190, label: 'Liviano (equipos lentos)' } };
+var INFO = null;
+function info(force) {
+  if (INFO && !force) return Promise.resolve(INFO);
+  return inv('voz_info').then(function (i) {
+    INFO = i;
+    (i.piezas || []).forEach(function (p) { Object.keys(MODELS).forEach(function (k) { if (MODELS[k].id === p.id && p.bytes) MODELS[k].mb = Math.round(p.bytes / 1e6); }); });
+    return i;
+  });
+}
+function piece(id) { return INFO && (INFO.piezas || []).filter(function (p) { return p.id === id; })[0]; }
+function have(id) { var p = piece(id); return !!(p && p.presente); }
+function modelKey() { var k = pref().model; if (MODELS[k]) return k; return INFO && INFO.recomendado === 'oido-small' ? 'small' : 'turbo'; }
+function iaPosible() { return !!INFO && (INFO.piezas || []).some(function (p) { return p.tipo === 'motor-ia'; }); }
+function iaOn() { return pref().ia === true && iaPosible(); }
+function iaIds() { return INFO ? (INFO.piezas || []).filter(function (p) { return p.tipo === 'ia' || p.tipo === 'motor-ia'; }).map(function (p) { return p.id; }) : []; }
+// lo que hace falta descargar para dictar (y, si está activado, para el intérprete)
+function needed(withIA) {
+  var ids = [MODELS[modelKey()].id, 'vad-silero'];
+  if (withIA) ids = ids.concat(iaIds());
+  return ids.filter(function (id) { var p = piece(id); return p && !p.presente; });
+}
+
+// ---------- descargas (en segundo plano en el programa; aquí se mira el avance) ----------
+function download(ids, progress) {
+  if (!ids.length) return Promise.resolve();
+  var bad = ids.filter(function (id) { var p = piece(id); return p && !p.disponible; });
+  if (bad.length) return Promise.reject(new Error('Esta versión aún no trae la huella de verificación de: ' + bad.map(function (id) { return piece(id).nombre; }).join(', ')));
+  return inv('voz_descargar', { ids: ids }).then(function () {
+    return new Promise(function (res, rej) {
+      (function tick() {
+        inv('voz_progreso').then(function (P) {
+          var got = 0, tot = 0, done = true, er = '';
+          ids.forEach(function (id) { var x = P[id] || {}; got += x.bytes || 0; tot += x.total || (piece(id) || {}).bytes || 0; if (x.estado !== 'listo') done = false; if (x.estado === 'error') er = er || x.error; });
+          if (progress) try { progress({ status: 'progress', loaded: got, total: tot, ids: ids }); } catch (e) { }
+          if (er) { rej(new Error(er)); return; }
+          if (done) { info(true).then(function () { res(); }, function () { res(); }); return; }
+          setTimeout(tick, 400);
+        }, rej);
+      })();
+    });
+  });
+}
+
+// ---------- oído: cargar, escuchar ----------
+var ready = '', poll = 0, H = null, ending = 0, active = false;
+function load(progress) {
+  return info().then(function () {
+    var need = needed(false);
+    return download(need, progress);
+  }).then(function () {
+    if (progress) try { progress({ status: 'ready' }); } catch (e) { }
+    return inv('voz_cargar', { oido: MODELS[modelKey()].id });
+  }).then(function (r) {
+    ready = MODELS[modelKey()].id;
+    // el intérprete arranca en segundo plano (si está activado y descargado): el dictado no lo espera
+    if (iaOn() && UI.dxIA) UI.dxIA.start().catch(function (e) { console.warn('intérprete', e); });
+    return { model: ready, device: (INFO && INFO.gpu ? 'gpu' : 'cpu') + (r && r.vad ? ' + Silero VAD' : '') };
+  });
+}
+// palabras que el médico corrigió en este equipo: Whisper las prefiere (diccionario personal, nunca sale del equipo)
+function pista() {
+  var DM = UI.dxMotor, D = DM && DM.dict && DM.dict.active ? DM.dict.active() : {};
+  var words = Object.keys(D).map(function (k) { return D[k]; }).filter(function (w, i, a) { return w && a.indexOf(w) === i; }).slice(0, 40);
+  return words.join(', ');
+}
+function pump() {
+  poll = 0;
+  inv('voz_eventos').then(function (E) {
+    var fin = false;
+    (E || []).forEach(function (e) {
+      if (!H) return;
+      try {
+        if (e.tipo === 'texto') { if (H.onText) H.onText(e.texto, { ms: e.ms, dur: e.segundos }); }
+        else if (e.tipo === 'estado') { if (H.onState) H.onState({ speaking: !!e.hablando, queue: e.cola || 0, level: e.nivel || 0 }); if (H.onLevel) H.onLevel(e.nivel || 0); }
+        else if (e.tipo === 'error') { if (H.onError) H.onError(new Error(e.mensaje)); }
+        else if (e.tipo === 'fin') fin = true;
+      } catch (x) { console.error('voz nativa', x); }
+    });
+    if (fin || (!active && ending && Date.now() > ending)) { H = null; ending = 0; return; }
+    poll = setTimeout(pump, active ? 120 : 200);
+  }, function () { if (active || ending) poll = setTimeout(pump, 500); });
+}
+function start(h) {
+  if (active) return Promise.resolve();
+  H = h || {};
+  try { inv('voz_pista', { texto: pista() }); } catch (e) { }
+  var ms = Number(pref().pausa) || 900;
+  return inv('voz_iniciar', { pausaMs: ms }).then(function () { active = true; ending = 0; clearTimeout(poll); pump(); });
+}
+// deja de escuchar; lo último dicho se sigue transcribiendo y llega igual (hasta 20 s)
+function stop() { if (!active) return; active = false; ending = Date.now() + 20000; inv('voz_detener').catch(function () { }); }
+// soltar el botón / pedal: cierra la frase al tiro, sin esperar la pausa
+function cut() { if (active) inv('voz_cortar').catch(function () { }); }
+
+UI.vozLocal = {
+  native: true, supported: function () { return true; }, why: function () { return ''; }, models: MODELS,
+  model: function () { return modelKey(); }, setModel: function (k) { if (MODELS[k]) { setPref({ model: k }); ready = ''; } },
+  on: function () { return pref().on !== false; }, setOn: function (v) { setPref({ on: !!v }); },
+  loaded: function () { return ready === MODELS[modelKey()].id; }, device: function () { return INFO && INFO.gpu ? 'gpu' : 'cpu'; },
+  load: load, start: start, stop: stop, cut: cut, active: function () { return active; },
+  transcribe: function () { return Promise.reject(new Error('No disponible en el escritorio')); }, HALL: /^$/
+};
+UI.vozNativa = { info: info, download: download, needed: needed, have: have, piece: piece, pref: pref, setPref: setPref, models: MODELS, iaOn: iaOn, iaIds: iaIds, invoke: inv };
+
+// ---------- Ajustes: «Dictado local» ----------
+function mb(b) { return b >= 1e9 ? (b / 1e9).toFixed(1).replace('.', ',') + ' GB' : Math.max(1, Math.round(b / 1e6)) + ' MB'; }
+function h(tag, cls, html) { var x = document.createElement(tag); if (cls) x.className = cls; if (html != null) x.innerHTML = html; return x; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function section() {
+  var s = h('div', 'vnset');
+  s.appendChild(h('div', 'vnhd', '<b>Dictado local (en este equipo)</b><span>Whisper reconoce tu voz en este computador y el intérprete elige solo entre las opciones de la app. El audio no sale del equipo: funciona sin internet y sin costo por uso. Los modelos se descargan una sola vez.</span>'));
+  var body = h('div', 'vnbody', '<span class="vnwait">Revisando…</span>'); s.appendChild(body);
+  var busy = false;
+  function draw() {
+    var I = INFO; body.innerHTML = '';
+    if (!I) { body.appendChild(h('span', 'vnwait', 'No se pudo leer el estado del dictado local.')); return; }
+    var mk = modelKey();
+    var og = h('div', 'vnopts'); og.setAttribute('role', 'radiogroup'); og.setAttribute('aria-label', 'Oído (modelo de voz)');
+    Object.keys(MODELS).forEach(function (k) {
+      var M = MODELS[k], p = piece(M.id) || {}, rec = I.recomendado === M.id;
+      var l = h('label', 'vnopt' + (k === mk ? ' on' : ''), '<input type="radio" name="vnoido"' + (k === mk ? ' checked' : '') + '><span><b>' + esc(M.label.replace(' (recomendado)', '')) + (rec ? ' · recomendado para este equipo' : '') + '</b><small>' + esc(p.nombre || M.id) + ' · ' + mb(p.bytes || M.mb * 1e6) + (p.presente ? ' · descargado ✓' : '') + '</small></span>');
+      l.firstChild.onchange = function () { UI.vozLocal.setModel(k); draw(); };
+      og.appendChild(l);
+    });
+    body.appendChild(og);
+    var iaP = iaIds().map(piece).filter(Boolean), iaB = iaP.reduce(function (n, p) { return n + (p.bytes || 0); }, 0), iaHave = iaP.length && iaP.every(function (p) { return p.presente; });
+    var ia = h('label', 'vnia', '<input type="checkbox"' + (iaOn() ? ' checked' : '') + '><span><b>Intérprete inteligente · beta</b><small>Qwen3-4B con llama.cpp' + (iaB ? ' · ' + mb(iaB) : '') + (iaHave ? ' · descargado ✓' : '') + '. Entiende frases dichas de otra forma («lesión de 8 milímetros, Paris cero dos a»); solo puede elegir campos y opciones que existen en la app. Necesita 8 GB de RAM o más.</small></span>');
+    if (!iaPosible()) { ia.querySelector('input').disabled = true; ia.querySelector('small').textContent = 'No disponible en este equipo (llama.cpp no publica su motor para Mac con Intel). El dictado local funciona igual sin el intérprete.'; }
+    ia.firstChild.onchange = function () { setPref({ ia: this.checked }); if (!this.checked && UI.dxIA) UI.dxIA.stop(); draw(); };
+    body.appendChild(ia);
+    var need = needed(iaOn()), tot = need.reduce(function (n, id) { return n + ((piece(id) || {}).bytes || 0); }, 0);
+    var st = h('div', 'vnst', '', null);
+    var bar = h('div', 'vnbar', '<i></i>'), row = h('div', 'vnrow');
+    var go = h('button', 'btn sm primary', need.length ? 'Activar dictado local · descargar ' + (tot ? mb(tot) : '') : (localStorage.getItem(KMOT) === 'local' ? 'Dictado local activo ✓' : 'Usar el dictado local'));
+    go.type = 'button'; go.disabled = busy || (!need.length && localStorage.getItem(KMOT) === 'local');
+    go.onclick = function () {
+      busy = true; go.disabled = true; bar.classList.add('on'); st.textContent = 'Descargando… puedes seguir usando la app.';
+      download(needed(iaOn()), function (p) { if (p.total) { var pc = Math.min(100, Math.round(100 * p.loaded / p.total)); bar.firstChild.style.width = pc + '%'; st.textContent = 'Descargando ' + mb(p.loaded) + ' de ' + mb(p.total) + ' (' + pc + ' %) · puedes seguir usando la app.'; } })
+        .then(function () { try { localStorage.setItem(KMOT, 'local'); } catch (e) { } busy = false; st.textContent = 'Listo: «Dictar examen» usará la voz local.'; if (UI.rapido && UI.rapido.toast) UI.rapido.toast('Dictado local activado', 3000); info(true).then(draw); })
+        .catch(function (e) { busy = false; bar.classList.remove('on'); st.textContent = 'No se pudo: ' + (e && e.message || e); go.disabled = false; });
+    };
+    row.appendChild(go);
+    var have0 = (I.piezas || []).filter(function (p) { return p.presente; });
+    if (have0.length) {
+      var del = h('button', 'btn sm ghost', 'Borrar modelos (' + mb(have0.reduce(function (n, p) { return n + (p.bytes || 0); }, 0)) + ')'); del.type = 'button';
+      del.onclick = function () { if (!window.confirm('¿Borrar los modelos de voz descargados? Se vuelven a descargar si activas otra vez el dictado local.')) return; inv('voz_borrar', { ids: have0.map(function (p) { return p.id; }) }).then(function () { ready = ''; try { if (localStorage.getItem(KMOT) === 'local') localStorage.removeItem(KMOT); } catch (e) { } return info(true); }).then(draw); };
+      row.appendChild(del);
+    }
+    if (UI.licencias) { var lic = h('button', 'btn sm ghost', 'Licencias de terceros'); lic.type = 'button'; lic.onclick = function () { UI.licencias.open(); }; row.appendChild(lic); }
+    body.appendChild(bar); body.appendChild(st); body.appendChild(row);
+  }
+  info(true).then(draw, draw);
+  return s;
+}
+function inject() {
+  document.querySelectorAll('.modal').forEach(function (m) {
+    var t = m.querySelector('h2'); if (!t || t.textContent !== 'Ajustes' || m.querySelector('.vnset')) return;
+    var cr = m.querySelector('.creds'); var s = section();
+    if (cr) m.insertBefore(s, cr); else m.appendChild(s);
+  });
+}
+new MutationObserver(inject).observe(document.body, { childList: true });
+inject();
+
+})();}catch(e){console.error("Feature voznativa.js",e);}
+window.ENDO_VERSION="202612191815";window.ENDO_APPVER="1.2.52";window.ENDO_WEB_URL="";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */

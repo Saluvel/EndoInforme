@@ -16,6 +16,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "macOS": { "minimumSystemVersion": "10.15" },
     "publisher": "SALUVEL SpA",
     "copyright": "© 2026 SALUVEL SpA. Todos los derechos reservados.",
     "category": "Medical",

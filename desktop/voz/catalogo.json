@@ -1,0 +1,19 @@
+{
+  "nota": "Piezas que la app descarga la primera vez que se activa el dictado local. SHA-256 y tamaños: los calcula y verifica el flujo .github/workflows/voz-escritorio.yml (trabajo «catalogo»). Sin SHA-256 la app no descarga esa pieza.",
+  "piezas": [
+    { "id": "oido-turbo", "tipo": "oido", "nombre": "Whisper large-v3-turbo (oído, recomendado)", "archivo": "ggml-large-v3-turbo-q5_0.bin",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo-q5_0.bin", "sha256": "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2", "bytes": 574041195, "licencia": "MIT (OpenAI)" },
+    { "id": "oido-small", "tipo": "oido", "nombre": "Whisper small (oído liviano, para equipos lentos)", "archivo": "ggml-small-q5_1.bin",
+      "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small-q5_1.bin", "sha256": "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb", "bytes": 190085487, "licencia": "MIT (OpenAI)" },
+    { "id": "vad-silero", "tipo": "vad", "nombre": "Silero VAD (detecta cuándo hablas)", "archivo": "ggml-silero-v5.1.2.bin",
+      "url": "https://huggingface.co/ggml-org/whisper-vad/resolve/9ffd54a1e1ee413ddf265af9913beaf518d1639b/ggml-silero-v5.1.2.bin", "sha256": "29940d98d42b91fbd05ce489f3ecf7c72f0a42f027e4875919a28fb4c04ea2cf", "bytes": 885098, "licencia": "MIT (Silero)" },
+    { "id": "ia-qwen3-4b", "tipo": "ia", "nombre": "Qwen3-4B (intérprete)", "archivo": "Qwen3-4B-Q4_K_M.gguf",
+      "url": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf", "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5", "bytes": 2497280256, "licencia": "Apache-2.0 (Alibaba Qwen)" },
+    { "id": "motor-ia-mac-arm", "tipo": "motor-ia", "so": "macos", "arch": "aarch64", "zip": true, "nombre": "llama.cpp (motor del intérprete, Mac Apple Silicon)", "archivo": "llama-b13523-bin-macos-arm64.tar.gz",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13523/llama-b13523-bin-macos-arm64.tar.gz", "sha256": "66414682d9c2cc6815ece5b824d95eb7733ba0ef131e06caa1e7be7fa318efcb", "bytes": 17858865, "licencia": "MIT (ggml-org)" },
+    { "id": "motor-ia-win", "tipo": "motor-ia", "so": "windows", "arch": "x86_64", "zip": true, "nombre": "llama.cpp (motor del intérprete, Windows)", "archivo": "llama-b13523-bin-win-cpu-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13523/llama-b13523-bin-win-cpu-x64.zip", "sha256": "73b79955ad6f384718c9456752e745209f7ddf0fd1600aa29d550a12301aa43e", "bytes": 27719470, "licencia": "MIT (ggml-org)" },
+    { "id": "motor-ia-linux", "tipo": "motor-ia", "so": "linux", "arch": "x86_64", "zip": true, "nombre": "llama.cpp (motor del intérprete, Linux; solo pruebas)", "archivo": "llama-b13523-bin-ubuntu-x64.tar.gz",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13523/llama-b13523-bin-ubuntu-x64.tar.gz", "sha256": "5f9addb8b9a310cffb33c0f6037d88a04e8be1cb11a530728758de58128c161c", "bytes": 24790571, "licencia": "MIT (ggml-org)" }
+  ]
+}

@@ -1,0 +1,40 @@
+// Prueba del oído con archivos (sin micrófono): transcribe WAV de 16 kHz mono y mide el tiempo.
+//   cargo run --release --example oido_prueba -- <modelo.bin> <silero.bin|-> archivo1.wav [archivo2.wav …]
+// Imprime una línea JSON por archivo: {"wav", "texto", "ms", "segundos"}. La usa voz-escritorio.yml para comparar modelos.
+use endo_voz::oido::{Oido, Vad};
+use std::path::Path;
+
+fn leer(p: &str) -> Vec<f32> {
+    let r = hound::WavReader::open(p).expect("wav");
+    let sp = r.spec();
+    assert_eq!(sp.sample_rate, 16_000, "{p}: debe ser 16 kHz");
+    let ch = sp.channels as usize;
+    let s: Vec<f32> = match sp.sample_format {
+        hound::SampleFormat::Float => r.into_samples::<f32>().map(|x| x.unwrap()).collect(),
+        hound::SampleFormat::Int => r.into_samples::<i16>().map(|x| x.unwrap() as f32 / 32768.0).collect(),
+    };
+    s.chunks(ch).map(|c| c.iter().sum::<f32>() / ch as f32).collect()
+}
+
+fn main() {
+    let a: Vec<String> = std::env::args().collect();
+    let gpu = std::env::var("SIN_GPU").is_err();
+    let t0 = std::time::Instant::now();
+    let mut oido = Oido::cargar(Path::new(&a[1]), gpu).expect("modelo");
+    // VENTANA_COMPLETA=1: Whisper procesa 30 s por frase (sin recortar el contexto), para comparar
+    oido.contexto_corto = std::env::var("VENTANA_COMPLETA").is_err();
+    eprintln!("modelo cargado en {} ms", t0.elapsed().as_millis());
+    let mut vad = if a[2] != "-" { Some(Vad::cargar(Path::new(&a[2])).expect("vad")) } else { None };
+    for w in &a[3..] {
+        let mut audio = leer(w);
+        if let Some(v) = vad.as_mut() {
+            // como en el dictado real: solo los tramos con voz (más 200 ms de margen)
+            if let Ok(tr) = v.tramos(&audio) { if !tr.is_empty() {
+                let (i, f) = (tr[0].0.saturating_sub(3200), (tr[tr.len() - 1].1 + 3200).min(audio.len()));
+                audio = audio[i..f].to_vec();
+            } }
+        }
+        let t = oido.transcribir(&audio, None).expect("transcribir");
+        println!("{}", serde_json::json!({ "wav": w, "texto": t.texto, "ms": t.ms, "segundos": t.segundos }));
+    }
+}

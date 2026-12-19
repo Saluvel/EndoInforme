@@ -1,0 +1,245 @@
+name: Dictado local de escritorio
+
+# Prueba el dictado LOCAL de la app de escritorio (desktop/voz: Whisper + Silero VAD + llama.cpp) sin publicar nada:
+#  1) pruebas de Rust y licencias (ninguna GPL);
+#  2) «catalogo»: baja cada modelo/motor desde su fuente oficial y calcula su SHA-256 y tamaño (para catalogo.json);
+#  3) compila la app completa en Mac (universal) y Windows;
+#  4) banco de voz: dictados del corpus público leídos por voces sintéticas (Piper, solo pruebas) → Whisper turbo,
+#     Whisper small y Parakeet v3 (rival) → «Dictar examen», con y sin el intérprete Qwen3. Resultado en el resumen.
+on:
+  pull_request:
+    paths: ['desktop/**', 'fuente/features/voznativa.js', 'fuente/features/dictado-ia.js', 'fuente/features/dictexamen.js', 'fuente/tools/voz-banco.js', '.github/workflows/voz-escritorio.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - run: sudo apt-get update -q && sudo apt-get install -y -q libasound2-dev cmake
+      - name: Pruebas (segmentador, catálogo, alucinaciones)
+        working-directory: desktop/voz
+        run: cargo test --release
+      - name: Licencias de terceros al día y sin GPL
+        run: node fuente/tools/licencias.js --revisar
+
+  catalogo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Calcular SHA-256 y tamaño de cada pieza
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y -qq libarchive-tools > /dev/null
+          mkdir -p "$RUNNER_TEMP/p"; cd "$RUNNER_TEMP/p"
+          # llama.cpp publica versiones vX.Y.Z (sin binarios) y compilaciones bNNNNN: usar la más nueva que traiga binarios para Mac.
+          gh api 'repos/ggml-org/llama.cpp/releases?per_page=40' > rels.json
+          REL=$(jq -c '[.[] | select(.draft|not) | select([.assets[].name] | any(test("bin-macos-arm64\\.(zip|tar\\.gz)$")))][0] // empty' rels.json)
+          if [ -z "$REL" ]; then echo "Ninguna versión reciente de llama.cpp trae bin-macos-arm64. Nombres vistos:"; jq -r '.[0:3][] | .tag_name, (.assets[].name)' rels.json; exit 1; fi
+          TAG=$(echo "$REL" | jq -r .tag_name)
+          echo "llama.cpp: $TAG"
+          echo "$REL" | jq -r '.assets[] | "\(.name) \(.size) \(.digest)"' | { grep -Ei 'macos|win-cpu-x64|ubuntu-x64' || true; } | tee assets.txt
+          python3 - "$GITHUB_WORKSPACE/desktop/voz/catalogo.json" "$TAG" <<'EOF' | tee "$GITHUB_STEP_SUMMARY"
+          import json, sys, subprocess, hashlib, re, urllib.request
+          cat = json.load(open(sys.argv[1])); tag = sys.argv[2]
+          assets = {}
+          for l in open('assets.txt'):
+              n, s, d = l.split()
+              assets[n] = (int(s), d.replace('sha256:', ''))
+          pat = {'motor-ia-mac-arm': r'^llama-.*-bin-macos-arm64\.(zip|tar\.gz)$', 'motor-ia-win': r'^llama-.*-bin-win-cpu-x64\.zip$', 'motor-ia-linux': r'^llama-.*-bin-ubuntu-x64\.(zip|tar\.gz)$'}
+          out = []
+          for p in cat['piezas']:
+              if p['id'] in pat:
+                  m = [n for n in assets if re.match(pat[p['id']], n)]
+                  if not m: out.append(f"| {p['id']} | NO ENCONTRADO en {tag} | | |"); continue
+                  n = m[0]; p['url'] = f"https://github.com/ggml-org/llama.cpp/releases/download/{tag}/{n}"
+                  p['bytes'], p['sha256'] = assets[n]
+                  subprocess.run(['curl', '-fsSL', '-o', 'z.bin', p['url']], check=True); p['archivo'] = n
+                  h = hashlib.sha256(open('z.bin', 'rb').read()).hexdigest()
+                  assert p['sha256'] in ('null', '') or h == p['sha256'], (n, h, p['sha256'])
+                  p['sha256'] = h
+                  subprocess.run(['bsdtar', '-tf', 'z.bin'], stdout=open(p['id'] + '.lista', 'w'))
+              else:
+                  repo = re.match(r'https://huggingface.co/([^/]+/[^/]+)/resolve/', p['url']).group(1)
+                  info = json.load(urllib.request.urlopen(f'https://huggingface.co/api/models/{repo}'))
+                  p['url'] = p['url'].replace('/resolve/main/', '/resolve/' + info['sha'] + '/')
+                  subprocess.run(['curl', '-fsSL', '-o', p['archivo'], p['url']], check=True)
+                  h = hashlib.sha256()
+                  with open(p['archivo'], 'rb') as f:
+                      for b in iter(lambda: f.read(1 << 20), b''): h.update(b)
+                  p['sha256'] = h.hexdigest(); p['bytes'] = __import__('os').path.getsize(p['archivo'])
+              out.append(f"| {p['id']} | {p['bytes']:,} bytes | `{p['sha256']}` | {p['url']} |")
+          print('## Catálogo calculado (desktop/voz/catalogo.json)\n\n| Pieza | Tamaño | SHA-256 | URL fija |\n|---|---|---|---|')
+          print('\n'.join(out))
+          json.dump(cat, open('catalogo-calculado.json', 'w'), ensure_ascii=False, indent=2)
+          EOF
+          grep -h "llama-server" *.lista | head -8 || true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: catalogo
+          path: ${{ runner.temp }}/p/catalogo-calculado.json
+
+  compilar:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            args: ''
+          - os: macos-latest
+            args: '--target universal-apple-darwin'
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - name: Compilar la app (sin instalador ni publicar)
+        working-directory: desktop
+        shell: bash
+        run: |
+          npm ci
+          npx tauri icon app-icon.png -o src-tauri/icons
+          npx tauri build --no-bundle ${{ matrix.args }}
+
+  audios:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Voces sintéticas en español (Piper, solo pruebas)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          python3 -m pip install --quiet --retries 8 --timeout 60 piper-tts==1.3.0
+          mkdir -p "$RUNNER_TEMP/voces"
+          for v in es/es_MX/ald/medium/es_MX-ald-medium es/es_AR/daniela/high/es_AR-daniela-high es/es_ES/sharvard/medium/es_ES-sharvard-medium; do
+            n=$(basename $v)
+            curl -sSfL --retry 5 -o "$RUNNER_TEMP/voces/$n.onnx" "https://huggingface.co/rhasspy/piper-voices/resolve/main/$v.onnx"
+            curl -sSfL --retry 5 -o "$RUNNER_TEMP/voces/$n.onnx.json" "https://huggingface.co/rhasspy/piper-voices/resolve/main/$v.onnx.json"
+          done
+          node fuente/tools/voz-banco.js audios "$RUNNER_TEMP/voces" "$RUNNER_TEMP/audios" 25 3
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: audios
+          path: ${{ runner.temp }}/audios/*.*
+
+  oido:
+    needs: audios
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            feat: ''
+            todos: '1'
+          - os: macos-latest
+            feat: '--features metal'
+            todos: ''
+          - os: windows-latest
+            feat: ''
+            todos: ''
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q libasound2-dev cmake
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: audios
+          path: audios
+      - name: Modelos (Whisper turbo, small y Silero VAD)
+        shell: bash
+        run: |
+          mkdir -p m
+          for f in ggml-large-v3-turbo-q5_0.bin ggml-small-q5_1.bin; do curl -sSfL --retry 5 -o m/$f https://huggingface.co/ggerganov/whisper.cpp/resolve/main/$f; done
+          curl -sSfL --retry 5 -o m/silero.bin https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin
+      - name: Compilar la prueba del oído
+        working-directory: desktop/voz
+        shell: bash
+        run: cargo build --release --example oido_prueba ${{ matrix.feat }}
+      - name: Transcribir
+        shell: bash
+        run: |
+          EXE=desktop/voz/target/release/examples/oido_prueba; [ -f "$EXE.exe" ] && EXE="$EXE.exe"
+          if [ -n "${{ matrix.todos }}" ]; then W=$(ls audios/*.wav); else W=$(ls audios/*.wav | head -25); fi
+          # turbo-30s = misma red sin recortar el contexto de audio (más lenta), para comparar precisión
+          for m in turbo:ggml-large-v3-turbo-q5_0.bin small:ggml-small-q5_1.bin turbo-30s:ggml-large-v3-turbo-q5_0.bin; do
+            if [ "${m%%:*}" = turbo-30s ]; then export VENTANA_COMPLETA=1; else unset VENTANA_COMPLETA; fi
+            "$EXE" m/${m#*:} m/silero.bin $W > "whisper-${m%%:*}.jsonl"
+            echo "${{ matrix.os }} · whisper-${m%%:*}: $(wc -l < whisper-${m%%:*}.jsonl) frases, media $(jq -s 'map(.ms)|add/length|floor' whisper-${m%%:*}.jsonl) ms por frase de $(jq -s 'map(.segundos)|add/length*10|floor/10' whisper-${m%%:*}.jsonl) s" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          head -5 whisper-turbo.jsonl
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: oido-${{ matrix.os }}
+          path: whisper-*.jsonl
+
+  parakeet:
+    needs: audios
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: audios
+          path: audios
+      - name: Parakeet TDT 0.6B v3 (NVIDIA, CC-BY-4.0) con onnx-asr
+        run: |
+          python3 -m pip install --quiet --retries 8 --timeout 60 "onnx-asr[cpu,hub]"
+          python3 - <<'EOF'
+          import onnx_asr, json, glob, time
+          m = onnx_asr.load_model("nemo-parakeet-tdt-0.6b-v3")
+          with open("parakeet.jsonl", "w") as o:
+              for w in sorted(glob.glob("audios/*.wav")):
+                  t = time.time(); x = m.recognize(w)
+                  o.write(json.dumps({"wav": w, "texto": x if isinstance(x, str) else str(x), "ms": int(1000 * (time.time() - t))}, ensure_ascii=False) + "\n")
+          EOF
+          head -5 parakeet.jsonl
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: parakeet
+          path: parakeet.jsonl
+
+  banco:
+    needs: [oido, parakeet]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: r
+      - name: Intérprete (llama.cpp + Qwen3-4B) en este runner
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          URL=$(gh api 'repos/ggml-org/llama.cpp/releases?per_page=40' --jq '[.[] | select(.draft|not) | .assets[] | select(.name|test("bin-ubuntu-x64\\.(zip|tar\\.gz)$")) | .browser_download_url][0]')
+          echo "llama.cpp: $URL"
+          mkdir -p llama && curl -sSfL -o llama.pkg "$URL" && tar -xzf llama.pkg -C llama
+          curl -sSfL --retry 5 -o qwen.gguf https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf
+          SRV=$(find llama -name llama-server -type f | head -1); chmod +x "$SRV"
+          (cd "$(dirname "$SRV")" && LD_LIBRARY_PATH=. ./llama-server -m "$GITHUB_WORKSPACE/qwen.gguf" --host 127.0.0.1 --port 8080 -c 4096 -t 4 -np 1 --no-webui > "$RUNNER_TEMP/llama.log" 2>&1 &)
+          for i in $(seq 1 90); do curl -sf http://127.0.0.1:8080/health && break; sleep 2; done
+      - name: Banco (WER, términos médicos, examen completo con y sin intérprete)
+        working-directory: fuente
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
+          DESKTOP=1 PUBLIC=1 node tools/build.js
+          set -o pipefail
+          node tools/voz-banco.js evaluar dist/index.html ../r/audios/manifiesto.json whisper-turbo=../r/oido-ubuntu-latest/whisper-turbo.jsonl whisper-small=../r/oido-ubuntu-latest/whisper-small.jsonl whisper-turbo-30s=../r/oido-ubuntu-latest/whisper-turbo-30s.jsonl parakeet-v3=../r/parakeet/parakeet.jsonl --ia http://127.0.0.1:8080 | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        run: tail -20 "$RUNNER_TEMP/llama.log" || true
