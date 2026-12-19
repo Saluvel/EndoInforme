@@ -36,5 +36,6 @@ fn main() {
         }
         let t = oido.transcribir(&audio, None).expect("transcribir");
         println!("{}", serde_json::json!({ "wav": w, "texto": t.texto, "ms": t.ms, "segundos": t.segundos }));
+        eprintln!("{} ms · {:.1} s · {}", t.ms, t.segundos, t.texto);
     }
 }
