@@ -147,7 +147,7 @@ jobs:
             feat: ''
             todos: ''
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
@@ -172,7 +172,9 @@ jobs:
         run: |
           EXE=desktop/voz/target/release/examples/oido_prueba; [ -f "$EXE.exe" ] && EXE="$EXE.exe"
           if [ -n "${{ matrix.todos }}" ]; then W=$(ls audios/*.wav); else W=$(ls audios/*.wav | head -25); fi
-          for m in turbo:ggml-large-v3-turbo-q5_0.bin small:ggml-small-q5_1.bin; do
+          # turbo-30s = misma red sin recortar el contexto de audio (más lenta), para comparar precisión
+          for m in turbo:ggml-large-v3-turbo-q5_0.bin small:ggml-small-q5_1.bin turbo-30s:ggml-large-v3-turbo-q5_0.bin; do
+            if [ "${m%%:*}" = turbo-30s ]; then export VENTANA_COMPLETA=1; else unset VENTANA_COMPLETA; fi
             "$EXE" m/${m#*:} m/silero.bin $W > "whisper-${m%%:*}.jsonl"
             echo "${{ matrix.os }} · whisper-${m%%:*}: $(wc -l < whisper-${m%%:*}.jsonl) frases, media $(jq -s 'map(.ms)|add/length|floor' whisper-${m%%:*}.jsonl) ms por frase de $(jq -s 'map(.segundos)|add/length*10|floor/10' whisper-${m%%:*}.jsonl) s" | tee -a "$GITHUB_STEP_SUMMARY"
           done
@@ -238,6 +240,6 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
           DESKTOP=1 PUBLIC=1 node tools/build.js
           set -o pipefail
-          node tools/voz-banco.js evaluar dist/index.html ../r/audios/manifiesto.json whisper-turbo=../r/oido-ubuntu-latest/whisper-turbo.jsonl whisper-small=../r/oido-ubuntu-latest/whisper-small.jsonl parakeet-v3=../r/parakeet/parakeet.jsonl --ia http://127.0.0.1:8080 | tee -a "$GITHUB_STEP_SUMMARY"
+          node tools/voz-banco.js evaluar dist/index.html ../r/audios/manifiesto.json whisper-turbo=../r/oido-ubuntu-latest/whisper-turbo.jsonl whisper-small=../r/oido-ubuntu-latest/whisper-small.jsonl whisper-turbo-30s=../r/oido-ubuntu-latest/whisper-turbo-30s.jsonl parakeet-v3=../r/parakeet/parakeet.jsonl --ia http://127.0.0.1:8080 | tee -a "$GITHUB_STEP_SUMMARY"
       - if: always()
         run: tail -20 "$RUNNER_TEMP/llama.log" || true

@@ -17,6 +17,15 @@ pub struct Oido {
     estado: WhisperState,
     hilos: i32,
     pub modelo: String,
+    /// Contexto de audio recortado al largo de la frase (Whisper procesa siempre 30 s si no):
+    /// en una frase de 2 s el codificador trabaja ~10 veces menos. `false` = ventana completa de 30 s.
+    pub contexto_corto: bool,
+}
+
+/// Cuadros del codificador para `segundos` de audio (50 por segundo), con margen, múltiplo de 64, entre 384 y 1500.
+pub fn contexto_audio(segundos: f32) -> i32 {
+    let c = ((segundos + 1.5) * 50.0).ceil() as i32;
+    (((c + 63) / 64) * 64).clamp(384, 1500)
 }
 
 fn hilos() -> i32 {
@@ -33,7 +42,7 @@ impl Oido {
         let ctx = WhisperContext::new_with_params(ruta, p).map_err(|e| format!("No se pudo cargar el modelo de voz: {e}"))?;
         let estado = ctx.create_state().map_err(|e| format!("Modelo de voz: {e}"))?;
         // el contexto vive mientras viva el estado (whisper-rs guarda una referencia contada)
-        Ok(Oido { estado, hilos: hilos(), modelo: modelo.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default() })
+        Ok(Oido { estado, hilos: hilos(), modelo: modelo.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(), contexto_corto: true })
     }
 
     /// Transcribe una frase (16 kHz mono, f32). `pista`: vocabulario extra (p. ej., palabras corregidas por el médico).
@@ -59,6 +68,7 @@ impl Oido {
         // Whisper necesita al menos 1 s: se rellena con silencio
         let mut a: Vec<f32>;
         let audio = if audio.len() < 16_000 { a = audio.to_vec(); a.resize(16_100, 0.0); &a[..] } else { audio };
+        if self.contexto_corto { p.set_audio_ctx(contexto_audio(audio.len() as f32 / 16_000.0)); }
         self.estado.full(p, audio).map_err(|e| format!("Transcripción: {e}"))?;
         let mut texto = String::new();
         for s in self.estado.as_iter() {
@@ -111,7 +121,13 @@ impl Vad {
 
 #[cfg(test)]
 mod pruebas {
-    use super::limpiar;
+    use super::{contexto_audio, limpiar};
+    #[test]
+    fn contexto_segun_largo() {
+        assert_eq!(contexto_audio(1.0), 384);
+        assert_eq!(contexto_audio(10.0), 576);
+        assert_eq!(contexto_audio(29.0), 1500);
+    }
     #[test]
     fn alucinaciones_se_descartan() {
         assert_eq!(limpiar(" Gracias por ver el video. "), "");
