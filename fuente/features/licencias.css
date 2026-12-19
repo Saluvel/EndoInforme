@@ -1,0 +1,29 @@
+/* ===== licencias.css — «Licencias de terceros» (features/licencias.js) y «Dictado local» en Ajustes (voznativa.js) ===== */
+.licbox{width:min(760px,100%)}
+.lictab{width:100%;border-collapse:collapse;font-size:12.5px}
+.lictab th{text-align:left;font-size:11.5px;color:var(--ink3);font-weight:700;padding:4px 6px;border-bottom:1px solid var(--line)}
+.lictab td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.35}
+.lictab td small{display:block;color:var(--ink3);font-size:11px}
+.licdet{border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
+.licdet summary{cursor:pointer;padding:8px 10px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.licpre{margin:0;padding:8px 10px 10px;white-space:pre-wrap;font-size:11px;line-height:1.4;max-height:260px;overflow:auto;color:var(--ink2)}
+.liclist{display:flex;flex-direction:column;gap:2px;padding:4px 10px 10px;font-size:11.5px;max-height:260px;overflow:auto;color:var(--ink2)}
+.licnota{margin:0;font-size:12px;color:var(--ink3);line-height:1.45}
+.creds .licbtn{margin-top:4px;align-self:flex-start;padding-left:0}
+.vnset{display:flex;flex-direction:column;gap:8px;margin:16px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+.vnhd{display:flex;flex-direction:column;gap:3px}
+.vnhd b{font-size:14px;color:var(--ink)}
+.vnhd span,.vnwait{font-size:12px;color:var(--ink3);line-height:1.45}
+.vnbody{display:flex;flex-direction:column;gap:8px}
+.vnopts{display:flex;gap:8px;flex-wrap:wrap}
+.vnopt,.vnia{display:flex;gap:8px;align-items:flex-start;flex:1 1 220px;padding:8px 10px;border:1px solid var(--line2);border-radius:10px;cursor:pointer}
+.vnopt.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--ring)}
+.vnopt span,.vnia span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.vnopt b,.vnia b{font-size:13px;color:var(--ink)}
+.vnopt small,.vnia small{font-size:11.5px;color:var(--ink3);line-height:1.4}
+.vnopt input,.vnia input{margin-top:3px}
+.vnbar{height:6px;border-radius:4px;background:var(--line);overflow:hidden;display:none}
+.vnbar.on{display:block}
+.vnbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.vnst{font-size:12px;color:var(--ink2);min-height:1em}
+.vnrow{display:flex;gap:8px;flex-wrap:wrap}

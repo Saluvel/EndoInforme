@@ -15,6 +15,12 @@ sha2 = "0.10"
 # verificación de la firma de las actualizaciones (src/firma.rs)
 ed25519-dalek = "2"
 
+# Dictado local (desktop/voz): Whisper + Silero VAD + micrófono + intérprete. En Mac, con aceleración Metal.
+[target.'cfg(target_os = "macos")'.dependencies]
+endo-voz = { path = "../voz", features = ["metal"] }
+[target.'cfg(not(target_os = "macos"))'.dependencies]
+endo-voz = { path = "../voz" }
+
 [profile.release]
 strip = true
 lto = true

@@ -673,10 +673,42 @@ var NEED = { mayo: function (top) { return top.pv && top.pv.vals && (top.pv.vals
 var MOTIVO = [[/\b(preparacion|restos fecales|deposiciones)\b/, /^prep/], [/\bangulacion\b/, /^angul/], [/\b(asas?|dolicocolon|redundante)\b/, /^dolico/], [/\bestenosis\b/, /^esten/], [/\b(neoplasia|masa|tumor|lesion) (obstructiva|estenosante)\b|\bobstructiva\b/, /^lesion/], [/\b(intolerancia|dolor|tolera)\b/, /^intoler/], [/\bperforacion\b/, /^riesgo/]];
 var HASTA_W = [[/\brecto\b/, 'recto'], [/\bsigmoides\b/, 'colon sigmoides'], [/\bdescendente\b/, 'colon descendente'], [/\bangulo esplenico\b/, 'ángulo esplénico'], [/\btransverso\b/, 'colon transverso'], [/\bangulo hepatico\b/, 'ángulo hepático'], [/\bascendente\b/, 'colon ascendente']];
 
+// ---- intérprete local (dictado-ia.js): candidatos del buscador, campos reales y la tarjeta que resulta ----
+function iaCard(src, ctx, hn) {
+  if (!secOk(hn.sec)) return false;
+  var r = makeFind(hn.sec, hn.fid, JSON.parse(JSON.stringify(hn.vals || {}))); if (!r) return false;
+  var q = prep(src), guess = (hn.guess || []).slice();
+  Object.keys(hn.vals || {}).forEach(function (k) { var v = hn.vals[k], f = (r.it.f.fields || []).filter(function (x) { return x.id === k; })[0]; if (f && v !== '' && !(Array.isArray(v) && !v.length)) r.pv.desc.push(Array.isArray(v) ? v.join(', ') : String(v)); });
+  audit(r, { q: q, full: q }, guess, hn.sec);
+  var it = cardOf(r, src, hn.sec, q, { guess: guess, ia: true });
+  ctx.items.push(it); if (!ctx.sec) ctx.setSec(hn.sec);
+  return true;
+}
+function iaCands(src, sec) {
+  resReset();
+  var q = stripLead(prep(src)), out = [], seen = {};
+  var add = function (res) { (res && res.r || res || []).forEach(function (x) { if (!x || !x.it || x.it.act || !x.it.f || !x.it.s || seen[x.it.f.id] || !secOk(x.it.s.id)) return; seen[x.it.f.id] = 1; out.push({ fid: x.it.f.id, sec: x.it.s.id, label: x.it.f.label, secTitle: x.it.s.title }); }); };
+  if (!q) return out;
+  var ls = locSec(q, sec);
+  add(resolveLoose(ls, q)); if (ls) add(resolveLoose('', q));
+  q.split(' ').filter(nounWord).forEach(function (w) { add(tryRes(ls, w)); add(tryRes('', w)); });
+  return out;
+}
+function iaFields(fid, sec) {
+  var F = FINDD(fid), S = SECD(sec); if (!F) return [];
+  return (F.fields || []).map(function (f) {
+    var o = { id: f.id, label: f.label || f.id, type: f.type, unit: f.unit || '', options: Array.isArray(f.options) ? f.options : [] };
+    if ((f.type === 'loc' || f.type === 'locs') && !o.options.length && S && Array.isArray(S.locations)) o.options = S.locations;
+    return o;
+  });
+}
 // Una frase (grupo) → tarjetas. ctx: { items, sec, LRN, setSec }
 // una frase que el análisis no pudo leer queda como tarjeta «No entendido» y no bota el examen entero
 function interpret(src, ctx) {
   var n0 = ctx.items.length;
+  // el intérprete local (dictado-ia.js) ya respondió por esta frase: su hallazgo, con las mismas reglas de ámbar
+  var hn = UI.dxIA && UI.dxIA.hint ? UI.dxIA.hint(src) : null;
+  if (hn) { try { if (iaCard(src, ctx, hn)) return; } catch (e) { ctx.items.length = n0; } }
   try { return interpret0(src, ctx); } catch (e) {
     ctx.items.length = n0;
     try { console.warn('dictado: frase no analizada', e); } catch (e2) { }
@@ -1225,7 +1257,7 @@ function isEcho(heard) {
 // el médico habla encima de la app: se calla la app y lo dicho SÍ se usa (antes se descartaba y había que repetirlo)
 function bargeIn() { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { } }
 function joinY(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1]; }
-UI.dictexamen = { parse: parse, apply: apply, copilot: copilot, learn: { get: learnGet, set: learnSet, count: learnCount, key: learnKey }, open: function (txt) { open(txt); } };
+UI.dictexamen = { _ia: { candidates: iaCands, fields: iaFields, secTitle: function (id) { var S = SECD(id); return S ? S.title : ''; } }, parse: parse, apply: apply, copilot: copilot, learn: { get: learnGet, set: learnSet, count: learnCount, key: learnKey }, open: function (txt) { open(txt); } };
 
 // ================= 5) Panel =================
 var MIC = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>';
@@ -2003,6 +2035,8 @@ function open(initial) {
   function refresh() {
     var txt = ta.value + (interim ? '\n' + interim : '');
     try { model = parse(txt); } catch (e) { console.error('dictexamen parse', e); model = { items: [], secs: [] }; }
+    // lo que las reglas no entendieron bien se le pregunta al intérprete local (si está activo); al responder, se rehace
+    if (UI.dxIA && UI.dxIA.ready()) UI.dxIA.pass(model.items, function () { refreshSoon(true); });
     // lo que aún se está reconociendo (interino) se muestra tenue
     if (interim) { var gs = norm(interim); model.items.forEach(function (it) { var k = norm(it.src); if (k && gs.indexOf(k) >= 0) it.ghost = true; }); }
     var cmds = model.items.filter(function (it) { return it.kind === 'cmd'; }).map(function (it) { return it.cmd; });
