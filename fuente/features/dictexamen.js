@@ -107,7 +107,8 @@ var START = new RegExp('\\s(?=(qqotroqq|' + START_W.join('|').replace(/ /g, '\\s
 var LINE_CONT = /^(se realiza|se efectua|ligadura|hemostasia|se colocan?|se inyecta|sesil|pediculad|semipediculad|resecad|extraid|recuperad|no recuperad|con (asa|pinza|clip|argon)|tratad|enviad|forrest|forest|paris|grado|tipo|clase|nice|jnet|kudo|praga)/;
 var BACK = /^(un|una|unos|unas|se|observa|observan|observo|aprecia|aprecian|visualiza|visualizan|evidencia|evidencian|hay|toma|toman|tomaron|tomamos|tambien|ademas|preparacion|escala|otro|otra|otros|otras|varios|varias|multiples|escasos|escasas|clasificacion|realiza|realizan|efectua|efectuan)$/;
 var PREP = /^(en|de|del|al|a|el|la|los|las|hacia|hasta|por|con|sin|tipo|o|no|ni)$/;
-var LEAD = /^(y |luego |despues |ahora |volviendo (a |al |a la )?|regresando (a |al |a la )?|de vuelta (a |al |en )?|retomando |nuevamente |otra vez |tambien |en |en el |en la |al |a |el |la |hacia )+/;
+// «llegamos al estómago», «ir a duodeno», «pasamos al colon»: es navegar, no un hallazgo (daba «Estómago en cascada»)
+var LEAD = /^(y |luego |despues |ahora |(?:ya )?(?:llegamos|llego|llegando|entramos|entrando|pasamos|pasando|vamos|estamos|ingresamos|ingresando|avanzamos|avanzando|ir|seguimos|bajamos|subimos) (?:a |al |a la |en |en el |en la |hacia |por )|volviendo (a |al |a la )?|regresando (a |al |a la )?|de vuelta (a |al |en )?|retomando |nuevamente |otra vez |tambien |en |en el |en la |al |a |el |la |hacia )+/;
 var LOCS = null, LOCW = null;
 // síntomas o motivos de consulta dichos solos ("reflujo", "dispepsia y anemia"): son indicación, no hallazgo
 var SYMPT = /^(?:(?:sintomas de |cuadro de |estudio de |por )?(?:reflujo|pirosis|regurgitacion|dispepsia|disfagia|odinofagia|anemia(?: ferropenica)?|vomitos?|nauseas|diarrea(?: cronica)?|rectorragia|melena|hematemesis|hematoquecia|dolor(?: abdominal| epigastrico)?|baja de peso|epigastralgia|constipacion|tamizaje|screening|control|sangre oculta(?: en deposiciones)?|test de sangre oculta positivo)(?: (?:y|e|,) )?)+$/;
@@ -880,7 +881,59 @@ var PREFER = [[/\bhernia\b/, /\b(paraesofag\w*|mixta|tipo (ii|iii|iv|2|3|4))\b/,
 // el texto de la vista previa con los valores que agregó la gramática
 function refreshText(it) { try { if (it.r && !it.r.it.act && RP.resolver && resolver(it.sec).preview) it.r.text = resolver(it.sec).preview(it.r); } catch (e) { } }
 
-function parse(raw) {
+// Chrome cierra una frase en cada pausa breve, aunque sea a mitad de la idea: «gastropatía» | «erosiva»,
+// «test de ureasa» | «no se tomó». Cada pausa quedaba como línea aparte y la mitad suelta se entendía como OTRO hallazgo
+// («erosiva» → esofagitis erosiva) o no se entendía («test de ureasa» solo), y había que repetirlo (Lucho, 2026-12-19).
+// Una línea se une a la anterior cuando alguna de las dos quedó incompleta y juntas se entienden mejor.
+var JMEMO = Object.create(null), JN = 0;
+function lineQ(t) {
+  var k = resKey() + '\u0001' + t; if (JMEMO[k]) return JMEMO[k];
+  if (++JN > 400) { JMEMO = Object.create(null); JN = 0; }
+  var m = parse0(t), q = { ok: 0, okOther: 0, weak: 0, bad: 0, n: m.items.length, hard: false };
+  m.items.forEach(function (it) {
+    if (it.kind === 'cmd' || it.kind === 'concl') q.hard = true;
+    if (it.status === 'bad') { q.bad++; q.weak++; }
+    else if (it.status === 'warn' || it.low) q.weak++;
+    else if (it.status === 'ok') { q.ok++; if (it.kind !== 'find') q.okOther++; }
+  });
+  return (JMEMO[k] = q);
+}
+// sin sustantivo propio («erosiva», «plana», «negativo», «no se tomó», «de 3 cm»): es la cola de la frase anterior
+function fragLine(t) {
+  var n = norm(t).replace(/[.,;:]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!n || SEC_W.some(function (x) { return x[0].test(n); })) return false;
+  return !LX.fillers(prep(t)).split(' ').some(headFind);
+}
+// sustantivo que nombra un hallazgo (no un adjetivo: prep() deja «erosiva» como «erosiv», «elevada» como «elevad»)
+function headFind(w) { return headNoun(w) && nounish(w); }
+function nounish(w) { return findNoun(w) && !/(ad|id|iv|ic)$/.test(w); }
+var OPEN_END = /\b(de|del|la|el|los|las|en|con|a|al|y|e|por|sin|test|prueba|tipo|grado|clase)$/;
+function joinBroken(raw) {
+  var lines = String(raw || '').split(/\n+/), out = [];
+  lines.forEach(function (b) {
+    if (!b.trim()) return;
+    var a = out.length ? out[out.length - 1] : '';
+    if (!a) { out.push(b); return; }
+    // lo que splitSegments/parse ya unen a su manera: «uno en…/otro…/ambos…», «5 muestras», «ureasa… ureasa positiva»,
+    // técnica o corrección tras una pausa, título de sección
+    var nb0 = norm(b).replace(/[.,;:]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (/^(?:y |e )?(?:un[oa]|otr[oa]s?|ambos|ambas|los dos|las dos|tod[oa]s|(?:el|la) primer[oa]|perdon|no perdon)\b/.test(nb0) || /^(?:con |son |se toman )?(?:\d+|un[oa]?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez) (?:muestras?|fragmentos?)$/.test(nb0) ||
+      /\b(biopsi\w*|sydney|ureasa|boston|retiro)\b/.test(nb0) || LINE_CONT.test(nb0) || CONT_NOUN.test(nb0.split(' ')[0]) || contLine(b, a)) { out.push(b); return; }
+    var a0 = a.replace(/[.;,\s]+$/, ''), na = norm(a0), m = a0 + ' ' + b.replace(/^[.;,\s]+/, '');
+    if (OPEN_END.test(na)) { out[out.length - 1] = m; return; }
+    var qa = lineQ(a0), qb = lineQ(b), fb = !qb.okOther && fragLine(b);
+    if (qa.hard || qb.hard || (!qa.n && !qa.bad) || (!qb.n && !qb.bad && !fb)) { out.push(b); return; }
+    var wa = qa.weak, wb = qb.weak + (fb ? 1 : 0);
+    if (!(wa + wb)) { out.push(b); return; }
+    var qm = lineQ(m);
+    // la cola sin sustantivo propio va siempre con la frase anterior (mejor una tarjeta ámbar que un hallazgo inventado)
+    if (!qm.hard && qm.bad <= qa.bad + qb.bad && (fb ? qm.ok + qm.weak >= qa.ok + qa.weak : qm.weak < wa + wb && qm.ok >= qa.ok + qb.ok)) out[out.length - 1] = m;
+    else out.push(b);
+  });
+  return out.join('\n');
+}
+function parse(raw) { return parse0(joinBroken(raw)); }
+function parse0(raw) {
   resReset(); var LRN = learnGet();
   var st = UI.state() || { exam: 'eda' }, items = [], sec = '', secs = [];
   var setSec = function (id) { if (id && secOk(id)) { sec = id; if (secs.indexOf(id) < 0) secs.push(id); } };
@@ -959,7 +1012,7 @@ function parse(raw) {
       var q = prep(p);
       if (!q) return;
       if (i < parts.length - 1 && isLoc(p)) { pend = p; return; }
-      if (i > 0 && groups.length && (CONT.test(q) || isLoc(p) || !q.split(' ').some(nounWord) || (!LX.fillers(q).split(' ').some(findNoun) && !/\b(biopsi\w*|sydney|ureasa|boston|retiro|muestras?|kimura|quimura|hill|normal(es)?)\b/.test(q)) || DXS.extract(q).scales.some(function (h) { return h.d.kind !== 'field'; }) && !DXS.extract(q).q.split(' ').some(nounWord))) { groups[groups.length - 1].push(p); return; }
+      if (i > 0 && groups.length && (CONT.test(q) || isLoc(p) || !q.split(' ').some(nounWord) || (!LX.fillers(q).split(' ').some(headFind) && !/\b(biopsi\w*|sydney|ureasa|boston|retiro|muestras?|kimura|quimura|hill|normal(es)?)\b/.test(q)) || DXS.extract(q).scales.some(function (h) { return h.d.kind !== 'field'; }) && !DXS.extract(q).q.split(' ').some(nounWord))) { groups[groups.length - 1].push(p); return; }
       groups.push([p]);
     });
     if (pend) { if (groups.length) groups[groups.length - 1].push(pend); else groups.push([pend]); }
@@ -1030,6 +1083,8 @@ function parse(raw) {
       // verde solo si se nombró, todo lo dicho se usó y nada se adivinó ni contradice; ámbar en otro caso (sin marcar)
       it.status = it.named === 'label' && !dropN && !amb ? 'ok' : 'warn';
       if (!it.named || dropN >= 2 || (it.named === 'kw' && !it.scaled)) it.low = true;
+      // solo un adjetivo suelto («erosiva», «elevada»): no se sabe de qué hallazgo es → nunca verde
+      if (it.kind === 'find' && it.status === 'ok' && !it.scaled && !it.noeval) { var aw = LX.fillers(prep(it.src || '')).split(' ').filter(Boolean); if (aw.length <= 2 && !aw.some(nounish)) it.status = 'warn'; }
     }
     else if (it.kind === 'bad') it.status = 'bad';
     else if (it.kind === 'frasco') it.status = it.ok ? 'ok' : 'warn';
@@ -1144,7 +1199,10 @@ function copilot(model, choice) {
 }
 // voz del copiloto: solo voces instaladas en el equipo (no se envía texto a internet)
 // done (opcional): se llama al terminar de hablar (o al tiro si no hay voz del equipo)
+// lo último que dijo la app en voz alta: para reconocer su propio eco en el micrófono (parlantes sin audífonos)
+var SAID = { t: '', at: 0 };
 function speak(txt, done) {
+  SAID = { t: String(txt || ''), at: Date.now() };
   var fin = function () { if (done) { var d = done; done = null; d(); } };
   try {
     var S = window.speechSynthesis; if (!S || !txt) { fin(); return false; }
@@ -1156,6 +1214,16 @@ function speak(txt, done) {
     S.cancel(); S.speak(u); return true;
   } catch (e) { fin(); return false; }
 }
+// ¿lo oído es la propia voz de la app? (la mayoría de sus palabras están en lo que la app acaba de decir)
+function isEcho(heard) {
+  if (!SAID.t || Date.now() - SAID.at > 15000) return false;
+  var w = function (x) { return norm(x).replace(/[^a-z0-9ñ ]+/g, ' ').split(' ').filter(function (y) { return y.length > 1; }); };
+  var h = w(heard), S = {}; w(SAID.t).forEach(function (y) { S[y] = 1; });
+  if (!h.length) return true;
+  return h.filter(function (y) { return S[y]; }).length / h.length >= 0.6;
+}
+// el médico habla encima de la app: se calla la app y lo dicho SÍ se usa (antes se descartaba y había que repetirlo)
+function bargeIn() { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { } }
 function joinY(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1]; }
 UI.dictexamen = { parse: parse, apply: apply, copilot: copilot, learn: { get: learnGet, set: learnSet, count: learnCount, key: learnKey }, open: function (txt) { open(txt); } };
 
@@ -1845,7 +1913,11 @@ function open(initial) {
       // modo dirigido: cada frase nueva va a la pregunta en pantalla (o es un comando); lo que se oye mientras la app habla se descarta
       if (modo === 'dir') {
         var nw = finals.slice(me._used || 0), shown = interim; me._used = finals.length; interim = '';
-        if (talking) { gInt.textContent = ''; return; }
+        if (talking) {
+          nw = nw.filter(function (x) { return !isEcho(x); });
+          if (!nw.length) { gInt.textContent = ''; return; }
+          bargeIn(); talking = false;
+        }
         gInt.textContent = shown; micB.classList.add('hear'); clearTimeout(micB._t); micB._t = setTimeout(function () { micB.classList.remove('hear'); }, 260);
         if (shown) clearTimeout(autoT);
         nw.forEach(function (x) { gInt.textContent = ''; gFinal(x); });
@@ -1856,7 +1928,11 @@ function open(initial) {
       // modo procedimiento: cada frase nueva pasa una vez por pFinal (comandos, pausa, «anota», órgano actual)
       if (modo === 'proc') {
         if (!me._pm) me._pm = [];
-        for (var pi = me._pm.length; pi < finals.length; pi++) me._pm[pi] = talking ? null : pFinal(finals[pi]);
+        for (var pi = me._pm.length; pi < finals.length; pi++) {
+          if (talking && isEcho(finals[pi])) { me._pm[pi] = null; continue; }
+          if (talking) { bargeIn(); talking = false; }
+          me._pm[pi] = pFinal(finals[pi]);
+        }
         finals = me._pm.filter(function (x) { return x != null && x !== ''; });
         if (talking || pPaused) interim = '';
         pLive(interim);
