@@ -38,8 +38,26 @@ var RX = {
   gep: /gastrostom|\bgep\b|\bpeg\b/,
   sonda: /sonda naso|nasoyeyunal|nasogastrica|\bsny\b|\bsng\b/,
   ce: /cuerpo extrano|impactacion|\bbolo\b|\bpila\b|moneda|espina/,
-  gtt: /gastrectomia total/, esof: /esofagectom/, fundu: /fundupli|nissen/
+  gtt: /gastrectomia total/, esof: /esofagectom/, fundu: /fundupli|nissen/,
+  // v1.2.53 «la app se adelanta»: indicaciones frecuentes que dejan listas las biopsias y los atajos
+  anemia: /anemia|ferropen|ferropri|deficit de hierro|sangrado oculto/,
+  celiaca: /celiac|celiaqu|transglutaminasa|\bttg\b|\biga.?ttg|antiendomisio/,
+  hp: /pylori|dispepsi|epigastralg/,
+  disfagia: /disfagia|odinofagia|eosinof|\beoe\b/,
+  erge: /reflujo|\berge\b|pirosis|regurgitac/,
+  diarrea: /diarrea/,
+  tamizccr: /tamizaje (de )?(cancer )?(colorrectal|ccr|colon)|\bfit\b|inmunoquimic|sangre oculta/,
+  rectorragia: /rectorragia|hematoquecia|hemorragia digestiva baja|\bhdb\b/
 };
+// Sydney según la preferencia de frascos del médico (1, 2, 3 o 5), con los mismos rótulos que el botón Sydney
+function sydneyFr() {
+  var R = (window.EndoUI && window.EndoUI.rapido) || {}, SY = R.SYDNEY || {}, k = '1';
+  try { k = String((window.EndoUI.hoja.settings() || {}).sydney || '1'); } catch (e) { }
+  var o = SY[k] || SY['1']; if (!o) return [];
+  return o.fr.map(function (x) { return { frasco: { sitio: x[0], n: x[1], ex: 'eda' } }; });
+}
+function FR(sitio, n, ex) { return { frasco: { sitio: sitio, n: n, ex: ex } }; }
+var DUO = function () { return [FR('bulbo duodenal', 2, 'eda'), FR('segunda porción duodenal', 4, 'eda')]; };
 function anastTipo(t) {
   if (/coloanal|ultrabaja/.test(t)) return 'coloanal';
   if (/ileorrect|colectomia (sub)?total/.test(t)) return 'ileorrectal';
@@ -92,6 +110,18 @@ var RULES = [
   { id: 'col_ccr', ex: 'colono', title: 'Lesión neoplásica conocida',
     when: function (I) { return RX.ccr.test(I.t) && !RX.noccr.test(I.t); },
     opts: function (I) { return [{ label: 'Adaptar', desc: 'Agrega la lesión neoplásica (distancia al margen anal, morfología, biopsias, tatuaje)', act: [F(/\brect|\brecto/.test(I.t) && !/colon|sigmoid/.test(I.t) ? 'recto' : 'colon', 'col_neoplasia')] }]; } },
+  { id: 'col_tamiz', ex: 'colono', title: 'Tamizaje de cáncer colorrectal',
+    when: function (I) { return has(I.c, 'Tamizaje de cáncer colorrectal') || has(I.c, 'Test inmunoquímico fecal positivo') || RX.tamizccr.test(I.t); },
+    opts: function () { return [{ label: 'Adaptar', quick: true, desc: 'Deja a mano pólipo, pólipos múltiples y LST, y el cronómetro de retiro con Boston e intubación cecal a la vista', act: [] }]; } },
+  { id: 'col_diarrea', ex: 'colono', title: 'Diarrea crónica',
+    when: function (I) { return has(I.c, 'Diarrea crónica') || RX.diarrea.test(I.t); },
+    opts: function () { return [{ label: 'Adaptar', desc: 'Biopsias de colon derecho e izquierdo (2 + 2) aunque la mucosa sea normal, para colitis microscópica; atajos a colitis e ileítis', act: [FR('colon derecho', 2, 'colono'), FR('colon izquierdo', 2, 'colono')] }]; } },
+  { id: 'col_anemia', ex: 'colono', title: 'Anemia ferropénica',
+    when: function (I) { return has(I.c, 'Anemia ferropénica') || RX.anemia.test(I.t); },
+    opts: function () { return [{ label: 'Adaptar', quick: true, desc: 'Deja a mano angiectasias, neoplasia y pólipo', act: [] }]; } },
+  { id: 'col_sangrado', ex: 'colono', title: 'Rectorragia / hemorragia digestiva baja',
+    when: function (I) { return has(I.c, 'Rectorragia') || has(I.c, 'Hemorragia digestiva baja') || RX.rectorragia.test(I.t); },
+    opts: function () { return [{ label: 'Adaptar', quick: true, desc: 'Deja a mano hemorroides, enfermedad diverticular, sangrado diverticular, angiectasias y fisura', act: [] }]; } },
   { id: 'col_volv', ex: 'colono', title: 'Vólvulo / descompresión',
     when: function (I) { return has(I.c, 'Distensión abdominal / sospecha de vólvulo') || RX.volv.test(I.t); },
     opts: function () { return [{ label: 'Adaptar', desc: 'Urgencia sin preparación y procedimiento de descompresión', act: [S('col_datos', { contexto: 'urgencia', prep: 'sin preparación' }), F('col_proc', 'tx_descompresion')] }]; } },
@@ -122,7 +152,26 @@ var RULES = [
     opts: function () { return [{ label: 'Adaptar', desc: 'Agrega Barrett con Praga C/M y protocolo de Seattle, con NBI', act: [S('eda_datos', { tecnica: NBI }), F('esofago', 'eso_barrett')] }]; } },
   { id: 'eda_tamiz', ex: 'eda', title: 'Tamizaje / lesiones precursoras gástricas',
     when: function (I) { return !RX.barrett.test(I.t) && (has(I.e, 'screening') || has(I.e, 'metaplasia') || RX.tamiz.test(I.t)); },
-    opts: function () { return [{ label: 'Adaptar', desc: 'Luz blanca HD + NBI y EGGIM (además de Kimura-Takemoto)', act: [S('eda_datos', { tecnica: NBI }), S('estomago', { eggim_on: true })] }]; } },
+    opts: function () { return [{ label: 'Adaptar', desc: 'Luz blanca HD + NBI, EGGIM (además de Kimura-Takemoto) y biopsias Sydney', act: [S('eda_datos', { tecnica: NBI }), S('estomago', { eggim_on: true })].concat(sydneyFr()) }]; } },
+  // ---- v1.2.53: la indicación deja listo el examen (biopsias y atajos). Solo agrega; nada se pisa; ✕ o Ctrl+Z lo quita ----
+  { id: 'eda_anemia', ex: 'eda', title: 'Anemia en estudio',
+    when: function (I) { return has(I.e, 'anemia') || RX.anemia.test(I.t); },
+    opts: function () { return [{ label: 'Adaptar', desc: 'Biopsias de duodeno (bulbo y segunda porción, para descartar enfermedad celíaca) y Sydney; atajos para angiectasias, GAVE y lesiones de Cameron', act: sydneyFr().concat(DUO()) }]; } },
+  { id: 'eda_celiaca', ex: 'eda', title: 'Sospecha de enfermedad celíaca',
+    when: function (I) { return has(I.e, 'celiaca') || RX.celiaca.test(I.t); },
+    opts: function () { return [{ label: 'Adaptar', desc: 'Biopsias de duodeno: bulbo (1-2) en frasco aparte y segunda porción (≥ 4); atajo a signos de enteropatía', act: DUO() }]; } },
+  { id: 'eda_diarrea', ex: 'eda', title: 'Diarrea crónica',
+    when: function (I) { return has(I.e, 'diarrea') || RX.diarrea.test(I.t); },
+    opts: function () { return [{ label: 'Adaptar', desc: 'Biopsias de duodeno (bulbo y segunda porción); atajos a enteropatía y parasitosis', act: DUO() }]; } },
+  { id: 'eda_hp', ex: 'eda', title: 'Dispepsia / H. pylori',
+    when: function (I) { return has(I.e, 'dispepsia') || has(I.e, 'dolor') || has(I.e, 'erradicacion') || RX.hp.test(I.t); },
+    opts: function () { return [{ label: 'Adaptar', desc: 'Biopsias Sydney según tu preferencia de frascos; atajos a gastropatía, erosiones y úlcera', act: sydneyFr() }]; } },
+  { id: 'eda_disfagia', ex: 'eda', title: 'Disfagia',
+    when: function (I) { return has(I.e, 'disfagia') || RX.disfagia.test(I.t); },
+    opts: function () { return [{ label: 'Adaptar', desc: 'Biopsias de esófago distal y medio/proximal (3 + 3, para descartar esofagitis eosinofílica); atajos a EoE, estenosis, anillo y acalasia', act: [FR('esófago distal', 3, 'eda'), FR('esófago medio y proximal', 3, 'eda')] }]; } },
+  { id: 'eda_erge', ex: 'eda', title: 'Reflujo gastroesofágico',
+    when: function (I) { return has(I.e, 'ERGE') || RX.erge.test(I.t); },
+    opts: function () { return [{ label: 'Adaptar', quick: true, desc: 'Deja a mano esofagitis (Los Ángeles), hernia hiatal y Barrett (Praga)', act: [] }]; } },
   { id: 'eda_gep', ex: 'eda', title: 'Gastrostomía',
     when: function (I) { return has(I.e, 'gastrostomia') || RX.gep.test(I.t); },
     opts: function () { return [{ label: 'Adaptar', desc: 'Agrega el procedimiento de gastrostomía endoscópica percutánea', act: [F('eda_proc', 'tx_gep')] }]; } },
@@ -164,7 +213,17 @@ var MODES = {
   'eda_bari|Bypass en Y de Roux': { name: 'Bypass', quick: ['est_ulcera_marginal'] },
   'eda_bari|Manga gástrica': { name: 'Manga gástrica' },
   eda_barrett: { name: 'Barrett', quick: ['tx_rfa'] },
-  eda_tamiz: { name: 'Tamizaje gástrico' }
+  eda_tamiz: { name: 'Tamizaje gástrico', quick: ['est_mi_focal', 'est_atrofia_focal', 'les_sup_gastrica'] },
+  eda_anemia: { name: 'Anemia', quick: ['hem_angiectasia', 'hem_gave', 'hem_cameron', 'duo_enteropatia', 'est_autoinmune'] },
+  eda_celiaca: { name: 'Sospecha celíaca', quick: ['duo_enteropatia', 'duo_hnl', 'duo_linfangiectasias'] },
+  eda_diarrea: { name: 'Diarrea crónica', quick: ['duo_enteropatia', 'duo_parasitos', 'duo_linfangiectasias'] },
+  eda_hp: { name: 'Dispepsia', quick: ['est_gastropatia', 'est_erosiones', 'est_nodular', 'hem_ulcera'] },
+  eda_disfagia: { name: 'Disfagia', quick: ['eso_eoe', 'eso_estenosis', 'eso_schatzki', 'eso_acalasia', 'eso_candidiasis'] },
+  eda_erge: { name: 'ERGE', quick: ['eso_esofagitis_la', 'eso_hernia_hiatal', 'eso_barrett'] },
+  col_tamiz: { name: 'Tamizaje CCR', quick: ['col_polipo', 'col_polipos_mult', 'col_lst', 'cb_diverticulos'], timer: true },
+  col_diarrea: { name: 'Diarrea crónica', quick: ['cb_microscopica', 'cb_colitis', 'eii_ileitis', 'cb_melanosis'] },
+  col_anemia: { name: 'Anemia ferropénica', quick: ['hem_angiectasia', 'col_neoplasia', 'col_polipo'], timer: true },
+  col_sangrado: { name: 'Sangrado bajo', quick: ['cb_hemorroides_int', 'cb_diverticulos', 'hem_diverticular', 'hem_angiectasia', 'cb_fisura'] }
 };
 function keyOf(x, o) { return x.opts.length === 1 && o.label === 'Adaptar' ? x.r.id : x.r.id + '|' + o.label; }
 function modeOf(x, o) { var m = MODES[keyOf(x, o)] || MODES[x.r.id] || {}; return Object.assign({ name: o.label === 'Adaptar' ? x.r.title : o.label }, m); }
@@ -185,11 +244,11 @@ function done(a) {
   var s = st();
   if (a.on) return !!(s.sections[a.on] || {}).on;
   if (a.set) { var v = (s.sections[a.set] || {}).v || {}; return Object.keys(a.v).every(function (k) { return same(v[k], a.v[k]); }); }
-  if (a.frasco) return s.frascos.some(function (f) { return norm(f.sitio) === norm(a.frasco.sitio); });
+  if (a.frasco) { var sy = /\(sydney [1-5]/.test(norm(a.frasco.sitio)); return s.frascos.some(function (f) { return norm(f.sitio) === norm(a.frasco.sitio) || (sy && /\(sydney [1-5]/.test(norm(f.sitio))); }); }
   return hasFind(a.fid);
 }
 function free(sec, k) { var s = st(), d = API.secDefaults(API.SEC[sec]), c = s.sections[sec].v[k]; return same(c, d[k]) || c === undefined || c === '' || (Array.isArray(c) && !c.length); }
-function usable(a) { return a.on ? secOk(a.on) : a.frasco ? true : secOk(a.set || a.sec) && (!a.fid || !!API.FIND[a.fid]); }
+function usable(a) { return a.on ? secOk(a.on) : a.frasco ? API.examList(st().exam).indexOf(a.frasco.ex || 'eda') >= 0 : secOk(a.set || a.sec) && (!a.fid || !!API.FIND[a.fid]); }
 
 function active() {
   var s = st(), ex = API.examList(s.exam), I = input(), c = s._ctx || {}, out = [];
@@ -198,8 +257,8 @@ function active() {
     if (ex.indexOf(r.ex) < 0 || (c.no || {})[r.id] || (c.ok || {})[r.id]) return;
     var w = false; try { w = r.when(I); } catch (e) { }
     if (!w) return;
-    var opts = r.opts(I).map(function (o) { return Object.assign({}, o, { act: o.act.filter(usable) }); }).filter(function (o) { return o.act.length; });
-    if (!opts.length || opts.some(function (o) { return o.act.every(done); })) return;
+    var opts = r.opts(I).map(function (o) { return Object.assign({}, o, { act: o.act.filter(usable) }); }).filter(function (o) { return o.act.length || o.quick; });
+    if (!opts.length || opts.some(function (o) { return o.act.length && o.act.every(done); })) return;
     out.push({ r: r, opts: opts });
   });
   return out;
@@ -312,6 +371,14 @@ function drawBar(force) {
     var tag = el('span', 'ctxtag'); tag.appendChild(el('b', null, 'Modo ' + rec.name));
     var x = el('button', 'ctxx', '✕'); x.type = 'button'; x.title = 'Quitar este modo (deshace lo que agregó y que no hayas cambiado)'; x.onclick = function () { quitar(i); };
     tag.appendChild(x); row.appendChild(tag);
+    // qué dejó listo (v1.2.53): que el médico vea de un vistazo lo que la indicación ya preparó
+    var fr = arr(rec.frascos).filter(function (t) { return st().frascos.some(function (f) { return f.sitio === t; }); });
+    if (fr.length) {
+      var lab = fr.map(function (t) { return /\(sydney [1-5]/.test(norm(t)) ? 'Sydney' : t.replace(/\s*\(.*$/, ''); }).filter(function (t, i, A) { return A.indexOf(t) === i; });
+      var did = el('span', 'ctxdid'); did.appendChild(el('b', null, 'Listo: ')); did.appendChild(document.createTextNode(fr.length + ' frasco' + (fr.length === 1 ? '' : 's') + ' (' + lab.join(', ') + ')'));
+      did.title = 'Biopsias preparadas según la indicación. Ajústalas en Biopsias; ✕ las quita si no las tomaste';
+      row.appendChild(did);
+    }
     var q = arr(mode.quick).filter(function (fid) { var d = API.FIND[fid]; return d && arr(d.where).some(secOk); });
     if (q.length) {
       var qq = el('span', 'ctxquick'); qq.appendChild(el('span', 'ctxlbl', 'Agregar:'));

@@ -1,0 +1,31 @@
+/* v1.2.53: torre en vivo (features/torre.js) */
+.trov{position:fixed;right:18px;bottom:18px;z-index:120;width:min(560px,calc(100vw - 36px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadowPop);display:flex;flex-direction:column;overflow:hidden}
+.trov.min{width:300px}
+.trov.min .trstage,.trov.min .trthumbs,.trov.min .trft,.trov.min .trbar>*:not(.trcap):not(.trcnt){display:none}
+.trhd{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.trhd .sp,.trbar .sp{flex:1}
+.trsel{max-width:240px;font-size:12.5px;padding:4px 6px}
+.trstage{position:relative;background:#000;aspect-ratio:16/9;touch-action:none}
+.trstage video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;display:block}
+.trstage.cropping{cursor:crosshair}
+.trcrop{position:absolute;border:2px solid #4fd1c5;box-shadow:0 0 0 9999px rgba(0,0,0,.45);pointer-events:none;border-radius:4px}
+.trchint{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;font-size:12px;padding:4px 10px;border-radius:999px;pointer-events:none}
+.trmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#e8eef0;font-size:13.5px;line-height:1.45}
+.trflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.trflash.on{animation:trfl .35s ease-out}
+@keyframes trfl{0%{opacity:.75}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.trflash.on{animation:none}}
+.trbar{display:flex;align-items:center;gap:8px;padding:8px 10px;flex-wrap:wrap}
+.trcap{font-weight:600}
+.trcap kbd{font-size:11px;padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.22);border:0}
+.trcnt{font-size:12.5px;color:var(--ink3)}
+.trcnt b{color:var(--ink);font-variant-numeric:tabular-nums}
+.trkey.learn{outline:2px solid var(--accent);animation:retp 1s ease-in-out infinite}
+.trctag{font-size:11.5px;color:var(--ink3)}
+.trthumbs{display:flex;gap:6px;padding:0 10px 8px;overflow:hidden;min-height:0}
+.trthumbs canvas{height:54px;width:auto;border-radius:6px;border:1px solid var(--line)}
+.trthumbs:empty{display:none}
+.trft{display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink3)}
+.trft .trlock{flex:1}
+@media print{.trov{display:none!important}}
+.trov [hidden]{display:none!important}
