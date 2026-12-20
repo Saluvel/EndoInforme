@@ -54,7 +54,8 @@ var MISHEAR = [
   { to: 'barrett', from: ['barret', 'barrets', 'barrette', 'baret', 'varret', 'barrel'] },
   { to: 'praga', from: ['plaga', 'braga', 'praha'], ctx: 'praga' },
   { to: 'sydney', from: ['sidney', 'sidni', 'sindi', 'sidnei', 'sitney', 'sydni'] },
-  { to: 'ureasa', from: ['urea sa', 'ure asa', 'urieasa', 'ureaza', 'uriasa', 'urasa', 'urea asa', 'urea za'] },
+  { to: 'ureasa', from: ['urea sa', 'ure asa', 'urieasa', 'ureaza', 'uriasa', 'urasa', 'urea asa', 'urea za', 'uraesa', 'udeasa', 'urease'] },
+  { to: 'test de ureasa', from: ['testaduraza', 'testa de ureasa', 'test a de ureasa', 'testa ureasa'] },
   { to: 'pylori', from: ['helicobacter pylori', 'helico bacter pylori', 'helicobacter pilori', 'helicobacter', 'helico bacter', 'h pylori', 'hache pylori', 'pilori', 'piloris'] },
   { to: 'borrmann', from: ['borman', 'bormann', 'borrman', 'boorman', 'bor man'] },
   { to: 'siewert', from: ['sievert', 'siebert', 'sibert', 'sivert', 'sieber'] },
@@ -74,8 +75,8 @@ var MISHEAR = [
   { to: 'boston', from: ['bostom', 'bostón'] },
   // anatomía y hallazgos
   { to: 'hiatal', from: ['iatal', 'y a tal', 'hiatall', 'diatal', 'hiato tal'] },
-  { to: 'esofagitis', from: ['esofaguitis', 'esofagitys', 'esofajitis', 'exofagitis'] },
-  { to: 'esofago', from: ['exofago', 'esofogo', 'esofagos'] },
+  { to: 'esofagitis', from: ['esofaguitis', 'esofagitys', 'esofajitis', 'exofagitis', 'esorragitis', 'esofajiti', 'esofagiti'] },
+  { to: 'esofago', from: ['exofago', 'esofogo', 'esofagos', 'esofao'] },
   { to: 'varices', from: ['barices', 'varises', 'barises', 'varice', 'barice'] },
   { to: 'hemorroides', from: ['emorroides', 'hemorroide', 'almorranas', 'emorroide'] },
   { to: 'antro', from: ['astro', 'andro', 'antros'] },
@@ -89,11 +90,19 @@ var MISHEAR = [
   { to: 'diverticulos', from: ['diverticulosis', 'diverticulo'] },
   { to: 'erosiones', from: ['erociones', 'erosion'] },
   { to: 'eritema', from: ['eritemas'] },
-  { to: 'duodeno', from: ['duodemo', 'duodenos'] },
+  { to: 'duodeno', from: ['duodemo', 'duodenos', 'dodeno', 'buodeno', 'ludeno', 'pudeno', 'duedeno'] },
   { to: 'lugol', from: ['lugo'] },
   { to: 'piloro', from: ['piloto', 'pilotos', 'pyloro'] },
   { to: 'bulbar', from: ['vulvar', 'bulvar', 'vulbar'] },
-  { to: 'polipo', from: ['polito', 'poli po'] },
+  { to: 'polipo', from: ['polito', 'poli po', 'polpo'] },
+  // lo que Whisper escribe mal (banco de voces, dic 2026)
+  { to: 'ulcera', from: ['ulsera', 'ulseras', 'ulcer', 'usera'] },
+  { to: 'biopsias', from: ['bioxias', 'biopseas', 'bioxia', 'biopsea', 'biopcias'] },
+  { to: 'sin biopsias', from: ['simbiopsias', 'synbiopsias', 'simbioxias', 'sinbiopsias', 'simbiopsia'] },
+  { to: 'spigelman', from: ['spicelman', 'spiegelman', 'espigelman', 'spigelmann'] },
+  { to: 'festoneado', from: ['festonado', 'festoneada'] },
+  { to: 'en antro', from: ['enantro'] },
+  { to: 'eritema en', from: ['eritemen'] },
   { to: 'polipos', from: ['politos'] },
   { to: 'uceis', from: ['u ceis', 'useis'] }
 ];
@@ -283,7 +292,7 @@ var PH_RULES = [
   [/\blos angeles (?:grado |tipo |clase )?(be|ce)\b(?! ?\d)/g, function (m, l) { return 'los angeles ' + l.charAt(0); }],
   [/\blos angeles (?:grado |tipo |clase )?de(?=$| (?:y|e|en|con|sin|se|hernia|hill|kimura|estomago|duodeno)\b)/g, 'los angeles d'],
   // París dicho en cifras: «paris 0 2 a», «pari 0 1 s», «paris 0 is» → «paris 0-iia», «paris 0-is»
-  [/\b(?:paris|pari|parisi) 0 ?-? ?(iii|ii|i|1|2|3) ?(sp|s|p|a|b|c)\b/g, function (m, r, l) { return 'paris 0-' + ({ 1: 'i', 2: 'ii', 3: 'iii' }[r] || r) + l; }]
+  [/\b(?:paris|pari|parisi|baris) 0 ?-? ?(iii|ii|i|1|2|3) ?(sp|s|p|a|b|c)\b/g, function (m, r, l) { return 'paris 0-' + ({ 1: 'i', 2: 'ii', 3: 'iii' }[r] || r) + l; }]
 ];
 function phRules(q) { PH_RULES.forEach(function (p) { q = q.replace(p[0], p[1]); }); return q; }
 
@@ -337,6 +346,19 @@ function negScan(q, isContent) {
   return { q: keep.join(' '), negs: negs };
 }
 
+// ---------- 2d) Lo que Whisper escribe de otra forma que Chrome ----------
+// Whisper pone cifras y códigos pegados («C3M5», «Kimura-Se uno») y a veces oye «Hill» como «y». Se lleva a la forma hablada
+// que ya entiende el resto del léxico. Va antes de los números hablados.
+var WH_RULES = [
+  [/\bc(\d{1,2}) ?m(\d{1,2})\b/g, 'c $1 m $2'], // Praga «C3M5», «C0M2»
+  [/\b(kimura(?: takemoto)?) (?:se|ce) ?(uno|una|une|un|dos|tres)\b/g, function (m, k, n) { return k + ' c ' + (/^un/.test(n) ? 'uno' : n); }],
+  [/\b(kimura(?: takemoto)?) ?(?:seuna|seuno|ceuno|ceuna)\b/g, '$1 c uno'],
+  // «Hill» oído como «y»: solo con «tipo N» al inicio de la frase o tras «retroflexión / retrovisión»
+  [/^(?:y|i|io) ?tipo ([1-4]|uno|dos|tres|cuatro)\b/, 'hill tipo $1'],
+  [/\b(retroflexion|retrovision|retrofixion) (?:y|i) (tipo )?([1-4]|uno|dos|tres|cuatro)\b/g, '$1 hill $2$3']
+];
+function whisperFmt(q) { WH_RULES.forEach(function (p) { q = q.replace(p[0], p[1]); }); return q; }
+
 // ---------- capas apagables (para medir el aporte de cada una) ----------
 // localStorage 'endoinforme.v1.dxcapas' = lista con las capas APAGADAS, p. ej. "frases,fuzzy" o "alt".
 // frases = juntar palabras partidas y términos de varias palabras; fuzzy = corrección por sonido; alt = elegir entre versiones de Chrome.
@@ -347,6 +369,7 @@ function capaOff(n) { try { return (',' + (localStorage.getItem('endoinforme.v1.
 function base(text) {
   var q = norm(text).replace(/(\d)[,.](\d)/g, '$1qdecq$2').replace(/[,:;()"¿?¡!]/g, ' ').replace(/qdecq/g, ',').replace(/(\d)\.(\d)/g, '$1,$2').replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
   q = q.replace(/\b([a-z]{3,})-([a-z]{3,})\b/g, '$1 $2'); // «kimura-takemoto», «mallory-weiss»
+  q = whisperFmt(q);
   q = words2num(q);
   q = mishear(q);
   if (!capaOff('frases')) {
@@ -397,7 +420,7 @@ function corrections(q, isLocWord, isNoun) {
   return q;
 }
 UI.dxLex = { capaOff: capaOff, fuzzy: fuzzy, fuzzyLog: fuzzyLog, phrases: phrases, phRules: phRules, PHRASES: PHRASES, unglue: unglue, lev: lev, sound: sound, TERMS: TERMS, norm: norm, esc: esc, alt: alt, NUM: NUM, MISHEAR: MISHEAR, FILLERS: FILLERS, NONCLIN: NONCLIN, CORR: CORR, DEL_LAST: DEL_LAST, NEG: NEG,
-  base: base, words2num: words2num, negScan: negScan, own: own, units: units, mishear: mishear, stems: stems, fillers: fillers, corrections: corrections,
+  base: base, whisperFmt: whisperFmt, words2num: words2num, negScan: negScan, own: own, units: units, mishear: mishear, stems: stems, fillers: fillers, corrections: corrections,
   isDelLast: function (n) { return DEL_LAST_RE.test(n); }, delTail: function (n) { return DEL_TAIL_RE.test(' ' + n); }, isDelAll: function (n) { return DEL_ALL_RE.test(n); },
   neg: function (n) { var m = n.match(NEG_RE); return m ? { cue: m[0].trim(), rest: n.slice(m[0].length).trim() } : null; },
   mishearWords: function () { var o = []; MISHEAR.forEach(function (m) { m.from.forEach(function (f) { if (f.indexOf(' ') < 0) o.push(f); }); o.push(m.to); }); return o; } };

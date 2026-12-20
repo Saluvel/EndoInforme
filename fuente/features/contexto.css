@@ -16,3 +16,7 @@
 .ctxlbl{font-size:12px;color:var(--ink3);margin-right:2px}
 .ctxmine{display:inline-flex;gap:4px;margin-left:auto}
 @media print{.ctxbar{display:none}}
+
+/* v1.2.53: lo que la indicación dejó listo */
+.ctxdid{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;background:var(--okSoft);border-radius:999px;padding:3px 10px;margin:4px 0}
+.ctxdid b{color:var(--ok);font-weight:600}

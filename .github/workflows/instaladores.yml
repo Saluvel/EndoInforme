@@ -41,6 +41,11 @@ jobs:
       - name: Generar íconos
         working-directory: desktop
         run: npx tauri icon app-icon.png -o src-tauri/icons
+      # Windows: whisper.cpp (dictado local) con clang-cl; con MSVC el dictado era ~13 veces más lento
+      - name: Windows con clang-cl
+        if: runner.os == 'Windows'
+        shell: bash
+        run: desktop/voz/clang-windows.sh
       - uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0.6.2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,0 +1,10 @@
+# whisper.cpp (ggml) para equipos de otros: NO compilar para la CPU de la máquina que construye
+# (GGML_NATIVE) sino para una base que tienen todos los PC con Intel/AMD desde ~2015 (AVX2 + FMA + F16C).
+# Sin esto, en Windows (MSVC) ggml queda sin AVX y Whisper es decenas de veces más lento.
+# En Mac Apple Silicon estas opciones no se usan (ARM NEON siempre está).
+[env]
+GGML_NATIVE = "OFF"
+GGML_AVX = "ON"
+GGML_AVX2 = "ON"
+GGML_FMA = "ON"
+GGML_F16C = "ON"
