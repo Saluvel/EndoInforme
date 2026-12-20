@@ -24,7 +24,7 @@ echo "PATH=$P" >> "$GITHUB_ENV"
   echo "CMAKE_GENERATOR=Ninja"
   echo "CC=clang-cl"
   echo "CXX=clang-cl"
-  echo "CXXFLAGS=/EHsc /GR"
+  echo "CXXFLAGS=-EHsc -GR"  # con guion: Git bash convierte "/EHsc" en una ruta
 } >> "$GITHUB_ENV"
 # en los pasos bash, /usr/bin de Git va antes en PATH y su link.exe (coreutils) no es el enlazador: fijar el de MSVC
 if [ -n "$LINKER" ] && [ -f "$(cygpath -u "$LINKER")" ]; then
