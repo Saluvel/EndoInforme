@@ -161,10 +161,17 @@ pub async fn voz_cargar(app: AppHandle, oido: String) -> Result<Value, String> {
 }
 
 #[tauri::command]
-pub fn voz_iniciar(pausa_ms: Option<u32>) -> Result<(), String> {
+pub fn voz_iniciar(pausa_ms: Option<u32>, externo: Option<bool>) -> Result<(), String> {
     let mut m = motor().lock().map_err(err)?;
     if let Some(p) = pausa_ms { m.ajustes.pausa_ms = p.clamp(400, 3000); }
-    m.iniciar()
+    m.iniciar_con(externo.unwrap_or(false))
+}
+
+/// Trozo de audio del micrófono de la página (16 kHz mono), cuando el micrófono nativo no abrió (Windows)
+#[tauri::command]
+pub fn voz_audio(muestras: Vec<f32>) {
+    if muestras.len() > 64_000 { return; }
+    if let Ok(m) = motor().lock() { m.audio(muestras); }
 }
 
 #[tauri::command]

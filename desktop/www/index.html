@@ -29170,10 +29170,44 @@ function start(h) {
   H = h || {};
   try { inv('voz_pista', { texto: pista() }); } catch (e) { }
   var ms = Number(pref().pausa) || 900;
-  return inv('voz_iniciar', { pausaMs: ms }).then(function () { active = true; ending = 0; clearTimeout(poll); pump(); });
+  function go() { active = true; ending = 0; clearTimeout(poll); pump(); }
+  return inv('voz_iniciar', { pausaMs: ms }).then(go, function (e) {
+    // En algunos Windows el micrófono nativo no abre («El parámetro no es correcto»): se toma el micrófono con el
+    // navegador interno de la app (el mismo que usa Chrome), se baja a 16 kHz y se le pasa a Whisper. Sigue sin salir
+    // del equipo.
+    if (!/micr[oó]fono/i.test(String(e && e.message || e)) || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) throw e;
+    return webMic().then(function () { return inv('voz_iniciar', { pausaMs: ms, externo: true }); }).then(go, function (e2) { webMicOff(); throw (e2 && /Permission|NotAllowed/i.test(String(e2.name || e2)) ? e2 : e); });
+  });
+}
+// ---------- micrófono por el navegador interno (respaldo en Windows) ----------
+var WM = null;
+function webMic() {
+  return navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: false, autoGainControl: true } }).then(function (st) {
+    var AC = window.AudioContext || window.webkitAudioContext, ctx;
+    try { ctx = new AC({ sampleRate: 16000 }); } catch (x) { ctx = new AC(); }
+    var src = ctx.createMediaStreamSource(st), pr = ctx.createScriptProcessor(4096, 1, 1), mute = ctx.createGain();
+    mute.gain.value = 0;
+    var razon = ctx.sampleRate / 16000, pos = 0, buf = [];
+    pr.onaudioprocess = function (ev) {
+      if (!WM) return;
+      var x = ev.inputBuffer.getChannelData(0);
+      if (razon === 1) for (var i = 0; i < x.length; i++) buf.push(x[i]);
+      else { for (; pos < x.length; pos += razon) buf.push(x[pos | 0]); pos -= x.length; }
+      if (buf.length >= 1600) { var b = buf; buf = []; inv('voz_audio', { muestras: b }).catch(function () { }); }
+    };
+    src.connect(pr); pr.connect(mute); mute.connect(ctx.destination);
+    WM = { st: st, ctx: ctx, pr: pr };
+  });
+}
+function webMicOff() {
+  if (!WM) return;
+  var w = WM; WM = null;
+  try { w.pr.disconnect(); } catch (e) { }
+  try { w.st.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { }
+  try { w.ctx.close(); } catch (e) { }
 }
 // deja de escuchar; lo último dicho se sigue transcribiendo y llega igual (hasta 20 s)
-function stop() { if (!active) return; active = false; ending = Date.now() + 20000; inv('voz_detener').catch(function () { }); }
+function stop() { if (!active) return; active = false; ending = Date.now() + 20000; webMicOff(); inv('voz_detener').catch(function () { }); }
 // soltar el botón / pedal: cierra la frase al tiro, sin esperar la pausa
 function cut() { if (active) inv('voz_cortar').catch(function () { }); }
 
@@ -29275,7 +29309,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612202001";window.ENDO_APPVER="1.2.56";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202612202108";window.ENDO_APPVER="1.2.57";window.ENDO_WEB_URL="";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */
