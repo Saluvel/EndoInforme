@@ -222,7 +222,18 @@ jobs:
           if [ "${{ matrix.toolset }}" = ClangCL ]; then
             # clang-cl + Ninja dentro del entorno de Visual Studio (vcvars64), en vez de MSVC
             VS=$("/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe" -latest -property installationPath)
-            printf '@echo off\r\ncall "%s\\VC\\Auxiliary\\Build\\vcvars64.bat" >nul\r\nset CMAKE_GENERATOR=Ninja\r\nset CC=clang-cl\r\nset CXX=clang-cl\r\ncargo build --release --example oido_prueba\r\n' "$VS" > compilar.bat
+            {
+              echo '@echo off'
+              echo "call \"$VS\\VC\\Auxiliary\\Build\\vcvars64.bat\" >nul"
+              echo 'if exist "%VCINSTALLDIR%Tools\Llvm\x64\bin\clang-cl.exe" set "PATH=%VCINSTALLDIR%Tools\Llvm\x64\bin;%PATH%"'
+              echo 'where clang-cl'
+              echo 'clang-cl --version'
+              echo 'set CMAKE_GENERATOR=Ninja'
+              echo 'set CC=clang-cl'
+              echo 'set CXX=clang-cl'
+              echo 'set CXXFLAGS=-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH'
+              echo 'cargo build --release --example oido_prueba'
+            } | sed 's/$/\r/' > compilar.bat
             cat compilar.bat
             cmd //c compilar.bat
           else
