@@ -76,7 +76,7 @@ var MISHEAR = [
   // anatomía y hallazgos
   { to: 'hiatal', from: ['iatal', 'y a tal', 'hiatall', 'diatal', 'hiato tal'] },
   { to: 'esofagitis', from: ['esofaguitis', 'esofagitys', 'esofajitis', 'exofagitis', 'esorragitis', 'esofajiti', 'esofagiti'] },
-  { to: 'esofago', from: ['exofago', 'esofogo', 'esofagos', 'esofao', 'esofa'] },
+  { to: 'esofago', from: ['exofago', 'esofogo', 'esofagos', 'esofao'] },
   { to: 'varices', from: ['barices', 'varises', 'barises', 'varice', 'barice'] },
   { to: 'hemorroides', from: ['emorroides', 'hemorroide', 'almorranas', 'emorroide'] },
   { to: 'antro', from: ['astro', 'andro', 'antros'] },
