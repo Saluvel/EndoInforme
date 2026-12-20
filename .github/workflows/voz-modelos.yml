@@ -1,0 +1,56 @@
+name: Copia de los modelos de voz en GitHub
+
+# Sube a un Release del repo («voz-modelos», marcado como prerelease para que el buscador de actualizaciones
+# de la app lo ignore) una copia de los modelos de Hugging Face del dictado local (Whisper turbo y small, Silero VAD).
+# Motivo: redes de hospital que cortan descargas grandes de Hugging Face dejan pasar GitHub. La app intenta
+# primero esta copia y después la fuente oficial; en ambos casos verifica el SHA-256 de desktop/voz/catalogo.json.
+# Licencias: Whisper (OpenAI) MIT, Silero VAD MIT: se pueden redistribuir con su aviso de licencia.
+# Qwen3-4B (2,5 GB) no cabe (GitHub acepta hasta 2 GiB por archivo): se sigue bajando de Hugging Face.
+on:
+  pull_request:
+    paths: ['desktop/voz/catalogo.json', '.github/workflows/voz-modelos.yml']
+  push:
+    branches: [main]
+    paths: ['desktop/voz/catalogo.json', '.github/workflows/voz-modelos.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: voz-modelos
+  cancel-in-progress: false
+
+jobs:
+  espejo:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: voz-modelos
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Release «voz-modelos» (prerelease, nunca «latest»)
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --prerelease --latest=false --target "${{ github.event.repository.default_branch }}" \
+              --title "Modelos de voz (copia para el dictado local)" \
+              --notes "Copia de los modelos que descarga el dictado local de EndoInforme, para redes que bloquean Hugging Face. No es una versión de la app. La app verifica cada archivo con su SHA-256 (desktop/voz/catalogo.json). Whisper large-v3-turbo y small: © OpenAI, licencia MIT (https://github.com/openai/whisper/blob/main/LICENSE), conversión ggml de whisper.cpp (MIT). Silero VAD: © Silero Team, licencia MIT (https://github.com/snakers4/silero-vad/blob/master/LICENSE)."
+          fi
+      - name: Bajar, verificar y subir
+        run: |
+          set -euo pipefail
+          existentes=$(gh release view "$TAG" --json assets -q '.assets[] | "\(.name) \(.size)"')
+          node -e '
+            const c = require("./desktop/voz/catalogo.json");
+            for (const p of c.piezas) if (p.url.startsWith("https://huggingface.co/") && p.sha256 && p.bytes > 0 && p.bytes < 2e9)
+              console.log([p.url.split("/").pop(), p.url, p.sha256, p.bytes].join(" "));
+          ' | while read -r nombre url sha bytes; do
+            if grep -qx "$nombre $bytes" <<<"$existentes"; then echo "ya está: $nombre"; continue; fi
+            curl -fsSL --retry 5 -o "$RUNNER_TEMP/$nombre" "$url"
+            echo "$sha  $RUNNER_TEMP/$nombre" | sha256sum -c -
+            gh release upload "$TAG" "$RUNNER_TEMP/$nombre" --clobber
+            rm -f "$RUNNER_TEMP/$nombre"
+          done
+          gh release view "$TAG" --json assets -q '.assets[] | "\(.name) \(.size)"' >> "$GITHUB_STEP_SUMMARY"

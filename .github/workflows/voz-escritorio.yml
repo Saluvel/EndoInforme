@@ -117,6 +117,29 @@ jobs:
           npx tauri icon app-icon.png -o src-tauri/icons
           npx tauri build --no-bundle ${{ matrix.args }}
 
+  # La descarga de modelos tal como la hace la app en Windows (curl.exe del sistema, mismos parámetros que modelos.rs)
+  descarga-windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: curl.exe como la app
+        shell: pwsh
+        run: |
+          curl.exe --version
+          $u = "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo-q5_0.bin"
+          curl.exe -fsSL -C - --retry 5 --retry-delay 3 --proto =https --connect-timeout 20 --speed-limit 2000 --speed-time 60 --ssl-no-revoke -o turbo.parcial $u
+          "codigo: $LASTEXITCODE"
+          (Get-Item turbo.parcial).Length
+          (Get-FileHash turbo.parcial -Algorithm SHA256).Hash
+      - name: curl.exe desde la copia en GitHub (Release voz-modelos)
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $u = "https://github.com/Saluvel/EndoInforme/releases/download/voz-modelos/ggml-silero-v5.1.2.bin"
+          curl.exe -fsSL --retry 5 --proto =https --ssl-no-revoke -o silero.bin $u
+          "codigo: $LASTEXITCODE"
+          (Get-FileHash silero.bin -Algorithm SHA256).Hash
+
   audios:
     runs-on: ubuntu-latest
     steps:

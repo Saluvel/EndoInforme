@@ -30,7 +30,7 @@ pub fn voz_info(app: AppHandle) -> Result<Value, String> {
     let dir = carpeta(&app)?;
     let piezas: Vec<Value> = modelos::catalogo().iter().map(|p| json!({
         "id": p.id, "tipo": p.tipo, "nombre": p.nombre, "bytes": p.bytes, "licencia": p.licencia, "nota": p.nota,
-        "presente": modelos::presente(&dir, p), "disponible": p.sha256.len() == 64,
+        "presente": modelos::presente(&dir, p), "disponible": p.sha256.len() == 64, "archivo": modelos::nombre_en_url(p),
     })).collect();
     let nucleos = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4);
     // Apple Silicon (Metal) o un PC con 6+ núcleos: el oído grande. Si no, el liviano.
@@ -99,6 +99,45 @@ pub fn voz_borrar(app: AppHandle, ids: Vec<String>) -> Result<(), String> {
         if let Ok(mut d) = descargas().lock() { d.remove(&p.id); }
     }
     Ok(())
+}
+
+/// Plan B (redes de hospital que cortan descargas grandes): abre en el navegador la dirección de la pieza.
+/// Solo direcciones del catálogo compilado en la app: la página no puede pedir otra.
+#[tauri::command]
+pub fn voz_abrir_pieza(id: String) -> Result<(), String> {
+    let p = modelos::catalogo().into_iter().find(|p| p.id == id).ok_or("Pieza desconocida")?;
+    if !p.url.starts_with("https://") || p.url.chars().any(|c| c.is_whitespace() || "\"'&|^%`<>".contains(c)) { return Err("URL no permitida".into()); }
+    #[cfg(target_os = "windows")]
+    let r = std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", &p.url]).spawn();
+    #[cfg(target_os = "macos")]
+    let r = std::process::Command::new("open").arg(&p.url).spawn();
+    #[cfg(all(not(target_os = "windows"), not(target_os = "macos")))]
+    let r = std::process::Command::new("xdg-open").arg(&p.url).spawn();
+    r.map(|_| ()).map_err(err)
+}
+
+/// «Ya lo bajé»: busca en Descargas las piezas bajadas con el navegador, revisa su SHA-256 y las instala.
+/// Lento (lee cientos de MB), por eso async. Devuelve las que quedaron instaladas y los errores de las demás.
+#[tauri::command]
+pub async fn voz_importar(app: AppHandle, ids: Vec<String>) -> Result<Value, String> {
+    let dir = carpeta(&app)?;
+    let bajadas = app.path().download_dir().map_err(err)?;
+    let cat = modelos::catalogo();
+    let lista: Vec<Pieza> = ids.iter().filter_map(|id| cat.iter().find(|p| &p.id == id).cloned()).collect();
+    tauri::async_runtime::spawn_blocking(move || {
+        let (mut ok, mut errores) = (Vec::new(), serde_json::Map::new());
+        for p in lista {
+            if modelos::presente(&dir, &p) { ok.push(p.id.clone()); continue; }
+            match modelos::importar(&dir, &p, &bajadas) {
+                Ok(_) => {
+                    if let Ok(mut d) = descargas().lock() { d.remove(&p.id); }
+                    ok.push(p.id.clone());
+                }
+                Err(e) => { errores.insert(p.id.clone(), Value::String(e)); }
+            }
+        }
+        json!({ "ok": ok, "errores": errores, "carpeta": bajadas.to_string_lossy() })
+    }).await.map_err(err)
 }
 
 /// Carga el oído (y Silero VAD si está) en memoria. Tarda unos segundos la primera vez.
