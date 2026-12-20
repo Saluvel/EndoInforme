@@ -261,6 +261,66 @@ jobs:
           name: oido-${{ matrix.os }}${{ matrix.toolset }}
           path: whisper-*.jsonl
 
+  # Intérprete Qwen3-4B (llama.cpp, mismo motor y opciones que la app) en Windows (4 núcleos, sin GPU), Mac M1
+  # (3 núcleos, 7 GB de RAM, Metal) y Linux: segundos por pregunta y por examen, memoria, y cuánto mejora el informe
+  # con el oído Liviano (small) y el Preciso (turbo), ambos con la pista por órgano (como la app).
+  interprete:
+    needs: oido
+    if: always()
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: r
+      - name: llama.cpp del catálogo de la app y Qwen3-4B
+        shell: bash
+        run: |
+          set -e
+          so=linux; [ "$RUNNER_OS" = Windows ] && so=windows; [ "$RUNNER_OS" = macOS ] && so=macos
+          URL=$(node -e 'const c=require("./desktop/voz/catalogo.json");const p=c.piezas.find(p=>p.tipo==="motor-ia"&&p.so===process.argv[1]);console.log(p.url)' $so)
+          echo "motor: $URL"; mkdir -p llama; curl -sSfL --retry 5 -o "llama.${URL##*.}" "$URL"
+          if [ "$so" = windows ]; then 7z x -y -ollama llama.zip > /dev/null; else tar -xzf llama.gz -C llama; fi
+          curl -sSfL --retry 5 -o qwen.gguf https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf
+      - name: Página y navegador
+        working-directory: fuente
+        shell: bash
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          if [ "$RUNNER_OS" = Linux ]; then npx playwright install --with-deps chromium; else npx playwright install chromium; fi
+          DESKTOP=1 PUBLIC=1 node tools/build.js
+      - name: Banco con el intérprete
+        shell: bash
+        run: |
+          SRV=$(find llama -type f \( -name llama-server -o -name llama-server.exe \) | head -1); chmod +x "$SRV" || true
+          N=$( (nproc || sysctl -n hw.ncpu) 2>/dev/null ); H=$(( N < 2 ? 2 : (N > 8 ? 8 : N) ))
+          NGL=0; [ "$RUNNER_OS" = macOS ] && NGL=99
+          echo "### ${{ matrix.os }}: $N núcleos, -t $H, -ngl $NGL" | tee -a "$GITHUB_STEP_SUMMARY"
+          (cd "$(dirname "$SRV")" && LD_LIBRARY_PATH=. ./$(basename "$SRV") -m "$GITHUB_WORKSPACE/qwen.gguf" --host 127.0.0.1 --port 8080 -c 4096 -t $H -ngl $NGL --no-webui -np 1 > "$RUNNER_TEMP/llama.log" 2>&1 &)
+          T0=$(date +%s); for i in $(seq 1 150); do curl -sf http://127.0.0.1:8080/health >/dev/null && break; sleep 2; done
+          echo "Qwen3 listo en $(( $(date +%s) - T0 )) s" | tee -a "$GITHUB_STEP_SUMMARY"
+          cat r/oido-turbo-organo-*/whisper-*.jsonl > to.jsonl; cat r/oido-small-organo-*/whisper-*.jsonl > so.jsonl
+          PARTES=b; [ "$RUNNER_OS" = Linux ] && PARTES="b a"
+          for parte in $PARTES; do
+            echo "#### Dictados $([ $parte = b ] && echo 26-50 || echo 1-25)" | tee -a "$GITHUB_STEP_SUMMARY"
+            (cd fuente && node tools/voz-banco.js evaluar dist/index.html ../r/audios/manifiesto.json whisper-turbo-organo=../to.jsonl whisper-small-organo=../so.jsonl --parte $parte --ia http://127.0.0.1:8080 --ia-motor whisper-turbo-organo,whisper-small-organo) | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          if [ "$RUNNER_OS" = Windows ]; then
+            M=$(powershell -NoProfile -Command "[math]::Round((Get-Process llama-server).PeakWorkingSet64/1MB)")
+          else
+            M=$(( $(ps -o rss= -p $(pgrep -f llama-server | head -1)) / 1024 ))
+          fi
+          echo "Memoria de llama-server con Qwen3-4B: $M MB" | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -iE "eval time|prompt eval" "$RUNNER_TEMP/llama.log" | tail -4 || true
+
   banco:
     needs: oido
     if: always()

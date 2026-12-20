@@ -1894,7 +1894,11 @@ function open(initial) {
       }).then(function () { if (localOn) micL.textContent = 'Escuchando (voz local)… toca para pausar'; else VL.stop(); });
     }).catch(function (er) {
       console.error('voz local', er); localOn = false; setListening(false);
-      RP.toast(/Permission|NotAllowed/i.test(String(er && er.name || er)) ? 'Micrófono bloqueado: permite el acceso en el navegador' : 'No se pudo iniciar la voz local' + (navigator.onLine === false ? ' (la primera vez necesita internet para descargar el modelo)' : ''), 6000);
+      var msg = String(er && er.message || er || '');
+      if (/Permission|NotAllowed/i.test(String(er && er.name || er))) RP.toast('Micrófono bloqueado: permite el acceso en el navegador', 6000);
+      // en la app de escritorio el programa explica qué falló (descarga, modelo, micrófono): se muestra tal cual
+      else if (VL.native && msg) RP.toast('No se pudo iniciar la voz local: ' + msg + (/descargar|curl|huella|verificado/i.test(msg) ? ' En Ajustes › Dictado local puedes bajarlo con el navegador y tocar «Ya los bajé».' : ''), 15000);
+      else RP.toast('No se pudo iniciar la voz local' + (navigator.onLine === false ? ' (la primera vez necesita internet para descargar el modelo)' : ''), 6000);
     });
   }
   var quick = 0;

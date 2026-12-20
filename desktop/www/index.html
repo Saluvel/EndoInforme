@@ -23798,7 +23798,11 @@ function open(initial) {
       }).then(function () { if (localOn) micL.textContent = 'Escuchando (voz local)… toca para pausar'; else VL.stop(); });
     }).catch(function (er) {
       console.error('voz local', er); localOn = false; setListening(false);
-      RP.toast(/Permission|NotAllowed/i.test(String(er && er.name || er)) ? 'Micrófono bloqueado: permite el acceso en el navegador' : 'No se pudo iniciar la voz local' + (navigator.onLine === false ? ' (la primera vez necesita internet para descargar el modelo)' : ''), 6000);
+      var msg = String(er && er.message || er || '');
+      if (/Permission|NotAllowed/i.test(String(er && er.name || er))) RP.toast('Micrófono bloqueado: permite el acceso en el navegador', 6000);
+      // en la app de escritorio el programa explica qué falló (descarga, modelo, micrófono): se muestra tal cual
+      else if (VL.native && msg) RP.toast('No se pudo iniciar la voz local: ' + msg + (/descargar|curl|huella|verificado/i.test(msg) ? ' En Ajustes › Dictado local puedes bajarlo con el navegador y tocar «Ya los bajé».' : ''), 15000);
+      else RP.toast('No se pudo iniciar la voz local' + (navigator.onLine === false ? ' (la primera vez necesita internet para descargar el modelo)' : ''), 6000);
     });
   }
   var quick = 0;
@@ -29271,7 +29275,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612201526";window.ENDO_APPVER="1.2.54";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202612201924";window.ENDO_APPVER="1.2.55";window.ENDO_WEB_URL="";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */
