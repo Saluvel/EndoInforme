@@ -165,13 +165,41 @@ fn cortar_frases(rx: Receiver<Vec<f32>>, ctl: Receiver<Control>, tx: Sender<Vec<
 
 fn abrir_microfono(tx: Sender<Vec<f32>>) -> Result<cpal::Stream, String> {
     let host = cpal::default_host();
-    let disp = host.default_input_device().ok_or("No se encontró un micrófono conectado")?;
-    let conf = disp.default_input_config().map_err(|e| format!("Micrófono: {e}"))?;
-    let canales = conf.channels() as usize;
-    let hz = conf.sample_rate();
-    let formato = conf.sample_format();
-    let cfg: cpal::StreamConfig = conf.into();
-        let mut rs = Remuestreo::new(hz);
+    let defecto = host.default_input_device().ok_or("No se encontró un micrófono conectado")?;
+    let nombre_def = defecto.description().map(|d| d.name().to_string()).unwrap_or_default();
+    // En Windows, cpal 0.18 entrega como «micrófono por defecto» un dispositivo virtual (el que sigue al predeterminado
+    // del sistema) y lo abre sin conversión automática de formato: Windows lo rechaza con «El parámetro no es correcto»
+    // (E_INVALIDARG) con cualquier micrófono. Por eso se abre primero el micrófono REAL elegido en Windows (el de la
+    // lista de dispositivos con el mismo nombre), después los demás micrófonos y al final el virtual.
+    let mut lista: Vec<cpal::Device> = host.input_devices().map(|d| d.collect()).unwrap_or_default();
+    lista.sort_by_key(|d| if d.description().map(|x| x.name().to_string()).unwrap_or_default() == nombre_def { 0 } else { 1 });
+    lista.push(defecto);
+    let mut primer_error = String::new();
+    let mut probados = 0;
+    for disp in &lista {
+        let conf = match disp.default_input_config() { Ok(c) => c, Err(e) => { if primer_error.is_empty() { primer_error = format!("Micrófono: {e}"); } continue; } };
+        let (ch, hz, fm) = (conf.channels(), conf.sample_rate(), conf.sample_format());
+        // si el formato por defecto falla, PCM de 16 bits (formato simple, sin máscara de canales) y frecuencias comunes
+        let mut intentos: Vec<(u16, u32, cpal::SampleFormat)> = vec![(ch, hz, fm), (ch, hz, cpal::SampleFormat::I16)];
+        for &r in &[16_000u32, 48_000, 44_100] { for &f in &[cpal::SampleFormat::I16, cpal::SampleFormat::F32] { intentos.push((ch, r, f)); } }
+        let mut vistos = Vec::new();
+        for (c, r, f) in intentos {
+            if vistos.contains(&(c, r, f)) { continue; }
+            vistos.push((c, r, f));
+            probados += 1;
+            match abrir_con(disp, c, r, f, tx.clone()) {
+                Ok(st) => return Ok(st),
+                Err(e) => { eprintln!("micrófono {c} canal(es), {r} Hz, {f:?}: {e}"); if primer_error.is_empty() { primer_error = e; } }
+            }
+        }
+    }
+    Err(format!("{primer_error} (se probaron {probados} formatos en {} micrófono(s))", lista.len()))
+}
+
+fn abrir_con(disp: &cpal::Device, canales_: u16, hz: u32, formato: cpal::SampleFormat, tx: Sender<Vec<f32>>) -> Result<cpal::Stream, String> {
+    let canales = canales_ as usize;
+    let cfg = cpal::StreamConfig { channels: canales_, sample_rate: hz, buffer_size: cpal::BufferSize::Default };
+    let mut rs = Remuestreo::new(hz);
     let mut mono: Vec<f32> = Vec::new();
     macro_rules! flujo {
         ($t:ty, $conv:expr) => {
