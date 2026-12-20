@@ -203,7 +203,7 @@ fn abrir_microfono(tx: Sender<Vec<f32>>) -> Result<cpal::Stream, String> {
             probados += 1;
             match abrir_con(disp, c, r, f, tx.clone()) {
                 Ok(st) => return Ok(st),
-                Err(e) => { eprintln!("micrófono {c} canal(es), {r} Hz, {f:?}: {e}"); if primer_error.is_empty() { primer_error = e; } }
+                Err(e) => { eprintln!("micrófono {c} canal(es), {r} Hz, {f:?}: {e}"); if primer_error.is_empty() { primer_error = format!("{e} [{}: {c} canal(es), {r} Hz, {f:?}]", disp.description().map(|d| d.name().to_string()).unwrap_or_default()); } }
             }
         }
     }

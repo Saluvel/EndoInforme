@@ -106,8 +106,15 @@ function start(h) {
     // En algunos Windows el micrófono nativo no abre («El parámetro no es correcto»): se toma el micrófono con el
     // navegador interno de la app (el mismo que usa Chrome), se baja a 16 kHz y se le pasa a Whisper. Sigue sin salir
     // del equipo.
-    if (!/micr[oó]fono/i.test(String(e && e.message || e)) || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) throw e;
-    return webMic().then(function () { return inv('voz_iniciar', { pausaMs: ms, externo: true }); }).then(go, function (e2) { webMicOff(); throw (e2 && /Permission|NotAllowed/i.test(String(e2.name || e2)) ? e2 : e); });
+    var m1 = String(e && e.message || e);
+    if (!/micr[oó]fono/i.test(m1)) throw e;
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) throw new Error(m1 + ' · Respaldo: el navegador interno no ofrece micrófono (' + (window.isSecureContext ? 'contexto seguro' : 'contexto no seguro') + ')');
+    return webMic().then(function () { return inv('voz_iniciar', { pausaMs: ms, externo: true }); }).then(go, function (e2) {
+      webMicOff();
+      if (e2 && /Permission|NotAllowed/i.test(String(e2.name || e2))) throw e2;
+      // se muestran los dos errores: el del micrófono nativo y el del respaldo, para saber qué bloquea el micrófono
+      throw new Error(m1 + ' · Respaldo (navegador interno): ' + (e2 && e2.name ? e2.name + ': ' : '') + String(e2 && e2.message || e2));
+    });
   });
 }
 // ---------- micrófono por el navegador interno (respaldo en Windows) ----------
