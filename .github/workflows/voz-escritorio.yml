@@ -192,6 +192,12 @@ jobs:
           - os: windows-latest
             feat: ''
             todos: ''
+            toolset: ''
+          # mismo código compilado con clang-cl en vez de MSVC (ggml suele ser mucho más rápido así)
+          - os: windows-latest
+            feat: ''
+            todos: ''
+            toolset: ClangCL
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -212,49 +218,25 @@ jobs:
       - name: Compilar la prueba del oído
         working-directory: desktop/voz
         shell: bash
-        run: cargo build --release --example oido_prueba ${{ matrix.feat }}
+        run: |
+          if [ -n "${{ matrix.toolset }}" ]; then export CMAKE_GENERATOR_TOOLSET=${{ matrix.toolset }}; fi
+          cargo build --release --example oido_prueba ${{ matrix.feat }}
       - name: Transcribir
         shell: bash
         run: |
           EXE=desktop/voz/target/release/examples/oido_prueba; [ -f "$EXE.exe" ] && EXE="$EXE.exe"
-          if [ -n "${{ matrix.todos }}" ]; then W=$(ls audios/*.wav); elif [ "$RUNNER_OS" = Windows ]; then W=$(ls audios/*.wav | head -8); else W=$(ls audios/*.wav | head -25); fi
+          if [ -n "${{ matrix.todos }}" ]; then W=$(ls audios/*.wav); elif [ "$RUNNER_OS" = Windows ]; then W=$(ls audios/*.wav | head -2); else W=$(ls audios/*.wav | head -25); fi
           # small-corto = small con el contexto de audio recortado al largo de la frase (más rápido), para comparar
-          for m in turbo:ggml-large-v3-turbo-q5_0.bin small:ggml-small-q5_1.bin small-corto:ggml-small-q5_1.bin; do
+          for m in small:ggml-small-q5_1.bin small-corto:ggml-small-q5_1.bin turbo:ggml-large-v3-turbo-q5_0.bin; do
             if [ "${m%%:*}" = small-corto ]; then export CONTEXTO_CORTO=1; else unset CONTEXTO_CORTO; fi
             "$EXE" m/${m#*:} m/silero.bin $W > "whisper-${m%%:*}.jsonl"
-            echo "${{ matrix.os }} · whisper-${m%%:*}: $(wc -l < whisper-${m%%:*}.jsonl) frases, media $(jq -s 'map(.ms)|add/length|floor' whisper-${m%%:*}.jsonl) ms por frase de $(jq -s 'map(.segundos)|add/length*10|floor/10' whisper-${m%%:*}.jsonl) s" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "${{ matrix.os }} ${{ matrix.toolset }} · whisper-${m%%:*}: $(wc -l < whisper-${m%%:*}.jsonl) frases, media $(jq -s 'map(.ms)|add/length|floor' whisper-${m%%:*}.jsonl) ms por frase de $(jq -s 'map(.segundos)|add/length*10|floor/10' whisper-${m%%:*}.jsonl) s" | tee -a "$GITHUB_STEP_SUMMARY"
           done
           head -5 whisper-turbo.jsonl
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: oido-${{ matrix.os }}
+          name: oido-${{ matrix.os }}${{ matrix.toolset }}
           path: whisper-*.jsonl
-
-  # Diagnóstico x86: whisper.cpp oficial (whisper-cli) contra nuestro ejemplo, mismo modelo y mismas frases
-  diagnostico-x86:
-    needs: audios
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-      - run: sudo apt-get update -q && sudo apt-get install -y -q libasound2-dev cmake
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: audios
-          path: audios
-      - name: Comparar
-        shell: bash
-        run: |
-          curl -sSfL --retry 5 -o turbo.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
-          curl -sSfL --retry 5 -o silero.bin https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin
-          W=$(ls audios/*.wav | head -3)
-          git clone -q --depth 1 https://github.com/ggml-org/whisper.cpp wcpp
-          cmake -S wcpp -B wb -DCMAKE_BUILD_TYPE=Release > /dev/null && cmake --build wb -j 4 --target whisper-cli > /dev/null
-          for w in $W; do /usr/bin/time -f "whisper-cli oficial: %e s" wb/bin/whisper-cli -m turbo.bin -f $w -l es -t 4 -nt 2>&1 | grep -E "oficial|system_info|total time" ; done
-          (cd desktop/voz && cargo build --release --example oido_prueba 2>&1 | tail -1)
-          time desktop/voz/target/release/examples/oido_prueba turbo.bin silero.bin $W > /dev/null
-          (cd desktop/voz && cargo build --release --example oido_prueba -vv 2>&1 | grep -E "CMAKE_BUILD_TYPE|GGML_AVX2|--config|-O[0-3s]" | head -10)
 
   parakeet:
     needs: audios
