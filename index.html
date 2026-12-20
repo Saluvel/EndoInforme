@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-T3a0r+KyuSol3b/PvB/YMkTGkUi/cm3WO3RLn8bE2zU=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-ELSqRDjzKDyKG94ErpY8p7IAv9BNnvkRnNIx9B9MvAY=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>EndoInforme</title>
 <meta name="description" content="Redacción de informes de endoscopia digestiva alta y colonoscopia en clics.">
 <meta name="theme-color" content="#0d7480">
@@ -2310,6 +2310,11 @@ html.acc-locked body>#intro{filter:none;pointer-events:auto}
 .vnbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
 .vnst{font-size:12px;color:var(--ink2);min-height:1em}
 .vnrow{display:flex;gap:8px;flex-wrap:wrap}
+.vnplanb{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding:10px 12px;border:1px dashed var(--line2);border-radius:10px}
+.vnplanb b{font-size:13px;color:var(--ink)}
+.vnplanb small{font-size:11.5px;color:var(--ink3);line-height:1.4}
+.vnplist{display:flex;flex-wrap:wrap;gap:6px}
+.vnplanb>.btn{align-self:flex-start}
 
 /* ===== Mapa anatómico interactivo + clic en frase de la hoja ===== */
 .amapbox.mapa{flex-direction:column;align-items:stretch;gap:2px;padding:6px 6px 4px}
@@ -29214,8 +29219,35 @@ function section() {
       busy = true; go.disabled = true; bar.classList.add('on'); st.textContent = 'Descargando… puedes seguir usando la app.';
       download(needed(iaOn()), function (p) { if (p.total) { var pc = Math.min(100, Math.round(100 * p.loaded / p.total)); bar.firstChild.style.width = pc + '%'; st.textContent = 'Descargando ' + mb(p.loaded) + ' de ' + mb(p.total) + ' (' + pc + ' %) · puedes seguir usando la app.'; } })
         .then(function () { try { localStorage.setItem(KMOT, 'local'); } catch (e) { } busy = false; st.textContent = 'Listo: «Dictar examen» usará la voz local.'; if (UI.rapido && UI.rapido.toast) UI.rapido.toast('Dictado local activado', 3000); info(true).then(draw); })
-        .catch(function (e) { busy = false; bar.classList.remove('on'); st.textContent = 'No se pudo: ' + (e && e.message || e); go.disabled = false; });
+        .catch(function (e) { busy = false; bar.classList.remove('on'); st.textContent = 'No se pudo: ' + (e && e.message || e); go.disabled = false; planB(); });
     };
+    // Plan B: redes (p. ej. de hospital) que no dejan a la app bajar los modelos. Se bajan con el navegador
+    // (u otra red) y «Ya los bajé» los toma de Descargas, revisa su SHA-256 y los instala.
+    function planB() {
+      if (body.querySelector('.vnplanb')) return;
+      var ids = needed(iaOn()).filter(function (id) { return !(piece(id) || {}).presente; });
+      if (!ids.length) return;
+      var bx = h('div', 'vnplanb', '<b>¿Tu red no deja bajar los modelos?</b><small>Bájalos con el navegador (o en otra red) y déjalos en la carpeta Descargas, con el nombre con que bajan. Después toca «Ya los bajé»: la app revisa su huella de seguridad (SHA-256) y los instala.</small>');
+      var ul = h('div', 'vnplist');
+      ids.forEach(function (id) {
+        var p = piece(id) || {}, b = h('button', 'btn sm ghost', 'Bajar ' + esc(p.archivo || id) + ' · ' + mb(p.bytes || 0)); b.type = 'button';
+        b.onclick = function () { inv('voz_abrir_pieza', { id: id }).catch(function (e) { st.textContent = 'No se pudo abrir el navegador: ' + (e && e.message || e); }); };
+        ul.appendChild(b);
+      });
+      var ya = h('button', 'btn sm primary', 'Ya los bajé'); ya.type = 'button';
+      ya.onclick = function () {
+        ya.disabled = true; st.textContent = 'Revisando los archivos de Descargas… (puede tardar un minuto)';
+        inv('voz_importar', { ids: ids }).then(function (r) {
+          var err = Object.keys(r && r.errores || {}).map(function (k) { return r.errores[k]; });
+          ya.disabled = false;
+          if (err.length) { st.textContent = err.join(' · '); return; }
+          try { localStorage.setItem(KMOT, 'local'); } catch (e) { }
+          st.textContent = 'Listo: «Dictar examen» usará la voz local.'; if (UI.rapido && UI.rapido.toast) UI.rapido.toast('Dictado local activado', 3000); info(true).then(draw);
+        }).catch(function (e) { ya.disabled = false; st.textContent = 'No se pudo: ' + (e && e.message || e); });
+      };
+      bx.appendChild(ul); bx.appendChild(ya);
+      body.appendChild(bx);
+    }
     row.appendChild(go);
     var have0 = (I.piezas || []).filter(function (p) { return p.presente; });
     if (have0.length) {
@@ -29240,7 +29272,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612201152";window.ENDO_APPVER="1.2.53";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202612201516";window.ENDO_APPVER="1.2.53";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */

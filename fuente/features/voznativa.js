@@ -153,8 +153,35 @@ function section() {
       busy = true; go.disabled = true; bar.classList.add('on'); st.textContent = 'Descargando… puedes seguir usando la app.';
       download(needed(iaOn()), function (p) { if (p.total) { var pc = Math.min(100, Math.round(100 * p.loaded / p.total)); bar.firstChild.style.width = pc + '%'; st.textContent = 'Descargando ' + mb(p.loaded) + ' de ' + mb(p.total) + ' (' + pc + ' %) · puedes seguir usando la app.'; } })
         .then(function () { try { localStorage.setItem(KMOT, 'local'); } catch (e) { } busy = false; st.textContent = 'Listo: «Dictar examen» usará la voz local.'; if (UI.rapido && UI.rapido.toast) UI.rapido.toast('Dictado local activado', 3000); info(true).then(draw); })
-        .catch(function (e) { busy = false; bar.classList.remove('on'); st.textContent = 'No se pudo: ' + (e && e.message || e); go.disabled = false; });
+        .catch(function (e) { busy = false; bar.classList.remove('on'); st.textContent = 'No se pudo: ' + (e && e.message || e); go.disabled = false; planB(); });
     };
+    // Plan B: redes (p. ej. de hospital) que no dejan a la app bajar los modelos. Se bajan con el navegador
+    // (u otra red) y «Ya los bajé» los toma de Descargas, revisa su SHA-256 y los instala.
+    function planB() {
+      if (body.querySelector('.vnplanb')) return;
+      var ids = needed(iaOn()).filter(function (id) { return !(piece(id) || {}).presente; });
+      if (!ids.length) return;
+      var bx = h('div', 'vnplanb', '<b>¿Tu red no deja bajar los modelos?</b><small>Bájalos con el navegador (o en otra red) y déjalos en la carpeta Descargas, con el nombre con que bajan. Después toca «Ya los bajé»: la app revisa su huella de seguridad (SHA-256) y los instala.</small>');
+      var ul = h('div', 'vnplist');
+      ids.forEach(function (id) {
+        var p = piece(id) || {}, b = h('button', 'btn sm ghost', 'Bajar ' + esc(p.archivo || id) + ' · ' + mb(p.bytes || 0)); b.type = 'button';
+        b.onclick = function () { inv('voz_abrir_pieza', { id: id }).catch(function (e) { st.textContent = 'No se pudo abrir el navegador: ' + (e && e.message || e); }); };
+        ul.appendChild(b);
+      });
+      var ya = h('button', 'btn sm primary', 'Ya los bajé'); ya.type = 'button';
+      ya.onclick = function () {
+        ya.disabled = true; st.textContent = 'Revisando los archivos de Descargas… (puede tardar un minuto)';
+        inv('voz_importar', { ids: ids }).then(function (r) {
+          var err = Object.keys(r && r.errores || {}).map(function (k) { return r.errores[k]; });
+          ya.disabled = false;
+          if (err.length) { st.textContent = err.join(' · '); return; }
+          try { localStorage.setItem(KMOT, 'local'); } catch (e) { }
+          st.textContent = 'Listo: «Dictar examen» usará la voz local.'; if (UI.rapido && UI.rapido.toast) UI.rapido.toast('Dictado local activado', 3000); info(true).then(draw);
+        }).catch(function (e) { ya.disabled = false; st.textContent = 'No se pudo: ' + (e && e.message || e); });
+      };
+      bx.appendChild(ul); bx.appendChild(ya);
+      body.appendChild(bx);
+    }
     row.appendChild(go);
     var have0 = (I.piezas || []).filter(function (p) { return p.presente; });
     if (have0.length) {

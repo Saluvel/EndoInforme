@@ -131,6 +131,14 @@ jobs:
           "codigo: $LASTEXITCODE"
           (Get-Item turbo.parcial).Length
           (Get-FileHash turbo.parcial -Algorithm SHA256).Hash
+      - name: curl.exe desde la copia en GitHub (Release voz-modelos)
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $u = "https://github.com/Saluvel/EndoInforme/releases/download/voz-modelos/ggml-silero-v5.1.2.bin"
+          curl.exe -fsSL --retry 5 --proto =https --ssl-no-revoke -o silero.bin $u
+          "codigo: $LASTEXITCODE"
+          (Get-FileHash silero.bin -Algorithm SHA256).Hash
 
   audios:
     runs-on: ubuntu-latest
