@@ -171,3 +171,8 @@
   :root.calprint,:root.calprint[data-theme="dark"]{--bg:#fff;--panel:#fff;--panel2:#f6f8fa;--panel3:#eef2f5;--ink:#13202c;--ink2:#45566a;--ink3:#5e6e81;--line:#d5dde5;--line2:#cbd4dd;
     --accent:#0d7480;--accentSoft:#e5f2f3;--accentSoft2:#cfe8ea;--accentInk:#0a5a62;--ok:#237a4e;--okSoft:#e6f4ec;--warn:#9a5413;--warnSoft:#fcf0e2;--bad:#b4303f;--badSoft:#fdecef;color-scheme:light}
 }
+/* v1.2.53: histología pendiente */
+.calpend .calprow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.calpend .calpd{font-weight:600;min-width:150px;font-variant-numeric:tabular-nums}
+.calpend .calph{flex:1;min-width:180px;color:var(--ink2);font-size:13px}
+@media print{.calpend{display:none}}

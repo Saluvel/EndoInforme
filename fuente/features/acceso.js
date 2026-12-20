@@ -58,6 +58,10 @@ function newCode() { var a = new Uint8Array(12); try { crypto.getRandomValues(a)
 function fmtCode(c) { return c.slice(0, 4) + '-' + c.slice(4, 8) + '-' + c.slice(8, 12); }
 function normCode(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1'); }
 function codeHash(code, salt) { return sha256('endoinforme-rec|' + salt + '|' + normCode(code)); }
+// Historial cifrado de exámenes previos (previo.js, v1.2.53): la clave se le entrega en memoria al validarla, para
+// abrir la llave del historial de ese usuario. Nunca se guarda la clave.
+function pv(id, pin) { try { if (window.EndoPrevio && id) window.EndoPrevio._pin(id, pin); } catch (e) { } }
+function pvNew(id, pin) { try { if (window.EndoPrevio && id) window.EndoPrevio._rekey(id, pin); } catch (e) { } }
 function checkUser(id, pin) { var e = claves()[id]; return validK(e) && hashOf(pin, e.s) === e.h; }
 function checkCode(id, code) { var e = claves()[id]; return !!(e && e.rs && e.rh && codeHash(code, e.rs) === e.rh); }
 function setUserPin(id, pin, keepCode) {
@@ -174,6 +178,7 @@ function createFlow(sc, id, o) {
         if (v !== first) { ui.clear(); ui.shake(); ui.msg('No coincide. Inténtalo de nuevo.'); return; }
         var r = setUserPin(id, v, o.keepCode);
         if (!r) { ui.msg('No se pudo guardar en este equipo.'); return; }
+        pvNew(id, v);
         if (r === true) { sc.close(); toast('Clave actualizada ✓'); o.done && o.done(true); return; }
         showCode(sc, r, function () { sc.close(); toast('Clave creada ✓'); o.done && o.done(true); });
       }
@@ -247,6 +252,7 @@ function tryGate(ui, ok) {
   return false;
 }
 function lock() {
+  try { if (window.EndoPrevio) window.EndoPrevio.lock(); } catch (e) { } // la llave del historial no queda en memoria al salir
   if (document.querySelector('.acclock.acclk')) return;
   var m = mode();
   markUnlocked(false);
@@ -273,7 +279,7 @@ function lock() {
     padView(sc.box, {
       title: U.length > 1 ? 'EndoInforme' : 'Hola, ' + (sel.nombre || 'EndoInforme'), sub: U.length > 1 ? 'Elige tu usuario e ingresa tu clave' : 'Ingresa tu clave de acceso', top: top, foot: foot,
       auto: function (v) { return checkUser(sel.id, v); },
-      onEnter: function (v, ui) { if (tryGate(ui, checkUser(sel.id, v))) finishUnlock(sc, sel.id); }
+      onEnter: function (v, ui) { if (tryGate(ui, checkUser(sel.id, v))) { pv(sel.id, v); finishUnlock(sc, sel.id); } }
     });
   };
   view();
@@ -310,7 +316,7 @@ function cambiarA(id, done) {
     padView(sc.box, {
       title: nameOf(id), sub: 'Ingresa la clave de este usuario', foot: foot, onEsc: function () { sc.close(); },
       auto: function (v) { return checkUser(id, v); },
-      onEnter: function (v, ui) { if (tryGate(ui, checkUser(id, v))) { sc.close(); done(); } }
+      onEnter: function (v, ui) { if (tryGate(ui, checkUser(id, v))) { pv(id, v); sc.close(); done(); } }
     });
   };
   view();
@@ -323,7 +329,7 @@ function verifyThen(id, title, next) {
   padView(sc.box, {
     title: title, sub: 'Primero ingresa tu clave actual.', onEsc: function () { sc.close(); },
     foot: (function () { var f = h('div', 'accfoot'); f.appendChild(linkBtn('Cancelar', function () { sc.close(); })); return f; })(),
-    onEnter: function (v, ui) { if (tryGate(ui, checkUser(id, v))) next(sc); }
+    onEnter: function (v, ui) { if (tryGate(ui, checkUser(id, v))) { pv(id, v); next(sc); } }
   });
 }
 function openChange() {
@@ -377,4 +383,4 @@ new MutationObserver(inject).observe(document.body, { childList: true, subtree: 
 inject();
 if (!unlocked()) lock();
 window.EndoUI = window.EndoUI || {}; window.EndoUI.acceso = { lock: lock, change: openChange, master: openMaster };
-window.EndoAcceso = { hasPin: hasPin, crearPara: crearPara, cambiarA: cambiarA, mode: mode, lock: lock };
+window.EndoAcceso = { hasPin: hasPin, crearPara: crearPara, cambiarA: cambiarA, mode: mode, lock: lock, activeId: activeId, checkUser: checkUser, nameOf: nameOf };

@@ -546,7 +546,7 @@
     m.appendChild(top);
     var inp = function (k, lab, ph, w) {
       var i = el('input', { type: 'text', value: patient[k] || '', placeholder: ph, 'aria-label': lab, autocomplete: 'off', spellcheck: 'false' });
-      i.oninput = function () { patient[k] = i.value; m.classList.toggle('filled', !!(patient.nombre || patient.rut)); updPrintHdr(); };
+      i.oninput = function () { patient[k] = i.value; m.classList.toggle('filled', !!(patient.nombre || patient.rut)); updPrintHdr(); if (k === 'rut' || k === 'nombre') try { document.dispatchEvent(new CustomEvent('endo:patient')); } catch (e) { } };
       return el('label', { class: 'mf', style: w ? 'flex:' + w : '' }, [el('span', { text: lab }), i]);
     };
     m.appendChild(el('div', { class: 'mrow' }, [inp('nombre', 'Paciente', 'Nombre (no se guarda)', '2 1 140px'), inp('rut', 'RUT / Ficha', '—', '1 1 84px'), inp('edad', 'Edad', '—', '0 0 44px'), inp('fecha', 'Fecha', '', '0 0 84px'), inp('nexam', 'N° examen', '—', '1 1 64px')]));
@@ -2939,6 +2939,7 @@
       });
       if (al === 'ciego' && rutg) r.cecal = 'n/a'; else if (al === 'ciego' && infr) r.cecal = 'No'; // (COLON-3)
       r.nPol = nP; r.nRes = nR; r.adeno = ad ? 'Sí' : (sinDato ? '' : 'No'); // sin dato: fuera del denominador de la ADR estimada
+      if (state._adenoHist === 'Sí' || state._adenoHist === 'No') r.adenoHist = state._adenoHist; // resultado AP ingresado (patologia.js)
       r.hallCol = labs('colono');
     }
     return r;
@@ -2949,9 +2950,10 @@
       if (!state._rid) state._rid = uid() + uid();
       var r = regRecord(), L = regList(), i = -1;
       L.forEach(function (x, j) { if (x.id === r.id) i = j; });
-      if (i >= 0) { r.fecha = L[i].fecha || r.fecha; L[i] = r; } else L.push(r);
+      if (i >= 0) { r.fecha = L[i].fecha || r.fecha; if (!r.adenoHist && L[i].adenoHist) r.adenoHist = L[i].adenoHist; L[i] = r; } else L.push(r);
       if (L.length > 5000) L = L.slice(-5000);
       lsSet(LS_REG, L); save();
+      try { document.dispatchEvent(new CustomEvent('endo:registrado', { detail: { id: r.id } })); } catch (e) { } // previo.js: historial cifrado (si está activado)
     } catch (e) { console.error('Registro', e); }
   }
   var REG_COLS = [['fecha', 'Fecha'], ['examen', 'Examen'], ['indic', 'Indicaciones'], ['endo', 'Endoscopista'], ['urg', 'Urgencia / UCI'], ['asa', 'ASA'], ['hIni', 'Hora inicio'], ['hFin', 'Hora término'],
@@ -3755,7 +3757,7 @@
     setTimeout(maybeTour, 400);
   }
   window.addEventListener('beforeprint', function () { logReg(); });
-  window.EndoUI = { openSettings: function () { openSettings(); }, showHome: showHome, hideHome: hideHome, state: function () { return state; }, build: build, toText: function (p) { return toText(build(), p); }, addFinding: addFinding, loadState: loadState, loadNormal: loadNormal };
+  window.EndoUI = { patient: function () { return Object.assign({}, patient); }, openSettings: function () { openSettings(); }, showHome: showHome, hideHome: hideHome, state: function () { return state; }, build: build, toText: function (p) { return toText(build(), p); }, addFinding: addFinding, loadState: loadState, loadNormal: loadNormal };
   window.EndoUI.rapido = { snapshot: snapshot, renderAll: renderAll, copy: function (p) { copy(p); }, addSydney: addSydney, SYDNEY: SYDNEY, newReport: function (ex) { if (tplEdit) endTplEdit(); snapshot(); state = freshState(ex); resetPatient(); hideHome(); renderAll(); }, undoGroup: function (fn) { snapshot(); var top = undoStack[undoStack.length - 1]; try { fn(); } finally { var i = undoStack.lastIndexOf(top); if (i >= 0) undoStack.splice(i + 1); } }, templates: function () { return templates(); }, resolver: function (o) { return openPalette(null, Object.assign({ headless: true }, o || {})); }, palQuery: function (q) { return palQuery(q); }, addFrasco: function (sitio, n, ex) { return addFrasco(sitio, n, true, true, ex); }, resetPatient: function () { resetPatient(); }, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.mapa = { SEC: SEC, FIND: FIND, findingsFor: findingsFor, useCmp: useCmp, locChoices: locChoices, goFinding: goFinding, goSection: goSection, flashFind: flashFind, renderAll: renderAll, snapshot: snapshot, mview: mview, norm: norm, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.ctx = { SEC: SEC, FIND: FIND, secDefaults: secDefaults, initVals: initVals, addFinding: addFinding, snapshot: snapshot, renderAll: renderAll, flashFind: flashFind, goSection: goSection, examList: examList, norm: norm, undoGroup: function (fn) { window.EndoUI.rapido.undoGroup(fn); }, toast: function (m, ms, a) { toast(m, ms, a); } };

@@ -1,0 +1,8 @@
+/* v1.2.53: cronómetro de retiro (features/retiro.js) */
+.retw{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.retw .retclk{font-variant-numeric:tabular-nums;font-weight:700;font-size:17px;min-width:52px;color:var(--ok)}
+.retw.low .retclk{color:var(--warn)}
+.retw .retst{font-size:12px;color:var(--ink3)}
+.retw.run .retst::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:5px;vertical-align:1px;animation:retp 1.2s ease-in-out infinite}
+@keyframes retp{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.retw.run .retst::before{animation:none}}

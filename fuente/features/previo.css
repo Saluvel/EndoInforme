@@ -1,0 +1,26 @@
+/* v1.2.53: examen anterior (features/previo.js) */
+.xpbar{background:var(--panel);border:1px solid var(--line);border-radius:var(--r2,12px);padding:10px 14px;margin:0 0 12px;box-shadow:var(--shadow)}
+.xphd{display:flex;align-items:center;gap:6px;font-size:13.5px}
+.xpbd{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.xprowx{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:10px;background:var(--panel2)}
+.xpt{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:13px}
+.xpm{color:var(--ink2)}
+.xpcmp{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;background:var(--okSoft);border-radius:8px;padding:6px 10px}
+.xpcmp span{flex:1;min-width:220px}
+.xpdet summary{cursor:pointer;font-size:12.5px;color:var(--accent)}
+.xpdet ul{margin:6px 0 0 18px;padding:0;font-size:12.5px;color:var(--ink2)}
+.xpnone,.xpneed{font-size:12.5px;color:var(--ink3)}
+.xplock,.xpon{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.xppin{width:110px;letter-spacing:.2em}
+.xpft{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.xpset{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}
+.xpst{flex:1;min-width:240px;display:flex;flex-direction:column;gap:2px}
+.xpst small{color:var(--ink3);font-size:12px;line-height:1.4}
+.xpov{position:fixed;inset:0;z-index:9100;background:rgba(8,19,28,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.xpbox{background:var(--panel);border-radius:14px;box-shadow:var(--shadowPop);width:min(640px,100%);padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.xpbox h3{margin:0;font-size:17px}
+.xpsub{margin:0;color:var(--ink2);font-size:13px;line-height:1.45}
+.xpta{width:100%;font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:10px;padding:10px;resize:vertical;background:var(--panel)}
+.xpres{font-size:13px;color:var(--ok);min-height:18px}
+.xprow{display:flex;justify-content:flex-end;gap:8px}
+@media print{.xpbar,.xpov{display:none!important}}

@@ -6,6 +6,9 @@
        cuando el dictado por voz pide el micrófono. El dictado viene apagado: se activa en Ajustes. -->
   <key>NSMicrophoneUsageDescription</key>
   <string>EndoInforme usa el micrófono solo cuando activas el dictado por voz en Ajustes y pulsas el botón de micrófono.</string>
+  <!-- v1.2.53: «Torre en vivo» usa la tarjeta capturadora de video (macOS la trata como cámara). -->
+  <key>NSCameraUsageDescription</key>
+  <string>EndoInforme usa la cámara solo cuando abres «Torre en vivo» para tomar fotos desde la capturadora de video de la torre. El video no se graba ni sale del computador.</string>
   <key>NSSpeechRecognitionUsageDescription</key>
   <string>El dictado por voz usa el reconocimiento de voz de macOS, que puede enviar el audio a Apple. No dictes nombres ni RUT.</string>
 </dict>

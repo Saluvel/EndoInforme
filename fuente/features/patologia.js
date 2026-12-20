@@ -273,7 +273,24 @@ function summary() {
 function nRes() { var p = cur(); return frascos().filter(function (f) { return resFilled(p.fr[f.uid]); }).length; }
 
 var refT = 0;
-function changed(prev) { clearTimeout(refT); refT = setTimeout(function () { try { H.refresh(); } catch (e) { } if (prev) prev(); place(true); }, 120); }
+function changed(prev) { clearTimeout(refT); refT = setTimeout(function () { try { H.refresh(); } catch (e) { } try { adenoReg(); } catch (e) { } if (prev) prev(); place(true); }, 120); }
+// ADR con histología (v1.2.53): el resultado AP de los frascos de colon marca el procedimiento en el registro anónimo de
+// calidad (mismo id que el informe, state._rid). Adenoma = adenoma convencional (tubular, túbulo-velloso, velloso, con
+// displasia) o adenocarcinoma; serrado sésil e hiperplásico no cuentan en la ADR. Solo se marca «No» cuando TODOS los
+// frascos de colon tienen resultado. Nada del paciente se guarda: solo Sí/No en el registro que ya existía.
+function adenoReg() {
+  var s = st(), p = P; if (!s || !p || p.rid !== s._rid || !s._rid) return;
+  var F = frascos().filter(function (f) { return orgOf(f) === 'col'; }); if (!F.length) return;
+  var ad = false, pend = false;
+  F.forEach(function (f) { var r = p.fr[f.uid]; if (!resFilled(r)) { pend = true; return; } var it = colItem(f, r); if (it && (it.cls === 'adeno' || it.cls === 'ca')) ad = true; });
+  var v = ad ? 'Sí' : pend ? '' : 'No';
+  s._adenoHist = v;
+  try {
+    var K = 'endoinforme.v1.registro', L = JSON.parse(localStorage.getItem(K) || '[]'), hit = false;
+    if (Array.isArray(L)) L.forEach(function (r) { if (r && r.id === s._rid) { if (v) r.adenoHist = v; else delete r.adenoHist; hit = true; } });
+    if (hit) localStorage.setItem(K, JSON.stringify(L));
+  } catch (e) { }
+}
 
 function ctlLines() {
   var s = st(); if (!s || !window.EndoCtl) return { col: null, eda: [] };

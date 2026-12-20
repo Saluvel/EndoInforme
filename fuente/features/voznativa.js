@@ -124,7 +124,7 @@ function h(tag, cls, html) { var x = document.createElement(tag); if (cls) x.cla
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function section() {
   var s = h('div', 'vnset');
-  s.appendChild(h('div', 'vnhd', '<b>Dictado local (en este equipo)</b><span>Whisper reconoce tu voz en este computador y el intérprete elige solo entre las opciones de la app. El audio no sale del equipo: funciona sin internet y sin costo por uso. Los modelos se descargan una sola vez.</span>'));
+  s.appendChild(h('div', 'vnhd', '<b>Dictado local (en este equipo) · beta</b><span>Whisper reconoce tu voz en este computador y el intérprete elige solo entre las opciones de la app. El audio no sale del equipo: funciona sin internet y sin costo por uso. Los modelos se descargan una sola vez.</span>'));
   var body = h('div', 'vnbody', '<span class="vnwait">Revisando…</span>'); s.appendChild(body);
   var busy = false;
   function draw() {
