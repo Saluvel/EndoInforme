@@ -34,7 +34,9 @@ pub fn voz_info(app: AppHandle) -> Result<Value, String> {
     })).collect();
     let nucleos = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4);
     // Apple Silicon (Metal) o un PC con 6+ núcleos: el oído grande. Si no, el liviano.
-    let rec = if (cfg!(target_os = "macos") && std::env::consts::ARCH == "aarch64") || nucleos >= 6 { "oido-turbo" } else { "oido-small" };
+    // turbo solo con la GPU de un Mac Apple Silicon: sin GPU (Windows/Intel) tarda ~50 s por frase en 4 núcleos
+    // (banco de CI); small tarda ~4-10 s. Con 12+ núcleos turbo puede ser aceptable.
+    let rec = if (cfg!(target_os = "macos") && std::env::consts::ARCH == "aarch64") || nucleos >= 12 { "oido-turbo" } else { "oido-small" };
     let m = motor().lock().map_err(err)?;
     Ok(json!({
         "piezas": piezas, "recomendado": rec, "nucleos": nucleos, "gpu": gpu(), "os": std::env::consts::OS, "arch": std::env::consts::ARCH,
