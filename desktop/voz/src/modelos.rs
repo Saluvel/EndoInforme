@@ -105,6 +105,9 @@ pub fn descargar(dir: &Path, p: &Pieza, prog: Arc<Progreso>) -> Result<PathBuf, 
     args.extend_from_slice(&["-o", &parc_s, &p.url]);
     let mut c = std::process::Command::new(curl);
     c.args(&args);
+    // el error de curl se guarda para mostrarlo (sin él no se sabe si fue la red, un proxy o el certificado)
+    let log = dir.join(format!("{}.error.txt", p.archivo));
+    if let Ok(f) = fs::File::create(&log) { c.stderr(f); }
     #[cfg(target_os = "windows")]
     {
         use std::os::windows::process::CommandExt;
@@ -118,7 +121,12 @@ pub fn descargar(dir: &Path, p: &Pieza, prog: Arc<Progreso>) -> Result<PathBuf, 
         if prog.cancelar.load(Ordering::Relaxed) { let _ = hijo.kill(); let _ = hijo.wait(); return Err("Descarga cancelada".into()); }
         match hijo.try_wait() { Ok(Some(s)) => break s, Ok(None) => std::thread::sleep(std::time::Duration::from_millis(300)), Err(e) => return Err(e.to_string()) }
     };
-    if !st.success() { return Err(format!("No se pudo descargar {} (revisa la conexión a internet; se reanuda donde quedó)", p.nombre)); }
+    if !st.success() {
+        let det = fs::read_to_string(&log).unwrap_or_default();
+        let det = det.lines().filter(|l| !l.trim().is_empty()).last().unwrap_or("").trim().to_string();
+        return Err(format!("No se pudo descargar {} (curl {}{}). Revisa la conexión a internet; al reintentar se reanuda donde quedó.", p.nombre, st.code().unwrap_or(-1), if det.is_empty() { String::new() } else { format!(": {det}") }));
+    }
+    let _ = fs::remove_file(&log);
     let got = sha256_archivo(&parcial)?;
     if got != sha {
         let _ = fs::remove_file(&parcial);
