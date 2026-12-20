@@ -72,6 +72,8 @@ const motores = A.slice(2).filter((x, i, a) => x.includes('=') && a[i - 1] !== '
 function leer(f) { const o = {}; fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).forEach(l => { try { const j = JSON.parse(l); o[path.basename(j.wav)] = j; } catch (e) { } }); return o; }
 function mkRe(s, flags) { let f = flags || ''; if (/^\(\?i\)/.test(s)) { s = s.slice(4); if (f.indexOf('i') < 0) f += 'i'; } return new RegExp(s, f); }
 
+// tiempos del intérprete: cada pregunta a llama-server (ms) y lo que suma cada examen
+const IAT = []; let IAX = [];
 (async () => {
   const { chromium } = require('playwright');
   const b = await chromium.launch(), p = await b.newPage();
@@ -79,8 +81,9 @@ function mkRe(s, flags) { let f = flags || ''; if (/^\(\?i\)/.test(s)) { s = s.s
   if (iaUrl) {
     // el intérprete real: las preguntas de la página van a llama-server (como lo hace la app con ia_preguntar)
     await p.exposeFunction('__iaFetch', async (prompt, esquema, max) => {
+      const t0 = Date.now();
       const r = await fetch(iaUrl + '/completion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, json_schema: esquema, n_predict: Math.min(max || 160, 512), temperature: 0, top_k: 1, cache_prompt: true }) });
-      const j = await r.json(); return JSON.parse(String(j.content || '').trim());
+      const j = await r.json(); IAT.push(Date.now() - t0); return JSON.parse(String(j.content || '').trim());
     });
     await p.addInitScript(() => {
       window.__TAURI_INTERNALS__ = { invoke: (c, a) => {
@@ -91,7 +94,7 @@ function mkRe(s, flags) { let f = flags || ''; if (/^\(\?i\)/.test(s)) { s = s.s
     });
   }
   await p.addInitScript(() => { sessionStorage.setItem('endoinforme.v1.desbloqueo', '1'); localStorage.setItem('endoinforme.v1.bienvenida', '1'); });
-  await p.goto('file://' + html); await p.waitForTimeout(1500);
+  await p.goto(require('url').pathToFileURL(path.resolve(html)).href); await p.waitForTimeout(1500);
   if (iaUrl) await p.evaluate(() => EndoUI.dxIA.start());
   async function examen(c, txt, ia) {
     return p.evaluate(async ([ex, txt, ia]) => {
@@ -104,8 +107,8 @@ function mkRe(s, flags) { let f = flags || ''; if (/^\(\?i\)/.test(s)) { s = s.s
   const casos = {}; man.forEach(m => { (casos[m.voz + '|' + m.caso] = casos[m.voz + '|' + m.caso] || []).push(m); });
   const out = ['# Dictado local de escritorio · banco con voces sintéticas', '', man.length + ' frases de ' + Object.keys(casos).length + ' dictados (corpus público test.json, ' + [...new Set(man.map(m => m.voz))].join(', ') + '). Sin datos de pacientes.', ''];
   out.push('| Motor | WER | Términos médicos bien oídos | Expectativas del informe | Exámenes perfectos | Tiempo medio por frase |', '|---|---|---|---|---|---|');
-  const filas = [];
-  for (const mo of motores.concat(iaUrl ? motores.filter(m => iaMotor ? m.n === iaMotor : /turbo/.test(m.n)).map(m => Object.assign({}, m, { n: m.n + ' + intérprete Qwen3', ia: true })) : [])) {
+  const filas = [], tiempos = [];
+  for (const mo of motores.concat(iaUrl ? motores.filter(m => iaMotor ? iaMotor.split(',').includes(m.n) : /turbo/.test(m.n)).map(m => Object.assign({}, m, { n: m.n + ' + intérprete Qwen3', ia: true })) : [])) {
     const R = leer(mo.f); let E = 0, N = 0, tOk = 0, tN = 0, ms = 0, nms = 0, eOk = 0, eN = 0, perf = 0, nC = 0, ias = 0;
     man.forEach(m => {
       const r = R[m.wav]; if (!r) return;
@@ -117,7 +120,9 @@ function mkRe(s, flags) { let f = flags || ''; if (/^\(\?i\)/.test(s)) { s = s.s
       const L = casos[k], c = corpus.find(x => x.id === L[0].caso); if (!c) continue;
       if (L.some(m => !R[m.wav])) continue;
       const txt = L.sort((a, b) => a.i - b.i).map(m => R[m.wav].texto || '').join('\n');
+      const q0 = IAT.length, t0 = Date.now();
       const res = await examen(c, txt, !!mo.ia); ias += res.n;
+      if (mo.ia) IAX.push({ preguntas: IAT.length - q0, ms: Date.now() - t0 });
       let all = true;
       (c.expect || []).forEach(s => { eN++; if (mkRe(s, c.flags).test(res.txt)) eOk++; else all = false; });
       (c.forbid || []).forEach(s => { eN++; if (!mkRe(s, c.flags).test(res.txt)) eOk++; else all = false; });
@@ -129,6 +134,13 @@ function mkRe(s, flags) { let f = flags || ''; if (/^\(\?i\)/.test(s)) { s = s.s
     }
     const pct = (a, b) => b ? (100 * a / b).toFixed(1) + ' %' : '—';
     filas.push([mo.n, pct(E, N), pct(tOk, tN), pct(eOk, eN), perf + '/' + nC, nms ? Math.round(ms / nms) + ' ms' : '—', ias]);
+    if (mo.ia && IAX.length) {
+      const P = IAX.reduce((n, x) => n + x.preguntas, 0), ms2 = IAX.map(x => x.ms).sort((a, b) => a - b), med = a => a.length ? a[Math.floor(a.length / 2)] : 0;
+      const pq = IAT.slice(-P).sort((a, b) => a - b);
+      console.error('IA ' + mo.n + ': ' + IAX.length + ' exámenes, ' + P + ' preguntas; por pregunta mediana ' + med(pq) + ' ms (máx ' + (pq[pq.length - 1] || 0) + '); por examen mediana ' + med(ms2) + ' ms, máx ' + ms2[ms2.length - 1] + ' ms');
+      tiempos.push('| ' + mo.n + ' | ' + IAX.length + ' | ' + P + ' | ' + (med(pq) / 1000).toFixed(1) + ' s | ' + (med(ms2) / 1000).toFixed(1) + ' s | ' + (ms2[ms2.length - 1] / 1000).toFixed(1) + ' s |');
+      IAX = [];
+    }
     out.push('| ' + mo.n + ' | ' + pct(E, N) + ' | ' + pct(tOk, tN) + ' (' + tOk + '/' + tN + ') | ' + pct(eOk, eN) + ' | ' + perf + '/' + nC + ' | ' + (nms ? Math.round(ms / nms) + ' ms' : '—') + ' |' + (mo.ia ? ' (' + ias + ' tarjetas del intérprete)' : ''));
   }
   // referencia: el texto perfecto (techo del intérprete de reglas con este corpus)
@@ -136,6 +148,7 @@ function mkRe(s, flags) { let f = flags || ''; if (/^\(\?i\)/.test(s)) { s = s.s
   for (const k of Object.keys(casos)) { const L = casos[k], c = corpus.find(x => x.id === L[0].caso); if (!c) continue; const res = await examen(c, L.sort((a, b) => a.i - b.i).map(m => m.ref).join('\n'), false); let all = true; (c.expect || []).forEach(s => { eN++; if (mkRe(s, c.flags).test(res.txt)) eOk++; else all = false; }); (c.forbid || []).forEach(s => { eN++; if (!mkRe(s, c.flags).test(res.txt)) eOk++; else all = false; }); nC++; if (all) perf++; }
   out.push('| Texto perfecto (techo de las reglas) | 0 % | 100 % | ' + (eN ? (100 * eOk / eN).toFixed(1) + ' %' : '—') + ' | ' + perf + '/' + nC + ' | — |');
   out.push('', 'WER: errores de palabra (menos es mejor). Tiempo: lo que tarda en transcribir cada frase en el runner de GitHub (CPU de 4 núcleos, sin GPU); en un Mac M1 con Metal es varias veces menor.');
+  if (tiempos.length) out.push('', '**Tiempo del intérprete** (solo frases dudosas van a Qwen3; el resto lo resuelven las reglas al instante)', '', '| Motor | Exámenes | Preguntas a Qwen3 | Mediana por pregunta | Mediana por examen | Peor examen |', '|---|---|---|---|---|---|', ...tiempos);
   console.log(out.join('\n'));
   if (A.includes('--json')) fs.writeFileSync(A[A.indexOf('--json') + 1], JSON.stringify(filas));
   await b.close();
