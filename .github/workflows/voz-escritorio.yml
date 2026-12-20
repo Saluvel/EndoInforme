@@ -231,7 +231,7 @@ jobs:
               echo 'set CMAKE_GENERATOR=Ninja'
               echo 'set CC=clang-cl'
               echo 'set CXX=clang-cl'
-              echo 'set CXXFLAGS=-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH'
+              echo 'set CXXFLAGS=/EHsc /GR -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH'
               echo 'cargo build --release --example oido_prueba'
             } | sed 's/$/\r/' > compilar.bat
             cat compilar.bat
