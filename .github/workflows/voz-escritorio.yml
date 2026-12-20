@@ -103,6 +103,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - name: Windows con clang-cl (whisper.cpp con MSVC es ~13 veces más lento)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: desktop/voz/clang-windows.sh
       - name: Compilar la app (sin instalador ni publicar)
         working-directory: desktop
         shell: bash
@@ -189,10 +193,6 @@ jobs:
           - os: macos-latest
             feat: '--features metal'
             todos: ''
-          - os: windows-latest
-            feat: ''
-            todos: ''
-            toolset: ''
           # mismo código compilado con clang-cl en vez de MSVC (ggml suele ser mucho más rápido así)
           - os: windows-latest
             feat: ''
@@ -215,30 +215,15 @@ jobs:
           mkdir -p m
           for f in ggml-large-v3-turbo-q5_0.bin ggml-small-q5_1.bin; do curl -sSfL --retry 5 -o m/$f https://huggingface.co/ggerganov/whisper.cpp/resolve/main/$f; done
           curl -sSfL --retry 5 -o m/silero.bin https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin
+      - name: Windows con clang-cl (en vez de MSVC)
+        if: matrix.toolset == 'ClangCL'
+        shell: bash
+        run: desktop/voz/clang-windows.sh
       - name: Compilar la prueba del oído
         working-directory: desktop/voz
         shell: bash
         run: |
-          if [ "${{ matrix.toolset }}" = ClangCL ]; then
-            # clang-cl + Ninja dentro del entorno de Visual Studio (vcvars64), en vez de MSVC
-            VS=$("/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe" -latest -property installationPath)
-            {
-              echo '@echo off'
-              echo "call \"$VS\\VC\\Auxiliary\\Build\\vcvars64.bat\" >nul"
-              echo 'if exist "%VCINSTALLDIR%Tools\Llvm\x64\bin\clang-cl.exe" set "PATH=%VCINSTALLDIR%Tools\Llvm\x64\bin;%PATH%"'
-              echo 'where clang-cl'
-              echo 'clang-cl --version'
-              echo 'set CMAKE_GENERATOR=Ninja'
-              echo 'set CC=clang-cl'
-              echo 'set CXX=clang-cl'
-              echo 'set CXXFLAGS=/EHsc /GR -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH'
-              echo 'cargo build --release --example oido_prueba'
-            } | sed 's/$/\r/' > compilar.bat
-            cat compilar.bat
-            cmd //c compilar.bat
-          else
-            cargo build --release --example oido_prueba ${{ matrix.feat }}
-          fi
+          cargo build --release --example oido_prueba ${{ matrix.feat }}
       - name: Transcribir
         shell: bash
         run: |
