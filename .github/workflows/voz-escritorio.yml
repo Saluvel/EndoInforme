@@ -219,8 +219,15 @@ jobs:
         working-directory: desktop/voz
         shell: bash
         run: |
-          if [ -n "${{ matrix.toolset }}" ]; then export CMAKE_GENERATOR_TOOLSET=${{ matrix.toolset }}; fi
-          cargo build --release --example oido_prueba ${{ matrix.feat }}
+          if [ "${{ matrix.toolset }}" = ClangCL ]; then
+            # clang-cl + Ninja dentro del entorno de Visual Studio (vcvars64), en vez de MSVC
+            VS=$("/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe" -latest -property installationPath)
+            printf '@echo off\r\ncall "%s\\VC\\Auxiliary\\Build\\vcvars64.bat" >nul\r\nset CMAKE_GENERATOR=Ninja\r\nset CC=clang-cl\r\nset CXX=clang-cl\r\ncargo build --release --example oido_prueba\r\n' "$VS" > compilar.bat
+            cat compilar.bat
+            cmd //c compilar.bat
+          else
+            cargo build --release --example oido_prueba ${{ matrix.feat }}
+          fi
       - name: Transcribir
         shell: bash
         run: |
