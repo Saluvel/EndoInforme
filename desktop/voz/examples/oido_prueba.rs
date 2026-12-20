@@ -23,10 +23,16 @@ fn main() {
     let mut oido = Oido::cargar(Path::new(&a[1]), gpu).expect("modelo");
     // CONTEXTO_CORTO=1: recorta el contexto de audio al largo de la frase, para comparar
     oido.contexto_corto = std::env::var("CONTEXTO_CORTO").is_ok();
+    // SIN_ORGANO=1: siempre la pista general (para comparar con la pista según el órgano)
+    oido.pista_por_organo = std::env::var("SIN_ORGANO").is_err();
+    let mut dictado_previo = String::new();
     eprintln!("modelo cargado en {} ms", t0.elapsed().as_millis());
     eprintln!("sistema: {}", whisper_rs::print_system_info());
     let mut vad = if a[2] != "-" { Some(Vad::cargar(Path::new(&a[2])).expect("vad")) } else { None };
     for w in &a[3..] {
+        // cada dictado («voz__caso__n.wav») parte sin órgano, como al empezar a dictar en la app
+        let dictado = Path::new(w).file_name().map(|n| n.to_string_lossy().rsplitn(2, "__").last().unwrap_or("").to_string()).unwrap_or_default();
+        if dictado != dictado_previo { oido.organo = None; dictado_previo = dictado; }
         let mut audio = leer(w);
         if let Some(v) = vad.as_mut() {
             // como en el dictado real: solo los tramos con voz (más 200 ms de margen)

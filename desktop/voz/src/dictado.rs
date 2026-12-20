@@ -69,7 +69,10 @@ impl Motor {
     /// Abre el micrófono y empieza a dictar. Error si no hay micrófono o si el oído no está cargado.
     pub fn iniciar(&mut self) -> Result<(), String> {
         if self.activo.is_some() { return Ok(()); }
-        if self.oido.lock().map(|o| o.is_none()).unwrap_or(true) { return Err("El modelo de voz no está cargado".into()); }
+        match self.oido.lock() {
+            Ok(mut o) => match o.as_mut() { Some(o) => o.organo = None, None => return Err("El modelo de voz no está cargado".into()) },
+            Err(_) => return Err("El modelo de voz no está cargado".into()),
+        }
         let (tx_audio, rx_audio) = channel::<Vec<f32>>();
         let (tx_ctl, rx_ctl) = channel::<Control>();
         let (tx_fin, rx_fin) = channel::<()>();

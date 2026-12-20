@@ -4,11 +4,13 @@ name: Dictado local de escritorio
 #  1) pruebas de Rust y licencias (ninguna GPL);
 #  2) «catalogo»: baja cada modelo/motor desde su fuente oficial y calcula su SHA-256 y tamaño (para catalogo.json);
 #  3) compila la app completa en Mac (universal) y Windows;
-#  4) banco de voz: dictados del corpus público leídos por voces sintéticas (Piper, solo pruebas) → Whisper turbo,
-#     Whisper small y Parakeet v3 (rival) → «Dictar examen», con y sin el intérprete Qwen3. Resultado en el resumen.
+#  4) banco de voz: dictados del corpus público leídos por voces sintéticas (Piper, solo pruebas) → Whisper turbo y
+#     small, con la pista de vocabulario general o la del órgano → «Dictar examen» con el corrector anterior y el nuevo,
+#     con y sin el intérprete Qwen3. Se separan los dictados 1-25 (con los que se afinó el corrector) de los 26-50
+#     (nuevos para el corrector: la medida honesta). Resultado en el resumen.
 on:
   pull_request:
-    paths: ['desktop/**', 'fuente/features/voznativa.js', 'fuente/features/dictado-ia.js', 'fuente/features/dictexamen.js', 'fuente/tools/voz-banco.js', '.github/workflows/voz-escritorio.yml']
+    paths: ['desktop/**', 'fuente/features/voznativa.js', 'fuente/features/dictado-ia.js', 'fuente/features/dictexamen.js', 'fuente/features/dictado-lexico.js', 'fuente/tools/voz-banco.js', '.github/workflows/voz-escritorio.yml']
   workflow_dispatch:
 
 permissions:
@@ -129,7 +131,7 @@ jobs:
             curl -sSfL --retry 5 -o "$RUNNER_TEMP/voces/$n.onnx" "https://huggingface.co/rhasspy/piper-voices/resolve/main/$v.onnx"
             curl -sSfL --retry 5 -o "$RUNNER_TEMP/voces/$n.onnx.json" "https://huggingface.co/rhasspy/piper-voices/resolve/main/$v.onnx.json"
           done
-          node fuente/tools/voz-banco.js audios "$RUNNER_TEMP/voces" "$RUNNER_TEMP/audios" 25 3
+          node fuente/tools/voz-banco.js audios "$RUNNER_TEMP/voces" "$RUNNER_TEMP/audios" 50 3
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: audios
@@ -140,46 +142,41 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-latest
-            feat: ''
-            todos: '1'
-    runs-on: ${{ matrix.os }}
+        modelo: [turbo, small]
+        pista: [general, organo]
+        parte: [a, b]
+    runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
-      - if: runner.os == 'Linux'
-        run: sudo apt-get update -q && sudo apt-get install -y -q libasound2-dev cmake
+      - run: sudo apt-get update -q && sudo apt-get install -y -q libasound2-dev cmake
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: audios
           path: audios
-      - name: Modelos (Whisper turbo, small y Silero VAD)
+      - name: Modelo (Whisper ${{ matrix.modelo }} y Silero VAD)
         shell: bash
         run: |
           mkdir -p m
-          for f in ggml-large-v3-turbo-q5_0.bin ggml-small-q5_1.bin; do curl -sSfL --retry 5 -o m/$f https://huggingface.co/ggerganov/whisper.cpp/resolve/main/$f; done
+          f=ggml-large-v3-turbo-q5_0.bin; [ "${{ matrix.modelo }}" = small ] && f=ggml-small-q5_1.bin
+          curl -sSfL --retry 5 -o m/whisper.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/$f
           curl -sSfL --retry 5 -o m/silero.bin https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin
       - name: Compilar la prueba del oído
         working-directory: desktop/voz
-        shell: bash
-        run: cargo build --release --example oido_prueba ${{ matrix.feat }}
-      - name: Transcribir
+        run: cargo build --release --example oido_prueba
+      - name: Transcribir (parte a = dictados 1-25, b = 26-50)
         shell: bash
         run: |
-          EXE=desktop/voz/target/release/examples/oido_prueba; [ -f "$EXE.exe" ] && EXE="$EXE.exe"
-          if [ -n "${{ matrix.todos }}" ]; then W=$(ls audios/*.wav); elif [ "$RUNNER_OS" = Windows ]; then W=$(ls audios/*.wav | head -8); else W=$(ls audios/*.wav | head -25); fi
-          # small-corto = small con el contexto de audio recortado al largo de la frase (más rápido), para comparar
-          for m in turbo:ggml-large-v3-turbo-q5_0.bin small:ggml-small-q5_1.bin small-corto:ggml-small-q5_1.bin; do
-            if [ "${m%%:*}" = small-corto ]; then export CONTEXTO_CORTO=1; else unset CONTEXTO_CORTO; fi
-            "$EXE" m/${m#*:} m/silero.bin $W > "whisper-${m%%:*}.jsonl"
-            echo "${{ matrix.os }} · whisper-${m%%:*}: $(wc -l < whisper-${m%%:*}.jsonl) frases, media $(jq -s 'map(.ms)|add/length|floor' whisper-${m%%:*}.jsonl) ms por frase de $(jq -s 'map(.segundos)|add/length*10|floor/10' whisper-${m%%:*}.jsonl) s" | tee -a "$GITHUB_STEP_SUMMARY"
-          done
-          head -5 whisper-turbo.jsonl
+          if [ "${{ matrix.parte }}" = a ]; then W=$(ls audios/*.wav | grep -E '__test-(0[1-9]|1[0-9]|2[0-5])__'); else W=$(ls audios/*.wav | grep -vE '__test-(0[1-9]|1[0-9]|2[0-5])__'); fi
+          # pista general = la misma para todo el examen; organo = la del órgano en que va el dictado
+          if [ "${{ matrix.pista }}" = general ]; then export SIN_ORGANO=1; fi
+          O="whisper-${{ matrix.modelo }}-${{ matrix.pista }}-${{ matrix.parte }}.jsonl"
+          desktop/voz/target/release/examples/oido_prueba m/whisper.bin m/silero.bin $W > "$O"
+          echo "${{ matrix.modelo }} · pista ${{ matrix.pista }} · parte ${{ matrix.parte }}: $(wc -l < "$O") frases, media $(jq -s 'map(.ms)|add/length|floor' "$O") ms por frase" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: oido-${{ matrix.os }}
+          name: oido-${{ matrix.modelo }}-${{ matrix.pista }}-${{ matrix.parte }}
           path: whisper-*.jsonl
 
 
@@ -241,38 +238,15 @@ jobs:
           name: oido-${{ matrix.os }}${{ matrix.toolset }}
           path: whisper-*.jsonl
 
-  parakeet:
-    needs: audios
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: audios
-          path: audios
-      - name: Parakeet TDT 0.6B v3 (NVIDIA, CC-BY-4.0) con onnx-asr
-        run: |
-          python3 -m pip install --quiet --retries 8 --timeout 60 "onnx-asr[cpu,hub]"
-          python3 - <<'EOF'
-          import onnx_asr, json, glob, time
-          m = onnx_asr.load_model("nemo-parakeet-tdt-0.6b-v3")
-          with open("parakeet.jsonl", "w") as o:
-              for w in sorted(glob.glob("audios/*.wav")):
-                  t = time.time(); x = m.recognize(w)
-                  o.write(json.dumps({"wav": w, "texto": x if isinstance(x, str) else str(x), "ms": int(1000 * (time.time() - t))}, ensure_ascii=False) + "\n")
-          EOF
-          head -5 parakeet.jsonl
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: parakeet
-          path: parakeet.jsonl
-
   banco:
-    needs: [oido, parakeet]
+    needs: oido
     if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 20
@@ -295,8 +269,19 @@ jobs:
         working-directory: fuente
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
-          DESKTOP=1 PUBLIC=1 node tools/build.js
+          # la página de ahora y la de antes del corrector para Whisper (commit a8e916d)
+          DESKTOP=1 PUBLIC=1 node tools/build.js && cp dist/index.html "$RUNNER_TEMP/ahora.html"
+          git worktree add "$RUNNER_TEMP/antes" a8e916d && (cd "$RUNNER_TEMP/antes/fuente" && DESKTOP=1 PUBLIC=1 node tools/build.js)
+          R=../r; for m in turbo small; do for p in general organo; do cat $R/oido-$m-$p-*/whisper-$m-$p-*.jsonl > "$RUNNER_TEMP/$m-$p.jsonl" || true; done; done
+          T="$RUNNER_TEMP"; MAN=$R/audios/manifiesto.json
           set -o pipefail
-          node tools/voz-banco.js evaluar dist/index.html ../r/audios/manifiesto.json whisper-turbo=../r/oido-ubuntu-latest/whisper-turbo.jsonl whisper-small=../r/oido-ubuntu-latest/whisper-small.jsonl whisper-small-corto=../r/oido-ubuntu-latest/whisper-small-corto.jsonl parakeet-v3=../r/parakeet/parakeet.jsonl --ia http://127.0.0.1:8080 | tee -a "$GITHUB_STEP_SUMMARY"
+          for parte in b a; do
+            { [ $parte = b ] && echo "## Dictados 26-50 (nuevos para el corrector: la medida honesta)" || echo "## Dictados 1-25 (con los que se afinó el corrector)"; echo; } | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "**Corrector anterior**" | tee -a "$GITHUB_STEP_SUMMARY"
+            node tools/voz-banco.js evaluar "$T/antes/fuente/dist/index.html" $MAN whisper-turbo=$T/turbo-general.jsonl whisper-small=$T/small-general.jsonl --parte $parte | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "**Corrector nuevo**" | tee -a "$GITHUB_STEP_SUMMARY"
+            IA=""; [ $parte = b ] && IA="--ia http://127.0.0.1:8080 --ia-motor whisper-turbo-organo"
+            node tools/voz-banco.js evaluar "$T/ahora.html" $MAN whisper-turbo=$T/turbo-general.jsonl whisper-turbo-organo=$T/turbo-organo.jsonl whisper-small=$T/small-general.jsonl whisper-small-organo=$T/small-organo.jsonl --parte $parte $IA | tee -a "$GITHUB_STEP_SUMMARY"
+          done
       - if: always()
         run: tail -20 "$RUNNER_TEMP/llama.log" || true

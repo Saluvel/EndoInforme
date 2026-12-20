@@ -2,7 +2,8 @@
 // Banco de pruebas del DICTADO LOCAL de escritorio (lo corre .github/workflows/voz-escritorio.yml). Sin datos de pacientes:
 // los dictados son los del corpus público (tools/dictado-corpus/test.json) leídos por voces sintéticas (Piper, solo pruebas).
 //   node tools/voz-banco.js audios <carpeta voces .onnx> <salida> [casos] [voces]   → WAV 16 kHz + manifiesto.json
-//   node tools/voz-banco.js evaluar <página.html> <manifiesto.json> <motor=archivo.jsonl> … [--ia http://127.0.0.1:8080]
+//   node tools/voz-banco.js evaluar <página.html> <manifiesto.json> <motor=archivo.jsonl> … [--ia http://127.0.0.1:8080 [--ia-motor nombre]]
+//        [--parte a|b] (dictados 1-25 o 26-50) [--detalle] (qué falló en cada dictado, por stderr)
 // «evaluar» mide, por motor: errores de palabra (WER), términos médicos bien oídos, velocidad, y el examen completo:
 // las frases transcritas de cada caso pasan por «Dictar examen» y se revisan las expectativas del corpus
 // (lo que debe quedar en el informe). Con --ia, además, con el intérprete local (Qwen3 en llama-server).
@@ -61,7 +62,11 @@ for out, text in jobs:
 }
 
 if (modo !== 'evaluar') { console.log('uso: voz-banco.js audios … | evaluar …'); process.exit(0); }
-const html = path.resolve(A[0]), man = JSON.parse(fs.readFileSync(A[1], 'utf8'));
+const html = path.resolve(A[0]);
+// --parte a = dictados 1-25 · b = 26-50 (para medir el corrector con dictados que no se usaron para afinarlo)
+const parte = A.includes('--parte') ? A[A.indexOf('--parte') + 1] : '';
+const man = JSON.parse(fs.readFileSync(A[1], 'utf8')).filter(m => { const n = Number((String(m.caso).match(/(\d+)$/) || [])[1]); return !parte || (parte === 'a' ? n <= 25 : n > 25); });
+const iaMotor = A.includes('--ia-motor') ? A[A.indexOf('--ia-motor') + 1] : '';
 const iaUrl = A.includes('--ia') ? A[A.indexOf('--ia') + 1] : '';
 const motores = A.slice(2).filter((x, i, a) => x.includes('=') && a[i - 1] !== '--ia').map(x => { const [n, f] = x.split('='); return { n, f }; }).filter(m => fs.existsSync(m.f));
 function leer(f) { const o = {}; fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).forEach(l => { try { const j = JSON.parse(l); o[path.basename(j.wav)] = j; } catch (e) { } }); return o; }
@@ -100,7 +105,7 @@ function mkRe(s, flags) { let f = flags || ''; if (/^\(\?i\)/.test(s)) { s = s.s
   const out = ['# Dictado local de escritorio · banco con voces sintéticas', '', man.length + ' frases de ' + Object.keys(casos).length + ' dictados (corpus público test.json, ' + [...new Set(man.map(m => m.voz))].join(', ') + '). Sin datos de pacientes.', ''];
   out.push('| Motor | WER | Términos médicos bien oídos | Expectativas del informe | Exámenes perfectos | Tiempo medio por frase |', '|---|---|---|---|---|---|');
   const filas = [];
-  for (const mo of motores.concat(iaUrl ? motores.filter(m => /turbo/.test(m.n)).map(m => Object.assign({}, m, { n: m.n + ' + intérprete Qwen3', ia: true })) : [])) {
+  for (const mo of motores.concat(iaUrl ? motores.filter(m => iaMotor ? m.n === iaMotor : /turbo/.test(m.n)).map(m => Object.assign({}, m, { n: m.n + ' + intérprete Qwen3', ia: true })) : [])) {
     const R = leer(mo.f); let E = 0, N = 0, tOk = 0, tN = 0, ms = 0, nms = 0, eOk = 0, eN = 0, perf = 0, nC = 0, ias = 0;
     man.forEach(m => {
       const r = R[m.wav]; if (!r) return;
@@ -117,6 +122,10 @@ function mkRe(s, flags) { let f = flags || ''; if (/^\(\?i\)/.test(s)) { s = s.s
       (c.expect || []).forEach(s => { eN++; if (mkRe(s, c.flags).test(res.txt)) eOk++; else all = false; });
       (c.forbid || []).forEach(s => { eN++; if (!mkRe(s, c.flags).test(res.txt)) eOk++; else all = false; });
       nC++; if (all) perf++;
+      if (!all && A.includes('--detalle')) {
+        const fall = (c.expect || []).filter(s => !mkRe(s, c.flags).test(res.txt)).concat((c.forbid || []).filter(s => mkRe(s, c.flags).test(res.txt)).map(s => 'PROHIBIDO ' + s));
+        console.error('· ' + mo.n + ' ' + k + '\n    oído: ' + txt.replace(/\n/g, ' | ') + '\n    falta: ' + fall.join(' ; '));
+      }
     }
     const pct = (a, b) => b ? (100 * a / b).toFixed(1) + ' %' : '—';
     filas.push([mo.n, pct(E, N), pct(tOk, tN), pct(eOk, eN), perf + '/' + nC, nms ? Math.round(ms / nms) + ' ms' : '—', ias]);
