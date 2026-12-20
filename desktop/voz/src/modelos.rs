@@ -112,7 +112,9 @@ pub fn descargar(dir: &Path, p: &Pieza, prog: Arc<Progreso>) -> Result<PathBuf, 
     }
     let mut hijo = c.spawn().map_err(|e| format!("No se pudo descargar ({curl}): {e}"))?;
     let st = loop {
-        if let Ok(m) = fs::metadata(&parcial) { prog.bytes.store(m.len(), Ordering::Relaxed); }
+        // tamaño leído desde un identificador abierto: en Windows, el tamaño del directorio (fs::metadata por ruta)
+        // no se actualiza mientras curl tiene el archivo abierto y la barra quedaba pegada en 0
+        if let Ok(m) = fs::File::open(&parcial).and_then(|f| f.metadata()).or_else(|_| fs::metadata(&parcial)) { prog.bytes.store(m.len(), Ordering::Relaxed); }
         if prog.cancelar.load(Ordering::Relaxed) { let _ = hijo.kill(); let _ = hijo.wait(); return Err("Descarga cancelada".into()); }
         match hijo.try_wait() { Ok(Some(s)) => break s, Ok(None) => std::thread::sleep(std::time::Duration::from_millis(300)), Err(e) => return Err(e.to_string()) }
     };
