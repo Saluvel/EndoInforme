@@ -28,6 +28,8 @@ pub struct Motor {
     activo: Option<(Sender<Control>, Sender<()>)>,
     pub ajustes: Ajustes,
     pub pista: Arc<Mutex<String>>,
+    /// audio que llega desde la página (micrófono del navegador interno) cuando el micrófono nativo no abre
+    externo: Option<Sender<Vec<f32>>>,
 }
 
 fn empujar(q: &Arc<Mutex<VecDeque<Evento>>>, e: Evento) {
@@ -61,13 +63,17 @@ impl Remuestreo {
 
 impl Motor {
     pub fn new() -> Self {
-        Motor { oido: Arc::new(Mutex::new(None)), vad: Arc::new(Mutex::new(None)), eventos: Arc::new(Mutex::new(VecDeque::new())), activo: None, ajustes: Ajustes::default(), pista: Arc::new(Mutex::new(String::new())) }
+        Motor { oido: Arc::new(Mutex::new(None)), vad: Arc::new(Mutex::new(None)), eventos: Arc::new(Mutex::new(VecDeque::new())), activo: None, ajustes: Ajustes::default(), pista: Arc::new(Mutex::new(String::new())), externo: None }
     }
     pub fn escuchando(&self) -> bool { self.activo.is_some() }
     pub fn eventos(&self) -> Vec<Evento> { self.eventos.lock().map(|mut q| q.drain(..).collect()).unwrap_or_default() }
 
     /// Abre el micrófono y empieza a dictar. Error si no hay micrófono o si el oído no está cargado.
-    pub fn iniciar(&mut self) -> Result<(), String> {
+    pub fn iniciar(&mut self) -> Result<(), String> { self.iniciar_con(false) }
+
+    /// `externo`: el audio no viene del micrófono nativo sino de la página (`audio()`), ya a 16 kHz mono.
+    /// Se usa en Windows cuando WASAPI rechaza abrir el micrófono con cpal («El parámetro no es correcto»).
+    pub fn iniciar_con(&mut self, externo: bool) -> Result<(), String> {
         if self.activo.is_some() { return Ok(()); }
         match self.oido.lock() {
             Ok(mut o) => match o.as_mut() { Some(o) => o.organo = None, None => return Err("El modelo de voz no está cargado".into()) },
@@ -77,6 +83,7 @@ impl Motor {
         let (tx_ctl, rx_ctl) = channel::<Control>();
         let (tx_fin, rx_fin) = channel::<()>();
         let (tx_ok, rx_ok) = channel::<Result<(), String>>();
+        if externo { self.externo = Some(tx_audio.clone()); drop(tx_audio); drop(tx_ok); drop(rx_fin); } else {
         // hilo del micrófono (el stream de cpal no se puede mover entre hilos en todos los sistemas)
         std::thread::Builder::new().name("endo-mic".into()).spawn(move || {
             match abrir_microfono(tx_audio) {
@@ -88,6 +95,7 @@ impl Motor {
             Ok(Ok(())) => {}
             Ok(Err(e)) => return Err(e),
             Err(_) => return Err("El micrófono no respondió".into()),
+        }
         }
         let (tx_frase, rx_frase) = channel::<Vec<f32>>();
         let cola = Arc::new(Mutex::new(0usize));
@@ -122,7 +130,13 @@ impl Motor {
 
     /// Deja de escuchar. Lo que se estaba diciendo se transcribe igual.
     pub fn detener(&mut self) {
+        self.externo = None;
         if let Some((c, fin)) = self.activo.take() { let _ = c.send(Control::Detener); let _ = fin.send(()); }
+    }
+
+    /// Audio de la página (16 kHz mono, valores entre -1 y 1) mientras se dicta con `iniciar_con(true)`
+    pub fn audio(&self, muestras: Vec<f32>) {
+        if let Some(tx) = &self.externo { let _ = tx.send(muestras.into_iter().map(|x| if x.is_finite() { x.clamp(-1.0, 1.0) } else { 0.0 }).collect()); }
     }
 }
 
