@@ -32,6 +32,14 @@ jobs:
           if ($sig.SignerCertificate) { $c = $sig.SignerCertificate; $s = New-Object System.Security.Cryptography.X509Certificates.X509Store("TrustedPublisher","LocalMachine"); $s.Open("ReadWrite"); $s.Add($c); $s.Close() }
           Start-Process -FilePath vb\VBCABLE_Setup_x64.exe -ArgumentList "-i","-h" -Wait
           Start-Sleep 10
+          # los runners traen el micrófono bloqueado por la privacidad de Windows (Access is denied): se permite a todas las apps
+          foreach ($h in 'HKLM:', 'HKCU:') {
+            $k = "$h\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone"
+            New-Item -Path $k -Force | Out-Null; Set-ItemProperty -Path $k -Name Value -Value Allow
+            New-Item -Path "$k\NonPackaged" -Force | Out-Null; Set-ItemProperty -Path "$k\NonPackaged" -Name Value -Value Allow
+          }
+          New-Item -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy' -Force | Out-Null
+          Set-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy' -Name LetAppsAccessMicrophone -Value 1 -Type DWord
           Get-CimInstance Win32_SoundDevice | Format-Table Name, Status -AutoSize
       - name: clang-cl (como la app)
         shell: bash
