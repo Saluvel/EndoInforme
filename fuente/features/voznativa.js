@@ -124,7 +124,7 @@ function start(h) {
 // el audio a Whisper dentro del computador. La pestaña queda abierta y sirve para todos los dictados de la sesión.
 function puente(ms) {
   return inv('voz_puente', { abrir: true }).then(function (r) {
-    if (!r || !r.conectado) toast('Windows no le da el micrófono a EndoInforme en este equipo, así que se abrió Chrome como micrófono. Dale «Permitir» y deja esa pestaña abierta (puedes minimizarla). Tu voz no sale del computador.', 12000);
+    if (!r || !r.conectado) toast('Windows no le da el micrófono a EndoInforme en este equipo, así que se abrió el navegador como micrófono. Dale «Permitir», minimiza esa pestaña (no la cierres) y dicta aquí. Tu voz no sale del computador.', 12000);
     return inv('voz_iniciar', { pausaMs: ms, externo: true });
   });
 }

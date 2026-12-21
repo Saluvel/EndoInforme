@@ -119,7 +119,7 @@ pub fn voz_abrir_pieza(id: String) -> Result<(), String> {
 /// «Chrome como micrófono»: arranca el puente local (127.0.0.1) y, si `abrir` y Chrome aún no está conectado, abre su
 /// página en el navegador predeterminado. El audio que llega de ahí va a Whisper mientras se dicta con `externo`.
 #[tauri::command]
-pub fn voz_puente(abrir: Option<bool>) -> Result<Value, String> {
+pub fn voz_puente(app: AppHandle, abrir: Option<bool>) -> Result<Value, String> {
     let p = endo_voz::puente::iniciar(std::sync::Arc::new(|m: Vec<f32>| match motor().lock() { Ok(mo) => { mo.audio(m); mo.externo_activo() } Err(_) => false }))?;
     let conectado = p.conectado();
     if abrir.unwrap_or(false) && !conectado {
@@ -131,6 +131,13 @@ pub fn voz_puente(abrir: Option<bool>) -> Result<Value, String> {
         #[cfg(all(not(target_os = "windows"), not(target_os = "macos")))]
         let r = std::process::Command::new("xdg-open").arg(&url).spawn();
         r.map_err(err)?;
+        // cuando el navegador ya manda audio, EndoInforme vuelve al frente para dictar ahí (hasta 2 min de espera)
+        std::thread::spawn(move || {
+            for _ in 0..240 {
+                std::thread::sleep(std::time::Duration::from_millis(500));
+                if p.conectado() { if let Some(w) = app.webview_windows().values().next() { let _ = w.unminimize(); let _ = w.set_focus(); } break; }
+            }
+        });
     }
     Ok(json!({ "conectado": conectado, "puerto": p.puerto }))
 }
