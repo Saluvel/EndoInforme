@@ -134,6 +134,9 @@ impl Motor {
         if let Some((c, fin)) = self.activo.take() { let _ = c.send(Control::Detener); let _ = fin.send(()); }
     }
 
+    /// Se está dictando con audio de afuera (página o Chrome)
+    pub fn externo_activo(&self) -> bool { self.externo.is_some() }
+
     /// Audio de la página (16 kHz mono, valores entre -1 y 1) mientras se dicta con `iniciar_con(true)`
     pub fn audio(&self, muestras: Vec<f32>) {
         if let Some(tx) = &self.externo { let _ = tx.send(muestras.into_iter().map(|x| if x.is_finite() { x.clamp(-1.0, 1.0) } else { 0.0 }).collect()); }
