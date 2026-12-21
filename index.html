@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-CbDXN0JOrgQmYnULLDngtoiJaq06gtC2AoO0stMsSxc=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-VpCYe5sA592N4y/GBPbVRDo1sRtW19fNXbIkIC+XGnE=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>EndoInforme</title>
 <meta name="description" content="Redacción de informes de endoscopia digestiva alta y colonoscopia en clics.">
 <meta name="theme-color" content="#0d7480">
@@ -29172,29 +29172,35 @@ function start(h) {
   try { inv('voz_pista', { texto: pista() }); } catch (e) { }
   var ms = Number(pref().pausa) || 900;
   function go() { active = true; ending = 0; clearTimeout(poll); pump(); }
-  // Chrome como micrófono (ver puente()): si ya hizo falta en este equipo, se va directo
-  if (pref().puente) return puente(ms).then(go);
-  return inv('voz_iniciar', { pausaMs: ms }).then(go, function (e) {
-    // En algunos Windows (p. ej., PC de hospital) la seguridad no le entrega el micrófono a la app («El parámetro no es
-    // correcto»). 1.º se prueba el micrófono del navegador interno; 2.º Chrome como micrófono. Nada sale del equipo.
-    var m1 = String(e && e.message || e);
-    if (!/micr[oó]fono/i.test(m1)) throw e;
-    var web = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? webMic().then(function () { return inv('voz_iniciar', { pausaMs: ms, externo: true }); }) : Promise.reject(new Error('sin getUserMedia'));
-    return web.then(go, function (e2) {
-      webMicOff();
-      if (e2 && /Permission|NotAllowed/i.test(String(e2.name || e2))) throw e2;
-      return puente(ms).then(function () { setPref({ puente: true }); go(); }, function (e3) {
-        throw new Error(m1 + ' · Navegador interno: ' + (e2 && e2.name ? e2.name + ': ' : '') + String(e2 && e2.message || e2) + ' · Chrome: ' + String(e3 && e3.message || e3));
-      });
+  // Vías para tomar el micrófono, en orden. En Windows primero el micrófono del navegador interno de la app (WebView2,
+  // la misma vía que usaban las primeras versiones), porque en algunos PC (p. ej., de hospital) Windows rechaza el
+  // micrófono nativo («El parámetro no es correcto») y ese intento fallido puede dejarlo trabado para la app. Al final,
+  // el navegador del equipo como micrófono (puente). Nada sale del computador.
+  var win = /Win/i.test(navigator.platform || navigator.userAgent || '');
+  var web = function () { if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return Promise.reject(new Error('sin getUserMedia')); return webMic().then(function () { return inv('voz_iniciar', { pausaMs: ms, externo: true }); }).catch(function (e) { webMicOff(); throw e; }); };
+  var nat = function () { return inv('voz_iniciar', { pausaMs: ms }); };
+  var pue = function () { return puente(ms).then(function () { setPref({ puente: true }); }); };
+  var vias = pref().puente ? [['Navegador interno', web], ['Navegador', pue]] : win ? [['Navegador interno', web], ['Micrófono', nat], ['Navegador', pue]] : [['Micrófono', nat], ['Navegador interno', web], ['Navegador', pue]];
+  var errores = [];
+  function probar(i) {
+    if (i >= vias.length) return Promise.reject(new Error(errores.join(' · ')));
+    return vias[i][1]().then(go, function (e) {
+      var m = String(e && e.message || e);
+      // permiso negado o un error que no es del micrófono (p. ej., el modelo): se avisa tal cual, sin probar otras vías
+      if (e && /Permission|NotAllowed/i.test(String(e.name || e))) throw e;
+      if (vias[i][1] === nat && !/micr[oó]fono/i.test(m)) throw e;
+      errores.push(vias[i][0] + ': ' + (e && e.name && e.name !== 'Error' ? e.name + ': ' : '') + m);
+      return probar(i + 1);
     });
-  });
+  }
+  return probar(0);
 }
 // ---------- Chrome como micrófono ----------
 // La app abre (una vez) una pestaña de Chrome servida por la propia app en 127.0.0.1; Chrome toma el micrófono y le pasa
 // el audio a Whisper dentro del computador. La pestaña queda abierta y sirve para todos los dictados de la sesión.
 function puente(ms) {
   return inv('voz_puente', { abrir: true }).then(function (r) {
-    if (!r || !r.conectado) toast('Windows no le da el micrófono a EndoInforme en este equipo, así que se abrió Chrome como micrófono. Dale «Permitir» y deja esa pestaña abierta (puedes minimizarla). Tu voz no sale del computador.', 12000);
+    if (!r || !r.conectado) toast('Windows no le da el micrófono a EndoInforme en este equipo, así que se abrió el navegador como micrófono. Dale «Permitir», minimiza esa pestaña (no la cierres) y dicta aquí. Tu voz no sale del computador.', 12000);
     return inv('voz_iniciar', { pausaMs: ms, externo: true });
   });
 }
@@ -29329,7 +29335,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612210111";window.ENDO_APPVER="1.2.58";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202612211536";window.ENDO_APPVER="1.2.59";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */

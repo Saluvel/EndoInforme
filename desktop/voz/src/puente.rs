@@ -106,13 +106,13 @@ h1{font-size:19px;margin:0 0 6px;color:#0d7480}p{margin:8px 0;color:#456}#e{font
 #n{height:8px;background:#e3eeee;border-radius:4px;overflow:hidden}#n i{display:block;height:100%;width:0;background:#0d7480;transition:width .1s}
 button{margin-top:14px;font:inherit;padding:8px 18px;border-radius:8px;border:0;background:#0d7480;color:#fff;cursor:pointer}</style></head>
 <body><div class="c"><h1>Micrófono de EndoInforme</h1>
-<p>Chrome toma tu voz y se la pasa a EndoInforme <b>dentro de este computador</b>; no sale a internet. Deja esta pestaña abierta mientras dictas (puedes minimizarla).</p>
+<p>El navegador toma tu voz y se la pasa a EndoInforme <b>dentro de este computador</b>; no sale a internet.</p><p><b>Minimiza esta pestaña (no la cierres) y vuelve a EndoInforme para dictar.</b></p>
 <div id="e">Pidiendo permiso para el micrófono…</div><div id="n"><i></i></div><button id="b" hidden>Activar micrófono</button></div>
 <script>
 (function(){
 var E=document.getElementById('e'),N=document.querySelector('#n i'),B=document.getElementById('b'),k=location.search,buf=[],env=false,ctx=null;
 function enviar(){ if(env||!buf.length)return; var a=new Float32Array(buf);buf=[];env=true;
- fetch('/audio'+k,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:a.buffer}).then(function(r){return r.json();}).then(function(j){env=false;E.textContent=j.activo?'● Escuchando: dicta en EndoInforme':'En espera: toca el micrófono en EndoInforme';document.title=(j.activo?'● ':'')+'Micrófono de EndoInforme';},function(){env=false;E.textContent='EndoInforme está cerrado. Ábrelo y vuelve a tocar «Voz local».';});}
+ fetch('/audio'+k,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:a.buffer}).then(function(r){return r.json();}).then(function(j){env=false;E.textContent=j.activo?'● Escuchando: vuelve a EndoInforme y dicta':'En espera: toca el micrófono en EndoInforme';document.title=(j.activo?'● ':'')+'Micrófono de EndoInforme';},function(){env=false;E.textContent='EndoInforme está cerrado. Ábrelo y vuelve a tocar «Voz local».';});}
 function partir(){ B.hidden=true;
  navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:false,autoGainControl:true}}).then(function(st){
   var AC=window.AudioContext||window.webkitAudioContext; try{ctx=new AC({sampleRate:16000});}catch(x){ctx=new AC();}
@@ -123,7 +123,7 @@ function partir(){ B.hidden=true;
    N.style.width=Math.min(100,Math.sqrt(s/x.length)*400)+'%'; if(buf.length>=3200)enviar();};
   src.connect(pr);pr.connect(g);g.connect(ctx.destination);E.textContent='Conectado: toca el micrófono en EndoInforme';
   if(ctx.state==='suspended'){B.hidden=false;B.textContent='Activar micrófono';B.onclick=function(){ctx.resume();B.hidden=true;};}
- },function(e){E.textContent='Chrome no pudo usar el micrófono ('+(e&&e.name||e)+'). Revisa el permiso en el candado de la barra de direcciones.';B.hidden=false;B.textContent='Reintentar';B.onclick=partir;});}
+ },function(e){E.textContent='El navegador no pudo usar el micrófono ('+(e&&e.name||e)+'). Revisa el permiso en el candado de la barra de direcciones.';B.hidden=false;B.textContent='Reintentar';B.onclick=partir;});}
 partir();
 })();
 </script></body></html>"#;

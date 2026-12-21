@@ -180,6 +180,18 @@ fn cortar_frases(rx: Receiver<Vec<f32>>, ctl: Receiver<Control>, tx: Sender<Vec<
     }
 }
 
+/// Diagnóstico (ejemplo mic_prueba y CI): abre el micrófono como la app, junta audio `segundos` y dice cuántas muestras
+/// de 16 kHz llegaron.
+pub fn probar_microfono(segundos: f32) -> Result<usize, String> {
+    let (tx, rx) = channel::<Vec<f32>>();
+    let st = abrir_microfono(tx)?;
+    let fin = std::time::Instant::now() + Duration::from_secs_f32(segundos);
+    let mut n = 0;
+    while std::time::Instant::now() < fin { if let Ok(t) = rx.recv_timeout(Duration::from_millis(100)) { n += t.len(); } }
+    drop(st);
+    Ok(n)
+}
+
 fn abrir_microfono(tx: Sender<Vec<f32>>) -> Result<cpal::Stream, String> {
     let host = cpal::default_host();
     let defecto = host.default_input_device().ok_or("No se encontró un micrófono conectado")?;
