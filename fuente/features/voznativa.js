@@ -102,14 +102,33 @@ function start(h) {
   try { inv('voz_pista', { texto: pista() }); } catch (e) { }
   var ms = Number(pref().pausa) || 900;
   function go() { active = true; ending = 0; clearTimeout(poll); pump(); }
+  // Chrome como micrófono (ver puente()): si ya hizo falta en este equipo, se va directo
+  if (pref().puente) return puente(ms).then(go);
   return inv('voz_iniciar', { pausaMs: ms }).then(go, function (e) {
-    // En algunos Windows el micrófono nativo no abre («El parámetro no es correcto»): se toma el micrófono con el
-    // navegador interno de la app (el mismo que usa Chrome), se baja a 16 kHz y se le pasa a Whisper. Sigue sin salir
-    // del equipo.
-    if (!/micr[oó]fono/i.test(String(e && e.message || e)) || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) throw e;
-    return webMic().then(function () { return inv('voz_iniciar', { pausaMs: ms, externo: true }); }).then(go, function (e2) { webMicOff(); throw (e2 && /Permission|NotAllowed/i.test(String(e2.name || e2)) ? e2 : e); });
+    // En algunos Windows (p. ej., PC de hospital) la seguridad no le entrega el micrófono a la app («El parámetro no es
+    // correcto»). 1.º se prueba el micrófono del navegador interno; 2.º Chrome como micrófono. Nada sale del equipo.
+    var m1 = String(e && e.message || e);
+    if (!/micr[oó]fono/i.test(m1)) throw e;
+    var web = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? webMic().then(function () { return inv('voz_iniciar', { pausaMs: ms, externo: true }); }) : Promise.reject(new Error('sin getUserMedia'));
+    return web.then(go, function (e2) {
+      webMicOff();
+      if (e2 && /Permission|NotAllowed/i.test(String(e2.name || e2))) throw e2;
+      return puente(ms).then(function () { setPref({ puente: true }); go(); }, function (e3) {
+        throw new Error(m1 + ' · Navegador interno: ' + (e2 && e2.name ? e2.name + ': ' : '') + String(e2 && e2.message || e2) + ' · Chrome: ' + String(e3 && e3.message || e3));
+      });
+    });
   });
 }
+// ---------- Chrome como micrófono ----------
+// La app abre (una vez) una pestaña de Chrome servida por la propia app en 127.0.0.1; Chrome toma el micrófono y le pasa
+// el audio a Whisper dentro del computador. La pestaña queda abierta y sirve para todos los dictados de la sesión.
+function puente(ms) {
+  return inv('voz_puente', { abrir: true }).then(function (r) {
+    if (!r || !r.conectado) toast('Windows no le da el micrófono a EndoInforme en este equipo, así que se abrió Chrome como micrófono. Dale «Permitir» y deja esa pestaña abierta (puedes minimizarla). Tu voz no sale del computador.', 12000);
+    return inv('voz_iniciar', { pausaMs: ms, externo: true });
+  });
+}
+function toast(m, t) { try { if (UI.rapido && UI.rapido.toast) UI.rapido.toast(m, t); } catch (e) { } }
 // ---------- micrófono por el navegador interno (respaldo en Windows) ----------
 var WM = null;
 function webMic() {

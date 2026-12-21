@@ -134,6 +134,9 @@ impl Motor {
         if let Some((c, fin)) = self.activo.take() { let _ = c.send(Control::Detener); let _ = fin.send(()); }
     }
 
+    /// Se está dictando con audio de afuera (página o Chrome)
+    pub fn externo_activo(&self) -> bool { self.externo.is_some() }
+
     /// Audio de la página (16 kHz mono, valores entre -1 y 1) mientras se dicta con `iniciar_con(true)`
     pub fn audio(&self, muestras: Vec<f32>) {
         if let Some(tx) = &self.externo { let _ = tx.send(muestras.into_iter().map(|x| if x.is_finite() { x.clamp(-1.0, 1.0) } else { 0.0 }).collect()); }
@@ -203,7 +206,7 @@ fn abrir_microfono(tx: Sender<Vec<f32>>) -> Result<cpal::Stream, String> {
             probados += 1;
             match abrir_con(disp, c, r, f, tx.clone()) {
                 Ok(st) => return Ok(st),
-                Err(e) => { eprintln!("micrófono {c} canal(es), {r} Hz, {f:?}: {e}"); if primer_error.is_empty() { primer_error = e; } }
+                Err(e) => { eprintln!("micrófono {c} canal(es), {r} Hz, {f:?}: {e}"); if primer_error.is_empty() { primer_error = format!("{e} [{}: {c} canal(es), {r} Hz, {f:?}]", disp.description().map(|d| d.name().to_string()).unwrap_or_default()); } }
             }
         }
     }

@@ -116,6 +116,25 @@ pub fn voz_abrir_pieza(id: String) -> Result<(), String> {
     r.map(|_| ()).map_err(err)
 }
 
+/// «Chrome como micrófono»: arranca el puente local (127.0.0.1) y, si `abrir` y Chrome aún no está conectado, abre su
+/// página en el navegador predeterminado. El audio que llega de ahí va a Whisper mientras se dicta con `externo`.
+#[tauri::command]
+pub fn voz_puente(abrir: Option<bool>) -> Result<Value, String> {
+    let p = endo_voz::puente::iniciar(std::sync::Arc::new(|m: Vec<f32>| match motor().lock() { Ok(mo) => { mo.audio(m); mo.externo_activo() } Err(_) => false }))?;
+    let conectado = p.conectado();
+    if abrir.unwrap_or(false) && !conectado {
+        let url = p.url();
+        #[cfg(target_os = "windows")]
+        let r = std::process::Command::new("rundll32").args(["url.dll,FileProtocolHandler", &url]).spawn();
+        #[cfg(target_os = "macos")]
+        let r = std::process::Command::new("open").arg(&url).spawn();
+        #[cfg(all(not(target_os = "windows"), not(target_os = "macos")))]
+        let r = std::process::Command::new("xdg-open").arg(&url).spawn();
+        r.map_err(err)?;
+    }
+    Ok(json!({ "conectado": conectado, "puerto": p.puerto }))
+}
+
 /// «Ya lo bajé»: busca en Descargas las piezas bajadas con el navegador, revisa su SHA-256 y las instala.
 /// Lento (lee cientos de MB), por eso async. Devuelve las que quedaron instaladas y los errores de las demás.
 #[tauri::command]
