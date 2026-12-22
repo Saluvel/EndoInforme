@@ -112,7 +112,7 @@ module.exports = [
     t.ok(!/\bGPL\b/.test(x.replace(/Ninguna es GPL/g, '')), 'aparece una licencia GPL');
     t.ok(await t.st(function () { return (EndoUI.licRust || []).length > 100; }), 'falta la lista de bibliotecas de Rust');
   } },
-  { n: 161, nombre: 'Escritorio: analiza el equipo, recomienda el modo de dictado y «Preparar lo recomendado» baja solo lo necesario y lo deja elegido; la voz local en modo procedimiento no repite frases', run: async function (t) {
+  { n: 171, nombre: 'Escritorio: analiza el equipo, recomienda el modo de dictado y «Preparar lo recomendado» baja solo lo necesario y lo deja elegido; la voz local en modo procedimiento no repite frases', run: async function (t) {
     await conVoz(t, {});
     await t.normal('eda');
     await t.st(function () { EndoUI.openSettings(); }); await t.page.waitForTimeout(400);
@@ -131,7 +131,7 @@ module.exports = [
     var rec = await t.st(function () { var b = document.querySelector('.dx-mo.dx-rec'); return b ? b.getAttribute('data-k') + '|' + b.textContent : ''; });
     t.ok(/^local\|.*recomendado para este equipo/.test(rec), 'no marca el modo recomendado: ' + rec);
   } },
-  { n: 162, nombre: 'Escritorio, modo procedimiento con voz local y parlantes: la confirmación en voz alta que vuelve por el micrófono no se escribe otra vez (no hay bucle)', run: async function (t) {
+  { n: 172, nombre: 'Escritorio, modo procedimiento con voz local y parlantes: la confirmación en voz alta que vuelve por el micrófono no se escribe otra vez (no hay bucle)', run: async function (t) {
     await t.page.addInitScript(function () {
       localStorage.setItem('endoinforme.v1.dxmotor', 'local'); window.__dichos = [];
       var S = { speaking: false, getVoices: function () { return [{ lang: 'es-CL', localService: true, name: 'Paulina' }]; }, cancel: function () { },

@@ -172,7 +172,7 @@ module.exports = [
     var c4 = await t.st(cards, 'erosiva');
     t.ok(!c4.some(function (k) { return /^ok:find/.test(k); }), 'un adjetivo suelto quedó verde: ' + c4.join(' | '));
   } },
-  { n: 160, nombre: 'Dictar examen: lo dicho no se repite en bucle aunque el reconocedor repita frases (Safari/Mac), reinicie la lista o las acumule (Android); modo libre y procedimiento', run: async function (t) {
+  { n: 170, nombre: 'Dictar examen: lo dicho no se repite en bucle aunque el reconocedor repita frases (Safari/Mac), reinicie la lista o las acumule (Android); modo libre y procedimiento', run: async function (t) {
     await t.page.addInitScript(function () {
       localStorage.setItem('endoinforme.v1.dictado', '1'); window.__recs = [];
       function R() { var me = this; window.__recs.push(me); me.start = function () { }; me.stop = function () { setTimeout(function () { if (me.onend) me.onend(); }, 10); }; me.abort = me.stop; }
