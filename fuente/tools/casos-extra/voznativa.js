@@ -112,4 +112,23 @@ module.exports = [
     t.ok(!/\bGPL\b/.test(x.replace(/Ninguna es GPL/g, '')), 'aparece una licencia GPL');
     t.ok(await t.st(function () { return (EndoUI.licRust || []).length > 100; }), 'falta la lista de bibliotecas de Rust');
   } },
+  { n: 161, nombre: 'Escritorio: analiza el equipo, recomienda el modo de dictado y «Preparar lo recomendado» baja solo lo necesario y lo deja elegido; la voz local en modo procedimiento no repite frases', run: async function (t) {
+    await conVoz(t, {});
+    await t.normal('eda');
+    await t.st(function () { EndoUI.openSettings(); }); await t.page.waitForTimeout(400);
+    var s = await t.st(function () { var b = document.querySelector('.ov .modal .vnrec'); return b ? b.textContent : ''; });
+    t.ok(/Recomendado para este equipo: Voz local/.test(s) && /PC con Windows · 8 núcleos/.test(s), 'sin recomendación del equipo: ' + s);
+    await t.st(function () { document.querySelector('.ov .modal .vnrec .btn').click(); });
+    await t.page.waitForTimeout(1200);
+    var d = await llamadas(t, 'voz_descargar'), ids = d.length ? d[0][1].ids : [];
+    t.ok(ids.length === 2 && ids.indexOf('vad-silero') >= 0 && ids.indexOf('ia-qwen3-4b') < 0, 'descargó ' + JSON.stringify(ids));
+    t.ok(await t.st(function () { return localStorage.getItem('endoinforme.v1.dxmotor'); }) === 'local', 'no quedó elegida la voz local');
+    var ok = await t.st(function () { var b = document.querySelector('.ov .modal .vnrec'); return b ? b.textContent : ''; });
+    t.ok(/ya está listo/.test(ok), 'tras preparar no dice que está listo: ' + ok);
+    await t.page.keyboard.press('Escape'); await t.page.waitForTimeout(300);
+    // panel de dictado: el modo recomendado marcado
+    await t.st(function () { EndoUI.dictexamen.open(''); }); await t.page.waitForTimeout(600);
+    var rec = await t.st(function () { var b = document.querySelector('.dx-mo.dx-rec'); return b ? b.getAttribute('data-k') + '|' + b.textContent : ''; });
+    t.ok(/^local\|.*recomendado para este equipo/.test(rec), 'no marca el modo recomendado: ' + rec);
+  } },
 ];

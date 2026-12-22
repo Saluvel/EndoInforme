@@ -36,6 +36,32 @@ function needed(withIA) {
   return ids.filter(function (id) { var p = piece(id); return p && !p.presente; });
 }
 
+// ---------- análisis del equipo: qué modo de dictado conviene ----------
+// Medido en el banco de CI (75 dictados): Whisper «Preciso» (turbo) tarda ~1-2 s por frase con la GPU de un Mac Apple
+// Silicon y ~40-50 s en un PC de 4 núcleos sin GPU; «Liviano» (small) ~4-10 s en 4-6 núcleos. El intérprete Qwen3 no
+// mejoró los dictados nuevos y pide >5 GB de RAM: no se recomienda.
+function analizar() {
+  var I = INFO || {}, n = I.nucleos || 0, gb = I.memoria_gb || (navigator.deviceMemory || 0), mac = I.os === 'macos', arm = I.arch === 'aarch64';
+  var eq = (mac ? (arm ? 'Mac con Apple Silicon' : 'Mac con Intel') : I.os === 'windows' ? 'PC con Windows' : 'Este equipo') + (n ? ' · ' + n + ' núcleos' : '') + (gb ? ' · ' + (navigator.deviceMemory && !I.memoria_gb && gb >= 8 ? '8 GB o más' : gb + ' GB') + ' de RAM' : '') + (I.gpu ? ' · GPU (Metal)' : '');
+  // el modelo lo decide el programa (voz_info.recomendado: Apple Silicon o 12+ núcleos → preciso; si no, liviano)
+  var mod = I.recomendado === 'oido-small' ? 'small' : 'turbo', r;
+  if (!mac && n && n < 6) r = { motor: 'nav', modelo: 'small', por: 'Este equipo tiene pocos núcleos: la voz del navegador es más rápida (necesita internet). Sin internet, usa la voz local liviana.' };
+  else if (mod === 'turbo') r = { motor: 'local', modelo: 'turbo', por: mac && arm ? 'La GPU del Mac transcribe el modelo preciso en 1-2 segundos por frase, sin internet.' : 'Con ' + n + ' núcleos el modelo preciso responde a tiempo, sin internet.' };
+  else r = { motor: 'local', modelo: 'small', por: 'Sin GPU, el modelo preciso tardaría casi un minuto por frase; el liviano tarda unos segundos, sin internet.' };
+  r.equipo = eq; r.ia = false;
+  r.titulo = r.motor === 'local' ? 'Voz local · ' + MODELS[r.modelo].label.replace(' (recomendado)', '').replace(/ \(.*\)$/, '') : 'Voz del navegador';
+  return r;
+}
+// deja el equipo listo con lo recomendado: elige el modelo, baja lo que falta y activa el modo
+function preparar(progress) {
+  return info(true).then(function () {
+    var r = analizar();
+    if (r.motor !== 'local') { try { localStorage.setItem(KMOT, 'nav'); } catch (e) { } return r; }
+    UI.vozLocal.setModel(r.modelo);
+    return download(needed(false), progress).then(function () { try { localStorage.setItem(KMOT, 'local'); } catch (e) { } return r; });
+  });
+}
+
 // ---------- descargas (en segundo plano en el programa; aquí se mira el avance) ----------
 function download(ids, progress) {
   if (!ids.length) return Promise.resolve();
@@ -187,7 +213,7 @@ UI.vozLocal = {
   load: load, start: start, stop: stop, cut: cut, active: function () { return active; },
   transcribe: function () { return Promise.reject(new Error('No disponible en el escritorio')); }, HALL: /^$/
 };
-UI.vozNativa = { info: info, download: download, needed: needed, have: have, piece: piece, pref: pref, setPref: setPref, models: MODELS, iaOn: iaOn, iaIds: iaIds, invoke: inv };
+UI.vozNativa = { analizar: analizar, preparar: preparar, info: info, download: download, needed: needed, have: have, piece: piece, pref: pref, setPref: setPref, models: MODELS, iaOn: iaOn, iaIds: iaIds, invoke: inv };
 
 // ---------- Ajustes: «Dictado local» ----------
 function mb(b) { return b >= 1e9 ? (b / 1e9).toFixed(1).replace('.', ',') + ' GB' : Math.max(1, Math.round(b / 1e6)) + ' MB'; }
@@ -201,7 +227,22 @@ function section() {
   function draw() {
     var I = INFO; body.innerHTML = '';
     if (!I) { body.appendChild(h('span', 'vnwait', 'No se pudo leer el estado del dictado local.')); return; }
-    var mk = modelKey();
+    var mk = modelKey(), R = analizar();
+    var rb = h('div', 'vnrec', '<b>Recomendado para este equipo: ' + esc(R.titulo) + '</b><small>' + esc(R.equipo) + '. ' + esc(R.por) + '</small>');
+    var listo = R.motor === 'local' ? (localStorage.getItem(KMOT) === 'local' && modelKey() === R.modelo && !needed(false).length) : localStorage.getItem(KMOT) !== 'local';
+    if (!listo) {
+      var faltan = R.motor === 'local' ? [MODELS[R.modelo].id, 'vad-silero'].filter(function (id) { return !have(id); }) : [];
+      var pb = faltan.reduce(function (n, id) { return n + ((piece(id) || {}).bytes || 0); }, 0);
+      var pr = h('button', 'btn sm primary', 'Preparar lo recomendado' + (pb ? ' · descargar ' + mb(pb) : '')); pr.type = 'button';
+      pr.onclick = function () {
+        if (busy) return; busy = true; pr.disabled = true; st.textContent = 'Preparando…'; bar.classList.add('on');
+        preparar(function (p) { if (p.total) { var pc = Math.min(100, Math.round(100 * p.loaded / p.total)); bar.firstChild.style.width = pc + '%'; st.textContent = 'Descargando ' + mb(p.loaded) + ' de ' + mb(p.total) + ' (' + pc + ' %) · puedes seguir usando la app.'; } })
+          .then(function (r) { busy = false; st.textContent = 'Listo: «Dictar examen» usará ' + r.titulo + '.'; if (UI.rapido && UI.rapido.toast) UI.rapido.toast('Dictado listo: ' + r.titulo, 3000); info(true).then(draw); })
+          .catch(function (e) { busy = false; pr.disabled = false; bar.classList.remove('on'); st.textContent = 'No se pudo: ' + (e && e.message || e); planB(); });
+      };
+      rb.appendChild(pr);
+    } else rb.appendChild(h('small', 'vnok', 'Este equipo ya está listo con lo recomendado ✓'));
+    body.appendChild(rb);
     var og = h('div', 'vnopts'); og.setAttribute('role', 'radiogroup'); og.setAttribute('aria-label', 'Oído (modelo de voz)');
     Object.keys(MODELS).forEach(function (k) {
       var M = MODELS[k], p = piece(M.id) || {}, rec = I.recomendado === M.id;
