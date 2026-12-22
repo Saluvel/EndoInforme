@@ -279,7 +279,7 @@
       var noun = { unica: 'una úlcera', '2': 'dos úlceras', '3': 'tres úlceras', multiples: 'múltiples úlceras' }[v.numero] || 'una úlcera';
       if (scar) {
         var col = v.sakita === 'S1' ? (plural ? 'rojas' : 'roja') : (plural ? 'blancas' : 'blanca');
-        noun = ({ unica: 'una cicatriz', '2': 'dos cicatrices', '3': 'tres cicatrices', multiples: 'múltiples cicatrices' }[v.numero] || 'una cicatriz') + ' de úlcera ' + col + ' (Sakita-Miwa ' + v.sakita + ')';
+        noun = ({ unica: 'una cicatriz', '2': 'dos cicatrices', '3': 'tres cicatrices', multiples: 'múltiples cicatrices' }[v.numero] || 'una cicatriz') + ' ' + col + ' de úlcera (Sakita-Miwa ' + v.sakita + ')';
       }
       if (v.etiol === 'marginal') noun += plural ? ' marginales (anastomóticas)' : ' marginal (anastomótica)';
       var size = hs(v.size) ? (plural ? 'la mayor de ' : 'de ') + h.mm(v.size) : '';
@@ -325,7 +325,7 @@
       var adj = v.etiol === 'marginal' ? (plural ? 'marginales' : 'marginal') : organAdj(ctx.section, plural);
       var scar = lowRisk(v) && (v.sakita === 'S1' || v.sakita === 'S2');
       var head = plural ? ({ '2': 'dos úlceras', '3': 'tres úlceras', multiples: 'úlceras' }[v.numero] + ' ' + adj + (v.numero === 'multiples' ? ' múltiples' : '')) : 'úlcera ' + adj;
-      if (scar) head = (plural ? ({ '2': 'dos cicatrices', '3': 'tres cicatrices', multiples: 'cicatrices múltiples' }[v.numero]) + ' de úlceras ' : 'cicatriz de úlcera ') + adj + ' ' + (v.sakita === 'S1' ? (plural ? 'rojas' : 'roja') : (plural ? 'blancas' : 'blanca'));
+      if (scar) { var cc = v.sakita === 'S1' ? 'roja' : 'blanca'; head = plural ? ({ '2': 'dos cicatrices ' + cc + 's', '3': 'tres cicatrices ' + cc + 's', multiples: 'múltiples cicatrices ' + cc + 's' }[v.numero]) + ' de úlceras ' + adj : 'cicatriz ' + cc + ' de úlcera ' + adj; }
       var et = { aine: plural ? 'asociadas a AINE' : 'asociada a AINE', estres: 'de estrés' }[v.etiol] || '';
       var size = hs(v.size) ? (plural ? ', la mayor de ' : 'de ') + h.mm(v.size) + (plural ? ',' : '') : '';
       var d = sinArt(donde(v, ctx));
