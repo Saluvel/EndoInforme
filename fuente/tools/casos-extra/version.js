@@ -10,7 +10,7 @@ async function ajustes(t) {
   return t.st(function () { var s = document.querySelector('.ov .modal .verweb'), a = s && s.querySelector('[data-verweb]'); return { txt: s ? s.textContent : '', href: a && a.style.display !== 'none' ? a.href : '', act: !!(s && s.querySelector('[data-verup]')) }; });
 }
 module.exports = [
-  { n: 190, nombre: 'Copia suelta con versión nueva: avisa en el inicio y Ajustes ofrece abrir la web (sin «Actualizar ahora»)', run: async function (t) {
+  { n: 200, nombre: 'Copia suelta con versión nueva: avisa en el inicio y Ajustes ofrece abrir la web (sin «Actualizar ahora»)', run: async function (t) {
     await conSitio(t, '999912312359', '9.9.9');
     var p = await t.st(function () { var b = document.querySelector('#home .updpill.web'); return b ? b.textContent : ''; });
     t.ok(p === 'Abrir la 9.9.9', 'aviso del inicio: «' + p + '»');
@@ -19,7 +19,7 @@ module.exports = [
     t.ok(/saluvel\.github\.io\/EndoInforme\/$/.test(a.href), 'enlace a la web: ' + a.href);
     t.ok(!a.act, 'ofrece «Actualizar ahora» en un archivo suelto');
   } },
-  { n: 191, nombre: 'Copia suelta al día o sin poder revisar: sin aviso en el inicio; si no pudo revisar, igual ofrece la web', run: async function (t) {
+  { n: 201, nombre: 'Copia suelta al día o sin poder revisar: sin aviso en el inicio; si no pudo revisar, igual ofrece la web', run: async function (t) {
     await conSitio(t, '200001010000', '0.0.1');
     t.ok(!(await t.st(function () { return !!document.querySelector('#home .updpill.web'); })), 'avisa sin haber versión nueva');
     var a = await ajustes(t);
