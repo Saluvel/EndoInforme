@@ -354,6 +354,17 @@ function rankedFor(secId) {
   var fl = M.findingsFor(secId);
   return fl.slice().sort(function (a, b) { return M.useCmp(secId, a.id, secId, b.id) || (b.prio || 0) - (a.prio || 0) || fl.indexOf(a) - fl.indexOf(b); });
 }
+// «Igual al anterior»: copia sin nada que diga dónde está (sitio, distancia, pared)
+function sinSitio(def, v) {
+  var o = JSON.parse(JSON.stringify(v || {}));
+  (def.fields || []).forEach(function (f) {
+    if (f.type === 'locs') o[f.id] = [];
+    else if (f.type === 'loc' || (/^pared/.test(f.id) && !Array.isArray(o[f.id]))) o[f.id] = '';
+    else if (/^pared/.test(f.id)) o[f.id] = [];
+    else if (f.type === 'num' && /^(cm|cmd|cmh|dist)$/.test(f.id) && /arcada|margen anal|a la válvula/i.test([f.label, f.unit, f.hint].join(' '))) o[f.id] = '';
+  });
+  return o;
+}
 // agrega el hallazgo en la sección con la ubicación de la región ya marcada
 // q (desde «Informar en el mapa»): sin avisos ni mover el foco a la tarjeta; q.mp = punto tocado; q.like = hallazgo que se repite
 function addAt(r, fid, q) {
@@ -363,7 +374,7 @@ function addAt(r, fid, q) {
   var ss = st().sections[r.sec], fi = ss && ss.findings.filter(function (x) { return x.uid === uid; })[0];
   if (fi) {
     if (q && q.mp) fi.mp = { r: r.id, x: q.mp.x, y: q.mp.y };
-    if (q && q.like) { var lv = JSON.parse(JSON.stringify(q.like.v)); (def.fields || []).forEach(function (f) { if (f.type === 'loc') lv[f.id] = ''; else if (f.type === 'locs') lv[f.id] = []; }); fi.v = lv; }
+    if (q && q.like) fi.v = sinSitio(def, q.like.v);
     var fl = (def.fields || []).filter(function (f) { return (f.type === 'loc' || f.type === 'locs') && f.id !== 'hasta'; });
     var f = fl.filter(function (x) { return /^locs?$/.test(x.id); })[0] || fl[0], val = '';
     if (f) {
@@ -459,7 +470,7 @@ function workspace(root, opts) {
     var p = lastUid && findBy(lastUid), ok = p && p.def && all.indexOf(p.def) >= 0;
     if (ok) {
       var b = mkB('mwlike', null, 'Copia todo menos la ubicación (también los detalles); revisa el tamaño', function () { go(p.fi.fid, p.fi); });
-      b.appendChild(mkE('b', null, 'Igual al anterior')); var o = JSON.parse(JSON.stringify(p.fi)); (p.def.fields || []).forEach(function (f) { if (f.type === 'loc') o.v[f.id] = ''; else if (f.type === 'locs') o.v[f.id] = []; });
+      b.appendChild(mkE('b', null, 'Igual al anterior')); var o = JSON.parse(JSON.stringify(p.fi)); o.v = sinSitio(p.def, p.fi.v);
       b.appendChild(mkE('span', null, sumOf(p).replace(/ en (el |la )?(fondo cecal|orificio apendicular|ciego|v[áa]lvula ileocecal|colon( \w+)?|[áa]ngulo \w+|recto|uni[óo]n \w+)(?=,|$)/i, ''))); pan.appendChild(b);
     }
     var inp = mkE('input', 'mps'); inp.type = 'search'; inp.placeholder = 'Buscar otro hallazgo…'; inp.setAttribute('aria-label', 'Buscar hallazgo'); inp.autocomplete = 'off';
@@ -697,4 +708,4 @@ function preview(kind, list, nrm) {
   SRC = function (sid) { return by[sid]; }; SRC.nrm = nrm || {};
   try { return svgFor(kind, true); } finally { SRC = null; }
 }
-UI.mapaFeature = { workspace: workspace, finds: mapFinds, sum: sumOf, miss: missOf, addAt: addAt, regionOf: regionFor, regions: ALL, openBig: openBig, segments: segments, preview: preview };
+UI.mapaFeature = { workspace: workspace, finds: mapFinds, sum: sumOf, miss: missOf, addAt: addAt, sinSitio: sinSitio, regionOf: regionFor, regions: ALL, openBig: openBig, segments: segments, preview: preview };
