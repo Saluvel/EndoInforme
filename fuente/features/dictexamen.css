@@ -218,3 +218,4 @@ span.dx-ck.i:not(:empty){background:var(--panel3);color:var(--ink3)}
 .dx-prft{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding-top:10px;border-top:1px solid var(--line)}
 .dx-prhint{font-size:12px;color:var(--ink3);margin-left:auto}
 @media (prefers-reduced-motion:reduce){.dx-prmic.on,.dx-prr li.fresh{animation:none}}
+.dx-mo.dx-rec small{color:var(--accent)}.dx-mo.dx-rec b::after{content:" ★";color:var(--accent)}

@@ -24,6 +24,17 @@ fn carpeta(app: &AppHandle) -> Result<PathBuf, String> {
 fn gpu() -> bool { cfg!(target_os = "macos") }
 fn err<E: ToString>(e: E) -> String { e.to_string() }
 
+/// Memoria RAM total en GB (Mac: sysctl; Windows: lo calcula la página con navigator.deviceMemory)
+fn memoria_gb() -> u64 {
+    #[cfg(target_os = "macos")]
+    {
+        if let Ok(o) = std::process::Command::new("/usr/sbin/sysctl").args(["-n", "hw.memsize"]).output() {
+            if let Ok(b) = String::from_utf8_lossy(&o.stdout).trim().parse::<u64>() { return (b + (1 << 29)) >> 30; }
+        }
+    }
+    0
+}
+
 /// Qué hay, qué falta y qué se recomienda para este equipo
 #[tauri::command]
 pub fn voz_info(app: AppHandle) -> Result<Value, String> {
@@ -39,7 +50,7 @@ pub fn voz_info(app: AppHandle) -> Result<Value, String> {
     let rec = if (cfg!(target_os = "macos") && std::env::consts::ARCH == "aarch64") || nucleos >= 12 { "oido-turbo" } else { "oido-small" };
     let m = motor().lock().map_err(err)?;
     Ok(json!({
-        "piezas": piezas, "recomendado": rec, "nucleos": nucleos, "gpu": gpu(), "os": std::env::consts::OS, "arch": std::env::consts::ARCH,
+        "piezas": piezas, "recomendado": rec, "nucleos": nucleos, "memoria_gb": memoria_gb(), "gpu": gpu(), "os": std::env::consts::OS, "arch": std::env::consts::ARCH,
         "cargado": cargado().lock().map(|c| c.clone()).unwrap_or_default(), "escuchando": m.escuchando(),
         "ia": ia().lock().map(|i| i.is_some()).unwrap_or(false),
     }))

@@ -171,5 +171,33 @@ module.exports = [
     t.ok(!c3.some(function (k) { return /:find:/.test(k); }), '«llegamos al estómago» creó un hallazgo: ' + c3.join(' | '));
     var c4 = await t.st(cards, 'erosiva');
     t.ok(!c4.some(function (k) { return /^ok:find/.test(k); }), 'un adjetivo suelto quedó verde: ' + c4.join(' | '));
-  } }
+  } },
+  { n: 170, nombre: 'Dictar examen: lo dicho no se repite en bucle aunque el reconocedor repita frases (Safari/Mac), reinicie la lista o las acumule (Android); modo libre y procedimiento', run: async function (t) {
+    await t.page.addInitScript(function () {
+      localStorage.setItem('endoinforme.v1.dictado', '1'); window.__recs = [];
+      function R() { var me = this; window.__recs.push(me); me.start = function () { }; me.stop = function () { setTimeout(function () { if (me.onend) me.onend(); }, 10); }; me.abort = me.stop; }
+      window.webkitSpeechRecognition = R; window.SpeechRecognition = R;
+      if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = function () { return Promise.resolve({ getTracks: function () { return [{ stop: function () { } }]; }, getAudioTracks: function () { return []; } }); };
+      window.__emit = function (list) { var r = window.__recs[window.__recs.length - 1]; r.onresult({ resultIndex: 0, results: list.map(function (x) { var a = [{ transcript: x[0], confidence: 0.9 }]; a.isFinal = x[1]; return a; }) }); };
+    });
+    await t.page.reload(); await t.page.waitForTimeout(600);
+    var F = 'en el esófago distal erosiones lineales compatibles con esofagitis erosiva';
+    var modos = ['nav', 'proc'];
+    for (var k = 0; k < modos.length; k++) {
+      if (k) { await t.page.reload(); await t.page.waitForTimeout(600); }
+      await t.normal('eda');
+      await t.st(function () { EndoUI.dictexamen.open(''); });
+      await t.page.waitForTimeout(300);
+      if (modos[k] === 'proc') { await t.page.click('.dx-mb[data-m="proc"]'); await t.page.waitForTimeout(200); }
+      await t.page.waitForTimeout(300);
+      for (var i = 0; i < 5; i++) { await t.st(function (a) { var l = []; for (var j = 0; j <= a[1]; j++) l.push([a[0], true]); __emit(l); }, [F, i]); }
+      await t.st(function () { __emit([['estómago con eritema en antro', true]]); });
+      await t.st(function () { __emit([['estómago con eritema en antro', true]]); });
+      await t.st(function () { __emit([['estómago con eritema en antro', true], ['estómago con eritema en antro duodeno normal', true]]); });
+      await t.page.waitForTimeout(300);
+      var v = await t.st(function () { var ta = document.querySelector('.dx-ta'); var x = ta.value; ta.value = ''; return x; });
+      t.ok((v.match(/esofagitis erosiva/g) || []).length === 1, modos[k] + ': la frase se repitió: ' + JSON.stringify(v));
+      t.ok((v.match(/eritema en antro/g) || []).length === 1 && /duodeno normal/.test(v), modos[k] + ': reinicio/acumulado mal: ' + JSON.stringify(v));
+    }
+  } },
 ];

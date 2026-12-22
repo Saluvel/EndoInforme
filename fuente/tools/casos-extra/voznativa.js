@@ -112,4 +112,45 @@ module.exports = [
     t.ok(!/\bGPL\b/.test(x.replace(/Ninguna es GPL/g, '')), 'aparece una licencia GPL');
     t.ok(await t.st(function () { return (EndoUI.licRust || []).length > 100; }), 'falta la lista de bibliotecas de Rust');
   } },
+  { n: 171, nombre: 'Escritorio: analiza el equipo, recomienda el modo de dictado y «Preparar lo recomendado» baja solo lo necesario y lo deja elegido; la voz local en modo procedimiento no repite frases', run: async function (t) {
+    await conVoz(t, {});
+    await t.normal('eda');
+    await t.st(function () { EndoUI.openSettings(); }); await t.page.waitForTimeout(400);
+    var s = await t.st(function () { var b = document.querySelector('.ov .modal .vnrec'); return b ? b.textContent : ''; });
+    t.ok(/Recomendado para este equipo: Voz local/.test(s) && /PC con Windows · 8 núcleos/.test(s), 'sin recomendación del equipo: ' + s);
+    await t.st(function () { document.querySelector('.ov .modal .vnrec .btn').click(); });
+    await t.page.waitForTimeout(1200);
+    var d = await llamadas(t, 'voz_descargar'), ids = d.length ? d[0][1].ids : [];
+    t.ok(ids.length === 2 && ids.indexOf('vad-silero') >= 0 && ids.indexOf('ia-qwen3-4b') < 0, 'descargó ' + JSON.stringify(ids));
+    t.ok(await t.st(function () { return localStorage.getItem('endoinforme.v1.dxmotor'); }) === 'local', 'no quedó elegida la voz local');
+    var ok = await t.st(function () { var b = document.querySelector('.ov .modal .vnrec'); return b ? b.textContent : ''; });
+    t.ok(/ya está listo/.test(ok), 'tras preparar no dice que está listo: ' + ok);
+    await t.page.keyboard.press('Escape'); await t.page.waitForTimeout(300);
+    // panel de dictado: el modo recomendado marcado
+    await t.st(function () { EndoUI.dictexamen.open(''); });
+    try { await t.page.waitForSelector('.dx-mo.dx-rec', { timeout: 5000 }); } catch (e) {}
+    var rec = await t.st(function () { var b = document.querySelector('.dx-mo.dx-rec'); return b ? b.getAttribute('data-k') + '|' + b.textContent : ''; });
+    t.ok(/^local\|.*recomendado para este equipo/.test(rec), 'no marca el modo recomendado: ' + rec);
+  } },
+  { n: 172, nombre: 'Escritorio, modo procedimiento con voz local y parlantes: la confirmación en voz alta que vuelve por el micrófono no se escribe otra vez (no hay bucle)', run: async function (t) {
+    await t.page.addInitScript(function () {
+      localStorage.setItem('endoinforme.v1.dxmotor', 'local'); window.__dichos = [];
+      var S = { speaking: false, getVoices: function () { return [{ lang: 'es-CL', localService: true, name: 'Paulina' }]; }, cancel: function () { },
+        speak: function (u) { window.__dichos.push(u.text); setTimeout(function () { if (u.onend) u.onend(); // el micrófono del Mac oye la voz de la app y Whisper la transcribe un rato después
+          setTimeout(function () { window.__vozEv.push({ tipo: 'texto', texto: u.text + '.', ms: 900, segundos: 2 }); }, 300); }, 200); } };
+      Object.defineProperty(window, 'speechSynthesis', { get: function () { return S; } });
+      window.SpeechSynthesisUtterance = function (x) { this.text = x; };
+    });
+    await conVoz(t, { listo: true });
+    await t.normal('eda');
+    await t.st(function () { EndoUI.dictexamen.open(''); }); await t.page.waitForTimeout(400);
+    await t.page.click('.dx-mb[data-m="proc"]'); await t.page.waitForTimeout(300);
+    await t.st(function () { var b = document.querySelector('.dx-mic'); if (b && !b.classList.contains('on')) b.click(); });
+    await t.page.waitForTimeout(1500);
+    await t.st(function () { window.__vozEv.push({ tipo: 'texto', texto: 'Esófago con esofagitis erosiva.', ms: 900, segundos: 2 }); });
+    await t.page.waitForTimeout(5000);
+    var r = await t.st(function () { return { ta: document.querySelector('.dx-ta').value, dichos: window.__dichos }; });
+    t.ok(r.dichos.length >= 1, 'la app no confirmó en voz alta: ' + JSON.stringify(r));
+    t.ok((r.ta.match(/esofagitis erosiva/gi) || []).length === 1, 'se repitió (bucle de eco): ' + JSON.stringify(r));
+  } },
 ];

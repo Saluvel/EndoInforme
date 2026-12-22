@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-XhQ9T3uCune5jKGdFPc/lDj9Mr5uJ0TPuz4AGPEO6cA=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-7f+EfcXsWnN1ksnjJ54Br2u827owFPeiYCJpwi/Gjo4=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>EndoInforme</title>
 <meta name="description" content="Redacción de informes de endoscopia digestiva alta y colonoscopia en clics.">
 <meta name="theme-color" content="#0d7480">
@@ -1635,6 +1635,7 @@ span.dx-ck.i:not(:empty){background:var(--panel3);color:var(--ink3)}
 .dx-prft{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding-top:10px;border-top:1px solid var(--line)}
 .dx-prhint{font-size:12px;color:var(--ink3);margin-left:auto}
 @media (prefers-reduced-motion:reduce){.dx-prmic.on,.dx-prr li.fresh{animation:none}}
+.dx-mo.dx-rec small{color:var(--accent)}.dx-mo.dx-rec b::after{content:" ★";color:var(--accent)}
 
 /* ===== fotos.css — Fotos del examen: botón, galería, vista grande, etiquetas, Ajustes y sección IMÁGENES del informe ===== */
 /* botón en la barra superior */
@@ -2327,6 +2328,10 @@ html.acc-locked body>#intro{filter:none;pointer-events:auto}
 .vnplanb small{font-size:11.5px;color:var(--ink3);line-height:1.4}
 .vnplist{display:flex;flex-wrap:wrap;gap:6px}
 .vnplanb>.btn{align-self:flex-start}
+.vnrec{display:flex;flex-direction:column;gap:6px;align-items:flex-start;margin:0 0 10px;padding:10px 12px;border:1px solid var(--accent,#0d7480);border-radius:10px;background:color-mix(in srgb,var(--accent,#0d7480) 6%,transparent)}
+.vnrec b{font-size:13px;color:var(--ink)}
+.vnrec small{font-size:11.5px;color:var(--ink3);line-height:1.4}
+.vnrec .vnok{color:var(--accent,#0d7480);font-weight:600}
 
 /* ===== Mapa anatómico interactivo + clic en frase de la hoja ===== */
 .amapbox.mapa{flex-direction:column;align-items:stretch;gap:2px;padding:6px 6px 4px}
@@ -23331,8 +23336,8 @@ function copilot(model, choice) {
 // lo último que dijo la app en voz alta: para reconocer su propio eco en el micrófono (parlantes sin audífonos)
 var SAID = { t: '', at: 0 };
 function speak(txt, done) {
-  SAID = { t: String(txt || ''), at: Date.now() };
-  var fin = function () { if (done) { var d = done; done = null; d(); } };
+  var said = SAID = { t: String(txt || ''), at: Date.now(), end: 0 };
+  var fin = function () { if (!said.end) said.end = Date.now(); if (done) { var d = done; done = null; d(); } };
   try {
     var S = window.speechSynthesis; if (!S || !txt) { fin(); return false; }
     var vs = S.getVoices().filter(function (v) { return /^es/i.test(v.lang) && v.localService; });
@@ -23345,7 +23350,8 @@ function speak(txt, done) {
 }
 // ¿lo oído es la propia voz de la app? (la mayoría de sus palabras están en lo que la app acaba de decir)
 function isEcho(heard) {
-  if (!SAID.t || Date.now() - SAID.at > 15000) return false;
+  // hasta 12 s después de que la app terminó de hablar (la voz local transcribe con atraso)
+  if (!SAID.t || Date.now() - Math.max(SAID.at, SAID.end || 0) > (SAID.end ? 12000 : 30000)) return false;
   var w = function (x) { return norm(x).replace(/[^a-z0-9ñ ]+/g, ' ').split(' ').filter(function (y) { return y.length > 1; }); };
   var h = w(heard), S = {}; w(SAID.t).forEach(function (y) { S[y] = 1; });
   if (!h.length) return true;
@@ -23400,7 +23406,7 @@ function open(initial) {
   if (VL) {
     var mkOpt = function (k, label, sub) {
       var dis = k === 'local' && !VL.supported();
-      var b = mk('button', { type: 'button', class: 'dx-mo' + (motor === k ? ' on' : '') + (k === 'dev' ? ' dx-dev' : ''), 'aria-pressed': motor === k ? 'true' : 'false', disabled: dis ? 'disabled' : null, title: dis ? VL.why() : sub, html: '<b>' + label + '</b><small>' + sub + '</small>', onclick: function () {
+      var b = mk('button', { type: 'button', 'data-k': k, class: 'dx-mo' + (motor === k ? ' on' : '') + (k === 'dev' ? ' dx-dev' : ''), 'aria-pressed': motor === k ? 'true' : 'false', disabled: dis ? 'disabled' : null, title: dis ? VL.why() : sub, html: '<b>' + label + '</b><small>' + sub + '</small>', onclick: function () {
         if (motor === k) return;
         // voz de Chrome en el equipo: si falta el idioma, se instala con este mismo clic (Chrome lo exige así)
         if (k === 'dev' && (!devSt || devSt.status !== 'available')) {
@@ -23434,6 +23440,14 @@ function open(initial) {
     };
     var devB = DM && DM.deviceApi() ? mkOpt('dev', 'Chrome en el equipo · beta', 'Sin internet: el audio no sale del computador') : null;
     motEl = mk('div', { class: 'dx-mot', role: 'group', 'aria-label': 'Motor de voz' }, [mkOpt('nav', 'Voz del navegador', 'Rápida; el audio pasa por Google/Apple/Microsoft'), devB, mkOpt('local', 'Voz local · beta', VL.supported() ? 'Whisper en este equipo: el audio no sale del computador' : VL.why())]);
+    // app de escritorio: marca el modo recomendado para este equipo y, la primera vez, lo deja elegido si ya está listo
+    var VN = UI.vozNativa;
+    if (VN && VN.analizar) VN.info().then(function () {
+      var R = VN.analizar(), k = R.motor === 'local' ? 'local' : 'nav', b = motEl.querySelector('.dx-mo[data-k="' + k + '"]');
+      if (b) { b.classList.add('dx-rec'); var sm = b.querySelector('small'); if (sm) sm.textContent += ' · recomendado para este equipo'; b.title = R.equipo + '. ' + R.por; }
+      var guardado = null; try { guardado = localStorage.getItem(KMOT); } catch (e) { }
+      if (!guardado && k === 'local' && VL && VL.model() === R.modelo && !VN.needed(false).length && motor !== 'local' && !listening && b) b.click();
+    }).catch(function () { });
   }
   var hList = function (title, rows) { return mk('div', { class: 'dx-hg' }, [mk('h4', { text: title }), mk('ul', {}, rows.map(function (r) { return mk('li', { html: r }); }))]); };
   function macroBox() {
@@ -23975,6 +23989,20 @@ function open(initial) {
     ta.value = v + (v ? (/[.\n]$/.test(v) ? '\n' : '.\n') : '') + t;
     ta.scrollTop = ta.scrollHeight; refreshSoon(true);
   }
+  // voz local (Whisper): cada frase pasa por el mismo camino que la voz del navegador (modo dirigido, procedimiento,
+  // macros), sin repetir, y sin escribir el eco de lo que la app acaba de decir en voz alta (Whisper transcribe con
+  // un poco de atraso, cuando la app ya terminó de hablar).
+  function localText(t) {
+    t = String(t || '').trim(); if (!t) return;
+    if (isEcho(t)) return;
+    var nw = freshFinals({ _fin: [], _ix: 0, _lastRaw: '' }, [t]); if (!nw.length) return;
+    t = nw[0];
+    if (talking) { bargeIn(); talking = false; }
+    if (modo === 'dir') { gFinal(t); return; }
+    var mc = DM && DM.macros && DM.macros.find(t); t = mc ? mc.t : DM && DM.dict ? DM.dict.apply(t) : t;
+    if (modo === 'proc') { var y = pFinal(t); if (y == null || y === '') { pLive(''); return; } t = y; }
+    addLine(t);
+  }
   function startLocal() {
     if (localOn) return;
     if (!VL.supported()) { RP.toast(VL.why(), 5000); return; }
@@ -23985,7 +24013,7 @@ function open(initial) {
     }).then(function () {
       if (!localOn) return;
       return VL.start({
-        onText: function (t) { addLine(t); },
+        onText: function (t) { localText(t); },
         onState: function (s) { micB.classList.toggle('hear', !!s.speaking); interimEl.textContent = s.queue ? 'Transcribiendo en este equipo…' : ''; },
         onError: function (er) { console.error('voz local', er); RP.toast('Voz local: no se pudo transcribir un trozo', 4000); }
       }).then(function () { if (localOn) micL.textContent = 'Escuchando (voz local)… toca para pausar'; else VL.stop(); });
@@ -23998,7 +24026,7 @@ function open(initial) {
       else RP.toast('No se pudo iniciar la voz local' + (navigator.onLine === false ? ' (la primera vez necesita internet para descargar el modelo)' : ''), 6000);
     });
   }
-  var quick = 0;
+  var quick = 0, recentFin = [];
   // Micrófono tomado ANTES de arrancar el reconocedor y mantenido abierto mientras se dicta. Sin esto, Chrome pedía el
   // permiso desde dentro de SpeechRecognition y, al dar «Permitir», el reconocedor se cerraba solo; y en un archivo
   // abierto desde el disco (file://) el permiso es de una sola vez y se pierde al soltar el micrófono, así que cada
@@ -24026,6 +24054,29 @@ function open(initial) {
       RP.toast(/NotAllowed|Permission|Security/i.test(n) ? 'Micrófono bloqueado: toca el candado junto a la dirección, permite el micrófono y vuelve a tocar el botón' : /NotFound|Overconstrained/i.test(n) ? 'No se encontró un micrófono conectado' : /NotReadable|Abort/i.test(n) ? 'El micrófono está ocupado por otra aplicación' : 'No se pudo abrir el micrófono', 7000);
     });
   }
+  // Frases finales nuevas de un evento del reconocedor, sin repetir. Chrome entrega la lista completa y agrega al final;
+  // Safari (Mac/iPhone) vuelve a mandar las frases ya entregadas, y a veces reinicia la lista; Android acumula todo lo
+  // dicho en cada frase. Se guarda lo ya escrito en esta sesión del reconocedor y lo reciente (por si se reinicia).
+  function freshFinals(me, rf) {
+    var f = function (x) { return pFold(x); };
+    if (!me._fin) { me._fin = []; me._ix = 0; me._lastRaw = ''; }
+    if (rf.length < me._ix || (me._ix && rf[me._ix - 1] !== me._lastRaw)) me._ix = 0; // la lista se reinició
+    var cand = rf.slice(me._ix); me._ix = rf.length; me._lastRaw = rf.length ? rf[rf.length - 1] : '';
+    var out = [], now = Date.now();
+    recentFin = recentFin.filter(function (o) { return now - o.at < 30000; });
+    cand.forEach(function (x) {
+      var n = f(x); if (!n) return;
+      if (recentFin.some(function (o) { return o.n === n; })) return; // ya escrita (repetición del reconocedor)
+      // acumulada (Android): empieza con las últimas frases ya escritas → solo lo nuevo
+      for (var j = 0; j < recentFin.length; j++) {
+        var all = recentFin.slice(j).map(function (o) { return o.n; }).join(' ');
+        if (n.indexOf(all + ' ') === 0) { x = x.split(/\s+/).slice(all.split(' ').length).join(' '); n = f(x); break; }
+      }
+      if (!n) return;
+      recentFin.push({ n: n, at: now }); out.push(x);
+    });
+    return out;
+  }
   function startRec(lang) {
     if (motor === 'local' && VL) { startLocal(); return; }
     if (!SR || rec) return;
@@ -24041,11 +24092,14 @@ function open(initial) {
     rec.onresult = function (e) {
       if (me._cut) return;
       me._got = true; quick = 0;
-      finals = []; interim = '';
-      for (var i = 0; i < e.results.length; i++) { var r = e.results[i], t = (r.isFinal && DM && DM.pickAlt && !(UI.dxLex && UI.dxLex.capaOff('alt')) ? DM.pickAlt(r) : (r[0] && r[0].transcript || '')).trim(); if (!t) continue; if (r.isFinal) finals.push(t); else interim += (interim ? ' ' : '') + t; }
+      interim = '';
+      var rf = [];
+      for (var i = 0; i < e.results.length; i++) { var r = e.results[i], t = (r.isFinal && DM && DM.pickAlt && !(UI.dxLex && UI.dxLex.capaOff('alt')) ? DM.pickAlt(r) : (r[0] && r[0].transcript || '')).trim(); if (!t) continue; if (r.isFinal) rf.push(t); else interim += (interim ? ' ' : '') + t; }
+      // solo las frases finales NUEVAS, una vez cada una (Safari/Mac y Android repiten las anteriores o las acumulan)
+      var nw = freshFinals(me, rf);
       // modo dirigido: cada frase nueva va a la pregunta en pantalla (o es un comando); lo que se oye mientras la app habla se descarta
       if (modo === 'dir') {
-        var nw = finals.slice(me._used || 0), shown = interim; me._used = finals.length; interim = '';
+        var shown = interim; interim = '';
         if (talking) {
           nw = nw.filter(function (x) { return !isEcho(x); });
           if (!nw.length) { gInt.textContent = ''; return; }
@@ -24057,19 +24111,19 @@ function open(initial) {
         return;
       }
       // palabras mal oídas que ya corregiste dos veces y macros («macro gastritis»)
-      finals = finals.map(function (x) { var mc = DM && DM.macros && DM.macros.find(x); return mc ? mc.t : DM && DM.dict ? DM.dict.apply(x) : x; });
+      nw = nw.map(function (x) { var mc = DM && DM.macros && DM.macros.find(x); return mc ? mc.t : DM && DM.dict ? DM.dict.apply(x) : x; });
+      if (!me._acc) me._acc = [];
       // modo procedimiento: cada frase nueva pasa una vez por pFinal (comandos, pausa, «anota», órgano actual)
       if (modo === 'proc') {
-        if (!me._pm) me._pm = [];
-        for (var pi = me._pm.length; pi < finals.length; pi++) {
-          if (talking && isEcho(finals[pi])) { me._pm[pi] = null; continue; }
+        nw.forEach(function (x) {
+          if (talking && isEcho(x)) return;
           if (talking) { bargeIn(); talking = false; }
-          me._pm[pi] = pFinal(finals[pi]);
-        }
-        finals = me._pm.filter(function (x) { return x != null && x !== ''; });
+          var y = pFinal(x); if (y != null && y !== '') me._acc.push(y);
+        });
         if (talking || pPaused) interim = '';
         pLive(interim);
-      }
+      } else me._acc = me._acc.concat(nw);
+      finals = me._acc;
       // cada pausa larga del reconocedor = fin de frase
       ta.value = base + (base && finals.length ? (/[.\n]$/.test(base) ? '\n' : '.\n') : '') + finals.join('.\n');
       // «cambia 6 por 8» / «corrige sigmoide por sigmoides» dicho como frase sola: edita lo ya dictado y no queda escrito.
@@ -29653,6 +29707,32 @@ function needed(withIA) {
   return ids.filter(function (id) { var p = piece(id); return p && !p.presente; });
 }
 
+// ---------- análisis del equipo: qué modo de dictado conviene ----------
+// Medido en el banco de CI (75 dictados): Whisper «Preciso» (turbo) tarda ~1-2 s por frase con la GPU de un Mac Apple
+// Silicon y ~40-50 s en un PC de 4 núcleos sin GPU; «Liviano» (small) ~4-10 s en 4-6 núcleos. El intérprete Qwen3 no
+// mejoró los dictados nuevos y pide >5 GB de RAM: no se recomienda.
+function analizar() {
+  var I = INFO || {}, n = I.nucleos || 0, gb = I.memoria_gb || (navigator.deviceMemory || 0), mac = I.os === 'macos', arm = I.arch === 'aarch64';
+  var eq = (mac ? (arm ? 'Mac con Apple Silicon' : 'Mac con Intel') : I.os === 'windows' ? 'PC con Windows' : 'Este equipo') + (n ? ' · ' + n + ' núcleos' : '') + (gb ? ' · ' + (navigator.deviceMemory && !I.memoria_gb && gb >= 8 ? '8 GB o más' : gb + ' GB') + ' de RAM' : '') + (I.gpu ? ' · GPU (Metal)' : '');
+  // el modelo lo decide el programa (voz_info.recomendado: Apple Silicon o 12+ núcleos → preciso; si no, liviano)
+  var mod = I.recomendado === 'oido-small' ? 'small' : 'turbo', r;
+  if (!mac && n && n < 6) r = { motor: 'nav', modelo: 'small', por: 'Este equipo tiene pocos núcleos: la voz del navegador es más rápida (necesita internet). Sin internet, usa la voz local liviana.' };
+  else if (mod === 'turbo') r = { motor: 'local', modelo: 'turbo', por: mac && arm ? 'La GPU del Mac transcribe el modelo preciso en 1-2 segundos por frase, sin internet.' : 'Con ' + n + ' núcleos el modelo preciso responde a tiempo, sin internet.' };
+  else r = { motor: 'local', modelo: 'small', por: 'Sin GPU, el modelo preciso tardaría casi un minuto por frase; el liviano tarda unos segundos, sin internet.' };
+  r.equipo = eq; r.ia = false;
+  r.titulo = r.motor === 'local' ? 'Voz local · ' + MODELS[r.modelo].label.replace(' (recomendado)', '').replace(/ \(.*\)$/, '') : 'Voz del navegador';
+  return r;
+}
+// deja el equipo listo con lo recomendado: elige el modelo, baja lo que falta y activa el modo
+function preparar(progress) {
+  return info(true).then(function () {
+    var r = analizar();
+    if (r.motor !== 'local') { try { localStorage.setItem(KMOT, 'nav'); } catch (e) { } return r; }
+    UI.vozLocal.setModel(r.modelo);
+    return download(needed(false), progress).then(function () { try { localStorage.setItem(KMOT, 'local'); } catch (e) { } return r; });
+  });
+}
+
 // ---------- descargas (en segundo plano en el programa; aquí se mira el avance) ----------
 function download(ids, progress) {
   if (!ids.length) return Promise.resolve();
@@ -29792,7 +29872,7 @@ UI.vozLocal = {
   load: load, start: start, stop: stop, cut: cut, active: function () { return active; },
   transcribe: function () { return Promise.reject(new Error('No disponible en el escritorio')); }, HALL: /^$/
 };
-UI.vozNativa = { info: info, download: download, needed: needed, have: have, piece: piece, pref: pref, setPref: setPref, models: MODELS, iaOn: iaOn, iaIds: iaIds, invoke: inv };
+UI.vozNativa = { analizar: analizar, preparar: preparar, info: info, download: download, needed: needed, have: have, piece: piece, pref: pref, setPref: setPref, models: MODELS, iaOn: iaOn, iaIds: iaIds, invoke: inv };
 
 // ---------- Ajustes: «Dictado local» ----------
 function mb(b) { return b >= 1e9 ? (b / 1e9).toFixed(1).replace('.', ',') + ' GB' : Math.max(1, Math.round(b / 1e6)) + ' MB'; }
@@ -29806,7 +29886,22 @@ function section() {
   function draw() {
     var I = INFO; body.innerHTML = '';
     if (!I) { body.appendChild(h('span', 'vnwait', 'No se pudo leer el estado del dictado local.')); return; }
-    var mk = modelKey();
+    var mk = modelKey(), R = analizar();
+    var rb = h('div', 'vnrec', '<b>Recomendado para este equipo: ' + esc(R.titulo) + '</b><small>' + esc(R.equipo) + '. ' + esc(R.por) + '</small>');
+    var listo = R.motor === 'local' ? (localStorage.getItem(KMOT) === 'local' && modelKey() === R.modelo && !needed(false).length) : localStorage.getItem(KMOT) !== 'local';
+    if (!listo) {
+      var faltan = R.motor === 'local' ? [MODELS[R.modelo].id, 'vad-silero'].filter(function (id) { return !have(id); }) : [];
+      var pb = faltan.reduce(function (n, id) { return n + ((piece(id) || {}).bytes || 0); }, 0);
+      var pr = h('button', 'btn sm primary', 'Preparar lo recomendado' + (pb ? ' · descargar ' + mb(pb) : '')); pr.type = 'button';
+      pr.onclick = function () {
+        if (busy) return; busy = true; pr.disabled = true; st.textContent = 'Preparando…'; bar.classList.add('on');
+        preparar(function (p) { if (p.total) { var pc = Math.min(100, Math.round(100 * p.loaded / p.total)); bar.firstChild.style.width = pc + '%'; st.textContent = 'Descargando ' + mb(p.loaded) + ' de ' + mb(p.total) + ' (' + pc + ' %) · puedes seguir usando la app.'; } })
+          .then(function (r) { busy = false; st.textContent = 'Listo: «Dictar examen» usará ' + r.titulo + '.'; if (UI.rapido && UI.rapido.toast) UI.rapido.toast('Dictado listo: ' + r.titulo, 3000); info(true).then(draw); })
+          .catch(function (e) { busy = false; pr.disabled = false; bar.classList.remove('on'); st.textContent = 'No se pudo: ' + (e && e.message || e); planB(); });
+      };
+      rb.appendChild(pr);
+    } else rb.appendChild(h('small', 'vnok', 'Este equipo ya está listo con lo recomendado ✓'));
+    body.appendChild(rb);
     var og = h('div', 'vnopts'); og.setAttribute('role', 'radiogroup'); og.setAttribute('aria-label', 'Oído (modelo de voz)');
     Object.keys(MODELS).forEach(function (k) {
       var M = MODELS[k], p = piece(M.id) || {}, rec = I.recomendado === M.id;
@@ -29882,7 +29977,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612220250";window.ENDO_APPVER="1.2.61";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202612220303";window.ENDO_APPVER="1.2.62";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */
