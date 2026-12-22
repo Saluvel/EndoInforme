@@ -1436,11 +1436,11 @@
     text: function (v, h) {
       var ind = BTX_IND.filter(function (o) { return o.v === v.ind; })[0] || BTX_IND[0];
       var u = h.has(v.u) ? h.num(v.u) + ' U de toxina botulínica tipo A' : 'toxina botulínica tipo A';
-      var dil = h.has(v.ml) ? ' diluidas en ' + h.num(v.ml) + ' ml de suero fisiológico' : '';
+      var dil = h.has(v.ml) ? (h.has(v.u) ? ' diluidas en ' : ' diluida en ') + h.num(v.ml) + ' ml de suero fisiológico' : '';
       var pts = h.has(v.pts) ? Number(v.pts) : 0;
       var nivel = ind.v === 'gastroparesia' ? 'en el anillo pilórico' : ind.sitio === 'esfínter esofágico inferior' ? 'aproximadamente 1 cm sobre la línea Z' : 'en el esófago distal, a distintos niveles sobre la unión esofagogástrica';
       var pp = pts && h.has(v.u) ? h.num(Math.round(Number(v.u) / pts * 10) / 10) + ' U por punto' : '';
-      var dist = pts ? 'distribuidas en ' + (pts === 8 ? '8 puntos (dos niveles en 4 cuadrantes' + (pp ? '; ' + pp : '') + ')' : pts + ' cuadrantes' + (pp ? ' (' + pp + ')' : '')) : '';
+      var dist = pts ? (h.has(v.u) ? 'distribuidas en ' : 'distribuida en ') + (pts === 8 ? '8 puntos (dos niveles en 4 cuadrantes' + (pp ? '; ' + pp : '') + ')' : pts + ' cuadrantes' + (pp ? ' (' + pp + ')' : '')) : '';
       var verbo = h.has(v.u) ? 'se inyectan' : 'se inyecta';
       var detalle = [u + dil, dist, nivel].filter(has).join(', ');
       return h.join(h.sent('Por', ind.txt + ',', verbo, detalle, ', mediante aguja de inyección'), 'Procedimiento sin incidentes.');

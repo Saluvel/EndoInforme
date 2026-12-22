@@ -4,7 +4,7 @@
 // Estado en state._ret = { acc: ms acumulados, t0: inicio del tramo en curso (ms) o 0 }, así sobrevive a redibujos y al borrador.
 var U = window.EndoUI; if (!U || !U.rapido) return;
 function st() { return U.state(); }
-function R() { var s = st(); if (!s._ret || typeof s._ret !== 'object') s._ret = { acc: 0, t0: 0 }; return s._ret; }
+function R() { var s = st(); if (!s._ret || typeof s._ret !== 'object') s._ret = { acc: 0, t0: 0 }; if (s._ret.t0 && Date.now() - s._ret.t0 > 2 * 3600e3) s._ret.t0 = 0; return s._ret; } // tramo de más de 2 h: quedó corriendo en un borrador viejo
 function ms() { var r = R(); return (r.acc || 0) + (r.t0 ? Date.now() - r.t0 : 0); }
 function fmt(t) { var s = Math.floor(t / 1000); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
 function mins(t) { return Math.floor(t / 30000) / 2; } // medio minuto hacia abajo: 5 min 50 s queda en 5,5 (no se «redondea» a la meta)
@@ -16,10 +16,9 @@ function loop() { clearInterval(tick); tick = null; if (R().t0) tick = setInterv
 function start() { var r = R(); if (r.t0) return; if (!r.acc) U.rapido.snapshot(); r.t0 = Date.now(); loop(); draw(); toast(r.acc ? 'Retiro: sigue el cronómetro' : 'Retiro: cronómetro en marcha desde el ciego'); }
 function pause() { var r = R(); if (!r.t0) return; r.acc += Date.now() - r.t0; r.t0 = 0; loop(); draw(); toast('Retiro en pausa (terapéutica): ' + fmt(r.acc)); }
 function stop() {
-  var t = ms(), r = R(); r.acc = 0; r.t0 = 0; loop();
-  var m = mins(t);
-  if (m < 1) { draw(); toast('Menos de un minuto: no se anotó el retiro'); return; }
-  U.rapido.snapshot();
+  var t = ms(), r = R(), m = mins(t), zero = function () { r = R(); r.acc = 0; r.t0 = 0; delete r.fin; loop(); };
+  if (m < 1) { zero(); draw(); toast('Menos de un minuto: no se anotó el retiro'); return; }
+  r.acc = t; r.t0 = 0; r.fin = 1; U.rapido.snapshot(); zero(); // Ctrl+Z devuelve el cronómetro en pausa con su tiempo
   var s = st(); if (s.sections.col_datos) { s.sections.col_datos.v.retiro = m; }
   U.rapido.renderAll();
   toast('Tiempo de retiro: ' + String(m).replace('.', ',') + ' min' + (m < 6 ? ' · bajo la meta de 6 min' : '') + ' · Ctrl+Z para deshacer', 4500);

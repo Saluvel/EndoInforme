@@ -382,7 +382,7 @@
       var m = v.n !== 'unico';
       var ubic = en(v.loc) || 'en el bulbo duodenal';
       var noun = v.imp === 'metaplasia' ? (m ? 'múltiples placas aplanadas y blanquecinas' : 'una placa aplanada y blanquecina') : (m ? 'múltiples nódulos sésiles' : 'un nódulo sésil');
-      var sz = has(v.size) ? (m ? ', el mayor de aprox. ' : ', de aprox. ') + h.mm(v.size) : '';
+      var sz = has(v.size) ? (m ? (v.imp === 'metaplasia' ? ', la mayor de aprox. ' : ', el mayor de aprox. ') : ', de aprox. ') + h.mm(v.size) : '';
       var desc = v.imp === 'metaplasia' ? ', sin patrón velloso, en contexto de mucosa bulbar eritematosa' : ', de superficie lisa, sin patrón velloso y con patrón mucoso de tipo gástrico';
       var imp = v.imp === 'metaplasia' ? 'metaplasia gástrica foveolar' : 'heterotopia gástrica';
       return h.join(h.sent(h.cap(ubic), m ? 'se observan' : 'se observa', noun + sz + desc, ', sugerente' + (m ? 's' : '') + ' de', imp),

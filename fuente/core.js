@@ -211,8 +211,14 @@
   var openEdits = {};
   function commitEdits() { Object.keys(openEdits).forEach(function (u) { var f = openEdits[u]; delete openEdits[u]; try { f(true, true); } catch (e) { console.error(e); } }); }
   function snapshot() { commitEdits(); undoStack.push(JSON.stringify({ s: state, p: patient })); if (undoStack.length > 60) undoStack.shift(); }
+  // cronómetro de retiro: Ctrl+Z no lo borra ni lo retrocede; solo deshacer «Terminar» devuelve el tiempo (en pausa)
+  function retUndo(s) {
+    if (!state || s._rid !== state._rid) return;
+    var c = state._ret, r = s._ret;
+    if (c && (c.t0 || c.acc)) s._ret = c; else s._ret = { acc: r && r.fin ? r.acc || 0 : 0, t0: 0 };
+  }
   // el paciente solo vuelve si se deshace hacia otro informe: dentro del mismo, Ctrl+Z no borra lo escrito
-  function popUndo(peek) { var x = JSON.parse(peek ? undoStack[undoStack.length - 1] : undoStack.pop()); if (isObj(x) && isObj(x.s) && 's' in x && 'p' in x) { if (isObj(x.p) && x.s._rid !== state._rid) { patient = x.p; renderMemb(); } return x.s; } return x; }
+  function popUndo(peek) { var x = JSON.parse(peek ? undoStack[undoStack.length - 1] : undoStack.pop()); if (isObj(x) && isObj(x.s) && 's' in x && 'p' in x) { retUndo(x.s); if (isObj(x.p) && x.s._rid !== state._rid) { patient = x.p; renderMemb(); } return x.s; } return x; }
   function undo() { if (!undoStack.length) return toast('Nada que deshacer'); if (tplEdit && undoStack.length <= (tplEdit.u0 || 0)) return toast('Nada que deshacer en la plantilla'); state = ensure(popUndo()); renderAll(); toast('Deshecho'); }
   var DRAFT_MAX = 24 * 3600e3; function putDraft() { lsSet(LS.draft, state); try { localStorage.setItem(LS.draft + 'T', String(Date.now())); } catch (e) { } } // el borrador vence a las 24 h (Lucho, 2026-12-13)
   var saveT; function save() { clearTimeout(saveT); saveT = setTimeout(function () { saveT = null; if (!(tplEdit && tplEdit.keep)) putDraft(); }, 250); }
@@ -419,7 +425,16 @@
   }
   var UNIT_RE = /(\d)[ \u00a0]+(mg|mcg|µg|μg|ug|g|kg|ml|mL|L|cc|cm|mm|min|seg|UI|mEq|h)(?![A-Za-z0-9áéíóúñÁÉÍÓÚÑ])/g;
   // v1.2.43 (Lucho): «pinza», nunca «pinza fría»
-  function unitTight(t) { return typeof t === 'string' ? unitConv(t.replace(UNIT_RE, '$1$2')).replace(/(pinza) fr[íi]a/gi, '$1').replace(/asa fr[íi]a y pinza\b/g, 'asa fría y pinza') : t; }
+  // «y» ante sonido i → «e» («esofagitis e incisura»), «o» ante sonido o → «u». No toca números romanos (IIa, IV), París (Is, Ip) ni «y hielo / y hiato»
+  function eufonia(t) {
+    return t.replace(/(^|[^A-Za-zÀ-ÿ0-9_])([yY])(\s+)(?=(h?[ií][a-zñáéíóú]*))/gi, function (m, a, y, sp, w) {
+      if (!/^h?[ií][a-zñáéíóú]/i.test(w) || /^h?i[aeoáéó]/i.test(w) || /^(i{1,3}|iv|ix)[abc]?$|^i(s|p|sp)$/i.test(w)) return m;
+      return a + (y === 'Y' ? 'E' : 'e') + sp;
+    }).replace(/(^|[^A-Za-zÀ-ÿ0-9_])([oO])(\s+)(?=(h?[oó][a-zñáéíóú]+))/gi, function (m, a, o, sp, w) {
+      return o === 'o' && w === w.toUpperCase() ? m : a + (o === 'O' ? 'U' : 'u') + sp;
+    });
+  }
+  function unitTight(t) { return typeof t === 'string' ? eufonia(unitConv(t.replace(UNIT_RE, '$1$2')).replace(/(pinza) fr[íi]a/gi, '$1').replace(/asa fr[íi]a y pinza\b/g, 'asa fría y pinza')) : t; }
   // Reordenamiento manual: las líneas con orden guardado ocupan, en ese orden, los lugares que ocupan
   // entre las líneas automáticas; las líneas nuevas quedan en su posición natural.
   function applyOrder(list, ord) {

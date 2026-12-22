@@ -387,7 +387,7 @@
       var t = arr(v.tipo);
       var l = arr(v.locs);
       var cont = t.length ? (hs(v.cant) ? v.cant + ' cantidad de ' : '') + h.list(t) : (hs(v.cant) ? 'contenido hemático en ' + v.cant + ' cantidad' : 'contenido hemático');
-      var s1 = h.sent((l.length ? 'En ' + artList(h, l) + ' se observa ' : 'Se observa ') + cont + (v.activo ? ', con sangrado activo' : ''));
+      var s1 = h.sent((l.length ? 'En ' + artList(h, l) + ' se ' : 'Se ') + (t.length && !hs(v.cant) && (t.length > 1 || /s$/.test(t[0])) ? 'observan ' : 'observa ') + cont + (v.activo ? ', con sangrado activo' : ''));
       var s2 = ({
         adecuada: h.sent('Se realiza lavado y aspiración, logrando visualización adecuada de la mucosa'),
         parcial: h.sent('Se realiza lavado y aspiración, logrando visualización parcial de la mucosa'),
@@ -519,7 +519,7 @@
     id: 'hem_angiectasia', label: 'Angiectasias', group: G, where: ['estomago', 'duodeno', 'esofago', 'ileon', 'colon', 'recto'],
     keywords: 'angiectasia angiodisplasia malformacion vascular ectasia apc anemia ferropenica yano yamamoto',
     fields: [
-      { id: 'numero', label: 'Número', type: 'chips', default: 'unica', options: [o('unica', 'Única'), o('2', '2'), o('3', '3'), o('pocas', '4-10'), o('multiples', '>10')] },
+      { id: 'numero', label: 'Número', type: 'chips', default: 'unica', options: [o('unica', 'Única'), o('2', '2'), o('3', '3'), o('varias', 'Varias', 'Más de una, sin contar'), o('pocas', '4-10'), o('multiples', '>10')] },
       { id: 'locs', label: 'Ubicación', type: 'locs' },
       { id: 'size', label: 'Tamaño (mayor)', type: 'size' },
       { id: 'sangrado', label: 'Sangrado', type: 'chips', default: 'no', options: [o('no', 'Sin sangrado'), o('napa', 'Sangrado en napa'), o('estigmas', 'Estigmas', 'Coágulo o hematina sobre la lesión')] },
@@ -531,7 +531,7 @@
     ].concat(txFields({ def: [], res: '', opts: ['apc', 'clips', 'adrenalina', 'bipolar', 'polvo'] })),
     text: function (v, h) {
       var plural = hs(v.numero) && v.numero !== 'unica';
-      var noun = { unica: 'una angiectasia', '2': 'dos angiectasias', '3': 'tres angiectasias', pocas: 'entre 4 y 10 angiectasias', multiples: 'múltiples angiectasias (más de 10)' }[v.numero] || 'una angiectasia';
+      var noun = { unica: 'una angiectasia', '2': 'dos angiectasias', '3': 'tres angiectasias', varias: 'angiectasias', pocas: 'entre 4 y 10 angiectasias', multiples: 'múltiples angiectasias (más de 10)' }[v.numero] || 'una angiectasia';
       var l = arr(v.locs);
       var size = hs(v.size) ? (plural ? ', la mayor de ' : ' de ') + h.mm(v.size) : '';
       var sg = { no: 'sin sangrado activo', napa: 'con sangrado activo en napa', estigmas: 'con estigmas de sangrado reciente' }[v.sangrado] || '';
