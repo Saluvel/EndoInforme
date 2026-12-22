@@ -5,8 +5,10 @@
    2) "🔬 Resultado AP": resultado por frasco con chips según el sitio (colon, esófago, estómago, duodeno) + texto
       libre. Con eso modules/terapeutica.js (EndoPAT.summary) deja el intervalo de control DEFINITIVO, y se genera
       una carta al paciente (lenguaje simple) imprimible y copiable.
-   Privacidad: todo vive solo en memoria, atado al informe actual (state._rid), como los datos del paciente.
-   No se guarda en localStorage ni en el borrador; se borra con "Nuevo". */
+   Privacidad: vive en memoria, atado al informe actual (state._rid), como los datos del paciente; se borra con "Nuevo".
+   Si el médico activó el historial cifrado, el resultado queda además en «Biopsias pendientes» (pendientes.js), cifrado.
+   CTX: resultado de un paciente guardado. Mientras está abierto, este diálogo trabaja con ESE examen y nunca toca el
+   informe que está en pantalla (live() vuelve al informe actual para todo lo que se llama desde fuera). */
 var U = window.EndoUI, H = U && U.hoja; if (!U || !H) return;
 
 function $(s, r) { return (r || document).querySelector(s); }
@@ -15,17 +17,21 @@ function btn(cls, html, title, fn) { var b = mk('button', cls); b.type = 'button
 function has(x) { return String(x == null ? '' : x).trim() !== ''; }
 function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
 function toast(m) { try { U.rapido.toast(m); } catch (e) { } }
-function st() { try { return U.state(); } catch (e) { return null; } }
+var CTX = null; // { s: examen guardado, p: { rid, fr, sosp, notas, carta }, pt: paciente, save, back, done }
+function st() { if (CTX) return CTX.s; try { return U.state(); } catch (e) { return null; } }
+function withCtx(c, fn) { var o = CTX; CTX = c; try { return fn(); } finally { CTX = o; } }
+function live(fn) { return withCtx(null, fn); }
 var MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 // ---------- memoria (atada al informe actual) ----------
 var P = null;
 function cur() {
+  if (CTX) return CTX.p;
   var s = st(), rid = s && s._rid;
-  if (!P || P.rid !== rid) P = { rid: rid, fr: {}, sosp: null, notas: {}, carta: null };
+  if (!P || P.rid !== rid) P = { rid: rid, fr: (window.EndoPend && EndoPend.apOf(rid)) || {}, sosp: null, notas: {}, carta: null };
   return P;
 }
-document.addEventListener('endo:newreport', function () { P = null; closeAll(); });
+document.addEventListener('endo:newreport', function () { P = null; if (!CTX) closeAll(); });
 function frRes(f) { var p = cur(); return p.fr[f.uid] || (p.fr[f.uid] = { org: '', dx: [], eos: '', les: '', txt: '' }); }
 function resFilled(r) { return !!r && (r.dx.length > 0 || has(r.eos) || has(r.txt)); }
 
@@ -94,6 +100,7 @@ function conclTxt() {
 function examTitle() { return model().blocks.map(function (b) { return b.title; }).filter(has).join(' + ') || 'Endoscopia'; }
 function examPlain() { var s = st(), e = s && s.exam; return e === 'colono' ? 'colonoscopia' : e === 'ambos' ? 'endoscopia digestiva alta y colonoscopia' : 'endoscopia digestiva alta'; }
 function patient() {
+  if (CTX) return CTX.pt;
   var m = $('.memb'), o = { nombre: '', rut: '', edad: '', fecha: '', nexam: '' }; if (!m) return o;
   var map = { 'Paciente': 'nombre', 'RUT / Ficha': 'rut', 'Edad': 'edad', 'Fecha': 'fecha', 'N° examen': 'nexam' };
   Array.prototype.forEach.call(m.querySelectorAll('input[aria-label]'), function (i) { var k = map[i.getAttribute('aria-label')]; if (k) o[k] = i.value.trim(); });
@@ -132,10 +139,11 @@ function editable(cls, txt, onIn, ph) { var d = mk('div', 'aped ' + (cls || ''))
 
 // ---------- overlay ----------
 var ov = null;
-function closeAll() { if (ov) { ov.remove(); ov = null; document.removeEventListener('keydown', onKey, true); } }
+function closeAll() { var c = CTX; closeUi(); CTX = null; if (c && c.back) c.back(); }
+function closeUi() { if (ov) { ov.remove(); ov = null; document.removeEventListener('keydown', onKey, true); } }
 function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); closeAll(); } }
 function openOv(cls, label) {
-  closeAll();
+  closeUi();
   ov = mk('div', 'apov ' + cls); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', label);
   ov.onclick = function (e) { if (e.target === ov) closeAll(); };
   document.addEventListener('keydown', onKey, true);
@@ -168,7 +176,7 @@ function openSolicitud() {
   var o = openOv('apsol', 'Solicitud de estudio histopatológico');
   var box = mk('div', 'apbox');
   box.appendChild(bar('Solicitud de Anatomía Patológica', [btn('btn sm', '🔬 Resultado AP', 'Ingresar el resultado cuando llegue', openResultado), btn('btn primary sm', '🖨 Imprimir', 'Imprime solo la solicitud (1 hoja)', printIt)]));
-  box.appendChild(mk('p', 'aptip', 'Los textos con borde punteado se pueden editar antes de imprimir. Los datos del paciente no se guardan.'));
+  box.appendChild(mk('p', 'aptip', 'Los textos con borde punteado se pueden editar antes de imprimir. ' + (window.EndoPend && EndoPend.on() ? 'Los datos del paciente quedan cifrados con tu clave.' : 'Los datos del paciente no se guardan.')));
   var sh = mk('div', 'apsheet');
   sh.appendChild(membrete('SOLICITUD DE ESTUDIO HISTOPATOLÓGICO'));
   var g = mk('div', 'apgrid');
@@ -241,7 +249,7 @@ function colItem(f, r) {
 var MORD = ['m0', 'm1', 'm2', 'm3a', 'm3b', 'm3c'];
 // Resumen que lee modules/terapeutica.js (intervalo definitivo) y la carta
 function summaryAll() {
-  var p = P, s = st(); if (!p || !s || p.rid !== s._rid) return null;
+  var p = CTX ? CTX.p : P, s = st(); if (!p || !s || p.rid !== s._rid) return null;
   var col = { items: [] }, eda = { eos: null, barrett: '', hp: '', olgim: '', mi: false, atrofia: false, gastritis: false, marsh: '' }, any = false, anyE = false, colPend = false;
   frascos().forEach(function (f) {
     var r = p.fr[f.uid]; if (!resFilled(r)) { if (orgOf(f) === 'col') colPend = true; return; }
@@ -273,13 +281,17 @@ function summary() {
 function nRes() { var p = cur(); return frascos().filter(function (f) { return resFilled(p.fr[f.uid]); }).length; }
 
 var refT = 0;
-function changed(prev) { clearTimeout(refT); refT = setTimeout(function () { try { H.refresh(); } catch (e) { } try { adenoReg(); } catch (e) { } if (prev) prev(); place(true); }, 120); }
+function changed(prev) {
+  var c = CTX; clearTimeout(refT);
+  if (c) { try { c.save(); } catch (e) { } } else { try { if (window.EndoPend) EndoPend.sync(cur().rid, cur().fr); } catch (e) { } }
+  refT = setTimeout(function () { withCtx(c, function () { if (!c) try { H.refresh(); } catch (e) { } try { adenoReg(); } catch (e) { } if (prev) prev(); }); live(function () { place(true); }); }, 120);
+}
 // ADR con histología (v1.2.53): el resultado AP de los frascos de colon marca el procedimiento en el registro anónimo de
 // calidad (mismo id que el informe, state._rid). Adenoma = adenoma convencional (tubular, túbulo-velloso, velloso, con
 // displasia) o adenocarcinoma; serrado sésil e hiperplásico no cuentan en la ADR. Solo se marca «No» cuando TODOS los
 // frascos de colon tienen resultado. Nada del paciente se guarda: solo Sí/No en el registro que ya existía.
 function adenoReg() {
-  var s = st(), p = P; if (!s || !p || p.rid !== s._rid || !s._rid) return;
+  var s = st(), p = CTX ? CTX.p : P; if (!s || !p || p.rid !== s._rid || !s._rid) return;
   var F = frascos().filter(function (f) { return orgOf(f) === 'col'; }); if (!F.length) return;
   var ad = false, pend = false;
   F.forEach(function (f) { var r = p.fr[f.uid]; if (!resFilled(r)) { pend = true; return; } var it = colItem(f, r); if (it && (it.cls === 'adeno' || it.cls === 'ca')) ad = true; });
@@ -292,19 +304,27 @@ function adenoReg() {
   } catch (e) { }
 }
 
+// terapeutica.js pide summary() también al redactar el informe en pantalla: solo dentro de ctlLines vale el examen guardado (CTX)
+var inCtl = false;
 function ctlLines() {
   var s = st(); if (!s || !window.EndoCtl) return { col: null, eda: [] };
   var vals = {}; Object.keys(s.sections).forEach(function (k) { vals[k] = s.sections[k].v; });
-  return window.EndoCtl.lines({ sections: s.sections, values: vals, exam: s.exam });
+  inCtl = true; try { return window.EndoCtl.lines({ sections: s.sections, values: vals, exam: s.exam }); } finally { inCtl = false; }
 }
 
+// de quién es el resultado que se está ingresando (examen guardado)
+function ctxHead() {
+  var w = mk('div', 'apctxh'); w.appendChild(mk('b', null, CTX.pt.nombre || 'Sin nombre'));
+  w.appendChild(mk('span', null, [CTX.pt.rut, examPlain(), CTX.pt.fecha].filter(has).join(' · '))); return w;
+}
 function openResultado() {
   var F = frascos(); if (!F.length) { toast('No hay frascos en este informe'); return; }
   var p = cur();
   var o = openOv('apres', 'Resultado de anatomía patológica');
   var box = mk('div', 'apbox');
-  box.appendChild(bar('Resultado de Anatomía Patológica', [btn('btn sm', '📄 Solicitud', 'Ver la solicitud', openSolicitud), btn('btn primary sm', '✉ Carta al paciente', 'Carta en lenguaje simple con el resultado y el próximo control', openCarta)]));
-  box.appendChild(mk('p', 'aptip', 'Marca el resultado de cada frasco. El intervalo de control del informe se ajusta solo con la histología real. Queda solo en memoria con este informe.'));
+  box.appendChild(bar('Resultado de Anatomía Patológica', [CTX ? null : btn('btn sm', '📄 Solicitud', 'Ver la solicitud', openSolicitud), btn('btn primary sm', '✉ Carta al paciente', 'Carta en lenguaje simple con el resultado y el próximo control', openCarta), CTX && btn('btn sm', '✓ Listo', 'Guardar y volver a la lista', closeAll)]));
+  if (CTX) box.appendChild(ctxHead());
+  box.appendChild(mk('p', 'aptip', 'Marca el resultado de cada frasco. El intervalo de control ' + (CTX ? 'de abajo' : 'del informe') + ' se ajusta solo con la histología real. ' + (CTX ? 'Se guarda solo, cifrado.' : window.EndoPend && EndoPend.has(p.rid) ? 'También queda en «Biopsias pendientes», cifrado.' : 'Queda solo en memoria con este informe.')));
   var list = mk('div', 'aplist');
   var prev = mk('div', 'apprev');
   function drawPrev() {
@@ -441,6 +461,7 @@ function openCarta() {
   var cp = btn('btn sm', '⧉ Copiar', 'Copiar la carta como texto', function () { copyTxt(bodyTxt()); });
   box.appendChild(bar('Carta al paciente', [btn('btn sm', '🔬 Resultado', 'Volver al resultado', openResultado), regen, cp, btn('btn primary sm', '🖨 Imprimir', 'Imprime solo la carta', printIt)]));
   box.appendChild(mk('p', 'aptip', 'Lenguaje simple para el paciente. Puedes editar el texto directamente antes de copiar o imprimir.'));
+  if (CTX) box.insertBefore(ctxHead(), box.children[1]);
   var sh = mk('div', 'apsheet apletter'); box.appendChild(sh); o.appendChild(box);
   function bodyTxt() { var x = sh.querySelector('.apctx'); var t = x ? x.innerText.replace(/ /g, ' ').replace(/\n{3,}/g, '\n\n').trim() : ''; var d = doctor(); return t + '\n\n' + [d.nombre, d.esp, d.reg ? (/^(rut|reg|n°|nº|rnpi|sis)/i.test(d.reg) ? d.reg : 'RUT / Reg. ' + d.reg) : ''].filter(has).join('\n'); }
   function draw() {
@@ -478,9 +499,16 @@ function place(force) {
   if (plus) hd.insertBefore(w, plus); else hd.appendChild(w);
 }
 
-window.EndoPAT = { summary: summary, solicitud: openSolicitud, resultado: openResultado, carta: openCarta, close: closeAll, _printPrep: printPrep, _printDone: printDone, _mem: function () { return cur(); } };
+// Resultado de un examen guardado (pendientes.js)
+function openSaved(c) { closeUi(); CTX = c; openResultado(); }
+function peek(c, fn) { return withCtx(c, fn); }
+window.EndoPAT = {
+  openSaved: openSaved, shut: function () { if (CTX) { try { CTX.save(); } catch (e) { } CTX.back = null; closeAll(); } }, // al bloquear la app: guarda y no vuelve a la lista
+  savedCtl: function (c) { return peek(c, function () { var L = ctlLines(); return [].concat(L.eda || [], L.col ? [L.col] : []); }); },
+  filled: resFilled, frascosOf: function (c) { return peek(c, frascos); }, dropLive: function (rid) { if (P && P.rid === rid) P = null; },
+  summary: function () { return inCtl ? summary() : live(summary); }, solicitud: openSolicitud, resultado: openResultado, carta: openCarta, close: closeAll, _printPrep: printPrep, _printDone: printDone, _mem: function () { return live(cur); } };
 
 var tmr = 0;
-new MutationObserver(function () { if (tmr) return; tmr = setTimeout(function () { tmr = 0; place(); }, 60); })
+new MutationObserver(function () { if (tmr) return; tmr = setTimeout(function () { tmr = 0; live(place); }, 60); })
   .observe(document.body, { childList: true, subtree: true });
 place();

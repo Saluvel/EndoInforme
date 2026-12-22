@@ -1,0 +1,44 @@
+/* ===== bitacora.css — Bitácora y tiempo por informe ===== */
+.btbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:13px}
+.btl{color:var(--ink3);font-weight:650;font-size:12.5px}
+.btseg{display:inline-flex;padding:2px;border-radius:9px;background:var(--panel3);border:1px solid var(--line)}
+.btseg button{border:0;background:none;padding:5px 11px;border-radius:7px;font-size:13px;font-weight:600;color:var(--ink2)}
+.btseg button.on{background:var(--panel);color:var(--accentInk);box-shadow:0 0 0 1px var(--line)}
+.bttut{flex:1 1 150px;max-width:260px;min-width:0;font-size:13px;padding:5px 9px;border-radius:8px}
+.btbox{width:min(880px,100%)}
+.bton{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;background:var(--accentSoft);font-size:13.5px;line-height:1.45}
+.bton span{flex:1}
+.bton.on{background:none;padding:0 4px;color:var(--ink3);font-size:12.5px}
+.btsel{font-size:13px;padding:6px 9px;border-radius:9px;min-width:0;max-width:220px}
+.bttw{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;flex:none}
+.bttb{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.bttb th,.bttb td{padding:8px 12px;text-align:right;border-top:1px solid var(--line)}
+.bttb th:first-child{text-align:left;font-weight:500}
+.bttb thead th{border-top:0;font-size:12px;color:var(--ink3);font-weight:650}
+.bttb .m th{font-weight:700}
+.bttb .t{font-weight:750}
+.bttb .z{color:var(--ink3)}
+.bttime{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.btbig{display:flex;align-items:baseline;gap:9px}
+.btbig b{font-size:27px;letter-spacing:-.02em}
+.btbig span,.btex{font-size:13px;color:var(--ink2)}
+.btex{display:flex;flex-wrap:wrap;gap:3px 14px}
+.btbase{font-size:13px;color:var(--ink2)}
+.btbase input{width:62px;font-size:13.5px;padding:5px 7px;border-radius:8px;text-align:center}
+.btsave{font-size:13.5px;font-weight:650;color:var(--ink2)}
+.btsave.ok{color:var(--ok)}
+.bttime .bpnote{flex:1 1 100%}
+.btrec{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.btrec h3{margin:4px 0 0;font-size:14px}
+.btr{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.btrm{flex:1;min-width:0;display:flex;flex-direction:column}
+.btrm b{font-size:13px}
+.btrm span{font-size:12px;color:var(--ink3)}
+.btr .bttut{flex:0 1 170px}
+.btset{display:flex;align-items:center;gap:12px;margin:14px 0 4px}
+.btset span{flex:1;display:flex;flex-direction:column}
+.btset b{font-size:14px}
+.btset small{font-size:12px;color:var(--ink3)}
+@media (max-width:640px){.btr{flex-wrap:wrap}.btrm{flex:1 1 100%}.bttb th,.bttb td{padding:7px 8px}.btseg button{padding:7px 9px}.bton{flex-wrap:wrap}}
+@media print{.btbar{display:none!important}html.calprint .bton,html.calprint .btrec,html.calprint .btbase{display:none!important}html.calprint .bttw,html.calprint .bttime{border:.75pt solid #ccd;break-inside:avoid}}
+@media (max-width:640px){.bttb{font-size:12.5px}.bttb th,.bttb td{padding:7px 5px}.bttb thead th{font-size:10.5px}}

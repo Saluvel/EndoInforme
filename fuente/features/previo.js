@@ -70,12 +70,13 @@ function openWith(id, pin) {
   if (busy) return busy;
   busy = kek(pin, unb64(o.s), o.it).then(function (k) { return dec(k, o.w); }).then(function (raw) {
     return dekKey(raw).then(function (key) { return dec(key, o.d).then(function (p) { M = { id: id, raw: raw, key: key, data: JSON.parse(TD.decode(p)) }; if (!M.data || typeof M.data.pts !== 'object') M.data = { pts: {} }; purgeOld(); return true; }); });
-  }, function () { return false; }).then(function (ok) { busy = null; draw(true); return ok; }, function () { busy = null; return false; });
+  }, function () { return false; }).then(function (ok) { busy = null; draw(true); if (ok) try { document.dispatchEvent(new CustomEvent('endo:historial')); } catch (e) { } return ok; }, function () { busy = null; return false; });
   return busy;
 }
 function purgeOld() {
   var cut = new Date(Date.now() - KEEP_DAYS * 864e5), c = cut.getFullYear() + '-' + ('0' + (cut.getMonth() + 1)).slice(-2) + '-' + ('0' + cut.getDate()).slice(-2), ch = false;
   Object.keys(M.data.pts).forEach(function (k) { var p = M.data.pts[k], n = arr(p.e).length; p.e = arr(p.e).filter(function (x) { return String(x.f || '') >= c; }); if (p.e.length !== n) ch = true; if (!p.e.length) delete M.data.pts[k]; });
+  try { if (window.EndoPend && EndoPend._purge(M.data)) ch = true; } catch (e) { }
   if (ch) persist();
 }
 // llamado por acceso.js al validar la clave (al entrar, al cambiar de usuario, antes de cambiar la clave)
@@ -270,6 +271,14 @@ function prevList() {
   var rid = st()._rid; return arr(P.e).filter(function (e) { return e.id !== rid; }).sort(function (a, b) { return String(b.f).localeCompare(String(a.f)); });
 }
 var lastSig = '';
+// abre el historial con la clave; si era la clave anterior (p. ej. tras recuperarla con el código), pide pasarlo a la actual
+function unlock(id, v) {
+  return openWith(id, v).then(function (ok) {
+    if (!ok) { toast('Clave incorrecta'); return false; }
+    if (A() && A().checkUser && A().checkUser(id, v) === false) { OLDK = true; draw(true); } else toast('Historial abierto');
+    return true;
+  });
+}
 function draw(force) {
   var ed = document.getElementById('ed'); if (!ed) return;
   if (PASTED && PASTED.rid !== st()._rid) PASTED = null;
@@ -296,12 +305,7 @@ function draw(force) {
         if (!(A() && A().checkUser(id, v))) { toast('Esa no es tu clave actual'); return; }
         _rekey(id, v); OLDK = false; toast('Historial pasado a tu clave actual'); draw(true); return;
       }
-      openWith(id, v).then(function (ok) {
-        if (!ok) { toast('Clave incorrecta'); return; }
-        if (A() && A().checkUser && A().checkUser(id, v) === false) { // era la clave anterior (p. ej. tras recuperar la clave con el código)
-          OLDK = true; draw(true);
-        } else toast('Historial abierto');
-      });
+      unlock(id, v);
     });
     body.appendChild(f);
   }
@@ -351,11 +355,11 @@ function settingsSec() {
 function fillSet(s) {
   s.innerHTML = '';
   var id = uid(), on = !!id && isOn(id), Ac = A();
-  var tx = mk('div', 'xpst'); tx.appendChild(mk('b', null, 'Recordar exámenes anteriores (cifrado)'));
+  var tx = mk('div', 'xpst'); tx.appendChild(mk('b', null, 'Recordar exámenes y biopsias pendientes (cifrado)'));
   var n = 0; if (isOpen()) Object.keys(M.data.pts).forEach(function (k) { n += arr(M.data.pts[k].e).length; });
   tx.appendChild(mk('small', null, !SUB ? 'Requiere abrir EndoInforme desde la app de escritorio o la web (https).'
     : on ? (isOpen() ? n + ' examen' + (n === 1 ? '' : 'es') + ' guardado' + (n === 1 ? '' : 's') + ' · ' : 'Cerrado hasta que ingreses tu clave · ') + 'cifrado con tu clave, solo en este equipo, se borra a los 5 años'
-    : 'Al copiar o imprimir un informe con RUT se guardan la fecha, la conclusión y las medidas (Praga, Kimura, pólipos…), cifradas con tu clave. Si olvidas la clave, no se pueden recuperar.'));
+    : 'Al copiar o imprimir un informe con RUT se guardan la fecha, la conclusión y las medidas (Praga, Kimura, pólipos…), cifradas con tu clave. Si hay frascos, también el examen, hasta que cierres sus biopsias. Si olvidas la clave, no se pueden recuperar.'));
   s.appendChild(tx);
   if (!SUB) return;
   if (!id || !Ac || !Ac.hasPin || !Ac.hasPin(id)) { s.appendChild(mk('span', 'xpneed', 'Primero crea tu clave personal (Mi clave).')); return; }
@@ -366,12 +370,12 @@ function fillSet(s) {
     f.addEventListener('submit', function (e) { e.preventDefault(); var v = i.value; i.value = ''; if (!Ac.checkUser(id, v)) { toast('Clave incorrecta'); return; } enable(id, v).then(function (ok) { if (ok) { toast('Historial activado: se guarda cifrado al copiar o imprimir'); fillSet(s); draw(true); } }, function () { toast('No se pudo activar en este navegador'); }); });
     s.appendChild(f); return;
   }
-  var off = btn('ghost danger', 'Desactivar y borrar', 'Borra todo el historial de este usuario en este equipo', function () {
-    if (off.dataset.sure !== '1') { off.dataset.sure = '1'; off.textContent = '¿Borrar todo el historial?'; setTimeout(function () { if (off.isConnected) { off.dataset.sure = ''; off.textContent = 'Desactivar y borrar'; } }, 4000); return; }
+  var off = btn('ghost danger', 'Desactivar y borrar', 'Borra todo el historial y las biopsias pendientes de este usuario en este equipo', function () {
+    if (off.dataset.sure !== '1') { off.dataset.sure = '1'; off.textContent = '¿Borrar historial y biopsias?'; setTimeout(function () { if (off.isConnected) { off.dataset.sure = ''; off.textContent = 'Desactivar y borrar'; } }, 4000); return; }
     disable(id); toast('Historial borrado'); fillSet(s);
   });
   s.appendChild(off);
 }
 try { new MutationObserver(settingsSec).observe(document.body, { childList: true }); } catch (e) { }
 
-window.EndoPrevio = { _pin: _pin, _rekey: _rekey, isOn: isOn, isOpen: isOpen, enable: enable, open: openWith, disable: disable, measures: measures, parse: parse, compare: compare, saveCurrent: saveCurrent, pastePanel: openPaste, lock: function () { M = null; OLDK = false; PASTED = null; try { draw(true); } catch (e) { } } };
+window.EndoPrevio = { _pin: _pin, _rekey: _rekey, isOn: isOn, isOpen: isOpen, enable: enable, open: openWith, disable: disable, measures: measures, parse: parse, compare: compare, saveCurrent: saveCurrent, pastePanel: openPaste, unlock: unlock, data: function () { return isOpen() ? M.data : null; }, persist: persist, lock: function () { try { if (window.EndoPend) EndoPend.close(); } catch (e) { } M = null; OLDK = false; PASTED = null; try { draw(true); } catch (e) { } } };

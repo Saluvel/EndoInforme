@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-1uVk5VyXiF6hHH1ZLPnpiMu7nx79qUg+8ajCHqNlLJU=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-iCxk/tySnEy0Y+kZs9mpCfZ0bEUqgPntH+6sTm/AA6E=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>EndoInforme</title>
 <meta name="description" content="Redacción de informes de endoscopia digestiva alta y colonoscopia en clics.">
 <meta name="theme-color" content="#0d7480">
@@ -1157,6 +1157,51 @@ html.acc-locked body>*:not(.acclock){filter:blur(14px);pointer-events:none;user-
   .atbt td[data-h]::before{content:attr(data-h) ': ';font-weight:700;color:var(--accentInk)}
 }
 @media print{.atbtab,.atbov{display:none!important}}
+
+/* ===== bitacora.css — Bitácora y tiempo por informe ===== */
+.btbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:13px}
+.btl{color:var(--ink3);font-weight:650;font-size:12.5px}
+.btseg{display:inline-flex;padding:2px;border-radius:9px;background:var(--panel3);border:1px solid var(--line)}
+.btseg button{border:0;background:none;padding:5px 11px;border-radius:7px;font-size:13px;font-weight:600;color:var(--ink2)}
+.btseg button.on{background:var(--panel);color:var(--accentInk);box-shadow:0 0 0 1px var(--line)}
+.bttut{flex:1 1 150px;max-width:260px;min-width:0;font-size:13px;padding:5px 9px;border-radius:8px}
+.btbox{width:min(880px,100%)}
+.bton{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;background:var(--accentSoft);font-size:13.5px;line-height:1.45}
+.bton span{flex:1}
+.bton.on{background:none;padding:0 4px;color:var(--ink3);font-size:12.5px}
+.btsel{font-size:13px;padding:6px 9px;border-radius:9px;min-width:0;max-width:220px}
+.bttw{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;flex:none}
+.bttb{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.bttb th,.bttb td{padding:8px 12px;text-align:right;border-top:1px solid var(--line)}
+.bttb th:first-child{text-align:left;font-weight:500}
+.bttb thead th{border-top:0;font-size:12px;color:var(--ink3);font-weight:650}
+.bttb .m th{font-weight:700}
+.bttb .t{font-weight:750}
+.bttb .z{color:var(--ink3)}
+.bttime{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.btbig{display:flex;align-items:baseline;gap:9px}
+.btbig b{font-size:27px;letter-spacing:-.02em}
+.btbig span,.btex{font-size:13px;color:var(--ink2)}
+.btex{display:flex;flex-wrap:wrap;gap:3px 14px}
+.btbase{font-size:13px;color:var(--ink2)}
+.btbase input{width:62px;font-size:13.5px;padding:5px 7px;border-radius:8px;text-align:center}
+.btsave{font-size:13.5px;font-weight:650;color:var(--ink2)}
+.btsave.ok{color:var(--ok)}
+.bttime .bpnote{flex:1 1 100%}
+.btrec{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.btrec h3{margin:4px 0 0;font-size:14px}
+.btr{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.btrm{flex:1;min-width:0;display:flex;flex-direction:column}
+.btrm b{font-size:13px}
+.btrm span{font-size:12px;color:var(--ink3)}
+.btr .bttut{flex:0 1 170px}
+.btset{display:flex;align-items:center;gap:12px;margin:14px 0 4px}
+.btset span{flex:1;display:flex;flex-direction:column}
+.btset b{font-size:14px}
+.btset small{font-size:12px;color:var(--ink3)}
+@media (max-width:640px){.btr{flex-wrap:wrap}.btrm{flex:1 1 100%}.bttb th,.bttb td{padding:7px 8px}.btseg button{padding:7px 9px}.bton{flex-wrap:wrap}}
+@media print{.btbar{display:none!important}html.calprint .bton,html.calprint .btrec,html.calprint .btbase{display:none!important}html.calprint .bttw,html.calprint .bttime{border:.75pt solid #ccd;break-inside:avoid}}
+@media (max-width:640px){.bttb{font-size:12.5px}.bttb th,.bttb td{padding:7px 5px}.bttb thead th{font-size:10.5px}}
 
 /* ===== calidad.css — Panel de calidad por endoscopista (features/calidad.js) ===== */
 .calov{position:fixed;inset:0;z-index:9000;overflow:auto;overscroll-behavior:contain;display:flex;align-items:flex-start;justify-content:center;
@@ -2655,6 +2700,36 @@ button.ubtn:hover{color:var(--accent);border-color:var(--accent)}
 .pgrow{gap:8px;flex-wrap:wrap}
 .pgrow input{flex:1;min-width:200px}
 @media (max-width:600px){.pgit{grid-template-columns:1fr}.pgit small{grid-column:1}}
+
+/* ===== pendientes.css — Biopsias pendientes (usa el marco .calov/.calbox de calidad.css) ===== */
+.bpbox{width:min(940px,100%)}
+.bpgate{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;font-size:14px;line-height:1.5}
+.bpgate p{margin:0;flex:1 1 100%;color:var(--ink2)}
+.bpq{flex:1 1 190px;min-width:0;font-size:13.5px;padding:7px 10px;border-radius:9px}
+.bplim{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink3);white-space:nowrap}
+.bplim select{font-size:13px;padding:6px 8px;border-radius:9px}
+.bplist{display:flex;flex-direction:column;gap:8px}
+.bprow{display:flex;gap:14px;align-items:center;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line2);border-radius:12px}
+.bprow.late{border-left-color:var(--warn)}
+.bprow.imp{border-left-color:var(--bad)}
+.bpm{flex:1;min-width:0}
+.bph{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:13px;color:var(--ink2)}
+.bph b{font-size:15px;color:var(--ink)}
+.bpd{font-weight:650}
+.late .bpd{color:var(--warn)}
+.bpimp{color:var(--bad);background:var(--badSoft);border-radius:7px;padding:1px 8px;font-weight:650;font-size:12px}
+.bpx{font-size:12.5px;color:var(--ink3);margin-top:3px;line-height:1.4;overflow-wrap:anywhere}
+.bpc{font-size:12.5px;color:var(--ink2);background:var(--okSoft);border-radius:8px;padding:5px 9px;margin-top:6px;line-height:1.4}
+.bpa{display:flex;flex-direction:column;gap:6px;flex:none;align-items:stretch}
+.bpempty{padding:26px 18px;text-align:center;color:var(--ink3);font-size:13.5px;border:1px dashed var(--line2);border-radius:12px}
+.bpnote{margin:0;font-size:12px;color:var(--ink3)}
+.home .bphome.late{border-color:var(--warn)}
+.home .bphome.late small,.home .bphome.late svg{color:var(--warn)}
+.apctxh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:10px 14px;background:var(--accentSoft);color:var(--accentInk);font-size:13px}
+.apctxh b{font-size:15.5px}
+@media (max-width:640px){.bprow{flex-direction:column;align-items:stretch}.bpa{flex-direction:row;flex-wrap:wrap}.bpov .calseg{flex-wrap:wrap}}
+@media print{.bpov{display:none!important}}
+.home .bphome.top{margin:0 0 14px}
 
 /* ===== perfil.css — Perfil del médico (Ajustes) + selector de firma en la hoja ===== */
 .modal .perf{margin:4px 0 14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);display:flex;flex-direction:column;gap:12px}
@@ -15601,12 +15676,13 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       el('div', { class: 'minst' }, [el('b', { text: settings.inst || 'Unidad de Endoscopia' }), settings.inst2 ? el('small', { text: settings.inst2 }) : null]),
       el('button', { class: 'btn ghost sm mcfg', type: 'button', html: SVG.gear, title: 'Editar institución y logo (Ajustes)', onclick: openSettings })]);
     m.appendChild(top);
+    var cif = false; try { cif = window.EndoPrevio && window.EndoAcceso && EndoPrevio.isOn(EndoAcceso.activeId()); } catch (e) {} // historial y biopsias pendientes activados
     var inp = function (k, lab, ph, w) {
       var i = el('input', { type: 'text', value: patient[k] || '', placeholder: ph, 'aria-label': lab, autocomplete: 'off', spellcheck: 'false' });
       i.oninput = function () { patient[k] = i.value; m.classList.toggle('filled', !!(patient.nombre || patient.rut)); updPrintHdr(); if (k === 'rut' || k === 'nombre') try { document.dispatchEvent(new CustomEvent('endo:patient')); } catch (e) { } };
       return el('label', { class: 'mf', style: w ? 'flex:' + w : '' }, [el('span', { text: lab }), i]);
     };
-    m.appendChild(el('div', { class: 'mrow' }, [inp('nombre', 'Paciente', 'Nombre (no se guarda)', '2 1 140px'), inp('rut', 'RUT / Ficha', '—', '1 1 84px'), inp('edad', 'Edad', '—', '0 0 44px'), inp('fecha', 'Fecha', '', '0 0 84px'), inp('nexam', 'N° examen', '—', '1 1 64px')]));
+    m.appendChild(el('div', { class: 'mrow' }, [inp('nombre', 'Paciente', cif ? 'Nombre (se guarda cifrado)' : 'Nombre (no se guarda)', '2 1 140px'), inp('rut', 'RUT / Ficha', '—', '1 1 84px'), inp('edad', 'Edad', '—', '0 0 44px'), inp('fecha', 'Fecha', '', '0 0 84px'), inp('nexam', 'N° examen', '—', '1 1 64px')]));
     m.classList.toggle('filled', !!(patient.nombre || patient.rut));
   }
 
@@ -18052,6 +18128,22 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       if (state._adenoHist === 'Sí' || state._adenoHist === 'No') r.adenoHist = state._adenoHist; // resultado AP ingresado (patologia.js)
       r.hallCol = labs('colono');
     }
+    // bitácora y tiempo de informe (features/bitacora.js): rol, tutor, procedimientos y minutos; recibe solo los valores visibles
+    try {
+      if (window.EndoBitacora) {
+        var FS = [];
+        exs.forEach(function (ex) {
+          sectionsOf(ex).forEach(function (s) {
+            ((state.sections[s.id] || {}).findings || []).forEach(function (fi) {
+              var d = FIND[fi.fid], v = {}; if (!d || FS.some(function (x) { return x.uid === fi.uid; })) return;
+              (d.fields || []).forEach(function (f) { if (h.has((fi.v || {})[f.id]) && showOk(f, fi.v, fieldCtx(s, ex, fi))) v[f.id] = fi.v[f.id]; });
+              FS.push({ uid: fi.uid, fid: fi.fid, v: v });
+            });
+          });
+        });
+        EndoBitacora.extend(r, FS);
+      }
+    } catch (e) { console.error('Bitácora', e); }
     return r;
   }
   function logReg() {
@@ -18070,7 +18162,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     ['sed', 'Sedación'], ['hallEda', 'Hallazgos EDA'], ['sydney', 'Biopsias Sydney'], ['ureasa', 'Test de ureasa'], ['nFr', 'N° frascos'],
     ['cecal', 'Intubación cecal'], ['alcance', 'Alcance'], ['bD', 'Boston derecho'], ['bT', 'Boston transverso'], ['bI', 'Boston izquierdo'], ['bTot', 'Boston total'], ['bOk', 'Preparación adecuada'],
     ['retiro', 'Tiempo de retiro (min)'], ['ileo', 'Ileoscopia'], ['nPol', 'N° pólipos'], ['nRes', 'N° lesiones resecadas'], ['adeno', 'Adenoma sospechado (NICE 2 / JNET 2A-3 / LST)'], ['hallCol', 'Hallazgos colonoscopia'],
-    ['fotos', 'N° fotos'], ['eventos', 'Eventos adversos'], ['ver', 'Versión app']];
+    ['fotos', 'N° fotos'], ['eventos', 'Eventos adversos'], ['rolTxt', 'Rol'], ['tutor', 'Tutor'], ['procTxt', 'Procedimientos'], ['tInf', 'Tiempo de informe (min)'], ['ver', 'Versión app']];
   function regCSV(sep) {
     var cell = function (x) {
       var t = x == null ? '' : (typeof x === 'number' ? String(x).replace('.', ',') : String(x));
@@ -18082,7 +18174,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     return rows.join('\r\n');
   }
   function regStats() {
-    var L = regList(), C = L.filter(function (r) { return (r.ex || []).indexOf('colono') >= 0; });
+    var L = regList().filter(function (r) { return r.rol !== 'obs'; }), C = L.filter(function (r) { return (r.ex || []).indexOf('colono') >= 0; });
     var cec = C.filter(function (r) { return r.cecal === 'Sí' || r.cecal === 'No'; }), rt = C.filter(function (r) { return typeof r.retiro === 'number' && r.retiro > 0; });
     var pct = function (a, b) { return b ? Math.round(100 * a / b) + '%' : '—'; };
     return {
@@ -19554,6 +19646,205 @@ place();
 
 })();}catch(e){console.error("Feature antitromb.js",e);}
 ;
+/* ===== feature bitacora.js ===== */
+try{(function(){
+/* ===== bitacora.js — Bitácora de procedimientos y tiempo por informe =====
+   · Rol (solo / supervisado / observador) y tutor de cada examen: barra de una línea sobre el editor, recuerda lo último usado.
+   · Al copiar o imprimir, core.js (regRecord) llama a extend(): agrega al registro local rol, tutor, procedimientos y minutos.
+     Nada de esto va en el informe y NUNCA guarda datos del paciente (ni nombre, ni RUT, ni texto libre).
+   · El tiempo es tiempo activo: suma los lapsos entre acciones de hasta 60 s en el editor; las pausas largas no cuentan.
+     Los exámenes hechos con «Modo sala» se cuentan aparte (ahí el informe se llena durante el examen).
+   Datos: endoinforme.v1.bitacora = { u: { usuario: { on, rol, tutor, base } }, rec: { rid: { rol, tutor } }, tutores: [], t: { rid: ms }, sala: { rid: 1 } } */
+var U = window.EndoUI; if (!U || !U.rapido) return;
+var KB = 'endoinforme.v1.bitacora', KREG = 'endoinforme.v1.registro', GAP = 60000, NREC = 12;
+var ROL = [['solo', 'Solo'], ['sup', 'Supervisado'], ['obs', 'Observador']];
+var PROC = [['polip', 'Polipectomía'], ['emr', 'Mucosectomía (EMR)'], ['esd', 'Disección submucosa (ESD)'], ['hemo', 'Hemostasia no variceal'], ['varices', 'Terapia de várices'], ['dil', 'Dilatación'], ['ce', 'Extracción de cuerpo extraño'],
+  ['peg', 'Gastrostomía (GEP) y recambios'], ['sny', 'Sonda nasoyeyunal / nasogástrica'], ['stent', 'Prótesis (stent)'], ['otros', 'Otra terapéutica']];
+var ICO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 21.5A2.5 2.5 0 0 0 7.5 22H19v-3M9 7h6M9 11h4"/></svg>';
+function mk(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function btn(cls, txt, title, fn) { var b = mk('button', 'btn sm' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; if (title) b.title = title; b.addEventListener('click', fn); return b; }
+function toast(m) { try { U.rapido.toast(m); } catch (e) { } }
+function has(x) { return String(x == null ? '' : x).trim() !== ''; }
+function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim(); }
+function obj(x) { return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }
+function lab(L, k) { for (var i = 0; i < L.length; i++) if (L[i][0] === k) return L[i][1]; return ''; }
+function num(x) { return String(Math.round(x * 10) / 10).replace('.', ','); }
+function load() { var d; try { d = obj(JSON.parse(localStorage.getItem(KB) || '{}')); } catch (e) { d = {}; } d.u = obj(d.u); d.rec = obj(d.rec); d.t = obj(d.t); d.sala = obj(d.sala); if (!Array.isArray(d.tutores)) d.tutores = []; return d; }
+function save(d) { ['rec', 't', 'sala'].forEach(function (k) { var K = Object.keys(d[k]); K.slice(0, Math.max(0, K.length - NREC)).forEach(function (x) { delete d[k][x]; }); }); try { localStorage.setItem(KB, JSON.stringify(d)); } catch (e) { } }
+function uid() { try { return (window.EndoAcceso && window.EndoAcceso.activeId()) || 'local'; } catch (e) { return 'local'; } }
+function me(d) { var id = uid(); if (!d.u[id]) d.u[id] = { on: false, rol: 'sup', tutor: '' }; return d.u[id]; }
+function rid() { var s = U.state(); return s ? s._rid : ''; }
+function reg() { try { var a = JSON.parse(localStorage.getItem(KREG) || '[]'); return Array.isArray(a) ? a.filter(function (r) { return r && typeof r === 'object' && !Array.isArray(r); }) : []; } catch (e) { return []; } }
+function setReg(id, fn) { var a = reg(), ok = false; a.forEach(function (r) { if (r.id === id) { fn(r); ok = true; } }); if (ok) try { localStorage.setItem(KREG, JSON.stringify(a)); } catch (e) { } return ok; }
+
+// ---------- tiempo activo ----------
+var T = { id: '', ms: 0, last: 0, sala: false, saved: 0 };
+function tick() {
+  var now = Date.now(), id = rid(); if (!id) return;
+  var sala = !!(U.sala && U.sala.isOpen());
+  if (id !== T.id) { flush(); var d = load(); T = { id: id, ms: +d.t[id] || 0, last: 0, sala: !!d.sala[id], saved: +d.t[id] || 0 }; }
+  if (sala) T.sala = true;
+  if (sala || document.hidden || document.querySelector('.calov') || document.querySelector('#home:not(.out)')) { T.last = 0; return; } // en inicio, sala o paneles no se cuenta
+  if (T.last && now - T.last <= GAP) T.ms += now - T.last;
+  T.last = now; if (T.ms - T.saved > 30000) flush();
+}
+function flush() { if (!T.id || (T.ms === T.saved && !T.sala)) return; var d = load(); if (d.t[T.id] === T.ms && !!d.sala[T.id] === T.sala) return; delete d.t[T.id]; d.t[T.id] = T.ms; if (T.sala) { delete d.sala[T.id]; d.sala[T.id] = 1; } save(d); T.saved = T.ms; }
+['pointerdown', 'keydown', 'input', 'wheel'].forEach(function (n) { window.addEventListener(n, tick, { capture: true, passive: true }); });
+var mv = 0; window.addEventListener('pointermove', function () { var n = Date.now(); if (n - mv > 2000) { mv = n; tick(); } }, { capture: true, passive: true });
+document.addEventListener('endo:refresh', tick); window.addEventListener('pagehide', flush);
+
+// ---------- procedimientos a partir de los valores visibles ----------
+function procs(FS, nFr) {
+  var p = {}, add = function (k) { p[k] = true; };
+  var res = function (x) { x = String(x || ''); if (!x || x === 'no' || /^(bx|bxm|bob|biopsias.*|sin intervención)$/.test(x)) return; if (/^ESD$/i.test(x)) add('esd'); else if (/EMR/i.test(x)) add('emr'); else if (/^(APC)$/i.test(x)) add('hemo'); else add('polip'); };
+  FS.forEach(function (f) {
+    var v = f.v || {}, id = f.fid, some = function (x) { return Array.isArray(x) ? x.filter(function (y) { return has(y) && y !== 'no' && y !== 'ninguno'; }) : has(x) && x !== 'no' && x !== 'ninguno' ? [x] : []; };
+    if (id === 'col_polipo' || id === 'col_polipos_mult') res(v.reseccion);
+    else if (/^col_/.test(id) && v.rec_tto) res(v.rec_tto);
+    else if (/^(col_|eii_displasia)/.test(id) && v.manejo && /^(EMR|EMRp|UEMR|ESD|polipectomía|resección.*)$/.test(v.manejo)) res(v.manejo);
+    else if (/^les_/.test(id)) res(v.tx);
+    else if (id === 'hem_varices_eso' || id === 'hem_varices_gas') { var t = some(v.txv).concat(some(v.txg)); if (t.length) add('varices'); if (t.indexOf('protesis') >= 0) add('stent'); }
+    else if (/^hem_/.test(id)) { if (some(v.tx).length) add('hemo'); }
+    else if (/^tx_apc/.test(id)) add('hemo');
+    else if (/^tx_dilatacion/.test(id)) add('dil');
+    else if (id === 'tx_cuerpo_extrano') add('ce');
+    else if (id === 'cb_cuerpo_extrano' || id === 'x_ce_gastroduodenal' || id === 'x_anisakiasis') { if (has(v.extr) && !/^no/.test(v.extr)) add('ce'); }
+    else if (id === 'eso_cuerpo_extrano') { if (has(v.manejo) && v.manejo !== 'no') add('ce'); }
+    else if (id === 'tx_gep' || id === 'tx_recambio_sonda') add('peg');
+    else if (id === 'tx_sny') add('sny');
+    else if (/^tx_stent/.test(id)) add('stent');
+    else if (/^tx_(rfa|tmf|descompresion|botox)$/.test(id)) add('otros');
+  });
+  return PROC.map(function (x) { return x[0]; }).filter(function (k) { return p[k]; });
+}
+function extend(r, FS) {
+  tick(); flush();
+  var d = load(), u = me(d), old = d.rec[r.id];
+  if (u.on || old) { var o = old || { rol: u.rol, tutor: u.tutor }; r.rol = o.rol; r.rolTxt = lab(ROL, o.rol); r.tutor = o.rol === 'solo' ? '' : o.tutor || ''; delete d.rec[r.id]; d.rec[r.id] = o; save(d); }
+  r.proc = procs(FS || [], r.nFr); r.procTxt = r.proc.map(function (k) { return lab(PROC, k); }).join('; ');
+  if (T.id === r.id) { if (T.sala) r.tSala = 1; else if (T.ms > 0) r.tInf = Math.max(0.1, Math.round(T.ms / 6000) / 10); }
+}
+
+// ---------- barra del editor ----------
+function current(d) { var u = me(d), o = d.rec[rid()]; return { rol: o ? o.rol : u.rol, tutor: o ? o.tutor || '' : u.tutor || '' }; }
+function change(k, v) { // cambia el examen en pantalla y queda como lo último usado
+  var d = load(), u = me(d), c = current(d), id = rid(); c[k] = v; u.rol = c.rol; u.tutor = c.tutor; delete d.rec[id]; d.rec[id] = c;
+  if (k === 'tutor') addTutor(d, v); save(d);
+  setReg(id, function (r) { r.rol = c.rol; r.rolTxt = lab(ROL, c.rol); r.tutor = c.rol === 'solo' ? '' : c.tutor; });
+}
+function addTutor(d, v) { if (has(v)) d.tutores = [v].concat(d.tutores.filter(function (x) { return norm(x) !== norm(v); })).slice(0, 25); }
+function roles(val, fn) {
+  var s = mk('div', 'btseg'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Rol en el examen');
+  ROL.forEach(function (x) { var b = mk('button', val === x[0] ? 'on' : '', x[1]); b.type = 'button'; b.setAttribute('aria-pressed', val === x[0] ? 'true' : 'false'); b.onclick = function () { fn(x[0]); }; s.appendChild(b); }); return s;
+}
+function tutorIn(val, fn) {
+  var i = mk('input', 'bttut'); i.type = 'text'; i.value = val; i.placeholder = 'Tutor'; i.setAttribute('aria-label', 'Tutor'); i.maxLength = 60; i.autocomplete = 'off'; i.setAttribute('list', 'bttutores');
+  var dl = document.getElementById('bttutores'); if (!dl) { dl = mk('datalist'); dl.id = 'bttutores'; document.body.appendChild(dl); }
+  dl.innerHTML = ''; load().tutores.forEach(function (t) { var o = mk('option'); o.value = t; dl.appendChild(o); });
+  i.addEventListener('change', function () { fn(i.value.trim()); }); i.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') i.blur(); }); return i;
+}
+function bar() {
+  var ed = document.getElementById('ed'), d = load(), on = me(d).on, b = document.querySelector('.btbar'); if (!ed) return;
+  if (!on) { if (b) b.remove(); return; }
+  var c = current(d), sig = rid() + '|' + c.rol + '|' + c.tutor; if (b && b.parentNode === ed && b.getAttribute('data-sig') === sig) return;
+  if (b && b.contains(document.activeElement) && b.getAttribute('data-sig').split('|')[0] === rid() && document.activeElement.tagName === 'INPUT') return;
+  if (b) b.remove(); b = mk('div', 'btbar'); b.setAttribute('data-sig', sig); b.appendChild(mk('span', 'btl', 'Mi rol')); b.title = 'Bitácora: no aparece en el informe';
+  b.appendChild(roles(c.rol, function (v) { change('rol', v); bar(); }));
+  if (c.rol !== 'solo') b.appendChild(tutorIn(c.tutor, function (v) { change('tutor', v); bar(); }));
+  ed.insertBefore(b, ed.firstChild);
+}
+
+// ---------- panel ----------
+function endo(r) { return norm(String(r.endo || '').split(/\s+[·—–|]\s+|\s+-\s+|,\s+/)[0]); }
+function mine() { var f = ''; try { f = (U.hoja && U.hoja.settings && U.hoja.settings().firma) || ''; } catch (e) { } return endo({ endo: f }); }
+function cutoff(m) { if (m === 'all') return ''; var d = new Date(); d.setMonth(d.getMonth() - m); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function rows(per, tut) {
+  var k = mine(), c = cutoff(per); return reg().filter(function (r) { return (!k || !endo(r) || endo(r) === k) && (!c || String(r.fecha || '') >= c) && (!tut || norm(r.tutor) === norm(tut)); });
+}
+function table(L) {
+  var F = [['EDA', function (r) { return (r.ex || []).indexOf('eda') >= 0; }, 1], ['Colonoscopia', function (r) { return (r.ex || []).indexOf('colono') >= 0; }, 1], ['Colonoscopia con intubación cecal', function (r) { return r.cecal === 'Sí'; }], ['Toma de biopsias', function (r) { return r.nFr > 0; }]]
+    .concat(PROC.map(function (p) { return [p[1], function (r) { return (r.proc || []).indexOf(p[0]) >= 0; }]; }));
+  return F.map(function (f) { var o = { n: f[0], solo: 0, sup: 0, obs: 0, sin: 0, tot: 0, main: !!f[2] }; L.forEach(function (r) { if (f[1](r)) { o[r.rol || 'sin']++; o.tot++; } }); return o; }).filter(function (o) { return o.tot || o.main; });
+}
+function median(a) { if (!a.length) return null; a = a.slice().sort(function (x, y) { return x - y; }); var m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
+function times(L) { var t = L.filter(function (r) { return typeof r.tInf === 'number' && r.tInf > 0 && !r.tSala; }), by = function (e) { var a = t.filter(function (r) { return e === 'ambos' ? (r.ex || []).length > 1 : (r.ex || []).length === 1 && r.ex[0] === e; }).map(function (r) { return r.tInf; }); return { n: a.length, med: median(a) }; }; return { n: t.length, med: median(t.map(function (r) { return r.tInf; })), eda: by('eda'), colono: by('colono'), ambos: by('ambos'), sala: L.filter(function (r) { return r.tSala; }).length }; }
+var COLS = [['fecha', 'Fecha'], ['examen', 'Examen'], ['rolTxt', 'Rol'], ['tutor', 'Tutor'], ['procTxt', 'Procedimientos'], ['nRes', 'N° lesiones resecadas'], ['nFr', 'N° frascos'], ['cecal', 'Intubación cecal'], ['retiro', 'Tiempo de retiro (min)'], ['bTot', 'Boston total'], ['tInf', 'Tiempo de informe (min)']];
+function csv(L) {
+  var cell = function (x) { var t = x == null ? '' : typeof x === 'number' ? String(x).replace('.', ',') : String(x); if (typeof x !== 'number' && /^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[";\n\r\t]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  return [COLS.map(function (c) { return cell(c[1]); }).join(';')].concat(L.map(function (r) { return COLS.map(function (c) { return cell(r[c[0]]); }).join(';'); })).join('\r\n');
+}
+function download(name, txt) { var a = mk('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + txt], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); }
+var cur = null, per = 12, tut = '', nShow = 8;
+function open() {
+  if (cur) return; tick(); flush(); nShow = 8; tut = '';
+  var prevF = document.activeElement, ov = mk('div', 'calov btov'), bx = mk('div', 'calbox btbox'); bx.setAttribute('role', 'dialog'); bx.setAttribute('aria-modal', 'true'); bx.setAttribute('aria-label', 'Mi bitácora'); ov.appendChild(bx);
+  var close = function () { if (!cur) return; cur = null; window.removeEventListener('keydown', key, true); document.documentElement.classList.remove('calprint'); ov.remove(); bar(); homeBtn(true); try { if (prevF && prevF.isConnected) prevF.focus({ preventScroll: true }); } catch (e) { } };
+  var key = function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+    if ((e.ctrlKey || e.metaKey) && /^p$/i.test(e.key)) { e.preventDefault(); e.stopPropagation(); printIt(); return; }
+    if (e.key === 'Tab') { var f = Array.prototype.filter.call(bx.querySelectorAll('button,select,input'), function (x) { return !x.disabled && x.offsetParent !== null; }), i = f.indexOf(document.activeElement); if (f.length && (e.shiftKey ? i <= 0 : i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); } }
+    if (!bx.contains(e.target) || e.ctrlKey || e.metaKey) e.stopPropagation();
+  };
+  bx.addEventListener('keydown', function (e) { e.stopPropagation(); }); ov.addEventListener('mousedown', function (e) { if (e.target === ov) close(); }); window.addEventListener('keydown', key, true);
+  cur = { close: close }; document.body.appendChild(ov); draw(); setTimeout(function () { var x = bx.querySelector('button'); if (x) x.focus({ preventScroll: true }); }, 40);
+  function printIt() { var h = document.documentElement, done = function () { h.classList.remove('calprint'); window.removeEventListener('afterprint', done); }; h.classList.add('calprint'); window.addEventListener('afterprint', done); setTimeout(function () { try { window.print(); } catch (e) { } setTimeout(done, 1500); }, 30); }
+  function draw() {
+    var d = load(), u = me(d), L = rows(per, tut), st = bx.scrollTop; bx.innerHTML = '';
+    var hd = mk('div', 'calhd'), ic = mk('div', 'calic'); ic.innerHTML = ICO.replace(/"16"/g, '"22"'); hd.appendChild(ic); var t = mk('div', 'calht'); t.appendChild(mk('h2', null, 'Mi bitácora')); t.appendChild(mk('p', null, 'Procedimientos, rol y tiempo por informe. Sin datos de pacientes, solo en este equipo')); hd.appendChild(t);
+    var x = mk('button', 'btn ghost calx', '✕'); x.type = 'button'; x.title = 'Cerrar (Esc)'; x.setAttribute('aria-label', 'Cerrar'); x.onclick = close; hd.appendChild(x); bx.appendChild(hd);
+    var perT = per === 'all' ? 'todo el registro' : 'últimos ' + per + ' meses', pr = mk('div', 'calpr'); pr.appendChild(mk('b', null, 'Bitácora de procedimientos endoscópicos')); var f = ''; try { f = U.hoja.settings().firma || ''; } catch (e) { }
+    pr.appendChild(mk('span', null, [f, perT, tut ? 'Tutor: ' + tut : '', L.length + ' exámenes'].filter(Boolean).join(' · '))); bx.appendChild(pr);
+    var onb = mk('div', 'bton' + (u.on ? ' on' : '')), ot = mk('span', null, u.on ? 'Rol y tutor activados: elígelos en la barra sobre el informe. Recuerda lo último que usaste.' : '¿Estás en formación? Activa el rol y el tutor de cada examen: aparece una barra de una línea sobre el informe.'); onb.appendChild(ot);
+    onb.appendChild(btn(u.on ? 'ghost' : 'primary', u.on ? 'Desactivar' : 'Activar rol y tutor', '', function () { var d2 = load(); me(d2).on = !u.on; save(d2); draw(); bar(); })); bx.appendChild(onb);
+    var fb = mk('div', 'calfb'), sg = mk('div', 'calseg'); [[3, '3 meses'], [12, '12 meses'], ['all', 'Todo']].forEach(function (p) { var b = mk('button', per === p[0] ? 'on' : '', p[1]); b.type = 'button'; b.setAttribute('aria-pressed', per === p[0] ? 'true' : 'false'); b.onclick = function () { per = p[0]; draw(); }; sg.appendChild(b); }); fb.appendChild(sg);
+    var ts = {}; rows('all').forEach(function (r) { if (has(r.tutor)) ts[norm(r.tutor)] = r.tutor; });
+    if (Object.keys(ts).length) { var se = mk('select', 'btsel'); se.setAttribute('aria-label', 'Tutor'); [''].concat(Object.keys(ts).map(function (k) { return ts[k]; }).sort()).forEach(function (v) { var o = mk('option', null, v || 'Todos los tutores'); o.value = v; se.appendChild(o); }); se.value = tut; se.onchange = function () { tut = se.value; draw(); }; fb.appendChild(se); }
+    fb.appendChild(mk('span', 'calsp')); var e1 = btn('', 'Exportar Excel', 'Descarga la casuística (.csv) para abrir en Excel', function () { if (window.ENDO_ARTIFACT) { try { navigator.clipboard.writeText(csv(L)).then(function () { toast('Bitácora copiada'); }); } catch (e) { } return; } download('bitacora-endoscopia-' + new Date().toISOString().slice(0, 10) + '.csv', csv(L)); toast('Bitácora exportada: ' + L.length + ' exámenes'); }), e2 = btn('', 'Imprimir', '', printIt); e1.disabled = e2.disabled = !L.length; fb.appendChild(e1); fb.appendChild(e2); bx.appendChild(fb);
+    if (!L.length) { bx.appendChild(mk('div', 'bpempty', 'Aún no hay exámenes en este período. Cada informe se anota solo al copiarlo o imprimirlo.')); return; }
+    // tabla
+    var R = table(L), sin = R.some(function (o) { return o.sin; }), C = [['solo', 'Solo'], ['sup', 'Supervisado'], ['obs', 'Observador']].concat(sin ? [['sin', 'Sin rol']] : []).concat([['tot', 'Total']]);
+    var w = mk('div', 'bttw'), tb = mk('table', 'bttb'), tr = mk('tr'); tr.appendChild(mk('th', null, 'Procedimiento')); C.forEach(function (c) { var h = mk('th', null, c[1]); h.scope = 'col'; tr.appendChild(h); }); var th = mk('thead'); th.appendChild(tr); tb.appendChild(th); var bo = mk('tbody');
+    R.forEach(function (o) { var q = mk('tr', o.main ? 'm' : ''), h = mk('th', null, o.n); h.scope = 'row'; q.appendChild(h); C.forEach(function (c) { q.appendChild(mk('td', (c[0] === 'tot' ? 't' : '') + (o[c[0]] ? '' : ' z'), String(o[c[0]] || '–'))); }); bo.appendChild(q); }); tb.appendChild(bo); w.appendChild(tb); bx.appendChild(w);
+    bx.appendChild(mk('p', 'bpnote', 'Se cuentan exámenes con cada procedimiento, no maniobras. La terapéutica se anota desde esta versión; los exámenes anteriores solo suman como EDA o colonoscopia.'));
+    // tiempo
+    var q = times(L), tc = mk('div', 'bttime'); var big = mk('div', 'btbig'); big.appendChild(mk('b', null, q.n ? num(q.med) + ' min' : '—')); big.appendChild(mk('span', null, q.n ? 'por informe (mediana de ' + q.n + ')' : 'Tiempo por informe: se mide solo desde el próximo informe')); tc.appendChild(big);
+    var ex = mk('div', 'btex'); [['eda', 'EDA'], ['colono', 'Colonoscopia'], ['ambos', 'Ambos']].forEach(function (k) { if (q[k[0]].n) ex.appendChild(mk('span', null, k[1] + ': ' + num(q[k[0]].med) + ' min (' + q[k[0]].n + ')')); }); if (q.sala) ex.appendChild(mk('span', null, q.sala + ' con Modo sala, aparte')); tc.appendChild(ex);
+    var bl = mk('label', 'btbase', 'Antes me demoraba '), bi = mk('input'); bi.type = 'number'; bi.min = 1; bi.max = 60; bi.step = 'any'; bi.value = u.base || ''; bi.placeholder = '–'; bl.appendChild(bi); bl.appendChild(document.createTextNode(' min por informe')); bi.onchange = function () { var d2 = load(), v = parseFloat(bi.value); me(d2).base = v > 0 && v <= 60 ? v : 0; save(d2); draw(); }; tc.appendChild(bl);
+    if (u.base && q.n) { var sv = u.base - q.med, tot = sv * q.n; tc.appendChild(mk('div', 'btsave' + (sv > 0 ? ' ok' : ''), sv > 0 ? 'Ahorro estimado: ' + num(sv) + ' min por informe · ' + (tot >= 60 ? num(tot / 60) + ' horas' : num(tot) + ' min') + ' en ' + q.n + (q.n === 1 ? ' informe' : ' informes') : 'Aún sin ahorro frente a tu tiempo anterior')); }
+    tc.appendChild(mk('p', 'bpnote', 'Tiempo activo hasta copiar o imprimir; las pausas de más de 1 minuto no cuentan. El tiempo anterior es el que tú indicas.')); bx.appendChild(tc);
+    // exámenes recientes, con rol y tutor corregibles
+    var rc = mk('div', 'btrec'); rc.appendChild(mk('h3', null, 'Exámenes')); L.slice().reverse().sort(function (a, b) { return String(b.fecha || '').localeCompare(String(a.fecha || '')); }).slice(0, nShow).forEach(function (r) {
+      var li = mk('div', 'btr'), m = mk('div', 'btrm'); m.appendChild(mk('b', null, String(r.fecha || '').split('-').reverse().join('-') + ' · ' + (r.examen || ''))); m.appendChild(mk('span', null, [r.procTxt, r.nFr ? r.nFr + (r.nFr === 1 ? ' frasco' : ' frascos') : '', r.tInf ? num(r.tInf) + ' min' : ''].filter(Boolean).join(' · ') || 'Diagnóstica')); li.appendChild(m);
+      var s = mk('select', 'btsel'); s.setAttribute('aria-label', 'Rol'); [['', 'Sin rol']].concat(ROL).forEach(function (z) { var o = mk('option', null, z[1]); o.value = z[0]; s.appendChild(o); }); s.value = r.rol || '';
+      var put = function (k, v) { setReg(r.id, function (y) { y[k] = v; if (k === 'rol') y.rolTxt = lab(ROL, v); if (y.rol === 'solo') y.tutor = ''; }); var d2 = load(); if (d2.rec[r.id] || r.id === rid()) { var y = reg().filter(function (z) { return z.id === r.id; })[0] || {}; if (y.rol) d2.rec[r.id] = { rol: y.rol, tutor: y.tutor || '' }; else delete d2.rec[r.id]; } if (k === 'tutor') addTutor(d2, v); save(d2); draw(); };
+      s.onchange = function () { put('rol', s.value); }; li.appendChild(s); if (r.rol === 'sup' || r.rol === 'obs') li.appendChild(tutorIn(r.tutor || '', function (v) { put('tutor', v); })); rc.appendChild(li);
+    });
+    if (L.length > nShow) rc.appendChild(btn('ghost', 'Ver más (' + (L.length - nShow) + ')', '', function () { nShow += 25; draw(); })); bx.appendChild(rc); bx.scrollTop = st;
+  }
+}
+
+// ---------- entradas ----------
+function settingsRow() {
+  Array.prototype.forEach.call(document.querySelectorAll('.modal'), function (m) {
+    var t = m.querySelector('h2'); if (!t || t.textContent !== 'Ajustes' || m.querySelector('.btset')) return;
+    var s = mk('div', 'btset'), x = mk('span'); x.appendChild(mk('b', null, 'Mi bitácora')); x.appendChild(mk('small', null, 'Rol, tutor, procedimientos y tiempo por informe')); s.appendChild(x);
+    s.appendChild(btn('', 'Abrir bitácora', '', function () { var o = m.closest('.ov'); if (o) o.remove(); open(); }));
+    var ref = m.querySelector('.regp') || m.querySelector('.calset'); if (ref) ref.parentNode.insertBefore(s, ref); else m.appendChild(s);
+  });
+}
+function homeBtn(force) {
+  var hin = document.querySelector('#home .hin'); if (!hin || (hin.getAttribute('data-bt') && !force)) return; hin.setAttribute('data-bt', '1');
+  var old = hin.querySelector('.bthome'), n = rows(12, '').length; if (old) old.remove(); if (!n && !me(load()).on) return;
+  var b = mk('button', 'calhome bthome'); b.type = 'button'; b.innerHTML = ICO; b.appendChild(mk('span', null, 'Mi bitácora')); var q = times(rows(12, '')); b.appendChild(mk('small', null, q.n ? num(q.med) + ' min por informe' : n + (n === 1 ? ' examen' : ' exámenes'))); b.onclick = open;
+  hin.insertBefore(b, hin.querySelector('.hfoot') || null);
+}
+var tm = 0; function inject() { tm = 0; settingsRow(); homeBtn(); bar(); }
+new MutationObserver(function () { if (!tm) tm = setTimeout(inject, 30); }).observe(document.body, { childList: true, subtree: true });
+document.addEventListener('endo:newreport', function () { setTimeout(bar, 0); }); document.addEventListener('endo:desbloqueo', function () { setTimeout(function () { bar(); homeBtn(true); }, 50); }); inject();
+window.EndoBitacora = { extend: extend, open: open, close: function () { if (cur) cur.close(); }, rows: rows, table: table, times: times, csv: csv, procs: procs, _tick: tick, _time: function () { return { id: T.id, ms: T.ms, sala: T.sala }; } };
+
+})();}catch(e){console.error("Feature bitacora.js",e);}
+;
 /* ===== feature calidad.js ===== */
 try{(function(){
 /* ===== calidad.js — Panel de calidad por endoscopista =====
@@ -19573,7 +19864,7 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function
 function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
 function toast(m) { try { window.EndoUI.rapido.toast(m); } catch (e) { } }
 function lsJSON(k, d) { try { var x = JSON.parse(localStorage.getItem(k) || 'null'); return x == null ? d : x; } catch (e) { return d; } }
-function regList() { var a = lsJSON(KREG, []); return Array.isArray(a) ? a.filter(function (r) { return r && typeof r === 'object' && !Array.isArray(r); }) : []; }
+function regList() { var a = lsJSON(KREG, []); return Array.isArray(a) ? a.filter(function (r) { return r && typeof r === 'object' && !Array.isArray(r) && r.rol !== 'obs'; }) : []; } // los exámenes solo observados (bitácora) no son indicadores propios
 function pad2(n) { return ('0' + n).slice(-2); }
 function iso(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
 function num1(x) { return (Math.round(x * 10) / 10).toFixed(1).replace('.', ','); }
@@ -26917,8 +27208,10 @@ try{(function(){
    2) "🔬 Resultado AP": resultado por frasco con chips según el sitio (colon, esófago, estómago, duodeno) + texto
       libre. Con eso modules/terapeutica.js (EndoPAT.summary) deja el intervalo de control DEFINITIVO, y se genera
       una carta al paciente (lenguaje simple) imprimible y copiable.
-   Privacidad: todo vive solo en memoria, atado al informe actual (state._rid), como los datos del paciente.
-   No se guarda en localStorage ni en el borrador; se borra con "Nuevo". */
+   Privacidad: vive en memoria, atado al informe actual (state._rid), como los datos del paciente; se borra con "Nuevo".
+   Si el médico activó el historial cifrado, el resultado queda además en «Biopsias pendientes» (pendientes.js), cifrado.
+   CTX: resultado de un paciente guardado. Mientras está abierto, este diálogo trabaja con ESE examen y nunca toca el
+   informe que está en pantalla (live() vuelve al informe actual para todo lo que se llama desde fuera). */
 var U = window.EndoUI, H = U && U.hoja; if (!U || !H) return;
 
 function $(s, r) { return (r || document).querySelector(s); }
@@ -26927,17 +27220,21 @@ function btn(cls, html, title, fn) { var b = mk('button', cls); b.type = 'button
 function has(x) { return String(x == null ? '' : x).trim() !== ''; }
 function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
 function toast(m) { try { U.rapido.toast(m); } catch (e) { } }
-function st() { try { return U.state(); } catch (e) { return null; } }
+var CTX = null; // { s: examen guardado, p: { rid, fr, sosp, notas, carta }, pt: paciente, save, back, done }
+function st() { if (CTX) return CTX.s; try { return U.state(); } catch (e) { return null; } }
+function withCtx(c, fn) { var o = CTX; CTX = c; try { return fn(); } finally { CTX = o; } }
+function live(fn) { return withCtx(null, fn); }
 var MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 // ---------- memoria (atada al informe actual) ----------
 var P = null;
 function cur() {
+  if (CTX) return CTX.p;
   var s = st(), rid = s && s._rid;
-  if (!P || P.rid !== rid) P = { rid: rid, fr: {}, sosp: null, notas: {}, carta: null };
+  if (!P || P.rid !== rid) P = { rid: rid, fr: (window.EndoPend && EndoPend.apOf(rid)) || {}, sosp: null, notas: {}, carta: null };
   return P;
 }
-document.addEventListener('endo:newreport', function () { P = null; closeAll(); });
+document.addEventListener('endo:newreport', function () { P = null; if (!CTX) closeAll(); });
 function frRes(f) { var p = cur(); return p.fr[f.uid] || (p.fr[f.uid] = { org: '', dx: [], eos: '', les: '', txt: '' }); }
 function resFilled(r) { return !!r && (r.dx.length > 0 || has(r.eos) || has(r.txt)); }
 
@@ -27006,6 +27303,7 @@ function conclTxt() {
 function examTitle() { return model().blocks.map(function (b) { return b.title; }).filter(has).join(' + ') || 'Endoscopia'; }
 function examPlain() { var s = st(), e = s && s.exam; return e === 'colono' ? 'colonoscopia' : e === 'ambos' ? 'endoscopia digestiva alta y colonoscopia' : 'endoscopia digestiva alta'; }
 function patient() {
+  if (CTX) return CTX.pt;
   var m = $('.memb'), o = { nombre: '', rut: '', edad: '', fecha: '', nexam: '' }; if (!m) return o;
   var map = { 'Paciente': 'nombre', 'RUT / Ficha': 'rut', 'Edad': 'edad', 'Fecha': 'fecha', 'N° examen': 'nexam' };
   Array.prototype.forEach.call(m.querySelectorAll('input[aria-label]'), function (i) { var k = map[i.getAttribute('aria-label')]; if (k) o[k] = i.value.trim(); });
@@ -27044,10 +27342,11 @@ function editable(cls, txt, onIn, ph) { var d = mk('div', 'aped ' + (cls || ''))
 
 // ---------- overlay ----------
 var ov = null;
-function closeAll() { if (ov) { ov.remove(); ov = null; document.removeEventListener('keydown', onKey, true); } }
+function closeAll() { var c = CTX; closeUi(); CTX = null; if (c && c.back) c.back(); }
+function closeUi() { if (ov) { ov.remove(); ov = null; document.removeEventListener('keydown', onKey, true); } }
 function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); closeAll(); } }
 function openOv(cls, label) {
-  closeAll();
+  closeUi();
   ov = mk('div', 'apov ' + cls); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', label);
   ov.onclick = function (e) { if (e.target === ov) closeAll(); };
   document.addEventListener('keydown', onKey, true);
@@ -27080,7 +27379,7 @@ function openSolicitud() {
   var o = openOv('apsol', 'Solicitud de estudio histopatológico');
   var box = mk('div', 'apbox');
   box.appendChild(bar('Solicitud de Anatomía Patológica', [btn('btn sm', '🔬 Resultado AP', 'Ingresar el resultado cuando llegue', openResultado), btn('btn primary sm', '🖨 Imprimir', 'Imprime solo la solicitud (1 hoja)', printIt)]));
-  box.appendChild(mk('p', 'aptip', 'Los textos con borde punteado se pueden editar antes de imprimir. Los datos del paciente no se guardan.'));
+  box.appendChild(mk('p', 'aptip', 'Los textos con borde punteado se pueden editar antes de imprimir. ' + (window.EndoPend && EndoPend.on() ? 'Los datos del paciente quedan cifrados con tu clave.' : 'Los datos del paciente no se guardan.')));
   var sh = mk('div', 'apsheet');
   sh.appendChild(membrete('SOLICITUD DE ESTUDIO HISTOPATOLÓGICO'));
   var g = mk('div', 'apgrid');
@@ -27153,7 +27452,7 @@ function colItem(f, r) {
 var MORD = ['m0', 'm1', 'm2', 'm3a', 'm3b', 'm3c'];
 // Resumen que lee modules/terapeutica.js (intervalo definitivo) y la carta
 function summaryAll() {
-  var p = P, s = st(); if (!p || !s || p.rid !== s._rid) return null;
+  var p = CTX ? CTX.p : P, s = st(); if (!p || !s || p.rid !== s._rid) return null;
   var col = { items: [] }, eda = { eos: null, barrett: '', hp: '', olgim: '', mi: false, atrofia: false, gastritis: false, marsh: '' }, any = false, anyE = false, colPend = false;
   frascos().forEach(function (f) {
     var r = p.fr[f.uid]; if (!resFilled(r)) { if (orgOf(f) === 'col') colPend = true; return; }
@@ -27185,13 +27484,17 @@ function summary() {
 function nRes() { var p = cur(); return frascos().filter(function (f) { return resFilled(p.fr[f.uid]); }).length; }
 
 var refT = 0;
-function changed(prev) { clearTimeout(refT); refT = setTimeout(function () { try { H.refresh(); } catch (e) { } try { adenoReg(); } catch (e) { } if (prev) prev(); place(true); }, 120); }
+function changed(prev) {
+  var c = CTX; clearTimeout(refT);
+  if (c) { try { c.save(); } catch (e) { } } else { try { if (window.EndoPend) EndoPend.sync(cur().rid, cur().fr); } catch (e) { } }
+  refT = setTimeout(function () { withCtx(c, function () { if (!c) try { H.refresh(); } catch (e) { } try { adenoReg(); } catch (e) { } if (prev) prev(); }); live(function () { place(true); }); }, 120);
+}
 // ADR con histología (v1.2.53): el resultado AP de los frascos de colon marca el procedimiento en el registro anónimo de
 // calidad (mismo id que el informe, state._rid). Adenoma = adenoma convencional (tubular, túbulo-velloso, velloso, con
 // displasia) o adenocarcinoma; serrado sésil e hiperplásico no cuentan en la ADR. Solo se marca «No» cuando TODOS los
 // frascos de colon tienen resultado. Nada del paciente se guarda: solo Sí/No en el registro que ya existía.
 function adenoReg() {
-  var s = st(), p = P; if (!s || !p || p.rid !== s._rid || !s._rid) return;
+  var s = st(), p = CTX ? CTX.p : P; if (!s || !p || p.rid !== s._rid || !s._rid) return;
   var F = frascos().filter(function (f) { return orgOf(f) === 'col'; }); if (!F.length) return;
   var ad = false, pend = false;
   F.forEach(function (f) { var r = p.fr[f.uid]; if (!resFilled(r)) { pend = true; return; } var it = colItem(f, r); if (it && (it.cls === 'adeno' || it.cls === 'ca')) ad = true; });
@@ -27204,19 +27507,27 @@ function adenoReg() {
   } catch (e) { }
 }
 
+// terapeutica.js pide summary() también al redactar el informe en pantalla: solo dentro de ctlLines vale el examen guardado (CTX)
+var inCtl = false;
 function ctlLines() {
   var s = st(); if (!s || !window.EndoCtl) return { col: null, eda: [] };
   var vals = {}; Object.keys(s.sections).forEach(function (k) { vals[k] = s.sections[k].v; });
-  return window.EndoCtl.lines({ sections: s.sections, values: vals, exam: s.exam });
+  inCtl = true; try { return window.EndoCtl.lines({ sections: s.sections, values: vals, exam: s.exam }); } finally { inCtl = false; }
 }
 
+// de quién es el resultado que se está ingresando (examen guardado)
+function ctxHead() {
+  var w = mk('div', 'apctxh'); w.appendChild(mk('b', null, CTX.pt.nombre || 'Sin nombre'));
+  w.appendChild(mk('span', null, [CTX.pt.rut, examPlain(), CTX.pt.fecha].filter(has).join(' · '))); return w;
+}
 function openResultado() {
   var F = frascos(); if (!F.length) { toast('No hay frascos en este informe'); return; }
   var p = cur();
   var o = openOv('apres', 'Resultado de anatomía patológica');
   var box = mk('div', 'apbox');
-  box.appendChild(bar('Resultado de Anatomía Patológica', [btn('btn sm', '📄 Solicitud', 'Ver la solicitud', openSolicitud), btn('btn primary sm', '✉ Carta al paciente', 'Carta en lenguaje simple con el resultado y el próximo control', openCarta)]));
-  box.appendChild(mk('p', 'aptip', 'Marca el resultado de cada frasco. El intervalo de control del informe se ajusta solo con la histología real. Queda solo en memoria con este informe.'));
+  box.appendChild(bar('Resultado de Anatomía Patológica', [CTX ? null : btn('btn sm', '📄 Solicitud', 'Ver la solicitud', openSolicitud), btn('btn primary sm', '✉ Carta al paciente', 'Carta en lenguaje simple con el resultado y el próximo control', openCarta), CTX && btn('btn sm', '✓ Listo', 'Guardar y volver a la lista', closeAll)]));
+  if (CTX) box.appendChild(ctxHead());
+  box.appendChild(mk('p', 'aptip', 'Marca el resultado de cada frasco. El intervalo de control ' + (CTX ? 'de abajo' : 'del informe') + ' se ajusta solo con la histología real. ' + (CTX ? 'Se guarda solo, cifrado.' : window.EndoPend && EndoPend.has(p.rid) ? 'También queda en «Biopsias pendientes», cifrado.' : 'Queda solo en memoria con este informe.')));
   var list = mk('div', 'aplist');
   var prev = mk('div', 'apprev');
   function drawPrev() {
@@ -27353,6 +27664,7 @@ function openCarta() {
   var cp = btn('btn sm', '⧉ Copiar', 'Copiar la carta como texto', function () { copyTxt(bodyTxt()); });
   box.appendChild(bar('Carta al paciente', [btn('btn sm', '🔬 Resultado', 'Volver al resultado', openResultado), regen, cp, btn('btn primary sm', '🖨 Imprimir', 'Imprime solo la carta', printIt)]));
   box.appendChild(mk('p', 'aptip', 'Lenguaje simple para el paciente. Puedes editar el texto directamente antes de copiar o imprimir.'));
+  if (CTX) box.insertBefore(ctxHead(), box.children[1]);
   var sh = mk('div', 'apsheet apletter'); box.appendChild(sh); o.appendChild(box);
   function bodyTxt() { var x = sh.querySelector('.apctx'); var t = x ? x.innerText.replace(/ /g, ' ').replace(/\n{3,}/g, '\n\n').trim() : ''; var d = doctor(); return t + '\n\n' + [d.nombre, d.esp, d.reg ? (/^(rut|reg|n°|nº|rnpi|sis)/i.test(d.reg) ? d.reg : 'RUT / Reg. ' + d.reg) : ''].filter(has).join('\n'); }
   function draw() {
@@ -27390,10 +27702,17 @@ function place(force) {
   if (plus) hd.insertBefore(w, plus); else hd.appendChild(w);
 }
 
-window.EndoPAT = { summary: summary, solicitud: openSolicitud, resultado: openResultado, carta: openCarta, close: closeAll, _printPrep: printPrep, _printDone: printDone, _mem: function () { return cur(); } };
+// Resultado de un examen guardado (pendientes.js)
+function openSaved(c) { closeUi(); CTX = c; openResultado(); }
+function peek(c, fn) { return withCtx(c, fn); }
+window.EndoPAT = {
+  openSaved: openSaved, shut: function () { if (CTX) { try { CTX.save(); } catch (e) { } CTX.back = null; closeAll(); } }, // al bloquear la app: guarda y no vuelve a la lista
+  savedCtl: function (c) { return peek(c, function () { var L = ctlLines(); return [].concat(L.eda || [], L.col ? [L.col] : []); }); },
+  filled: resFilled, frascosOf: function (c) { return peek(c, frascos); }, dropLive: function (rid) { if (P && P.rid === rid) P = null; },
+  summary: function () { return inCtl ? summary() : live(summary); }, solicitud: openSolicitud, resultado: openResultado, carta: openCarta, close: closeAll, _printPrep: printPrep, _printDone: printDone, _mem: function () { return live(cur); } };
 
 var tmr = 0;
-new MutationObserver(function () { if (tmr) return; tmr = setTimeout(function () { tmr = 0; place(); }, 60); })
+new MutationObserver(function () { if (tmr) return; tmr = setTimeout(function () { tmr = 0; live(place); }, 60); })
   .observe(document.body, { childList: true, subtree: true });
 place();
 
@@ -27601,6 +27920,201 @@ function hook() {
 var tm = 0; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; hook(); }, 40); }).observe(document.body, { childList: true, subtree: true });
 
 })();}catch(e){console.error("Feature pegar.js",e);}
+;
+/* ===== feature pendientes.js ===== */
+try{(function(){
+/* ===== pendientes.js — Biopsias pendientes =====
+   La histología llega días después del examen. Al copiar o imprimir un informe con frascos se guarda ese examen (lo justo:
+   valores y hallazgos, frascos y datos del paciente) dentro del historial CIFRADO de previo.js (misma clave de 4-8 dígitos,
+   mismo archivo cifrado; nada queda legible). Cuando llega el resultado se abre al paciente desde la lista, se marca por
+   frasco con el mismo diálogo «Resultado AP» (patologia.js) y salen el control definitivo y la carta, SIN tocar el informe
+   que esté en pantalla. Se cierra con «Paciente avisado» y a los 30 días de cerrada se borra.
+   Datos: EndoPrevio.data().bx = { rid: { id, f (AAAA-MM-DD), x, p (paciente), s (examen), ap: { fr, carta }, av (fecha de aviso) } } */
+var U = window.EndoUI; if (!U || !U.rapido) return;
+var KPREF = 'endoinforme.v1.pendientes', KREG = 'endoinforme.v1.registro', KEEP_OK = 30, KEEP_MAX = 5 * 366;
+var TIT = { eda: 'EDA', colono: 'Colonoscopia', ambos: 'EDA + colonoscopia' };
+var ICO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.2L5.4 17a2.7 2.7 0 0 0 2.4 4h8.4a2.7 2.7 0 0 0 2.4-4L14 9.2V3"/><path d="M7.5 14.5h9"/></svg>';
+function mk(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function btn(cls, txt, title, fn) { var b = mk('button', 'btn sm' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; if (title) b.title = title; if (fn) b.addEventListener('click', fn); return b; }
+function toast(m, ms) { try { U.rapido.toast(m, ms); } catch (e) { } }
+function has(x) { return String(x == null ? '' : x).trim() !== ''; }
+function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+function arr(x) { return Array.isArray(x) ? x : []; }
+function clone(x) { return JSON.parse(JSON.stringify(x)); }
+function pl(n, a, b) { return n + ' ' + (n === 1 ? a : b); }
+function PV() { return window.EndoPrevio || null; }
+function AC() { return window.EndoAcceso || null; }
+function uid() { try { return (AC() && AC().activeId()) || ''; } catch (e) { return ''; } }
+function isOn() { var id = uid(); return !!(id && PV() && PV().isOn(id)); }
+function box() { var d = PV() && PV().data(); if (!d) return null; if (!d.bx || typeof d.bx !== 'object') d.bx = {}; return d.bx; }
+function pad(n) { return ('0' + n).slice(-2); }
+function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function dias(f) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(f || ''); if (!m) return 0; var h = new Date(); return Math.max(0, Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate(), 12) - new Date(+m[1], +m[2] - 1, +m[3], 12)) / 864e5)); }
+function dmy(f) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(f || ''); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; }
+function isoOf(t) { var m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/.exec(String(t || '').trim()); if (!m || +m[2] < 1 || +m[2] > 12 || +m[1] < 1 || +m[1] > 31) return ''; var f = m[3] + '-' + pad(+m[2]) + '-' + pad(+m[1]); return f <= iso(new Date()) ? f : ''; }
+function plazo() { try { var p = JSON.parse(localStorage.getItem(KPREF) || '{}'); return [15, 21, 30, 45].indexOf(p.dias) >= 0 ? p.dias : 30; } catch (e) { return 30; } }
+function setPlazo(n) { try { localStorage.setItem(KPREF, JSON.stringify({ dias: n })); } catch (e) { } }
+
+// ---------- guardar el examen al copiar o imprimir ----------
+function slim(s) {
+  var o = { _rid: s._rid, exam: s.exam, sections: {}, frascos: arr(s.frascos).filter(function (f) { return has(f.sitio); }).map(clone) };
+  Object.keys(s.sections || {}).forEach(function (k) {
+    var q = s.sections[k] || {};
+    o.sections[k] = { v: clone(q.v || {}), findings: arr(q.findings).map(function (f) { return { uid: f.uid, fid: f.fid, v: clone(f.v || {}) }; }) };
+  });
+  return o;
+}
+function nFrOf(rid) { // frascos que de verdad salieron en el informe («BIOPSIAS: No» = 0)
+  try { var L = JSON.parse(localStorage.getItem(KREG) || '[]'), n = 0; arr(L).forEach(function (r) { if (r && r.id === rid) n = +r.nFr || 0; }); return n; } catch (e) { return 0; }
+}
+var wait = ''; // informe copiado con el historial cerrado: se guarda al abrirlo, si sigue en pantalla
+function saveCurrent() {
+  var s = U.state(); wait = ''; if (!s || !s._rid || !isOn()) return;
+  var n = nFrOf(s._rid), B = box();
+  if (!B) { if (n) { wait = s._rid; toast('Ingresa tu clave en «Biopsias pendientes» (inicio) para guardar el seguimiento de este examen', 7000); } return; }
+  var old = B[s._rid];
+  if (!n) { if (old) { delete B[s._rid]; PV().persist(); } return; }
+  var p = U.patient ? U.patient() : {};
+  if (!has(p.nombre) && !has(p.rut)) { if (!old) toast('Biopsias sin seguimiento: falta el nombre o el RUT del paciente', 6000); return; }
+  B[s._rid] = { id: s._rid, f: isoOf(p.fecha) || (old && old.f) || iso(new Date()), x: s.exam, p: { nombre: String(p.nombre || '').trim(), rut: String(p.rut || '').trim(), edad: String(p.edad || '').trim(), fecha: String(p.fecha || '').trim(), nexam: String(p.nexam || '').trim() }, s: slim(s), ap: (old && old.ap) || { fr: {} }, av: (old && old.av) || '' };
+  var live = window.EndoPAT && EndoPAT._mem ? EndoPAT._mem() : null; // resultado ya ingresado en el informe en pantalla
+  if (live && live.rid === s._rid && live.fr && Object.keys(live.fr).length) B[s._rid].ap.fr = clone(live.fr);
+  PV().persist(); homeBtn(true);
+}
+document.addEventListener('endo:registrado', function () { try { saveCurrent(); } catch (e) { console.error('pendientes', e); } });
+document.addEventListener('endo:historial', function () {
+  try { var s = U.state(); if (wait && s && s._rid === wait) { PV().saveCurrent(); saveCurrent(); } wait = ''; homeBtn(true); if (cur) cur.draw(); } catch (e) { console.error('pendientes', e); }
+});
+// borra lo cerrado hace más de 30 días y lo de más de 5 años (previo.js lo llama al abrir)
+function purge(d) {
+  var B = d && d.bx, ch = false; if (!B || typeof B !== 'object') return false;
+  Object.keys(B).forEach(function (k) { var e = B[k]; if (!e || !e.s || !e.p || (e.av && dias(e.av) > KEEP_OK) || dias(e.f) > KEEP_MAX) { delete B[k]; ch = true; } });
+  return ch;
+}
+
+// ---------- estado de cada examen ----------
+function ctx(e) { if (!e.ap) e.ap = { fr: {} }; if (!e.ap.fr) e.ap.fr = {}; e.ap.rid = e.id; e.ap.notas = e.ap.notas || {}; return { s: e.s, p: e.ap, pt: e.p, save: function () { PV().persist(); } }; }
+function info(e) {
+  var F = arr(e.s.frascos), n = F.filter(function (f) { return EndoPAT.filled((e.ap && e.ap.fr || {})[f.uid]); }).length, imp = false;
+  Object.keys((e.ap && e.ap.fr) || {}).forEach(function (k) { if (arr(e.ap.fr[k].dx).some(function (x) { return x === 'ca' || x === 'dag' || x === 'b_dag'; })) imp = true; });
+  return { F: F, n: n, st: e.av ? 'ok' : n >= F.length && n ? 'res' : 'pend', imp: imp, d: dias(e.f) };
+}
+function list() { var B = box(); return B ? Object.keys(B).map(function (k) { return { e: B[k], i: info(B[k]) }; }) : []; }
+function counts() { var L = list(), c = { pend: 0, res: 0, late: 0 }, lim = plazo(); L.forEach(function (x) { if (x.i.st === 'pend') { c.pend++; if (x.i.d > lim) c.late++; } else if (x.i.st === 'res') c.res++; }); return c; }
+
+// ---------- panel ----------
+var cur = null, tab = 'pend', q = '';
+function openResult(e) {
+  var s = U.state();
+  if (cur) cur.close();
+  if (s && s._rid === e.id && !document.querySelector('#home:not(.out)')) { EndoPAT.resultado(); return; } // es el informe en pantalla
+  var c = ctx(e); c.back = function () { EndoPAT.dropLive(e.id); if (PV().data()) { PV().persist(); open(); } };
+  EndoPAT.openSaved(c);
+}
+function open() {
+  if (cur) return;
+  var prevF = document.activeElement, ov = mk('div', 'calov bpov'), bx = mk('div', 'calbox bpbox');
+  bx.setAttribute('role', 'dialog'); bx.setAttribute('aria-modal', 'true'); bx.setAttribute('aria-label', 'Biopsias pendientes'); ov.appendChild(bx);
+  var close = function () { if (!cur) return; cur = null; window.removeEventListener('keydown', key, true); ov.remove(); homeBtn(true); try { if (prevF && prevF.isConnected) prevF.focus({ preventScroll: true }); } catch (e) { } };
+  var key = function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+    if (e.key === 'Tab') {
+      var f = Array.prototype.filter.call(bx.querySelectorAll('button,select,input'), function (x) { return !x.disabled && x.offsetParent !== null; }), i = f.indexOf(document.activeElement);
+      if (f.length && (e.shiftKey ? i <= 0 : i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+    }
+    if (!bx.contains(e.target) || e.ctrlKey || e.metaKey) e.stopPropagation(); // los atajos del editor no actúan detrás
+  };
+  bx.addEventListener('keydown', function (e) { e.stopPropagation(); });
+  ov.addEventListener('mousedown', function (e) { if (e.target === ov) close(); });
+  window.addEventListener('keydown', key, true);
+  cur = { close: close, draw: draw };
+  document.body.appendChild(ov); draw();
+  setTimeout(function () { var f = bx.querySelector('input,.bprow .btn') || bx.querySelector('button'); if (f) try { f.focus({ preventScroll: true }); } catch (e) { } }, 40);
+
+  function head() {
+    var hd = mk('div', 'calhd'), ic = mk('div', 'calic'); ic.innerHTML = ICO.replace(/"16"/g, '"22"'); hd.appendChild(ic);
+    var t = mk('div', 'calht'); t.appendChild(mk('h2', null, 'Biopsias pendientes')); t.appendChild(mk('p', null, 'Exámenes con frascos enviados a patología, cifrados con tu clave en este equipo')); hd.appendChild(t);
+    var x = mk('button', 'btn ghost calx', '✕'); x.type = 'button'; x.title = 'Cerrar (Esc)'; x.setAttribute('aria-label', 'Cerrar'); x.onclick = close; hd.appendChild(x); return hd;
+  }
+  function pin(txt, label, fn) {
+    var f = mk('form', 'bpgate'), i = mk('input', 'xppin'), b = btn('primary', label);
+    f.appendChild(mk('p', null, txt)); i.type = 'password'; i.inputMode = 'numeric'; i.autocomplete = 'off'; i.maxLength = 8; i.placeholder = 'tu clave'; i.setAttribute('aria-label', 'Tu clave');
+    b.type = 'submit'; f.appendChild(i); f.appendChild(b);
+    f.addEventListener('submit', function (e) { e.preventDefault(); var v = i.value; i.value = ''; fn(v); }); return f;
+  }
+  function draw() {
+    if (!cur) return; bx.innerHTML = ''; bx.appendChild(head());
+    var id = uid(), A = AC();
+    if (!window.crypto || !window.crypto.subtle) { bx.appendChild(mk('div', 'bpgate', 'Requiere abrir EndoInforme desde la app de escritorio o la web (https).')); return; }
+    if (!id || !A.hasPin(id)) { var g = mk('div', 'bpgate'); g.appendChild(mk('p', null, 'Los datos se cifran con tu clave personal. Créala primero en Ajustes › Mi clave de acceso.')); g.appendChild(btn('primary', 'Abrir Ajustes', '', function () { close(); U.openSettings(); })); bx.appendChild(g); return; }
+    if (!isOn()) {
+      bx.appendChild(pin('Al copiar o imprimir un informe con frascos, el paciente queda en esta lista hasta que llegue el resultado. Se activa junto con el historial de exámenes anteriores: todo queda cifrado con tu clave, solo en este equipo. Si olvidas la clave, no se puede recuperar.', 'Activar', function (v) {
+        if (!A.checkUser(id, v)) { toast('Clave incorrecta'); return; }
+        PV().enable(id, v).then(function (ok) { if (ok) { toast('Seguimiento de biopsias activado'); try { var s = U.state(); if (s && nFrOf(s._rid)) { PV().saveCurrent(); saveCurrent(); } } catch (e) { } draw(); } }, function () { toast('No se pudo activar en este navegador'); });
+      })); return;
+    }
+    if (!box()) { bx.appendChild(pin('🔒 Lista cifrada: ingresa tu clave para abrirla.', 'Abrir', function (v) { PV().unlock(id, v).then(function (ok) { if (ok) draw(); }); })); setTimeout(function () { var i = bx.querySelector('.xppin'); if (i) i.focus(); }, 20); return; }
+    var L = list(), lim = plazo(), by = function (s) { return L.filter(function (x) { return x.i.st === s; }); }, T = [['pend', 'Esperando resultado'], ['res', 'Por avisar al paciente'], ['ok', 'Cerradas']];
+    var fb = mk('div', 'calfb'), seg = mk('div', 'calseg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Estado');
+    T.forEach(function (t) { var b = mk('button', tab === t[0] ? 'on' : '', t[1] + ' · ' + by(t[0]).length); b.type = 'button'; b.setAttribute('aria-pressed', tab === t[0] ? 'true' : 'false'); b.onclick = function () { tab = t[0]; draw(); }; seg.appendChild(b); });
+    fb.appendChild(seg);
+    var se = mk('input', 'bpq'); se.type = 'search'; se.placeholder = 'Buscar nombre, RUT o frasco'; se.setAttribute('aria-label', 'Buscar'); se.value = q; se.oninput = function () { q = se.value; rows(); }; fb.appendChild(se);
+    var lb = mk('label', 'bplim', 'Atrasada a los '), sl = mk('select'); [15, 21, 30, 45].forEach(function (n) { var o = mk('option', null, n + ' días'); o.value = n; sl.appendChild(o); }); sl.value = lim; sl.onchange = function () { setPlazo(+sl.value); draw(); }; lb.appendChild(sl); fb.appendChild(lb);
+    bx.appendChild(fb);
+    var body = mk('div', 'bplist'); bx.appendChild(body); rows();
+    bx.appendChild(mk('p', 'bpnote', 'Las cerradas se borran solas a los ' + KEEP_OK + ' días. La lista no se comparte entre equipos ni entre usuarios.'));
+    function rows() {
+      body.innerHTML = '';
+      var k = norm(q).trim(), kr = k.replace(/[^0-9k]/g, ''), R = k ? L : by(tab); // al buscar, en todos los estados
+      if (k) R = R.filter(function (x) { return norm([x.e.p.nombre, x.e.p.nexam].concat(x.i.F.map(function (f) { return f.sitio; })).join(' ')).indexOf(k) >= 0 || (kr.length >= 3 && /^[\d.\-k\s]+$/.test(k) && x.e.p.rut.toLowerCase().replace(/[^0-9k]/g, '').indexOf(kr) >= 0); });
+      R.sort(function (a, b) { return tab === 'ok' && !k ? String(b.e.av).localeCompare(String(a.e.av)) : (b.i.imp ? 1 : 0) - (a.i.imp ? 1 : 0) || String(a.e.f).localeCompare(String(b.e.f)); });
+      if (!R.length) { body.appendChild(mk('div', 'bpempty', k ? 'Nada coincide con «' + q.trim() + '».' : { pend: 'No hay biopsias esperando resultado. Los informes con frascos llegan aquí al copiarlos o imprimirlos.', res: 'Nadie por avisar.', ok: 'Aún no hay biopsias cerradas.' }[tab])); return; }
+      R.forEach(function (x) { body.appendChild(row(x.e, x.i, lim)); });
+    }
+  }
+  function row(e, i, lim) {
+    var late = i.st === 'pend' && i.d > lim, r = mk('div', 'bprow' + (late ? ' late' : '') + (i.imp && i.st !== 'ok' ? ' imp' : '')); r.setAttribute('data-id', e.id);
+    var m = mk('div', 'bpm'), h = mk('div', 'bph'); h.appendChild(mk('b', null, e.p.nombre || 'Sin nombre')); if (has(e.p.rut)) h.appendChild(mk('span', null, e.p.rut));
+    h.appendChild(mk('span', 'bpd', i.st === 'ok' ? '✓ Avisado el ' + dmy(e.av) : i.st === 'res' ? 'Falta avisar' : i.d === 0 ? 'Hoy' : 'Hace ' + pl(i.d, 'día', 'días') + (late ? ' sin resultado' : '')));
+    if (i.imp) h.appendChild(mk('span', 'bpimp', 'Resultado importante')); m.appendChild(h);
+    m.appendChild(mk('div', 'bpx', (TIT[e.x] || 'Examen') + ' del ' + dmy(e.f) + ' · ' + i.F.map(function (f, j) { return (j + 1) + ') ' + f.sitio; }).join(' · ')));
+    if (i.n) { if (i.st === 'pend') m.appendChild(mk('div', 'bpx', 'Resultado en ' + i.n + ' de ' + pl(i.F.length, 'frasco', 'frascos'))); EndoPAT.savedCtl(ctx(e)).forEach(function (l) { m.appendChild(mk('div', 'bpc', l)); }); }
+    r.appendChild(m);
+    var a = mk('div', 'bpa');
+    a.appendChild(btn(i.st === 'pend' ? 'primary' : '', i.n ? 'Resultado y carta' : 'Ingresar resultado', 'Marca la histología por frasco; salen el control y la carta al paciente', function () { openResult(e); }));
+    if (i.st === 'ok') a.appendChild(btn('ghost', 'Reabrir', '', function () { e.av = ''; PV().persist(); draw(); }));
+    else if (i.n) { var av = btn(i.st === 'res' ? 'primary' : 'ghost', '✓ Paciente avisado', 'Cierra el seguimiento', function () { if (i.st === 'pend' && !sure(av, '¿Cerrar? Faltan frascos')) return; e.av = iso(new Date()); PV().persist(); toast('Seguimiento cerrado'); draw(); }); a.appendChild(av); }
+    var x = btn('ghost danger', 'Quitar', 'Borra este examen de la lista', function () { if (!sure(x, '¿Quitar de la lista?')) return; var B = box(); if (B) { delete B[e.id]; PV().persist(); } draw(); }); a.appendChild(x);
+    r.appendChild(a); return r;
+  }
+  function sure(b, t) { if (b.dataset.sure) return true; var o = b.textContent; b.dataset.sure = '1'; b.textContent = t; setTimeout(function () { if (b.isConnected) { delete b.dataset.sure; b.textContent = o; } }, 4000); return false; }
+}
+
+// ---------- entradas: inicio y tarjeta Biopsias ----------
+function used() { try { return arr(JSON.parse(localStorage.getItem(KREG) || '[]')).some(function (r) { return r && +r.nFr > 0; }); } catch (e) { return false; } }
+function homeBtn(force) {
+  var hin = document.querySelector('#home .hin'); if (!hin) return;
+  var old = hin.querySelector('.bphome'); if (old && !force) return; if (old) old.remove();
+  if (!hin.getAttribute('data-bp')) hin.setAttribute('data-bp', '1'); else if (!force) return;
+  var on = isOn(); if (!on && !used()) return;
+  var o = on && box(), c = o ? counts() : null;
+  var b = mk('button', 'calhome bphome' + (c && c.late ? ' late' : '')); b.type = 'button'; b.innerHTML = ICO; b.appendChild(mk('span', null, 'Biopsias pendientes'));
+  b.appendChild(mk('small', null, !on ? 'activar seguimiento' : !o ? '🔒 abrir con tu clave' : c.late ? c.late + ' con más de ' + plazo() + ' días' : c.pend + c.res ? [c.pend ? c.pend + ' esperando' : '', c.res ? c.res + ' por avisar' : ''].filter(Boolean).join(' · ') : 'al día'));
+  b.onclick = open; var ask = c && (c.late || c.res), grid = hin.querySelector('.hgrid'); // con algo por hacer sube bajo el título; si no, queda abajo
+  if (ask && grid) { b.classList.add('top'); hin.insertBefore(b, grid); return; }
+  hin.insertBefore(b, hin.querySelector('.calhome:not(.bphome)') || hin.querySelector('.hfoot') || null);
+}
+var tm = 0; new MutationObserver(function () { if (!tm) tm = setTimeout(function () { tm = 0; homeBtn(); }, 40); }).observe(document.body, { childList: true, subtree: true });
+document.addEventListener('endo:desbloqueo', function () { setTimeout(function () { homeBtn(true); }, 50); });
+
+window.EndoPend = {
+  on: isOn, open: open, close: function () { try { if (window.EndoPAT) EndoPAT.shut(); } catch (e) { } if (cur) cur.close(); q = ''; wait = ''; homeBtn(true); setTimeout(function () { homeBtn(true); }, 0); }, list: list, counts: counts, openResult: function (id) { var B = box(); if (B && B[id]) openResult(B[id]); }, _purge: purge,
+  has: function (rid) { var B = box(); return !!(B && B[rid]); },
+  apOf: function (rid) { var B = box(); return B && B[rid] && B[rid].ap && B[rid].ap.fr ? clone(B[rid].ap.fr) : null; },
+  sync: function (rid, fr) { var B = box(); if (B && B[rid]) { B[rid].ap.fr = clone(fr); PV().persist(); } }
+};
+
+})();}catch(e){console.error("Feature pendientes.js",e);}
 ;
 /* ===== feature perfil.js ===== */
 try{(function(){
@@ -27995,12 +28509,13 @@ function openWith(id, pin) {
   if (busy) return busy;
   busy = kek(pin, unb64(o.s), o.it).then(function (k) { return dec(k, o.w); }).then(function (raw) {
     return dekKey(raw).then(function (key) { return dec(key, o.d).then(function (p) { M = { id: id, raw: raw, key: key, data: JSON.parse(TD.decode(p)) }; if (!M.data || typeof M.data.pts !== 'object') M.data = { pts: {} }; purgeOld(); return true; }); });
-  }, function () { return false; }).then(function (ok) { busy = null; draw(true); return ok; }, function () { busy = null; return false; });
+  }, function () { return false; }).then(function (ok) { busy = null; draw(true); if (ok) try { document.dispatchEvent(new CustomEvent('endo:historial')); } catch (e) { } return ok; }, function () { busy = null; return false; });
   return busy;
 }
 function purgeOld() {
   var cut = new Date(Date.now() - KEEP_DAYS * 864e5), c = cut.getFullYear() + '-' + ('0' + (cut.getMonth() + 1)).slice(-2) + '-' + ('0' + cut.getDate()).slice(-2), ch = false;
   Object.keys(M.data.pts).forEach(function (k) { var p = M.data.pts[k], n = arr(p.e).length; p.e = arr(p.e).filter(function (x) { return String(x.f || '') >= c; }); if (p.e.length !== n) ch = true; if (!p.e.length) delete M.data.pts[k]; });
+  try { if (window.EndoPend && EndoPend._purge(M.data)) ch = true; } catch (e) { }
   if (ch) persist();
 }
 // llamado por acceso.js al validar la clave (al entrar, al cambiar de usuario, antes de cambiar la clave)
@@ -28195,6 +28710,14 @@ function prevList() {
   var rid = st()._rid; return arr(P.e).filter(function (e) { return e.id !== rid; }).sort(function (a, b) { return String(b.f).localeCompare(String(a.f)); });
 }
 var lastSig = '';
+// abre el historial con la clave; si era la clave anterior (p. ej. tras recuperarla con el código), pide pasarlo a la actual
+function unlock(id, v) {
+  return openWith(id, v).then(function (ok) {
+    if (!ok) { toast('Clave incorrecta'); return false; }
+    if (A() && A().checkUser && A().checkUser(id, v) === false) { OLDK = true; draw(true); } else toast('Historial abierto');
+    return true;
+  });
+}
 function draw(force) {
   var ed = document.getElementById('ed'); if (!ed) return;
   if (PASTED && PASTED.rid !== st()._rid) PASTED = null;
@@ -28221,12 +28744,7 @@ function draw(force) {
         if (!(A() && A().checkUser(id, v))) { toast('Esa no es tu clave actual'); return; }
         _rekey(id, v); OLDK = false; toast('Historial pasado a tu clave actual'); draw(true); return;
       }
-      openWith(id, v).then(function (ok) {
-        if (!ok) { toast('Clave incorrecta'); return; }
-        if (A() && A().checkUser && A().checkUser(id, v) === false) { // era la clave anterior (p. ej. tras recuperar la clave con el código)
-          OLDK = true; draw(true);
-        } else toast('Historial abierto');
-      });
+      unlock(id, v);
     });
     body.appendChild(f);
   }
@@ -28276,11 +28794,11 @@ function settingsSec() {
 function fillSet(s) {
   s.innerHTML = '';
   var id = uid(), on = !!id && isOn(id), Ac = A();
-  var tx = mk('div', 'xpst'); tx.appendChild(mk('b', null, 'Recordar exámenes anteriores (cifrado)'));
+  var tx = mk('div', 'xpst'); tx.appendChild(mk('b', null, 'Recordar exámenes y biopsias pendientes (cifrado)'));
   var n = 0; if (isOpen()) Object.keys(M.data.pts).forEach(function (k) { n += arr(M.data.pts[k].e).length; });
   tx.appendChild(mk('small', null, !SUB ? 'Requiere abrir EndoInforme desde la app de escritorio o la web (https).'
     : on ? (isOpen() ? n + ' examen' + (n === 1 ? '' : 'es') + ' guardado' + (n === 1 ? '' : 's') + ' · ' : 'Cerrado hasta que ingreses tu clave · ') + 'cifrado con tu clave, solo en este equipo, se borra a los 5 años'
-    : 'Al copiar o imprimir un informe con RUT se guardan la fecha, la conclusión y las medidas (Praga, Kimura, pólipos…), cifradas con tu clave. Si olvidas la clave, no se pueden recuperar.'));
+    : 'Al copiar o imprimir un informe con RUT se guardan la fecha, la conclusión y las medidas (Praga, Kimura, pólipos…), cifradas con tu clave. Si hay frascos, también el examen, hasta que cierres sus biopsias. Si olvidas la clave, no se pueden recuperar.'));
   s.appendChild(tx);
   if (!SUB) return;
   if (!id || !Ac || !Ac.hasPin || !Ac.hasPin(id)) { s.appendChild(mk('span', 'xpneed', 'Primero crea tu clave personal (Mi clave).')); return; }
@@ -28291,15 +28809,15 @@ function fillSet(s) {
     f.addEventListener('submit', function (e) { e.preventDefault(); var v = i.value; i.value = ''; if (!Ac.checkUser(id, v)) { toast('Clave incorrecta'); return; } enable(id, v).then(function (ok) { if (ok) { toast('Historial activado: se guarda cifrado al copiar o imprimir'); fillSet(s); draw(true); } }, function () { toast('No se pudo activar en este navegador'); }); });
     s.appendChild(f); return;
   }
-  var off = btn('ghost danger', 'Desactivar y borrar', 'Borra todo el historial de este usuario en este equipo', function () {
-    if (off.dataset.sure !== '1') { off.dataset.sure = '1'; off.textContent = '¿Borrar todo el historial?'; setTimeout(function () { if (off.isConnected) { off.dataset.sure = ''; off.textContent = 'Desactivar y borrar'; } }, 4000); return; }
+  var off = btn('ghost danger', 'Desactivar y borrar', 'Borra todo el historial y las biopsias pendientes de este usuario en este equipo', function () {
+    if (off.dataset.sure !== '1') { off.dataset.sure = '1'; off.textContent = '¿Borrar historial y biopsias?'; setTimeout(function () { if (off.isConnected) { off.dataset.sure = ''; off.textContent = 'Desactivar y borrar'; } }, 4000); return; }
     disable(id); toast('Historial borrado'); fillSet(s);
   });
   s.appendChild(off);
 }
 try { new MutationObserver(settingsSec).observe(document.body, { childList: true }); } catch (e) { }
 
-window.EndoPrevio = { _pin: _pin, _rekey: _rekey, isOn: isOn, isOpen: isOpen, enable: enable, open: openWith, disable: disable, measures: measures, parse: parse, compare: compare, saveCurrent: saveCurrent, pastePanel: openPaste, lock: function () { M = null; OLDK = false; PASTED = null; try { draw(true); } catch (e) { } } };
+window.EndoPrevio = { _pin: _pin, _rekey: _rekey, isOn: isOn, isOpen: isOpen, enable: enable, open: openWith, disable: disable, measures: measures, parse: parse, compare: compare, saveCurrent: saveCurrent, pastePanel: openPaste, unlock: unlock, data: function () { return isOpen() ? M.data : null; }, persist: persist, lock: function () { try { if (window.EndoPend) EndoPend.close(); } catch (e) { } M = null; OLDK = false; PASTED = null; try { draw(true); } catch (e) { } } };
 
 })();}catch(e){console.error("Feature previo.js",e);}
 ;
@@ -29592,7 +30110,11 @@ try{(function(){
 // Compara la versión de este archivo (ENDO_VERSION = fecha de compilación) con version.json del sitio, pedido sin caché.
 // Sin internet no molesta: solo dice «sin conexión» en Ajustes. No guarda ni envía datos de pacientes.
 // En la app de escritorio no hace nada (ahí está features/actualizar.js).
-if (window.__TAURI_INTERNALS__ || window.ENDO_DESKTOP || window.ENDO_ARTIFACT || location.protocol.indexOf('http') !== 0) return;
+// Copia suelta (el archivo .html abierto desde el disco, un adjunto o dentro de Claude): un archivo no puede reemplazarse
+// a sí mismo, así que se dice con claridad y se ofrece abrir la web, que siempre tiene la última versión (v1.2.64).
+if (window.__TAURI_INTERNALS__ || window.ENDO_DESKTOP) return;
+var copia = !!window.ENDO_ARTIFACT || location.protocol.indexOf('http') !== 0;
+function web() { return window.ENDO_WEB_URL || 'https://saluvel.github.io/EndoInforme/'; }
 // ENDO_VERSION/ENDO_APPVER se definen al final del script (después de los features): leerlos siempre al momento
 function mia() { return window.ENDO_VERSION || ''; }
 var nueva = null; // { version, build } cuando el sitio tiene una versión más nueva que la abierta
@@ -29607,7 +30129,7 @@ function revisar() {
   ultima = Date.now();
   if (navigator.onLine === false) { estado = 'off'; pintar(); return Promise.resolve(); }
   var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
-  return fetch('version.json?t=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function (r) {
+  return fetch((copia ? web() : '') + 'version.json?t=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();
   }).then(function (j) {
     clearTimeout(to);
@@ -29635,6 +30157,7 @@ function pintar() {
     var st = sec.querySelector('.updst'), b = sec.querySelector('[data-verup]');
     if (b) b.remove();
     var mi = miNombre();
+    if (copia) { pintarCopia(sec, st, mi); return; }
     if (estado === 'ok') { st.className = 'updst ok'; st.textContent = 'Tienes la última versión' + (mi ? ' (' + mi + ')' : '') + ' ✓'; }
     else if (estado === 'new') {
       st.className = 'updst new';
@@ -29651,17 +30174,33 @@ function pintar() {
   });
   pill();
 }
+function pintarCopia(sec, st, mi) {
+  var nv = nueva ? nombre(nueva.version, nueva.build) : '';
+  st.className = 'updst' + (estado === 'new' ? ' new' : '');
+  st.innerHTML = (estado === 'new' ? '<b>Hay una versión nueva' + (nv ? ' (' + esc(nv) + ')' : '') + '</b>' + (mi ? ' · esta copia es la ' + esc(mi) : '') + '. '
+    : estado === 'ok' ? 'Esta copia está al día' + (mi ? ' (' + esc(mi) + ')' : '') + '. '
+    : estado === 'off' ? 'Sin conexión: no se pudo revisar ahora. ' : estado === 'err' ? 'No se pudo revisar ahora. ' : 'Revisando… ') +
+    'Es un archivo suelto y no se actualiza solo: usa la versión web (' + esc(web().replace(/^https?:\/\/|\/$/g, '')) + '), que siempre es la última. Tus plantillas de esta copia se pasan con «Respaldo y traspaso», aquí en Ajustes.';
+  var a = sec.querySelector('[data-verweb]');
+  if (!a) {
+    a = h('a', 'btn sm primary', 'Abrir la última versión'); a.setAttribute('data-verweb', '');
+    a.href = web(); a.target = '_blank'; a.rel = 'noopener'; a.style.textDecoration = 'none';
+    sec.querySelector('.accbtns').appendChild(a);
+  }
+  a.style.display = estado === 'ok' ? 'none' : '';
+}
 // Aviso pequeño en el inicio solo cuando hay una versión nueva (el mismo de la app de escritorio)
 function pill() {
   var slot = document.querySelector('#home .hupd'); if (!slot) return;
   var b = slot.querySelector('.updpill.web');
   if (!nueva) { if (b) b.remove(); return; }
-  var nv = nombre(nueva.version, nueva.build), txt = nueva.version ? 'Actualizar a ' + nv : 'Actualizar versión'; // corto: cabe en el teléfono junto a usuario, ajustes y Salir
+  var nv = nombre(nueva.version, nueva.build), txt = copia ? 'Abrir la ' + (nueva.version ? nv : 'versión nueva') : nueva.version ? 'Actualizar a ' + nv : 'Actualizar versión'; // corto: cabe en el teléfono junto a usuario, ajustes y Salir
   if (b) { if (b.dataset.t !== txt) { b.innerHTML = '<i></i>' + esc(txt); b.dataset.t = txt; } return; }
   b = h('button', 'updpill web', '<i></i>' + esc(txt)); b.type = 'button'; b.dataset.t = txt;
-  b.title = 'Hay una versión nueva de EndoInforme: tócala para actualizar (tus plantillas y ajustes se mantienen)';
+  b.title = copia ? 'Hay una versión nueva de EndoInforme: esta copia no se actualiza sola, ábrela en la web' : 'Hay una versión nueva de EndoInforme: tócala para actualizar (tus plantillas y ajustes se mantienen)';
   b.onclick = function (e) {
     e.stopPropagation();
+    if (copia) { try { window.EndoUI.openSettings(); } catch (er) { } return; }
     if (document.querySelector('#memb.filled')) { try { window.EndoUI.openSettings(); } catch (er) { } return; } // con paciente abierto, que lo vea en Ajustes
     actualizar(null);
   };
@@ -29671,7 +30210,7 @@ function inject() {
   document.querySelectorAll('.modal').forEach(function (m) {
     var t = m.querySelector('h2'); if (!t || t.textContent !== 'Ajustes' || m.querySelector('.verweb')) return;
     var sec = h('div', 'accset updset verweb', '<div><b>Versión</b><span class="updver"></span></div>');
-    sec.querySelector('.updver').textContent = 'EndoInforme' + (miNombre() ? ' ' + miNombre() : '') + ' · se actualiza sola al abrirla con internet';
+    sec.querySelector('.updver').textContent = 'EndoInforme' + (miNombre() ? ' ' + miNombre() : '') + (copia ? ' · copia suelta' : ' · se actualiza sola al abrirla con internet');
     var row = h('div', 'accbtns'), b = h('button', 'btn sm', 'Buscar actualización'); b.type = 'button'; b.setAttribute('data-verchk', '');
     b.onclick = function () { estado = ''; pintar(); revisar(); };
     row.appendChild(b); sec.appendChild(row);
@@ -29689,7 +30228,7 @@ setTimeout(revisar, 4000);
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && Date.now() - ultima > 10 * 60e3) revisar(); });
 window.addEventListener('online', function () { if (estado === 'off' || estado === 'err') revisar(); });
 setInterval(revisar, 6 * 3600e3);
-window.EndoUI = window.EndoUI || {}; window.EndoUI.versionWeb = { revisar: revisar, estado: function () { return { estado: estado, nueva: nueva, mia: mia(), miaV: window.ENDO_APPVER || '' }; } };
+window.EndoUI = window.EndoUI || {}; window.EndoUI.versionWeb = { revisar: revisar, estado: function () { return { copia: copia, estado: estado, nueva: nueva, mia: mia(), miaV: window.ENDO_APPVER || '' }; } };
 
 })();}catch(e){console.error("Feature versionweb.js",e);}
 ;
@@ -30123,7 +30662,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612221750";window.ENDO_APPVER="1.2.63";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202612222159";window.ENDO_APPVER="1.2.64";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */
