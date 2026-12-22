@@ -37,6 +37,9 @@ const parte = async (n, f) => { console.log('--- ' + n); try { await Promise.rac
   ps('clic', '0.496;0.287'); await zz(800); foto('visor-marcado'); ps('clic', '0.686;0.576'); await zz(3500);
   const v = await p.evaluate(() => { const v = document.querySelector('.trov video'); if (!v || !v.videoWidth) return null; const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; const x = c.getContext('2d'); x.drawImage(v, 0, 0); return [c.width, c.height].concat(Array.from(x.getImageData(c.width >> 1, c.height - 40, 1, 1).data)); });
   console.log('imagen:', JSON.stringify(v)); ok(v && v[2] > 150 && v[3] < 140, 'se ve la ventana del visor'); foto('sala-con-ventana');
+  const mov = () => p.evaluate(() => { const v = document.querySelector('.trov video'), c = document.createElement('canvas'); c.width = 60; c.height = 40; const x = c.getContext('2d'); x.drawImage(v, 0, 0, 60, 40); return Array.from(x.getImageData(0, 0, 60, 40).data).filter((_, i) => i % 4 === 0).join(); });
+  const activa = ps('activa').trim(); console.log('al frente:', activa); ok(activa === 'EndoInforme', 'EndoInforme sigue al frente al conectar');
+  const m1 = await mov(); await zz(700); ok(m1 !== await mov(), 'la imagen sigue viva con el visor tapado');
   if (v) { await p.keyboard.press('F8'); await zz(1000); ok(await p.evaluate(() => EndoUI.fotos.count()) === 1, 'F8 toma la foto'); }
   });
   // 3) carpeta vigilada con el cuadro real de Windows
@@ -44,7 +47,8 @@ const parte = async (n, f) => { console.log('--- ' + n); try { await Promise.rac
   const dir = 'C:\\FotosTorre'; fs.mkdirSync(dir, { recursive: true }); const n0 = await p.evaluate(() => EndoUI.fotos.count());
   await p.locator('.sacv .cvbtn').click(); await zz(3000); foto('elegir-carpeta');
   ps('teclas', dir); await zz(800); ps('teclas', '{ENTER}'); await zz(1500); foto('carpeta-escrita');
-  let st = await corto(p.evaluate(() => EndoUI.carpeta.state())); if (!st.name) { ps('teclas', '{ENTER}'); await zz(2000); foto('carpeta-permiso'); st = await corto(p.evaluate(() => EndoUI.carpeta.state())); }
+  let st = await corto(p.evaluate(() => EndoUI.carpeta.state())); if (!st.name) { ps('teclas', '{ENTER}'); await zz(2000); foto('carpeta-permiso'); ps('clic', '0.578;0.197'); await zz(2000); // «Permitir»
+    foto('carpeta-lista'); st = await corto(p.evaluate(() => EndoUI.carpeta.state())); }
   console.log('carpeta:', JSON.stringify(st)); ok(st.on, 'quedó vigilando la carpeta');
   if (st.on) { const jpg = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 300; c.height = 200; const x = c.getContext('2d'); x.fillStyle = '#b54'; x.fillRect(0, 0, 300, 200); return c.toDataURL('image/jpeg').split(',')[1]; }); fs.writeFileSync(path.join(dir, 'IMG0001.jpg'), Buffer.from(jpg, 'base64')); await zz(10000); ok(await p.evaluate(() => EndoUI.fotos.count()) === n0 + 1, 'la foto nueva entró sola'); }
   });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-zwqrpya3SCRc2i+4jcuxiP+IoeIyzgAIJ1TRtv+Yig4=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-NXKvppZkqvtJ3xm8aZk9CW3FrZpYV3QAa8v+OMqxfh0=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>EndoInforme</title>
 <meta name="description" content="Redacción de informes de endoscopia digestiva alta y colonoscopia en clics.">
 <meta name="theme-color" content="#0d7480">
@@ -29166,7 +29166,10 @@ function startDev(id) {
 // imagen de otra ventana de este computador (visor de la torre, programa del hospital): el navegador pide elegirla cada vez
 function startWin() {
   if (!canWin()) { toast('Este navegador no permite tomar la imagen de otra ventana'); return Promise.resolve(); }
-  return navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15 } }, audio: false }).then(function (s) {
+  // al elegirla, el navegador trae esa ventana al frente y tapa el informe: se pide que EndoInforme siga adelante
+  var o = { video: { frameRate: { ideal: 15 } }, audio: false }, cc = null; try { if (window.CaptureController) { cc = new CaptureController(); if (cc.setFocusBehavior) o.controller = cc; } } catch (e) { }
+  return navigator.mediaDevices.getDisplayMedia(o).then(function (s) {
+    if (o.controller) try { cc.setFocusBehavior('focus-capturing-application'); } catch (e) { try { cc.setFocusBehavior('no-focus-change'); } catch (e2) { } }
     attach(s, true); if (!T) return; PREF.win = true; save(); drawCrop();
     if (!PREF.cropWin) toast('Conectado. Recorta la imagen endoscópica para que no salga el nombre del paciente en las fotos', 6000);
     return fillSel(WIN);
@@ -29879,7 +29882,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612220214";window.ENDO_APPVER="1.2.60";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202612220217";window.ENDO_APPVER="1.2.60";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */

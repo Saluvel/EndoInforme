@@ -79,7 +79,10 @@ function startDev(id) {
 // imagen de otra ventana de este computador (visor de la torre, programa del hospital): el navegador pide elegirla cada vez
 function startWin() {
   if (!canWin()) { toast('Este navegador no permite tomar la imagen de otra ventana'); return Promise.resolve(); }
-  return navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15 } }, audio: false }).then(function (s) {
+  // al elegirla, el navegador trae esa ventana al frente y tapa el informe: se pide que EndoInforme siga adelante
+  var o = { video: { frameRate: { ideal: 15 } }, audio: false }, cc = null; try { if (window.CaptureController) { cc = new CaptureController(); if (cc.setFocusBehavior) o.controller = cc; } } catch (e) { }
+  return navigator.mediaDevices.getDisplayMedia(o).then(function (s) {
+    if (o.controller) try { cc.setFocusBehavior('focus-capturing-application'); } catch (e) { try { cc.setFocusBehavior('no-focus-change'); } catch (e2) { } }
     attach(s, true); if (!T) return; PREF.win = true; save(); drawCrop();
     if (!PREF.cropWin) toast('Conectado. Recorta la imagen endoscópica para que no salga el nombre del paciente en las fotos', 6000);
     return fillSel(WIN);

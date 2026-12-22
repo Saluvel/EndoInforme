@@ -7,6 +7,10 @@ if ($que -eq 'clic') { # x,y en fracción de la pantalla
   [W.U]::SetCursorPos([int]([double]::Parse($xy[0], $inv) * $b.Width), [int]([double]::Parse($xy[1], $inv) * $b.Height)) | Out-Null; Start-Sleep -Milliseconds 200
   [W.U]::mouse_event(2, 0, 0, 0, 0); Start-Sleep -Milliseconds 80; [W.U]::mouse_event(4, 0, 0, 0, 0)
 }
+if ($que -eq 'activa') {
+  Add-Type -Name F -Namespace W -MemberDefinition '[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, System.Text.StringBuilder s, int n);' -UsingNamespace System.Text
+  $t = New-Object Text.StringBuilder 300; [W.F]::GetWindowText([W.F]::GetForegroundWindow(), $t, 300) | Out-Null; $t.ToString()
+}
 if ($que -eq 'teclas') { [Windows.Forms.SendKeys]::SendWait($dato) }
 if ($que -eq 'ventanas') { Get-Process | Where-Object MainWindowTitle | ForEach-Object { "$($_.ProcessName): $($_.MainWindowTitle)" } }
 if ($que -eq 'foto') {
