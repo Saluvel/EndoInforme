@@ -49,6 +49,7 @@ function bring(add) {
 // ---------- partir / parar ----------
 async function start(ask) {
   if (!H) return pick();
+  if (on && !ask) return true; // ya vigilando: no volver a partir de cero (se perderían las fotos recién llegadas)
   var g = ++gen; clearInterval(tick);
   try {
     if (H.queryPermission) { var p = await H.queryPermission({ mode: 'read' }); if (p !== 'granted') { if (!ask) return false; p = await H.requestPermission({ mode: 'read' }); } if (p !== 'granted') { err = 'permiso'; emit(); return false; } }

@@ -26,7 +26,9 @@ var UNIT_W = '(?:' + UNITS.map(function (u) { return alt(u[1]); }).join('|') + '
 function words2num(q) {
   q = q.replace(new RegExp('\\b(' + TENS + ') y (' + ONES + ')\\b', 'g'), function (m, a, b) { return String(NUM[a] + (own(NUM, b) ? NUM[b] : 1)); });
   // "un centímetro", "una hernia de un centímetro y medio": el artículo antes de una unidad es 1
+  q = q.replace(/\bmedio (?:centimetro|cm)\b/g, '5 mm'); // "medio centímetro" ("tercio medio" no cambia)
   q = q.replace(new RegExp('\\b(?:un|una) (?=' + UNIT_W + '\\b)', 'g'), '1 ');
+  q = q.replace(/(^|[a-zñ] )(?=(?:centimetro|cm) y medio\b)/g, function (m, a) { return a + '1 '; }); // "úlcera de centímetro y medio"
   q = q.replace(/\b[a-z]+\b/g, function (w) { return own(NUM, w) ? String(NUM[w]) : w; });
   q = q.replace(/\b(\d+) (?:coma|punto) (\d+)\b/g, '$1,$2'); // "1 coma 5 cm"
   // "2 centímetros y medio" → 2,5cm · "centímetro y medio" ya es "1 cm y medio"

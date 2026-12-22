@@ -105,7 +105,12 @@ function key(e) {
   if (S.done) { e.preventDefault(); e.stopPropagation(); back(); return; }
   if (S.ov.querySelector('.mwp').getAttribute('data-v') === 'home') { e.preventDefault(); e.stopPropagation(); close(); }
 }
-function back() { if (S.done) { S.done.remove(); S.done = null; paint(); } }
+// volver tras «Terminar»: el retiro medido queda en pausa y se puede seguir
+function back() {
+  if (!S.done) return; S.done.remove(); S.done = null;
+  if (S.retMs && !ret().any) { U.state()._ret = { acc: S.retMs, t0: 0 }; S.retBack = S.retMs; S.retMs = 0; }
+  paint();
+}
 function finish() {
   if (S.W.uid || S.W.reg) S.W.home(); S.auto = false;
   if (ret().any) { S.retMs = U.retiro.ms(); U.retiro.stop(); }
@@ -118,7 +123,8 @@ function finish() {
   var ft = mk('div', 'saft'); ft.appendChild(btn('btn primary', 'Revisar el informe', '', close)); ft.appendChild(btn('btn ghost', 'Volver a la sala', '', back)); c.appendChild(ft); d.appendChild(c); S.ov.appendChild(d); ft.firstChild.focus();
 }
 function close() {
-  if (!S) return; resume(); var s = S; S = null;
+  if (!S) return; resume(); if (S.retBack && !ret().on && U.retiro.ms() === S.retBack) U.retiro.reset(); // no siguió midiendo: ya está escrito en el informe
+  var s = S; S = null;
   clearInterval(s.tick); document.removeEventListener('keydown', key, true); document.removeEventListener('endo:refresh', live); document.removeEventListener('endo:torrefoto', onShot); document.removeEventListener('endo:torrecerrada', noVideo);
   U.torre.label = null; if (U.carpeta) U.carpeta.label = null; U.torre.close(); try { if (s.wake) s.wake.release(); } catch (e) { }
   Element.prototype.remove.call(s.ov); document.documentElement.setAttribute('data-theme', s.theme || 'light'); U.rapido.renderAll();

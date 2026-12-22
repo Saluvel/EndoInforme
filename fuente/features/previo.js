@@ -92,11 +92,12 @@ function disable(id) { OLDK = false; try { localStorage.removeItem(KPRE + id); }
 function finds() { var s = st(), L = []; Object.keys(s.sections || {}).forEach(function (k) { arr(s.sections[k].findings).forEach(function (f) { L.push({ sec: k, f: f }); }); }); return L; }
 function secV(id) { return ((st().sections || {})[id] || {}).v || {}; }
 function exams() { var e = st().exam; return e === 'ambos' ? ['eda', 'colono'] : [e]; }
+function dn(x) { return parseFloat(String(x == null ? '' : x).replace(',', '.')) || 0; }
 function measures() {
   var m = {}, ex = exams(), pol = { n: 0, max: 0, res: 0 };
   finds().forEach(function (x) {
     var v = x.f.v || {}, id = x.f.fid;
-    if (id === 'eso_barrett' && has(v.m)) m.barrett = { c: +v.c || 0, m: +v.m || 0 };
+    if (id === 'eso_barrett' && has(v.m)) m.barrett = { c: dn(v.c), m: dn(v.m) };
     if (id === 'hem_varices_eso' && has(v.tam)) m.varices = String(v.tam);
     if (id === 'eii_cu' && has(v.mayo)) m.mayo = String(v.mayo);
     if (id === 'eii_rutgeerts' && has(v.rut)) m.rut = String(v.rut);
@@ -125,7 +126,10 @@ function saveCurrent() {
   var id = uid(); if (!id || !isOn(id)) return;
   var p = U.patient ? U.patient() : {}, rk = rutKey(p.rut); if (!rk) return;
   if (!isOpen()) { toast('No se guardó en el historial: ingresa tu clave en «Examen anterior» para abrirlo', 6000); return; }
-  var s = st(), pts = M.data.pts, P = pts[rk] || (pts[rk] = { n: '', r: '', e: [] });
+  var s = st(), pts = M.data.pts, P;
+  // si se corrigió el RUT, el examen deja de estar bajo el RUT equivocado
+  if (s._rid) Object.keys(pts).forEach(function (k) { if (k === rk) return; pts[k].e = arr(pts[k].e).filter(function (x) { return x.id !== s._rid; }); if (!pts[k].e.length) delete pts[k]; });
+  P = pts[rk] || (pts[rk] = { n: '', r: '', e: [] });
   if (has(p.nombre)) P.n = String(p.nombre).trim(); P.r = String(p.rut).trim();
   var e = { id: s._rid, f: isoToday(), x: s.exam, c: conclusions(), m: measures() };
   var i = -1; P.e.forEach(function (x, j) { if (x.id === e.id) i = j; });
@@ -139,14 +143,14 @@ document.addEventListener('endo:registrado', function () { try { saveCurrent(); 
 function kimRank(k) { var m = /^([CO])-?([0-3])$/.exec(String(k || '').toUpperCase().replace(/\s/g, '')); return m ? (m[1] === 'C' ? 0 : 4) + (+m[2]) : -1; }
 var VAR = { 'pequeñas': 1, 'medianas': 2, 'grandes': 3 };
 function kimTxt(k) { return String(k || '').replace('-', ''); }
-function pragaTxt(b) { return 'C' + b.c + 'M' + b.m; }
+function pragaTxt(b) { return ('C' + b.c + 'M' + b.m).replace(/\./g, ','); }
 function compare(prev, now) {
   var a = prev.m || {}, b = now, out = [];
   if (a.barrett && b.barrett) out.push(a.barrett.c === b.barrett.c && a.barrett.m === b.barrett.m ? 'esófago de Barrett de igual extensión (Praga ' + pragaTxt(b.barrett) + ')' : 'esófago de Barrett Praga ' + pragaTxt(b.barrett) + ' (previo ' + pragaTxt(a.barrett) + ')');
   if (a.kimura && b.kimura) { var ka = kimTxt(a.kimura), kb = kimTxt(b.kimura); out.push(ka === kb ? 'Kimura-Takemoto ' + kb + ' sin cambios' : 'Kimura-Takemoto ' + kb + ' (previo ' + ka + ')'); }
   if (a.eggim != null && b.eggim != null) out.push(a.eggim === b.eggim ? 'EGGIM ' + b.eggim + '/10 sin cambios' : 'EGGIM ' + b.eggim + '/10 (previo ' + a.eggim + '/10)');
   if (a.varices && b.varices) out.push(a.varices === b.varices ? 'várices esofágicas ' + b.varices + ', sin cambios' : 'várices esofágicas ' + b.varices + ' (previo ' + a.varices + ')');
-  else if (a.varices && !b.varices && now._eda) out.push('sin várices esofágicas (previo ' + a.varices + ')');
+  else if (a.varices && !b.varices && now._eda && !now._var) out.push('sin várices esofágicas (previo ' + a.varices + ')');
   if (a.mayo && b.mayo) out.push(a.mayo === b.mayo ? 'Mayo endoscópico ' + b.mayo + ' sin cambios' : 'Mayo endoscópico ' + b.mayo + ' (previo ' + a.mayo + ')');
   if (a.rut && b.rut) out.push(a.rut === b.rut ? 'Rutgeerts ' + b.rut + ' sin cambios' : 'Rutgeerts ' + b.rut + ' (previo ' + a.rut + ')');
   return out;
@@ -154,7 +158,7 @@ function compare(prev, now) {
 function cmpLine(prev, items) {
   if (!items.length) return '';
   var t = items.join('; ');
-  return 'Comparado con ' + (TIT[prev.x] || 'examen') + ' del ' + fecha(prev.f) + (prev.src ? ' (' + prev.src + ')' : '') + ': ' + t + '.';
+  return 'Comparado con ' + (TIT[prev.x] || 'examen') + (prev.f ? ' del ' + fecha(prev.f) : TIT[prev.x] ? ' previa' : ' previo') + (prev.src ? ' (' + prev.src + ')' : '') + ': ' + t + '.';
 }
 function trendWord(prev, now) { // para el resumen en la barra
   var w = [];
@@ -175,29 +179,62 @@ function measTxt(m) {
   if (m.boston != null) L.push('Boston ' + m.boston);
   return L.join(' · ');
 }
-function addLine(text, ex) {
-  if (!has(text)) return;
-  var s = st(); if (arr(s.conclExtra).some(function (c) { return c && c.text === text; })) { toast('Esa comparación ya está en la conclusión'); return; }
+// en el examen combinado, Mayo y Rutgeerts van a la conclusión de la colonoscopia
+function lines(prev, cmp) {
+  var ex = exams(), co = ex.length > 1 ? cmp.filter(function (x) { return /^(Mayo|Rutgeerts)/.test(x); }) : [];
+  return [{ t: cmpLine(prev, cmp.filter(function (x) { return co.indexOf(x) < 0; })), ex: ex[0] }, { t: cmpLine(prev, co), ex: 'colono' }].filter(function (x) { return x.t; });
+}
+function addLines(L) {
+  var s = st(); L = L.filter(function (l) { return !arr(s.conclExtra).some(function (c) { return c && c.text === l.t; }); });
+  if (!L.length) { toast('Esa comparación ya está en la conclusión'); return; }
   U.rapido.snapshot();
-  s.conclExtra.push({ uid: 'p' + Date.now().toString(36), text: text, exam: ex || exams()[0] });
+  L.forEach(function (l, i) { s.conclExtra.push({ uid: 'p' + i + Date.now().toString(36), text: l.t, exam: l.ex }); });
   U.rapido.renderAll(); toast('Comparación agregada a la conclusión · Ctrl+Z para deshacer');
 }
 
 // ---------- pegar informe anterior (no se guarda nada) ----------
 var PASTED = null; // { f, x, m, src } solo en memoria, atado al informe actual
+// Boston total: «total 8», «= 8», «2-3-3», «derecho 2, transverso 3, izquierdo 3» o «Boston 8»; un solo segmento no es el total
+function boston(n) {
+  var i = n.indexOf('boston'); if (i < 0) return null;
+  var s = n.slice(i + 6, i + 170).split(/\.\s|\n\s*\n/)[0], r, g = {}, ok = function (x) { x = +x; return x <= 9 ? x : null; };
+  if ((r = /(?:total|=|suma)\D{0,12}(\d{1,2})\b/.exec(s))) return ok(r[1]);
+  if ((r = /\b([0-3])\s*[-+,\/]\s*([0-3])\s*[-+,\/]\s*([0-3])\b/.exec(s))) return +r[1] + +r[2] + +r[3];
+  if (/derech|transvers|izquierd|\bc[dti]\b/.test(s)) {
+    s.replace(/(derech|transvers|izquierd|\bc[dti]\b)[a-z]*\D{0,8}?\b([0-3])\b/g, function (_, k, v) { g[k.replace(/^c(?=[dti]$)/, '').charAt(0)] = +v; return _; });
+    if (Object.keys(g).length < 3) { g = {}; s.replace(/\b([0-3])\s*\(?(?:en )?(?:el )?(?:colon )?(derech|transvers|izquierd)/g, function (_, v, k) { g[k.charAt(0)] = +v; return _; }); }
+    if (Object.keys(g).length === 3) return g.d + g.t + g.i;
+    return (r = /^[^a-z\d]*(?:de )?(\d)\b/.exec(s)) && +r[1] > 3 ? +r[1] : null;
+  }
+  return (r = /^[^\n]{0,25}?\b(\d)\b/.exec(s)) ? +r[1] : null;
+}
+// fecha del examen: nunca la de nacimiento; se prefiere la rotulada «Fecha» o «Examen»
+function fechaDe(n) {
+  var L = [], hoy = isoToday(), add = function (i, y, mo, d) {
+    if (+mo < 1 || +mo > 12 || +d < 1 || +d > 31) return;
+    var f = y + '-' + ('0' + mo).slice(-2) + '-' + ('0' + d).slice(-2), b = n.slice(Math.max(0, i - 40), i).split(/[\n\d]/).pop();
+    if (f > hoy || /nac/.test(b)) return;
+    L.push({ i: i, f: f, r: /fecha|examen|realizad|procedimiento/.test(b) ? 0 : 1 });
+  };
+  n.replace(/\b(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})\b/g, function (_, d, m, y, i) { add(i, y, m, d); return _; });
+  n.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g, function (_, y, m, d, i) { add(i, y, m, d); return _; });
+  n.replace(/\b(\d{1,2})(?: de)? ([a-z]{4,10})(?: del?)? (\d{4})\b/g, function (_, d, m, y, i) { add(i, y, MES.indexOf(m === 'setiembre' ? 'septiembre' : m) + 1, d); return _; });
+  L.sort(function (a, b) { return a.r - b.r || a.i - b.i; });
+  return L.length ? L[0].f : '';
+}
 function parse(t) {
   var n = norm(t), m = {}, r;
-  if ((r = /praga[^.\n]{0,40}?\bc\s*[-:]?\s*(\d{1,2})\s*,?\s*m\s*[-:]?\s*(\d{1,2})/.exec(n) || /\bc\s*(\d{1,2})\s*m\s*(\d{1,2})\b/.exec(n))) m.barrett = { c: +r[1], m: +r[2] };
+  if ((r = /praga[^.\n]{0,40}?\bc\s*[-:]?\s*(\d{1,2}(?:[.,]\d)?)\s*,?\s*m\s*[-:]?\s*(\d{1,2}(?:[.,]\d)?)/.exec(n) || /\bc\s*(\d{1,2}(?:[.,]\d)?)\s*m\s*(\d{1,2}(?:[.,]\d)?)\b/.exec(n))) m.barrett = { c: dn(r[1]), m: dn(r[2]) };
   if ((r = /kimura[^.\n]{0,30}?\b([co])\s*-?\s*([0-3])\b/.exec(n))) m.kimura = r[1].toUpperCase() + '-' + r[2];
   if ((r = /eggim[^.\n]{0,20}?\b(\d{1,2})\s*(\/\s*10)?/.exec(n)) && +r[1] <= 10) m.eggim = +r[1];
   if ((r = /varices (?:esofagicas )?(?:de )?(?:tamano )?(pequen|median|grand)/.exec(n))) m.varices = { pequen: 'pequeñas', median: 'medianas', grand: 'grandes' }[r[1]];
-  if ((r = /mayo(?: endoscopico)?[^.\n]{0,12}?\b([0-3])\b/.exec(n))) m.mayo = r[1];
-  if (/rutgeerts/.test(n) && (r = /\bi\s*([0-4])\s*(a|b)?\b/.exec(n.slice(n.indexOf('rutgeerts') - 40)))) m.rut = 'i' + r[1] + (r[2] || '');
-  if ((r = /boston[^.\n]{0,25}?\b([0-9])\b/.exec(n))) m.boston = +r[1];
+  // Mayo endoscópico: no el mes («3 de mayo de 2025») ni «mayor»
+  if ((r = /\bmayo\b(?: endoscopico)?[^.\n]{0,12}?\b([0-3])\b/.exec(n.replace(/\b\d{1,2}[ºo°]? (?:de )?mayo\b|\bmayo (?:del? )?\d{4}\b/g, ' ')))) m.mayo = r[1];
+  if (/rutgeerts/.test(n) && (r = /\bi\s*([0-4])\s*(a|b)?\b/.exec(n.slice(Math.max(0, n.indexOf('rutgeerts') - 40))))) m.rut = 'i' + r[1] + (r[2] || '');
+  if ((r = boston(n)) != null) m.boston = r;
   var pol = 0, mx = 0; n.replace(/polipo[^.\n]{0,80}?(\d{1,2})\s*mm/g, function (_, s) { pol++; if (+s > mx) mx = +s; return _; }); if (pol) m.pol = { n: pol, max: mx, res: 0 };
   var x = /colonoscop/.test(n) && /endoscopia digestiva alta|\beda\b/.test(n) ? 'ambos' : /colonoscop/.test(n) ? 'colono' : 'eda';
-  var d = /(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/.exec(t), f = d ? d[3] + '-' + ('0' + d[2]).slice(-2) + '-' + ('0' + d[1]).slice(-2) : '';
-  return { f: f, x: x, m: m, src: 'informe pegado' };
+  return { f: fechaDe(n), x: x, m: m, src: 'informe pegado' };
 }
 function openPaste() {
   var ov = mk('div', 'xpov'), box = mk('div', 'xpbox'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Pegar informe anterior');
@@ -237,7 +274,7 @@ function draw(force) {
   var ed = document.getElementById('ed'); if (!ed) return;
   if (PASTED && PASTED.rid !== st()._rid) PASTED = null;
   var p = U.patient ? U.patient() : {}, rk = rutKey(p.rut), id = uid(), on = !!id && isOn(id), open = isOpen();
-  var L = prevList(), now = measures(); now._eda = exams().indexOf('eda') >= 0;
+  var L = prevList(), now = measures(); now._eda = exams().indexOf('eda') >= 0; now._var = finds().some(function (x) { return x.f.fid === 'hem_varices_eso'; });
   var want = PASTED || L.length || (rk && on) || OLDK || controlIndic();
   var sig = JSON.stringify([rk, on, open, OLDK, L.map(function (e) { return e.id + e.f; }), PASTED && measTxt(PASTED.m), measTxt(now), st().exam, !!want, (st().conclExtra || []).length]);
   var cur = document.querySelector('.xpbar');
@@ -272,14 +309,14 @@ function draw(force) {
   if (PASTED) shown = [PASTED].concat(shown);
   shown.forEach(function (e, k) {
     var row = mk('div', 'xprowx');
-    var t = mk('div', 'xpt'); t.appendChild(mk('b', null, (TIT[e.x] || 'Examen') + ' · ' + fechaLarga(e.f || '') + (e.src ? ' (' + e.src + ')' : '')));
+    var t = mk('div', 'xpt'); t.appendChild(mk('b', null, (TIT[e.x] || 'Examen') + ' · ' + (fechaLarga(e.f || '') || 'sin fecha') + (e.src ? ' (' + e.src + ')' : '')));
     var mt = measTxt(e.m); if (mt) t.appendChild(mk('span', 'xpm', mt));
     row.appendChild(t);
     var cmp = compare(e, now), line = cmpLine(e, cmp);
     if (k === 0 && line) {
       var c = mk('div', 'xpcmp'); c.appendChild(mk('span', null, line));
       var tw = trendWord(e, now); if (tw) c.title = tw;
-      c.appendChild(btn('primary', 'Agregar a la conclusión', 'Agrega esta comparación como línea de la conclusión (editable)', function () { addLine(line); }));
+      c.appendChild(btn('primary', 'Agregar a la conclusión', 'Agrega esta comparación como línea de la conclusión (editable)', function () { addLines(lines(e, cmp)); }));
       row.appendChild(c); items.push(line);
     }
     if (arr(e.c).length) {

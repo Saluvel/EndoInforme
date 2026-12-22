@@ -964,7 +964,7 @@
       var nt = SP_NT[v.sp_n], st = SP_ST[v.sp_s];
       // papila descrita por otro hallazgo (adenoma ampular o duo_papila_*): no afirmar papila normal
       var papOtro = ((ctx && ctx.sections && ctx.sections.duodeno && ctx.sections.duodeno.findings) || []).some(function (f) { return f && (/^duo_papila/.test(f.fid) || (f.fid === 'les_adenoma_duodenal' && isAmp(f.v || {}))); });
-      var szt = has(v.size) ? 'el mayor de aprox. ' + num(v.size) + ' mm' : (st ? 'de ' + st : '');
+      var szt = has(v.size) ? 'la mayor de aprox. ' + num(v.size) + ' mm' : (st ? 'de ' + st : '');
       var s1 = h.sent('en el duodeno se observan', nt ? nt + ' lesiones polipoideas sésiles' : 'múltiples lesiones polipoideas sésiles', h.tag(v) + ',', szt ? szt + ',' : '', 'sugerentes de adenomas duodenales');
       var pap = v.papila === 'aumentada' ? 'Papila mayor aumentada de tamaño, de aspecto adenomatoso.' : v.papila === 'normal' ? (papOtro ? '' : 'Papila mayor de aspecto normal.') : v.papila === 'no evaluada' ? 'Papila mayor no evaluada en detalle (se sugiere evaluación con duodenoscopio).' : '';
       var s = spScore(v), stg = spStage(s), part = spPartial(v);
