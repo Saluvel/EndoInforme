@@ -1,0 +1,40 @@
+name: Torre y carpeta en Windows
+
+# Prueba en la app de Windows compilada (WebView2, no Chrome) las dos vías de Modo sala que dependen del sistema:
+#  1) tomar la imagen de otra ventana del computador (un visor simulado, sin datos de pacientes) y sacar una foto;
+#  2) vigilar una carpeta: elegirla en el cuadro de Windows y que una foto nueva entre sola.
+on:
+  pull_request:
+    paths: ['fuente/features/torre.js', 'fuente/features/sala.js', 'fuente/features/carpeta.js', 'fuente/tools/torre-windows/**', '.github/workflows/torre-windows.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  torre:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - name: Windows con clang-cl
+        shell: bash
+        run: desktop/voz/clang-windows.sh
+      - name: Compilar la app (sin instalador ni publicar)
+        working-directory: desktop
+        shell: bash
+        run: |
+          npm ci
+          npx tauri icon app-icon.png -o src-tauri/icons
+          npx tauri build --no-bundle
+      - name: Probar
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --silent playwright-core@1 >/dev/null
+          cp "$GITHUB_WORKSPACE"/fuente/tools/torre-windows/* .
+          APP=$(ls "$GITHUB_WORKSPACE"/desktop/src-tauri/target/release/*.exe | head -1); echo "app: $APP"
+          node probar.js "$(cygpath -w "$APP")"

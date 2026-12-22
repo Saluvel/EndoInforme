@@ -697,4 +697,4 @@ function preview(kind, list, nrm) {
   SRC = function (sid) { return by[sid]; }; SRC.nrm = nrm || {};
   try { return svgFor(kind, true); } finally { SRC = null; }
 }
-UI.mapaFeature = { addAt: addAt, regionOf: regionFor, regions: ALL, openBig: openBig, segments: segments, preview: preview };
+UI.mapaFeature = { workspace: workspace, finds: mapFinds, sum: sumOf, miss: missOf, addAt: addAt, regionOf: regionFor, regions: ALL, openBig: openBig, segments: segments, preview: preview };

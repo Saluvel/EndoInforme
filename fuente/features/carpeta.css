@@ -1,0 +1,2 @@
+.cvbtn{max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block}
+.cvbtn.on{border-color:var(--accent);color:var(--accentInk);background:var(--accentSoft)}
