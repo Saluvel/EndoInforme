@@ -153,48 +153,6 @@ pub fn voz_puente(app: AppHandle, abrir: Option<bool>) -> Result<Value, String> 
     Ok(json!({ "conectado": conectado, "puerto": p.puerto }))
 }
 
-/// Edge como micrófono sin pestaña: Edge (firmado por Microsoft) escucha sin ventana y le pasa el audio al puente local.
-/// Respeta el permiso de Edge: la primera vez abre una ventanita para que el médico dé «Permitir»; después usa ese
-/// mismo permiso sin ventana. Windows muestra el ícono del micrófono mientras escucha y la app avisa en pantalla.
-#[tauri::command]
-pub async fn voz_oculto(desacoplado: Option<bool>) -> Result<Value, String> {
-    let des = desacoplado.unwrap_or(false);
-    tauri::async_runtime::spawn_blocking(move || {
-        use endo_voz::puente as pu;
-        let p = pu::iniciar(std::sync::Arc::new(|m: Vec<f32>| match motor().lock() { Ok(mo) => { mo.audio(m); mo.externo_activo() } Err(_) => false }))?;
-        if p.conectado() { return Ok(json!({ "conectado": true })); }
-        // 1) sin ventana, con el permiso ya dado
-        pu::abrir_oculto(&p.url(), false, des)?;
-        if pu::esperar_audio(p, 12_000) { return Ok(json!({ "conectado": true })); }
-        // 2) primera vez: ventanita de Edge para «Permitir» (hasta 90 s), luego otra vez sin ventana
-        pu::abrir_oculto(&(p.url() + "&v=1"), true, des)?;
-        if !pu::esperar_audio(p, 90_000) { pu::cerrar_oculto(); return Err("Edge no entregó audio (¿no se dio «Permitir»?)".to_string()); }
-        pu::abrir_oculto(&p.url(), false, des)?;
-        if pu::esperar_audio(p, 12_000) { return Ok(json!({ "conectado": true, "permiso": true })); }
-        // si Edge no recuerda el permiso sin ventana, se queda la ventanita (minimizable) escuchando
-        pu::abrir_oculto(&(p.url() + "&v=1"), true, des)?;
-        if pu::esperar_audio(p, 30_000) { return Ok(json!({ "conectado": true, "ventana": true })); }
-        pu::cerrar_oculto();
-        Err("Edge no entregó audio".to_string())
-    }).await.map_err(err)?
-}
-
-/// Diagnóstico: antivirus que Windows tiene registrados (para saber qué bloquea el micrófono en un PC). Solo lectura.
-#[tauri::command]
-pub async fn voz_seguridad() -> String {
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        return tauri::async_runtime::spawn_blocking(|| {
-            std::process::Command::new("powershell.exe").creation_flags(0x0800_0000)
-                .args(["-NoProfile", "-NonInteractive", "-Command", "(Get-CimInstance -Namespace root/SecurityCenter2 -ClassName AntiVirusProduct).displayName -join ', '"])
-                .output().ok().map(|o| String::from_utf8_lossy(&o.stdout).trim().chars().take(200).collect()).unwrap_or_default()
-        }).await.unwrap_or_default();
-    }
-    #[cfg(not(windows))]
-    String::new()
-}
-
 /// «Ya lo bajé»: busca en Descargas las piezas bajadas con el navegador, revisa su SHA-256 y las instala.
 /// Lento (lee cientos de MB), por eso async. Devuelve las que quedaron instaladas y los errores de las demás.
 #[tauri::command]
@@ -257,11 +215,7 @@ pub fn voz_audio(muestras: Vec<f32>) {
 pub fn voz_cortar() { if let Ok(m) = motor().lock() { m.cortar(); } }
 
 #[tauri::command]
-pub fn voz_detener() {
-    if let Ok(mut m) = motor().lock() { m.detener(); }
-    let v = endo_voz::puente::vuelta(); // suelta el micrófono del navegador oculto (sin trabar la ventana)
-    if v > 0 { std::thread::spawn(move || endo_voz::puente::cerrar_oculto_si(v)); }
-}
+pub fn voz_detener() { if let Ok(mut m) = motor().lock() { m.detener(); } }
 
 /// Lo que pasó desde la última vez (textos transcritos, estado del micrófono, errores)
 #[tauri::command]
@@ -309,6 +263,5 @@ pub fn ia_detener() { if let Ok(mut g) = ia().lock() { *g = None; } }
 /// Al cerrar la app: soltar micrófono y cerrar el intérprete
 pub fn cerrar() {
     if let Ok(mut m) = motor().lock() { m.detener(); }
-    endo_voz::puente::cerrar_oculto();
     if let Ok(mut g) = ia().lock() { *g = None; }
 }

@@ -54,100 +54,6 @@ pub fn iniciar(recibir: Receptor) -> Result<&'static Puente, String> {
     }).as_ref().map_err(|e| e.clone())
 }
 
-// ---------- navegador OCULTO como micrófono ----------
-// En vez de abrir una pestaña, la app lanza Edge (o Chrome) sin ventana (--headless) con el permiso del micrófono
-// concedido de antemano, contra la misma página del puente. Edge viene en todo Windows 10/11 y está firmado por
-// Microsoft, así que la seguridad del PC que bloquea a EndoInforme sí le entrega el micrófono. El médico no ve nada.
-use std::process::{Child, Command, Stdio};
-use std::sync::Mutex;
-
-/// Nombre de la carpeta de perfil del navegador oculto (también sirve para encontrar y cerrar sus procesos)
-pub const PERFIL: &str = "endoinforme-microfono";
-static OCULTO: Mutex<Option<Child>> = Mutex::new(None);
-/// Cuántas veces se abrió el navegador oculto (0 = nunca: no hay nada que cerrar)
-static VUELTA: AtomicU64 = AtomicU64::new(0);
-
-/// Número de la última apertura (para no cerrar una apertura más nueva que la que se quería cerrar)
-pub fn vuelta() -> u64 { VUELTA.load(Ordering::SeqCst) }
-
-/// Edge o Chrome instalados (ENDO_NAVEGADOR permite fijar otro, p. ej. en pruebas)
-pub fn navegador() -> Option<std::path::PathBuf> {
-    if let Ok(p) = std::env::var("ENDO_NAVEGADOR") { let p = std::path::PathBuf::from(p); if p.exists() { return Some(p); } }
-    let mut bases = vec![];
-    for v in ["ProgramFiles(x86)", "ProgramFiles", "LOCALAPPDATA"] { if let Ok(b) = std::env::var(v) { bases.push(std::path::PathBuf::from(b)); } }
-    for rel in ["Microsoft\\Edge\\Application\\msedge.exe", "Google\\Chrome\\Application\\chrome.exe"] {
-        for b in &bases { let p = b.join(rel); if p.exists() { return Some(p); } }
-    }
-    None
-}
-
-fn carpeta_perfil() -> std::path::PathBuf {
-    let base = std::env::var("LOCALAPPDATA").map(std::path::PathBuf::from).unwrap_or_else(|_| std::env::temp_dir());
-    base.join("EndoInforme").join(PERFIL)
-}
-
-/// `ventana`: Edge visible en una ventanita (para que el médico dé «Permitir» la primera vez). Si no, sin ventana:
-/// usa el permiso que el médico ya dio en este mismo perfil (nunca se concede solo).
-fn argumentos(url: &str, ventana: bool) -> Vec<String> {
-    let perfil = carpeta_perfil();
-    let _ = std::fs::create_dir_all(&perfil);
-    let modo: Vec<String> = if ventana { vec![format!("--app={url}"), "--window-size=520,440".into()] } else { vec!["--headless=new".into(), url.to_string()] };
-    vec![
-        "--autoplay-policy=no-user-gesture-required".into(),
-        format!("--user-data-dir={}", perfil.display()), "--no-first-run".into(), "--no-default-browser-check".into(),
-        "--disable-extensions".into(), "--disable-component-update".into(), "--disable-background-networking".into(), "--disable-sync".into(), "--disable-background-timer-throttling".into(), "--disable-renderer-backgrounding".into(),
-        "--disable-backgrounding-occluded-windows".into(), "--mute-audio".into(),
-    ].into_iter()
-    // ENDO_NAVEGADOR_ARGS: argumentos extra solo para pruebas (p. ej., micrófono simulado en Linux)
-    .chain(std::env::var("ENDO_NAVEGADOR_ARGS").ok().into_iter().flat_map(|a| a.split_whitespace().map(String::from).collect::<Vec<_>>()))
-    .chain(modo).collect()
-}
-
-#[cfg(windows)]
-fn sin_ventana(c: &mut Command) -> &mut Command { use std::os::windows::process::CommandExt; c.creation_flags(0x0800_0000) }
-#[cfg(not(windows))]
-fn sin_ventana(c: &mut Command) -> &mut Command { c }
-
-/// Lanza Edge contra `url`: sin ventana o, con `ventana`, en una ventanita para dar el permiso. `desacoplado`: lo lanza el Explorador de Windows (no queda como proceso
-/// hijo de EndoInforme), para PCs cuya seguridad mira quién abrió el programa.
-pub fn abrir_oculto(url: &str, ventana: bool, desacoplado: bool) -> Result<(), String> {
-    cerrar_oculto();
-    VUELTA.fetch_add(1, Ordering::SeqCst);
-    let exe = navegador().ok_or("No se encontró Edge ni Chrome en este equipo")?;
-    let args = argumentos(url, ventana);
-    if desacoplado && cfg!(windows) {
-        let cmd = carpeta_perfil().with_extension("cmd");
-        let linea = args.iter().map(|a| format!("\"{a}\"")).collect::<Vec<_>>().join(" ");
-        std::fs::write(&cmd, format!("@echo off\r\nstart \"\" \"{}\" {linea}\r\n", exe.display())).map_err(|e| e.to_string())?;
-        sin_ventana(Command::new("explorer.exe").arg(&cmd)).spawn().map_err(|e| format!("No se pudo abrir el navegador oculto: {e}"))?;
-        return Ok(());
-    }
-    let hijo = sin_ventana(Command::new(&exe).args(&args).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null())).spawn().map_err(|e| format!("No se pudo abrir el navegador oculto: {e}"))?;
-    if let Ok(mut g) = OCULTO.lock() { *g = Some(hijo); }
-    Ok(())
-}
-
-/// Cierra el navegador oculto (suelta el micrófono): el proceso hijo y, en Windows, cualquier proceso con su perfil.
-pub fn cerrar_oculto() {
-    if vuelta() == 0 { return; }
-    if let Ok(mut g) = OCULTO.lock() { if let Some(mut h) = g.take() { let _ = h.kill(); let _ = h.wait(); } }
-    #[cfg(windows)]
-    {
-        let ps = format!("Get-CimInstance Win32_Process -Filter \"Name='msedge.exe' OR Name='chrome.exe'\" | Where-Object {{ $_.CommandLine -like '*{PERFIL}*' }} | ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }}");
-        let _ = sin_ventana(Command::new("powershell.exe").args(["-NoProfile", "-NonInteractive", "-Command", &ps])).status();
-    }
-}
-
-/// Cierra el navegador oculto solo si nadie lo volvió a abrir después de la vuelta `v`
-pub fn cerrar_oculto_si(v: u64) { if vuelta() == v { cerrar_oculto(); } }
-
-/// Espera hasta `ms` a que la página mande audio
-pub fn esperar_audio(p: &Puente, ms: u64) -> bool {
-    let t = std::time::Instant::now();
-    while t.elapsed().as_millis() < ms as u128 { if p.conectado() { return true; } std::thread::sleep(Duration::from_millis(100)); }
-    false
-}
-
 fn responder(c: &mut TcpStream, estado: &str, tipo: &str, cuerpo: &[u8]) -> std::io::Result<()> {
     write!(c, "HTTP/1.1 {estado}\r\nContent-Type: {tipo}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n", cuerpo.len())?;
     c.write_all(cuerpo)
@@ -200,16 +106,15 @@ h1{font-size:19px;margin:0 0 6px;color:#0d7480}p{margin:8px 0;color:#456}#e{font
 #n{height:8px;background:#e3eeee;border-radius:4px;overflow:hidden}#n i{display:block;height:100%;width:0;background:#0d7480;transition:width .1s}
 button{margin-top:14px;font:inherit;padding:8px 18px;border-radius:8px;border:0;background:#0d7480;color:#fff;cursor:pointer}</style></head>
 <body><div class="c"><h1>Micrófono de EndoInforme</h1>
-<p>El navegador toma tu voz y se la pasa a EndoInforme <b>dentro de este computador</b>; no sale a internet.</p><p id="q"><b>Minimiza esta pestaña (no la cierres) y vuelve a EndoInforme para dictar.</b></p>
+<p>El navegador toma tu voz y se la pasa a EndoInforme <b>dentro de este computador</b>; no sale a internet.</p><p><b>Minimiza esta pestaña (no la cierres) y vuelve a EndoInforme para dictar.</b></p>
 <div id="e">Pidiendo permiso para el micrófono…</div><div id="n"><i></i></div><button id="b" hidden>Activar micrófono</button></div>
 <script>
 (function(){
-if(/[?&]v=1/.test(location.search))document.getElementById('q').innerHTML='<b>Dale «Permitir» (solo esta vez).</b> Esta ventanita se cierra sola. Desde ahora Edge escuchará sin ventana, solo mientras dictas en EndoInforme.';
-var E=document.getElementById('e'),N=document.querySelector('#n i'),B=document.getElementById('b'),k=location.search,buf=[],env=false,ctx=null,S=null,fallos=0;
+var E=document.getElementById('e'),N=document.querySelector('#n i'),B=document.getElementById('b'),k=location.search,buf=[],env=false,ctx=null;
 function enviar(){ if(env||!buf.length)return; var a=new Float32Array(buf);buf=[];env=true;
- fetch('/audio'+k,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:a.buffer}).then(function(r){return r.json();}).then(function(j){env=false;fallos=0;E.textContent=j.activo?'● Escuchando: vuelve a EndoInforme y dicta':'En espera: toca el micrófono en EndoInforme';document.title=(j.activo?'● ':'')+'Micrófono de EndoInforme';},function(){env=false;E.textContent='EndoInforme está cerrado. Ábrelo y vuelve a tocar «Voz local».';if(++fallos>=5&&S){S.getTracks().forEach(function(t){t.stop();});S=null;try{ctx.close();}catch(x){}}});}
+ fetch('/audio'+k,{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:a.buffer}).then(function(r){return r.json();}).then(function(j){env=false;E.textContent=j.activo?'● Escuchando: vuelve a EndoInforme y dicta':'En espera: toca el micrófono en EndoInforme';document.title=(j.activo?'● ':'')+'Micrófono de EndoInforme';},function(){env=false;E.textContent='EndoInforme está cerrado. Ábrelo y vuelve a tocar «Voz local».';});}
 function partir(){ B.hidden=true;
- navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:false,autoGainControl:true}}).then(function(st){S=st;
+ navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:false,autoGainControl:true}}).then(function(st){
   var AC=window.AudioContext||window.webkitAudioContext; try{ctx=new AC({sampleRate:16000});}catch(x){ctx=new AC();}
   var src=ctx.createMediaStreamSource(st),pr=ctx.createScriptProcessor(4096,1,1),g=ctx.createGain(),r=ctx.sampleRate/16000,pos=0;g.gain.value=0;
   pr.onaudioprocess=function(ev){var x=ev.inputBuffer.getChannelData(0),s=0;
