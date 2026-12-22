@@ -29591,7 +29591,11 @@ try{(function(){
 // Compara la versión de este archivo (ENDO_VERSION = fecha de compilación) con version.json del sitio, pedido sin caché.
 // Sin internet no molesta: solo dice «sin conexión» en Ajustes. No guarda ni envía datos de pacientes.
 // En la app de escritorio no hace nada (ahí está features/actualizar.js).
-if (window.__TAURI_INTERNALS__ || window.ENDO_DESKTOP || window.ENDO_ARTIFACT || location.protocol.indexOf('http') !== 0) return;
+// Copia suelta (el archivo .html abierto desde el disco, un adjunto o dentro de Claude): un archivo no puede reemplazarse
+// a sí mismo, así que se dice con claridad y se ofrece abrir la web, que siempre tiene la última versión (v1.2.64).
+if (window.__TAURI_INTERNALS__ || window.ENDO_DESKTOP) return;
+var copia = !!window.ENDO_ARTIFACT || location.protocol.indexOf('http') !== 0;
+function web() { return window.ENDO_WEB_URL || 'https://saluvel.github.io/EndoInforme/'; }
 // ENDO_VERSION/ENDO_APPVER se definen al final del script (después de los features): leerlos siempre al momento
 function mia() { return window.ENDO_VERSION || ''; }
 var nueva = null; // { version, build } cuando el sitio tiene una versión más nueva que la abierta
@@ -29606,7 +29610,7 @@ function revisar() {
   ultima = Date.now();
   if (navigator.onLine === false) { estado = 'off'; pintar(); return Promise.resolve(); }
   var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
-  return fetch('version.json?t=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function (r) {
+  return fetch((copia ? web() : '') + 'version.json?t=' + Date.now(), { cache: 'no-store', signal: ctl ? ctl.signal : undefined }).then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status); return r.json();
   }).then(function (j) {
     clearTimeout(to);
@@ -29634,6 +29638,7 @@ function pintar() {
     var st = sec.querySelector('.updst'), b = sec.querySelector('[data-verup]');
     if (b) b.remove();
     var mi = miNombre();
+    if (copia) { pintarCopia(sec, st, mi); return; }
     if (estado === 'ok') { st.className = 'updst ok'; st.textContent = 'Tienes la última versión' + (mi ? ' (' + mi + ')' : '') + ' ✓'; }
     else if (estado === 'new') {
       st.className = 'updst new';
@@ -29650,17 +29655,33 @@ function pintar() {
   });
   pill();
 }
+function pintarCopia(sec, st, mi) {
+  var nv = nueva ? nombre(nueva.version, nueva.build) : '';
+  st.className = 'updst' + (estado === 'new' ? ' new' : '');
+  st.innerHTML = (estado === 'new' ? '<b>Hay una versión nueva' + (nv ? ' (' + esc(nv) + ')' : '') + '</b>' + (mi ? ' · esta copia es la ' + esc(mi) : '') + '. '
+    : estado === 'ok' ? 'Esta copia está al día' + (mi ? ' (' + esc(mi) + ')' : '') + '. '
+    : estado === 'off' ? 'Sin conexión: no se pudo revisar ahora. ' : estado === 'err' ? 'No se pudo revisar ahora. ' : 'Revisando… ') +
+    'Es un archivo suelto y no se actualiza solo: usa la versión web (' + esc(web().replace(/^https?:\/\/|\/$/g, '')) + '), que siempre es la última. Tus plantillas de esta copia se pasan con «Respaldo y traspaso», aquí en Ajustes.';
+  var a = sec.querySelector('[data-verweb]');
+  if (!a) {
+    a = h('a', 'btn sm primary', 'Abrir la última versión'); a.setAttribute('data-verweb', '');
+    a.href = web(); a.target = '_blank'; a.rel = 'noopener'; a.style.textDecoration = 'none';
+    sec.querySelector('.accbtns').appendChild(a);
+  }
+  a.style.display = estado === 'ok' ? 'none' : '';
+}
 // Aviso pequeño en el inicio solo cuando hay una versión nueva (el mismo de la app de escritorio)
 function pill() {
   var slot = document.querySelector('#home .hupd'); if (!slot) return;
   var b = slot.querySelector('.updpill.web');
   if (!nueva) { if (b) b.remove(); return; }
-  var nv = nombre(nueva.version, nueva.build), txt = nueva.version ? 'Actualizar a ' + nv : 'Actualizar versión'; // corto: cabe en el teléfono junto a usuario, ajustes y Salir
+  var nv = nombre(nueva.version, nueva.build), txt = copia ? 'Abrir la ' + (nueva.version ? nv : 'versión nueva') : nueva.version ? 'Actualizar a ' + nv : 'Actualizar versión'; // corto: cabe en el teléfono junto a usuario, ajustes y Salir
   if (b) { if (b.dataset.t !== txt) { b.innerHTML = '<i></i>' + esc(txt); b.dataset.t = txt; } return; }
   b = h('button', 'updpill web', '<i></i>' + esc(txt)); b.type = 'button'; b.dataset.t = txt;
-  b.title = 'Hay una versión nueva de EndoInforme: tócala para actualizar (tus plantillas y ajustes se mantienen)';
+  b.title = copia ? 'Hay una versión nueva de EndoInforme: esta copia no se actualiza sola, ábrela en la web' : 'Hay una versión nueva de EndoInforme: tócala para actualizar (tus plantillas y ajustes se mantienen)';
   b.onclick = function (e) {
     e.stopPropagation();
+    if (copia) { try { window.EndoUI.openSettings(); } catch (er) { } return; }
     if (document.querySelector('#memb.filled')) { try { window.EndoUI.openSettings(); } catch (er) { } return; } // con paciente abierto, que lo vea en Ajustes
     actualizar(null);
   };
@@ -29670,7 +29691,7 @@ function inject() {
   document.querySelectorAll('.modal').forEach(function (m) {
     var t = m.querySelector('h2'); if (!t || t.textContent !== 'Ajustes' || m.querySelector('.verweb')) return;
     var sec = h('div', 'accset updset verweb', '<div><b>Versión</b><span class="updver"></span></div>');
-    sec.querySelector('.updver').textContent = 'EndoInforme' + (miNombre() ? ' ' + miNombre() : '') + ' · se actualiza sola al abrirla con internet';
+    sec.querySelector('.updver').textContent = 'EndoInforme' + (miNombre() ? ' ' + miNombre() : '') + (copia ? ' · copia suelta' : ' · se actualiza sola al abrirla con internet');
     var row = h('div', 'accbtns'), b = h('button', 'btn sm', 'Buscar actualización'); b.type = 'button'; b.setAttribute('data-verchk', '');
     b.onclick = function () { estado = ''; pintar(); revisar(); };
     row.appendChild(b); sec.appendChild(row);
@@ -29688,7 +29709,7 @@ setTimeout(revisar, 4000);
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && Date.now() - ultima > 10 * 60e3) revisar(); });
 window.addEventListener('online', function () { if (estado === 'off' || estado === 'err') revisar(); });
 setInterval(revisar, 6 * 3600e3);
-window.EndoUI = window.EndoUI || {}; window.EndoUI.versionWeb = { revisar: revisar, estado: function () { return { estado: estado, nueva: nueva, mia: mia(), miaV: window.ENDO_APPVER || '' }; } };
+window.EndoUI = window.EndoUI || {}; window.EndoUI.versionWeb = { revisar: revisar, estado: function () { return { copia: copia, estado: estado, nueva: nueva, mia: mia(), miaV: window.ENDO_APPVER || '' }; } };
 
 })();}catch(e){console.error("Feature versionweb.js",e);}
 ;
@@ -30122,7 +30143,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612221750";window.ENDO_APPVER="1.2.63";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202612222053";window.ENDO_APPVER="1.2.63";window.ENDO_WEB_URL="";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */
