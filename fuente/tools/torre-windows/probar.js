@@ -7,9 +7,12 @@ const zz = ms => new Promise(r => setTimeout(r, ms)), fails = [];
 const ok = (c, m) => { console.log((c ? 'OK    ' : 'FALLA ') + m); if (!c) fails.push(m); };
 function foto(n) { try { ps('foto', path.join(__dirname, n + '.jpg')); console.log('FOTO ' + n + ' ' + fs.readFileSync(path.join(__dirname, n + '.jpg')).toString('base64')); } catch (e) { console.log('sin foto ' + n + ': ' + e.message); } }
 async function app(extra) {
-  const pr = cp.spawn(EXE, [], { env: Object.assign({}, process.env, { WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: '--remote-debugging-port=9222 ' + extra }) });
+  // el runner corre como administrador y ahí WebView2 no toma la variable de entorno: se pasa también por la directiva del equipo
+  extra = '--remote-debugging-port=9222 ' + extra;
+  for (const raiz of ['HKLM', 'HKCU']) for (const n of ['*', path.basename(EXE)]) cp.spawnSync('reg', ['add', raiz + '\\Software\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments', '/v', n, '/t', 'REG_SZ', '/d', extra, '/f']);
+  const pr = cp.spawn(EXE, [], { env: Object.assign({}, process.env, { WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: extra }) });
   let b; for (let i = 0; i < 40 && !b; i++) { await zz(1000); b = await chromium.connectOverCDP('http://127.0.0.1:9222').catch(() => null); }
-  if (!b) { foto('noabre'); throw new Error('la app no abrió el puerto de prueba'); }
+  if (!b) { console.log(cp.execFileSync('powershell', ['-NoProfile', '-Command', "Get-CimInstance Win32_Process -Filter \"Name='msedgewebview2.exe'\" | Select-Object -First 1 -ExpandProperty CommandLine; netstat -ano | Select-String 9222"]).toString()); foto('noabre'); throw new Error('la app no abrió el puerto de prueba'); }
   let p; for (let i = 0; i < 20 && !(p = b.contexts()[0].pages()[0]); i++) await zz(500);
   await p.waitForLoadState(); p.setDefaultTimeout(15000);
   await p.evaluate(() => { sessionStorage.setItem('endoinforme.v1.desbloqueo', '1'); localStorage.setItem('endoinforme.v1.bienvenida', '1'); localStorage.removeItem('endoinforme.v1.torre'); });
