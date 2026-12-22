@@ -97,7 +97,7 @@ async function makeCtx(browser, opts) {
     // Inicio: plantilla de fábrica por su nombre visible (clic real)
     plantilla: async function (re) {
       var b = page.locator('#home .hqb').filter({ hasText: re }).first();
-      if (!(await b.count()) || !(await b.isVisible())) { var more = page.locator('#home').getByText(/Ver más plantillas/).first(); if (await more.count()) await more.click(); }
+      if (!(await b.count()) || !(await b.isVisible())) { var more = page.locator('#home .hq').filter({ has: page.locator('.hqb').filter({ hasText: re }) }).first().locator('.hqmore'); if (await more.count()) await more.click(); }
       await b.click(); await page.waitForTimeout(250);
     },
     normalBtn: async function (ex) { await page.locator('#home .hnorm[data-normal="' + ex + '"]').first().click(); await page.waitForTimeout(250); },
@@ -138,6 +138,7 @@ async function makeCtx(browser, opts) {
 // ---------------------------------------------------------------------------
 // CASOS
 // ---------------------------------------------------------------------------
+var CD_EJ = { segs: ['íleon', 'colon derecho'], s_il_u: '2', s_il_s: '2', s_il_a: '2', s_il_e: '0', s_cd_u: '1', s_cd_s: '1', s_cd_a: '1', s_cd_e: '0', lesiones: ['úlceras serpiginosas', 'úlceras aftoides', 'áreas de mucosa respetada (skip lesions)', 'compromiso de la válvula ileocecal'] };
 var CASOS = [
   { n: 1, nombre: 'EDA normal (botón del inicio)', run: async function (t) {
     await t.normalBtn('eda'); t.exam = 'eda';
@@ -297,6 +298,8 @@ var CASOS = [
 
   { n: 11, nombre: 'Várices esofágicas con ligadura', run: async function (t) {
     await t.plantilla(/^Sangrado variceal esofágico/i); t.exam = 'eda';
+    // el n.º de bandas ya no viene de fábrica: la plantilla lo pide (caso 142) y lo pone el médico
+    await t.setF('esofago', 'hem_varices_eso', { bandas: 6 });
     var x = await t.text();
     t.must(/v[áa]rices/i, 'várices en el cuerpo', block(x, 'ESÓFAGO'));
     t.must(/ligadura/i, 'ligadura descrita', block(x, 'ESÓFAGO') + block(x, 'PROCEDIMIENTOS'));
@@ -326,6 +329,7 @@ var CASOS = [
 
   { n: 13, nombre: 'Enfermedad de Crohn con SES-CD', run: async function (t) {
     await t.plantilla(/Crohn/); t.exam = 'colono';
+    await t.setF('ileon', 'eii_crohn', CD_EJ); // la plantilla ya no trae puntajes: los pone el médico
     var x = await t.text();
     t.must(/SES-CD[^\n.]*\d/, 'SES-CD con puntaje');
     t.must(/CROHN/i, 'Crohn en conclusión', block(x, 'CONCLUSIÓN'));
@@ -646,6 +650,7 @@ var CASOS = [
   { n: 33, nombre: 'EII Crohn: SES-CD y Harvey-Bradshaw en el panel; sin panel EII en colonoscopia común', run: async function (t) {
     var p = t.page, x;
     await t.plantilla(/Crohn/); t.exam = 'colono';
+    await t.setF('ileon', 'eii_crohn', CD_EJ); // la plantilla ya no trae puntajes: los pone el médico
     t.ok(await p.locator('#sec-col_datos .eiisc').filter({ hasText: 'SES-CD' }).count() > 0, 'UI: falta SES-CD');
     t.ok(await p.locator('#sec-col_datos .eiisc').filter({ hasText: 'Harvey-Bradshaw' }).count() > 0, 'UI: falta Harvey-Bradshaw');
     await t.setV('col_datos', { hbi_bien: '1', hbi_dolor: '1', hbi_dep: 3, hbi_masa: '0', hbi_comp: ['artralgias'], tb: 'sin' });

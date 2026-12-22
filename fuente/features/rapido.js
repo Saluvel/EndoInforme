@@ -22,6 +22,10 @@ function shortLab(s) { return String(s || '').replace(/\s*\([^)]*\)\s*/g, ' ').r
 
 // ============ 1) Una sola línea de comandos ============
 var PRE_W = { o: 1, y: 1, e: 1, de: 1, del: 1, la: 1, el: 1, en: 1, con: 1, por: 1, '/': 1 };
+function isFind(q, exam) {
+  var w = examsOf(exam);
+  return RG.findings.some(function (f) { return norm(shortLab(f.label)).indexOf(q) === 0 && (f.where || []).some(function (id) { var s = SECD(id); return s && w.indexOf(s.exam) >= 0; }); });
+}
 function presetMatch(cmd, exam) {
   var q = norm(cmd).replace(/^plantilla\s+/, ''); if (q.length < 4) return null;
   var forced = /^plantilla\s+/.test(norm(cmd));
@@ -29,7 +33,8 @@ function presetMatch(cmd, exam) {
   var fab = RG.presets.filter(function (p) { return p.exam === exam; });
   return own.concat(fab).filter(function (p) {
     var main = norm(shortLab(p.label));
-    return main.indexOf(q) === 0 || (forced && norm(p.label).indexOf(q) >= 0);
+    // sin la palabra «plantilla», lo que también nombra un hallazgo («candidiasis») es el hallazgo
+    return (main.indexOf(q) === 0 && (forced || !isFind(q, exam))) || (forced && norm(p.label).indexOf(q) >= 0);
   })[0] || null;
 }
 function presetState(p) { var st = JSON.parse(JSON.stringify(p.state || {})); st.exam = p.exam; return st; }
