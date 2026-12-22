@@ -298,7 +298,7 @@ var CASOS = [
 
   { n: 11, nombre: 'Várices esofágicas con ligadura', run: async function (t) {
     await t.plantilla(/^Sangrado variceal esofágico/i); t.exam = 'eda';
-    // el n.º de bandas ya no viene de fábrica: la plantilla lo pide (caso 142) y lo pone el médico
+    // el n.º de bandas ya no viene de fábrica: la plantilla lo pide (caso 152) y lo pone el médico
     await t.setF('esofago', 'hem_varices_eso', { bandas: 6 });
     var x = await t.text();
     t.must(/v[áa]rices/i, 'várices en el cuerpo', block(x, 'ESÓFAGO'));

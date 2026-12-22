@@ -1,9 +1,9 @@
 // Plantillas ampliadas (Lucho, 2026-12-22): las 86 cargan limpias, ninguna trae medidas inventadas, lo que no se puede
-// saber se pide («Falta por llenar» / «por confirmar») y el inicio las agrupa con buscador. Rango n 140-145. Sin datos de pacientes.
+// saber se pide («Falta por llenar» / «por confirmar») y el inicio las agrupa con buscador. Rango n 150-155. Sin datos de pacientes.
 'use strict';
 var falta = function (t) { return t.page.evaluate(function () { return EndoUI.hoja.qualityItems().filter(function (x) { return !x.ok; }).map(function (x) { return (x.empty ? 'FALTA ' : 'CONF ') + x.label; }); }); };
 module.exports = [
-  { n: 140, nombre: 'Todas las plantillas cargan sin errores ni huecos, con grupo y nombre propio', run: async function (t) {
+  { n: 150, nombre: 'Todas las plantillas cargan sin errores ni huecos, con grupo y nombre propio', run: async function (t) {
     var L = await t.page.evaluate(function () {
       return EndoApp._R.presets.map(function (p) { var st = JSON.parse(JSON.stringify(p.state)); st.exam = p.exam; EndoUI.loadState(st, p.label); return { id: p.id, label: p.label, group: p.group, exam: p.exam, txt: EndoUI.toText() }; });
     });
@@ -19,7 +19,7 @@ module.exports = [
       t.must(/^(Indicación|Indicaciones)[^\n]*: *\S/m, 'indicación en ' + p.id, p.id === 'pre_col_incompleta' ? 'Indicación: la elige el médico' : p.txt);
     });
   } },
-  { n: 141, nombre: 'Ninguna plantilla trae de fábrica tamaños, bandas, volúmenes ni puntajes', run: async function (t) {
+  { n: 151, nombre: 'Ninguna plantilla trae de fábrica tamaños, bandas, volúmenes ni puntajes', run: async function (t) {
     var bad = await t.page.evaluate(function () {
       var NO = /^(size|smin|smax|bandas|clips_n|adr_ml|ciano_ml|vol|d_ini|d_fin|diam|cmd|cmh|c|m|z|pinz|circ|mayo|rut|goligher|cm|piel|largo|retiro|bost_.*)$/, out = [];
       EndoApp._R.presets.forEach(function (p) { Object.keys(p.state.sections).forEach(function (k) {
@@ -35,7 +35,7 @@ module.exports = [
     });
     t.ok(!mm.length, 'tamaño en mm sin que el médico lo ponga: ' + mm.join(', '));
   } },
-  { n: 142, nombre: 'La plantilla pide lo que no sabe: vacío falta, ejemplo por confirmar, cambiado queda listo', run: async function (t) {
+  { n: 152, nombre: 'La plantilla pide lo que no sabe: vacío falta, ejemplo por confirmar, cambiado queda listo', run: async function (t) {
     await t.plantilla(/^Sangrado variceal esofágico/i); t.exam = 'eda';
     var q = (await falta(t)).join('|');
     t.must(/FALTA [^|]*Nº de bandas/, 'pide el n.º de bandas', q);
@@ -54,7 +54,7 @@ module.exports = [
     await t.text();
     t.must(/GASTROPATÍA CRÓNICA DE ASPECTO ENDOSCÓPICO ATRÓFICO[^\n]*KIMURA-TAKEMOTO C-2[^\n]*METAPLASIA INTESTINAL[^\n]*EGGIM 3\/10/i, 'atrofia y metaplasia en una línea', t.block('CONCLUSIÓN'));
   } },
-  { n: 143, nombre: 'Biopsias por escenario: eosinofílica en dos frascos, colitis microscópica derecho e izquierdo', run: async function (t) {
+  { n: 153, nombre: 'Biopsias por escenario: eosinofílica en dos frascos, colitis microscópica derecho e izquierdo', run: async function (t) {
     var get = function (id) { return t.page.evaluate(function (id) { var p = EndoApp._R.presets.filter(function (x) { return x.id === id; })[0], st = JSON.parse(JSON.stringify(p.state)); st.exam = p.exam; EndoUI.loadState(st, p.label); return EndoUI.toText(); }, id); };
     var x = await get('pre_eda_disfagia');
     t.must(/Esófago distal, 3 muestras/, 'distal', x); t.must(/Esófago medio y proximal, 3 muestras/, 'proximal', x);
@@ -63,7 +63,7 @@ module.exports = [
     x = await get('pre_ambos_diarrea');
     t.must(/Segunda porción duodenal, 4 muestras/, 'duodeno', x); t.must(/COLONOSCOPIA/, 'bloque de colonoscopia', x); t.must(/Colon izquierdo, 2 muestras/, 'colon', x);
   } },
-  { n: 144, nombre: 'Inicio: «Ver más» agrupa, el buscador filtra por sinónimo y EDA + Colono tiene plantillas', run: async function (t) {
+  { n: 154, nombre: 'Inicio: «Ver más» agrupa, el buscador filtra por sinónimo y EDA + Colono tiene plantillas', run: async function (t) {
     var hq = t.page.locator('#home .hq').filter({ has: t.page.locator('.hnorm[data-normal="eda"]') }).first();
     t.ok(await hq.locator('.hqrow:visible').count() === 7, 'plegado muestra 7');
     await hq.locator('.hqmore').click();
@@ -78,7 +78,7 @@ module.exports = [
     await t.plantilla(/Tamizaje gástrico y colorrectal/); t.exam = 'ambos';
     var x = await t.text(); t.must(/EGGIM 0\/10/, 'EGGIM', x); t.must(/COLONOSCOPIA/, 'colonoscopia', x);
   } },
-  { n: 145, nombre: 'Guardar versión propia conserva lo que se pide y no arrastra confirmaciones', run: async function (t) {
+  { n: 155, nombre: 'Guardar versión propia conserva lo que se pide y no arrastra confirmaciones', run: async function (t) {
     var row = t.page.locator('#home .hqrow').filter({ hasText: /^Sangrado variceal esofágico/ }).first();
     if (!(await row.isVisible())) await t.page.locator('#home .hqmore').first().click();
     await row.locator('.hqe').first().click(); await t.page.waitForTimeout(250);

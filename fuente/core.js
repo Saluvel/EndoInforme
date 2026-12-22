@@ -1205,6 +1205,36 @@
     secEls[s.id] = { card: card, badge: badge, nrm: card.querySelector('.hd .nrmbtn') };
     return card;
   }
+  // campos clave (a la vista) y el resto («Más detalles»): los mismos en la tarjeta y en «Informar en el mapa»
+  function splitFields(def) {
+    var all = def.fields || [], main = all, more = [];
+    if (all.length > 9 && !settings.fullCards) {
+      main = all.filter(function (f, i) { return f.key || f.type === 'loc' || f.type === 'locs' || f.type === 'size' || /^(resec|recup|manejo|tx|tx_res|txv|terapia|bloque|sangrado|estigma|forrest|grado|tipo)/.test(f.id) || (i < 6 && f.more !== true); });
+      more = all.filter(function (f) { return main.indexOf(f) < 0; });
+    }
+    return { main: main, more: more };
+  }
+  // Conclusión de UN hallazgo por separado: en el informe los pólipos iguales se juntan («Dos pólipos… (#1 y #2)») y en la
+  // lista y la leyenda del mapa cada número necesita su propia línea
+  function soloConcl(secId, fi) {
+    var def = FIND[fi.fid], s = SEC[secId], t = String(fi.oc != null ? ovTag(fi.oc, fi._tag) : fi._ac || '');
+    if (def && s && fi.oc == null && def.numbered && (!t || /\(#\d+(,| y)/.test(t))) {
+      var ex = s.exam === 'both' ? examList(state.exam)[0] : s.exam, one = {}; one[secId] = Object.assign({}, state.sections[secId], { findings: [fi] });
+      t = String(call(def.concl, [Object.assign({}, fi.v, { _tag: fi._tag || '' }), h, ctxOf(s, ex, { sections: one })], def.id + '.concl'));
+    }
+    return unitTight(t.trim());
+  }
+  // Editor de un hallazgo fuera de su tarjeta (features/mapa.js): mismos campos y reglas; onCh se llama tras cada cambio
+  function quickFields(host, secId, fi, onCh, part) {
+    var def = FIND[fi.fid], s = SEC[secId]; if (!def || !s) return null;
+    var ex = s.exam === 'both' ? examList(state.exam)[0] : s.exam, vis = null;
+    vis = renderFields(host, splitFields(def)[part || 'main'], fi.v, s.locations, function (f) {
+      if (f && f.spawn && h.has(fi.v[f.id])) { spawnFind(f, fi); return; }
+      if (f && (f.type === 'loc' || f.type === 'locs') && h.has(fi.v[f.id])) { lastLoc[secId + '|' + fi.fid + '|' + f.id] = clone(fi.v[f.id]); lsSet(LS.loc, lastLoc); }
+      if (vis) vis(); refresh(); if (onCh) onCh(f);
+    }, function () { return fieldCtx(s, ex, fi); });
+    return vis;
+  }
   function findingCard(s, fi, ex) {
     var def = FIND[fi.fid];
     var tag = el('span', { class: 'tag', style: def.numbered ? '' : 'display:none' });
@@ -1235,11 +1265,7 @@
       fb.appendChild(el('div', { class: 'fld orgsw' }, [el('label', { text: 'Órgano' }), ow]));
     }
     // tarjeta compacta: campos clave arriba, el resto en "Más detalles"
-    var all = def.fields || [], main = all, more = [];
-    if (all.length > 9 && !settings.fullCards) {
-      main = all.filter(function (f, i) { return f.key || f.type === 'loc' || f.type === 'locs' || f.type === 'size' || /^(resec|recup|manejo|tx|tx_res|txv|terapia|bloque|sangrado|estigma|forrest|grado|tipo)/.test(f.id) || (i < 6 && f.more !== true); });
-      more = all.filter(function (f) { return main.indexOf(f) < 0; });
-    }
+    var sf = splitFields(def), main = sf.main, more = sf.more;
     var vis = null, visM = null;
     var onCh = function (f) {
       // campo atajo (f.spawn): elegir un valor agrega (o actualiza) un hallazgo en otra sección y el campo vuelve a quedar vacío
@@ -1322,7 +1348,7 @@
   function dupFind(s, fi, def, fresh) {
     snapshot(); var c = clone(fi); c.uid = uid(); c._min = false; c._more = false; fi._min = true;
     // la redacción editada a mano pertenece al hallazgo original (traería su ubicación y datos)
-    delete c.ot; delete c.oc; delete c.ob; delete c._tag;
+    delete c.ot; delete c.oc; delete c.ob; delete c._tag; delete c.mp;
     // "+ Agregar pólipo" (fresh): el nuevo parte con los valores por defecto, sin heredar JNET, SSL, técnica, lecho, clips…
     if (fresh) { c.v = initVals(s.id, fi.fid); (def.fields || []).forEach(function (f) { if (f.type === 'loc' || f.type === 'size') c.v[f.id] = ''; else if (f.type === 'locs') c.v[f.id] = []; }); }
     else (def.fields || []).forEach(function (f) { if (f.type === 'loc') c.v[f.id] = ''; else if (f.type === 'locs') c.v[f.id] = []; });
@@ -1679,7 +1705,7 @@
     return flds.filter(function (b) { return /^locs?$/.test(typ(b)) && empty(b); })[0] || flds.filter(function (b) { return /^(chips|size|num|select)$/.test(typ(b)) && empty(b); })[0] || flds[0];
   }
   function flashFind(u, focus) {
-    var e = document.getElementById('f-' + u); if (!e) return;
+    var e = document.getElementById('f-' + u); if (!e || $('.ov.mapov')) return; // con el mapa abierto no se mueve el editor de atrás
     if (e.classList.contains('min')) { e.classList.remove('min'); if (liveEls[u]) liveEls[u].fi._min = false; }
     e.classList.add('isnew'); setTimeout(function () { e.classList.remove('isnew'); }, 1200);
     scrollNear(e);
@@ -3813,7 +3839,7 @@
   window.addEventListener('beforeprint', function () { logReg(); });
   window.EndoUI = { patient: function () { return Object.assign({}, patient); }, openSettings: function () { openSettings(); }, showHome: showHome, hideHome: hideHome, state: function () { return state; }, build: build, toText: function (p) { return toText(build(), p); }, addFinding: addFinding, loadState: loadState, loadNormal: loadNormal };
   window.EndoUI.rapido = { snapshot: snapshot, renderAll: renderAll, copy: function (p) { copy(p); }, addSydney: addSydney, SYDNEY: SYDNEY, newReport: function (ex) { if (tplEdit) endTplEdit(); snapshot(); state = freshState(ex); resetPatient(); hideHome(); renderAll(); }, undoGroup: function (fn) { snapshot(); var top = undoStack[undoStack.length - 1]; try { fn(); } finally { var i = undoStack.lastIndexOf(top); if (i >= 0) undoStack.splice(i + 1); } }, templates: function () { return templates(); }, resolver: function (o) { return openPalette(null, Object.assign({ headless: true }, o || {})); }, palQuery: function (q) { return palQuery(q); }, addFrasco: function (sitio, n, ex) { return addFrasco(sitio, n, true, true, ex); }, resetPatient: function () { resetPatient(); }, toast: function (m, ms, a) { toast(m, ms, a); } };
-  window.EndoUI.mapa = { SEC: SEC, FIND: FIND, findingsFor: findingsFor, useCmp: useCmp, locChoices: locChoices, goFinding: goFinding, goSection: goSection, flashFind: flashFind, renderAll: renderAll, snapshot: snapshot, mview: mview, norm: norm, toast: function (m, ms, a) { toast(m, ms, a); } };
+  window.EndoUI.mapa = { undo: undo, soloConcl: soloConcl, tight: unitTight, upper: upper, quickFields: quickFields, splitFields: splitFields, fieldCtx: fieldCtx, SEC: SEC, FIND: FIND, findingsFor: findingsFor, useCmp: useCmp, locChoices: locChoices, goFinding: goFinding, goSection: goSection, flashFind: flashFind, renderAll: renderAll, snapshot: snapshot, mview: mview, norm: norm, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.ctx = { SEC: SEC, FIND: FIND, secDefaults: secDefaults, initVals: initVals, addFinding: addFinding, snapshot: snapshot, renderAll: renderAll, flashFind: flashFind, goSection: goSection, examList: examList, norm: norm, undoGroup: function (fn) { window.EndoUI.rapido.undoGroup(fn); }, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.hoja = { qualityItems: qualityItems, qconfirm: function (x) { state._qc = state._qc || {}; state._qc[qwKey(x)] = 1; save(); renderQuality(); }, copy: function () { copy(); }, print: function () { doPrint(); }, goField: goField, refresh: function () { refresh(); }, settings: function () { return settings; }, staleFinds: staleFinds };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
