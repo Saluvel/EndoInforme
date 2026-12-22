@@ -142,6 +142,20 @@ pub fn voz_puente(app: AppHandle, abrir: Option<bool>) -> Result<Value, String> 
     Ok(json!({ "conectado": conectado, "puerto": p.puerto }))
 }
 
+/// Navegador OCULTO como micrófono: Edge/Chrome sin ventana, con el permiso ya dado, manda el audio al puente local.
+/// Espera hasta 10 s a que llegue audio; si no llega, lo cierra y devuelve el error.
+#[tauri::command]
+pub async fn voz_oculto(desacoplado: Option<bool>) -> Result<Value, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let p = endo_voz::puente::iniciar(std::sync::Arc::new(|m: Vec<f32>| match motor().lock() { Ok(mo) => { mo.audio(m); mo.externo_activo() } Err(_) => false }))?;
+        if p.conectado() { return Ok(json!({ "conectado": true })); }
+        endo_voz::puente::abrir_oculto(&p.url(), desacoplado.unwrap_or(false))?;
+        if endo_voz::puente::esperar_audio(p, 10_000) { return Ok(json!({ "conectado": true })); }
+        endo_voz::puente::cerrar_oculto();
+        Err("el navegador oculto no entregó audio".to_string())
+    }).await.map_err(err)?
+}
+
 /// «Ya lo bajé»: busca en Descargas las piezas bajadas con el navegador, revisa su SHA-256 y las instala.
 /// Lento (lee cientos de MB), por eso async. Devuelve las que quedaron instaladas y los errores de las demás.
 #[tauri::command]
@@ -204,7 +218,11 @@ pub fn voz_audio(muestras: Vec<f32>) {
 pub fn voz_cortar() { if let Ok(m) = motor().lock() { m.cortar(); } }
 
 #[tauri::command]
-pub fn voz_detener() { if let Ok(mut m) = motor().lock() { m.detener(); } }
+pub fn voz_detener() {
+    if let Ok(mut m) = motor().lock() { m.detener(); }
+    let v = endo_voz::puente::vuelta(); // suelta el micrófono del navegador oculto (sin trabar la ventana)
+    if v > 0 { std::thread::spawn(move || endo_voz::puente::cerrar_oculto_si(v)); }
+}
 
 /// Lo que pasó desde la última vez (textos transcritos, estado del micrófono, errores)
 #[tauri::command]
@@ -252,5 +270,6 @@ pub fn ia_detener() { if let Ok(mut g) = ia().lock() { *g = None; } }
 /// Al cerrar la app: soltar micrófono y cerrar el intérprete
 pub fn cerrar() {
     if let Ok(mut m) = motor().lock() { m.detener(); }
+    endo_voz::puente::cerrar_oculto();
     if let Ok(mut g) = ia().lock() { *g = None; }
 }

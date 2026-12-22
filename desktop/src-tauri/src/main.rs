@@ -339,7 +339,7 @@ fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![guardar_datos, info_app, abrir_url, descargar, actualizar,
             voz::voz_info, voz::voz_descargar, voz::voz_progreso, voz::voz_cancelar, voz::voz_borrar, voz::voz_cargar, voz::voz_abrir_pieza, voz::voz_importar,
-            voz::voz_iniciar, voz::voz_audio, voz::voz_puente, voz::voz_cortar, voz::voz_detener, voz::voz_eventos, voz::voz_pista, voz::ia_iniciar, voz::ia_preguntar, voz::ia_detener])
+            voz::voz_iniciar, voz::voz_audio, voz::voz_puente, voz::voz_oculto, voz::voz_cortar, voz::voz_detener, voz::voz_eventos, voz::voz_pista, voz::ia_iniciar, voz::ia_preguntar, voz::ia_detener])
         .setup(|app| {
             let datos = leer_datos(app.handle());
             let js = format!(
