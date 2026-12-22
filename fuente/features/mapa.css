@@ -187,3 +187,7 @@ body:has(.ov.mapov) .toast{right:auto;left:24px}
 .top .tb .mapbtn.dos{display:inline-flex} /* EDA + colono: el mapa del riel queda abajo, fuera de la vista */
 @media (max-width:1599px){.top .tb .mapbtn .mapx{display:none}.top .tb .mapbtn{padding-left:9px;padding-right:9px}}
 body.at-home .top .tb .mapbtn{display:none}
+
+/* botón de unidad (mm/cm, µg/mg): sin el gris del navegador */
+button.ubtn{font:600 12px var(--font);color:var(--ink2);background:transparent;border:1px solid var(--line2);border-radius:6px;padding:3px 7px;cursor:pointer}
+button.ubtn:hover{color:var(--accent);border-color:var(--accent)}

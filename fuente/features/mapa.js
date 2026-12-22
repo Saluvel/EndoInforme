@@ -483,7 +483,7 @@ function workspace(root, opts) {
     Array.prototype.forEach.call(pan.querySelectorAll('.mwf > .fields > .fld'), function (d) { var f = (x.def.fields || []).filter(function (y) { return y.id === d.getAttribute('data-f'); })[0], v = f && x.fi.v[f.id]; d.classList.toggle('mwlast', !!f && (f.type === 'loc' || f.type === 'locs') && !!(Array.isArray(v) ? v.length : v)); });
     var r = regionFor(x.sec, x.fi); ttl.b.textContent = x.def.label + (x.fi._tag ? ' ' + x.fi._tag.replace(/[()]/g, '') : ''); ttl.s.textContent = r ? r.name : '';
     var ms = missOf(x); live.innerHTML = '';
-    live.appendChild(mkE('p', null, M.tight(x.fi.ot != null ? x.fi.ot : x.fi._at || ''))); live.appendChild(mkE('p', 'c', M.upper(sumOf(x, false))));
+    live.appendChild(mkE('p', null, M.tight(x.fi.ot != null ? x.fi.ot : x.fi._at || ''))); live.appendChild(mkE('p', 'c', M.tight(M.upper(sumOf(x, false)))));
     if (x.fi.ot != null) live.appendChild(mkE('small', null, 'Texto editado a mano: los cambios de aquí no lo modifican.'));
     if (ms.length) live.appendChild(mkE('small', 'w', 'Falta: ' + ms.join(', ')));
   }

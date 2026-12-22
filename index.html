@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-xvE4QLMsSpKPKG8KkxwhUG6wOS2oYm2Uvbx7FTpifjc=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-30+iatYPcQOAZxbYOoIUl3GKgiM9dzmhbDX26G4CAWs=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>EndoInforme</title>
 <meta name="description" content="Redacción de informes de endoscopia digestiva alta y colonoscopia en clics.">
 <meta name="theme-color" content="#0d7480">
@@ -2505,6 +2505,10 @@ body:has(.ov.mapov) .toast{right:auto;left:24px}
 .top .tb .mapbtn.dos{display:inline-flex} /* EDA + colono: el mapa del riel queda abajo, fuera de la vista */
 @media (max-width:1599px){.top .tb .mapbtn .mapx{display:none}.top .tb .mapbtn{padding-left:9px;padding-right:9px}}
 body.at-home .top .tb .mapbtn{display:none}
+
+/* botón de unidad (mm/cm, µg/mg): sin el gris del navegador */
+button.ubtn{font:600 12px var(--font);color:var(--ink2);background:transparent;border:1px solid var(--line2);border-radius:6px;padding:3px 7px;cursor:pointer}
+button.ubtn:hover{color:var(--accent);border-color:var(--accent)}
 
 /* ===== patologia.css — solicitud AP, resultado y carta al paciente ===== */
 .apbtns{display:inline-flex;gap:6px;flex-wrap:wrap}
@@ -26420,7 +26424,7 @@ function workspace(root, opts) {
     Array.prototype.forEach.call(pan.querySelectorAll('.mwf > .fields > .fld'), function (d) { var f = (x.def.fields || []).filter(function (y) { return y.id === d.getAttribute('data-f'); })[0], v = f && x.fi.v[f.id]; d.classList.toggle('mwlast', !!f && (f.type === 'loc' || f.type === 'locs') && !!(Array.isArray(v) ? v.length : v)); });
     var r = regionFor(x.sec, x.fi); ttl.b.textContent = x.def.label + (x.fi._tag ? ' ' + x.fi._tag.replace(/[()]/g, '') : ''); ttl.s.textContent = r ? r.name : '';
     var ms = missOf(x); live.innerHTML = '';
-    live.appendChild(mkE('p', null, M.tight(x.fi.ot != null ? x.fi.ot : x.fi._at || ''))); live.appendChild(mkE('p', 'c', M.upper(sumOf(x, false))));
+    live.appendChild(mkE('p', null, M.tight(x.fi.ot != null ? x.fi.ot : x.fi._at || ''))); live.appendChild(mkE('p', 'c', M.tight(M.upper(sumOf(x, false)))));
     if (x.fi.ot != null) live.appendChild(mkE('small', null, 'Texto editado a mano: los cambios de aquí no lo modifican.'));
     if (ms.length) live.appendChild(mkE('small', 'w', 'Falta: ' + ms.join(', ')));
   }
@@ -29551,7 +29555,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612220017";window.ENDO_APPVER="1.2.59";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202612220021";window.ENDO_APPVER="1.2.59";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */
