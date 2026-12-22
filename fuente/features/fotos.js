@@ -521,7 +521,7 @@ function importFiles(files, opts) {
     var f = q.shift(); if (!f) return Promise.resolve();
     return decodeFile(f).then(function (ps) {
       if (gen !== IMPORT.gen) { ps.forEach(freeP); return; }
-      ps.forEach(function (p) { added.push(p); P.push(p); });
+      ps.forEach(function (p) { if (opts.site) p.site = opts.site; if (opts.txt) p.txt = opts.txt; added.push(p); P.push(p); });
       if (!manual) sortAll();
       liveUpdate();
     }, function (e) {
@@ -540,7 +540,7 @@ function importFiles(files, opts) {
     if (nf) msg += ' · ' + nf + ' omitida' + (nf > 1 ? 's' : '') + ': ' + parts.join(', ');
     if (quiet && !added.length) msg += ' · la carpeta no tenía imágenes reconocibles';
     var od = otherDays(added); if (od) { msg += ' · ' + od; nf = nf || 1; }
-    toast(msg, nf ? 5200 : 2400, !G && added.length ? { label: 'Ver', fn: openGal } : null);
+    if (!opts.quiet || nf || !added.length) toast(msg, nf ? 5200 : 2400, !G && added.length ? { label: 'Ver', fn: openGal } : null);
     if (G) { renderGal(); flashNew(added); }
     syncBlock(); updBtn();
   });
