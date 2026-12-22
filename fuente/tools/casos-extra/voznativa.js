@@ -125,6 +125,7 @@ module.exports = [
     t.ok(await t.st(function () { return localStorage.getItem('endoinforme.v1.dxmotor'); }) === 'local', 'no quedó elegida la voz local');
     var ok = await t.st(function () { var b = document.querySelector('.ov .modal .vnrec'); return b ? b.textContent : ''; });
     t.ok(/ya está listo/.test(ok), 'tras preparar no dice que está listo: ' + ok);
+    await t.page.waitForFunction(function () { return !document.documentElement.classList.contains('intro-on'); }); // con la animación de entrada, la primera tecla solo la salta
     await t.page.keyboard.press('Escape'); await t.page.waitForTimeout(300);
     // panel de dictado: el modo recomendado marcado
     await t.st(function () { EndoUI.dictexamen.open(''); });
