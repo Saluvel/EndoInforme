@@ -131,4 +131,25 @@ module.exports = [
     var rec = await t.st(function () { var b = document.querySelector('.dx-mo.dx-rec'); return b ? b.getAttribute('data-k') + '|' + b.textContent : ''; });
     t.ok(/^local\|.*recomendado para este equipo/.test(rec), 'no marca el modo recomendado: ' + rec);
   } },
+  { n: 162, nombre: 'Escritorio, modo procedimiento con voz local y parlantes: la confirmación en voz alta que vuelve por el micrófono no se escribe otra vez (no hay bucle)', run: async function (t) {
+    await t.page.addInitScript(function () {
+      localStorage.setItem('endoinforme.v1.dxmotor', 'local'); window.__dichos = [];
+      var S = { speaking: false, getVoices: function () { return [{ lang: 'es-CL', localService: true, name: 'Paulina' }]; }, cancel: function () { },
+        speak: function (u) { window.__dichos.push(u.text); setTimeout(function () { if (u.onend) u.onend(); // el micrófono del Mac oye la voz de la app y Whisper la transcribe un rato después
+          setTimeout(function () { window.__vozEv.push({ tipo: 'texto', texto: u.text + '.', ms: 900, segundos: 2 }); }, 300); }, 200); } };
+      Object.defineProperty(window, 'speechSynthesis', { get: function () { return S; } });
+      window.SpeechSynthesisUtterance = function (x) { this.text = x; };
+    });
+    await conVoz(t, { listo: true });
+    await t.normal('eda');
+    await t.st(function () { EndoUI.dictexamen.open(''); }); await t.page.waitForTimeout(400);
+    await t.page.click('.dx-mb[data-m="proc"]'); await t.page.waitForTimeout(300);
+    await t.st(function () { var b = document.querySelector('.dx-mic'); if (b && !b.classList.contains('on')) b.click(); });
+    await t.page.waitForTimeout(1500);
+    await t.st(function () { window.__vozEv.push({ tipo: 'texto', texto: 'Esófago con esofagitis erosiva.', ms: 900, segundos: 2 }); });
+    await t.page.waitForTimeout(5000);
+    var r = await t.st(function () { return { ta: document.querySelector('.dx-ta').value, dichos: window.__dichos }; });
+    t.ok(r.dichos.length >= 1, 'la app no confirmó en voz alta: ' + JSON.stringify(r));
+    t.ok((r.ta.match(/esofagitis erosiva/gi) || []).length === 1, 'se repitió (bucle de eco): ' + JSON.stringify(r));
+  } },
 ];

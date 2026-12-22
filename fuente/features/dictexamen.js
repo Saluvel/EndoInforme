@@ -1234,8 +1234,8 @@ function copilot(model, choice) {
 // lo último que dijo la app en voz alta: para reconocer su propio eco en el micrófono (parlantes sin audífonos)
 var SAID = { t: '', at: 0 };
 function speak(txt, done) {
-  SAID = { t: String(txt || ''), at: Date.now() };
-  var fin = function () { if (done) { var d = done; done = null; d(); } };
+  var said = SAID = { t: String(txt || ''), at: Date.now(), end: 0 };
+  var fin = function () { if (!said.end) said.end = Date.now(); if (done) { var d = done; done = null; d(); } };
   try {
     var S = window.speechSynthesis; if (!S || !txt) { fin(); return false; }
     var vs = S.getVoices().filter(function (v) { return /^es/i.test(v.lang) && v.localService; });
@@ -1248,7 +1248,8 @@ function speak(txt, done) {
 }
 // ¿lo oído es la propia voz de la app? (la mayoría de sus palabras están en lo que la app acaba de decir)
 function isEcho(heard) {
-  if (!SAID.t || Date.now() - SAID.at > 15000) return false;
+  // hasta 12 s después de que la app terminó de hablar (la voz local transcribe con atraso)
+  if (!SAID.t || Date.now() - Math.max(SAID.at, SAID.end || 0) > (SAID.end ? 12000 : 30000)) return false;
   var w = function (x) { return norm(x).replace(/[^a-z0-9ñ ]+/g, ' ').split(' ').filter(function (y) { return y.length > 1; }); };
   var h = w(heard), S = {}; w(SAID.t).forEach(function (y) { S[y] = 1; });
   if (!h.length) return true;
@@ -1891,7 +1892,7 @@ function open(initial) {
   // un poco de atraso, cuando la app ya terminó de hablar).
   function localText(t) {
     t = String(t || '').trim(); if (!t) return;
-    if (SAID.t && Date.now() - SAID.at < 15000 && isEcho(t)) return;
+    if (isEcho(t)) return;
     var nw = freshFinals({ _fin: [], _ix: 0, _lastRaw: '' }, [t]); if (!nw.length) return;
     t = nw[0];
     if (talking) { bargeIn(); talking = false; }
