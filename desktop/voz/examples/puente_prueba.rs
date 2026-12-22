@@ -1,5 +1,5 @@
 //! Prueba del «navegador oculto como micrófono»: arranca el puente local, lanza Edge/Chrome sin ventana con el permiso
-//! del micrófono ya dado y cuenta las muestras de 16 kHz que llegan. Uso: puente_prueba [desacoplado]
+//! del micrófono dado en el perfil (en CI se simula con ENDO_NAVEGADOR_ARGS=--use-fake-ui-for-media-stream) y cuenta las muestras de 16 kHz que llegan. Uso: puente_prueba [desacoplado]
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
@@ -10,7 +10,7 @@ fn main() {
     let m = n.clone();
     let p = endo_voz::puente::iniciar(Arc::new(move |x: Vec<f32>| { m.fetch_add(x.len(), Ordering::Relaxed); true })).expect("puente");
     let t = std::time::Instant::now();
-    if let Err(e) = endo_voz::puente::abrir_oculto(&p.url(), desacoplado) { println!("RESULTADO ERROR: {e}"); std::process::exit(1); }
+    if let Err(e) = endo_voz::puente::abrir_oculto(&p.url(), false, desacoplado) { println!("RESULTADO ERROR: {e}"); std::process::exit(1); }
     if !endo_voz::puente::esperar_audio(p, 20_000) {
         endo_voz::puente::cerrar_oculto();
         println!("RESULTADO ERROR: el navegador oculto no entregó audio en 20 s");

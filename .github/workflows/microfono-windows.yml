@@ -78,5 +78,7 @@ jobs:
         continue-on-error: true
         run: |
           cargo build --release --example puente_prueba
+          # en CI nadie puede tocar «Permitir»: se simula el permiso ya dado (la app NO usa esta opción)
+          export ENDO_NAVEGADOR_ARGS=--use-fake-ui-for-media-stream
           ( ./target/release/examples/puente_prueba.exe; echo "--- desacoplado (lanzado por el Explorador)"; ./target/release/examples/puente_prueba.exe desacoplado ) 2>&1 | tee pue.txt
           echo "### Edge oculto como micrófono" >> "$GITHUB_STEP_SUMMARY"; sed 's/^/    /' pue.txt >> "$GITHUB_STEP_SUMMARY"

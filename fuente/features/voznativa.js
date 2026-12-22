@@ -105,12 +105,19 @@ function start(h) {
   // Vías para tomar el micrófono, en orden. En Windows primero el micrófono del navegador interno de la app (WebView2,
   // la misma vía que usaban las primeras versiones) y luego el nativo. En algunos PC (p. ej., de hospital) Windows no le
   // entrega el micrófono a EndoInforme: entonces Edge (firmado por Microsoft, viene en todo Windows) escucha OCULTO, sin
-  // ventana ni «Permitir», y le pasa el audio a la app dentro del computador. Si tampoco, el navegador visible (puente).
+  // pestaña: escucha sin ventana con el permiso que el médico le dio a Edge una vez (en una ventanita) y le pasa el
+  // audio a la app dentro del computador; Windows muestra el ícono del micrófono y la app avisa en pantalla. Si tampoco, el navegador visible (puente).
   // La vía que funcionó se recuerda en este equipo y se prueba primero la próxima vez. Nada sale del computador.
   var win = /Win/i.test(navigator.platform || navigator.userAgent || '');
   var web = function () { if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return Promise.reject(new Error('sin getUserMedia')); return webMic().then(function () { return inv('voz_iniciar', { pausaMs: ms, externo: true }); }).catch(function (e) { webMicOff(); throw e; }); };
   var nat = function () { return inv('voz_iniciar', { pausaMs: ms }); };
-  var ocu = function (desacoplado) { return function () { toast('Preparando el micrófono…', 4000); return inv('voz_oculto', { desacoplado: desacoplado }).then(function () { return inv('voz_iniciar', { pausaMs: ms, externo: true }); }); }; };
+  var ocu = function (desacoplado) { return function () {
+    toast('Preparando el micrófono con Edge… Si aparece una ventanita de Edge, dale «Permitir» (solo la primera vez).', 9000);
+    return inv('voz_oculto', { desacoplado: desacoplado }).then(function () {
+      toast('🎙 Edge está escuchando para EndoInforme mientras dictas (Windows muestra el ícono del micrófono). Se apaga al dejar de dictar.', 6000);
+      return inv('voz_iniciar', { pausaMs: ms, externo: true });
+    });
+  }; };
   var pue = function () { return puente(ms); };
   var todas = win ? [['web', 'Navegador interno', web], ['nat', 'Micrófono', nat], ['ocu', 'Edge oculto', ocu(false)], ['ocu2', 'Edge oculto (Explorador)', ocu(true)], ['pue', 'Navegador', pue]]
     : [['nat', 'Micrófono', nat], ['web', 'Navegador interno', web], ['pue', 'Navegador', pue]];
@@ -118,7 +125,7 @@ function start(h) {
   todas.forEach(function (v, i) { if (v[0] === fav) { vias.splice(i, 1); vias.unshift(v); } });
   var errores = [];
   function probar(i) {
-    if (i >= vias.length) return Promise.reject(new Error(errores.join(' · ')));
+    if (i >= vias.length) return inv('voz_seguridad').catch(function () { return ''; }).then(function (av) { throw new Error(errores.join(' · ') + (av ? ' · Antivirus del equipo: ' + av : '')); });
     return vias[i][2]().then(function () { if (pref().via !== vias[i][0]) setPref({ via: vias[i][0] }); go(); }, function (e) {
       var m = String(e && e.message || e);
       // permiso negado o un error que no es del micrófono (p. ej., el modelo): se avisa tal cual, sin probar otras vías
