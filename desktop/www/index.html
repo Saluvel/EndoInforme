@@ -20028,7 +20028,7 @@ try{(function(){
    Necesita showDirectoryPicker (Chrome, Edge y la app de Windows). Donde no existe queda el botón «Carpeta». */
 var U = window.EndoUI; if (!U || !U.rapido) return; // fotos.js carga después (orden alfabético): U.fotos se usa solo al funcionar
 var OK = typeof window.showDirectoryPicker === 'function', H = null, on = false, seen = {}, pend = {}, tick = null, busy = false, err = '', nNew = 0, gen = 0;
-var EXT = /\.(jpe?g|png|bmp|tiff?|webp|dcm|dicom|dic)$/i, EVERY = 3000, MAXF = 3000;
+var EXT = /\.(jpe?g|png|bmp|tiff?|webp|dcm|dicom|dic)$|^[\d.]+$/i /* los PACS nombran el DICOM con su UID: 1.2.840… */, EVERY = 3000, MAXF = 3000;
 function toast(m, ms, a) { try { U.rapido.toast(m, ms, a); } catch (e) { } }
 function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
 // ---------- recordar la carpeta (solo el permiso) ----------
@@ -29195,7 +29195,7 @@ function startDev(id) {
   say('Conectando con la torre…');
   return navigator.mediaDevices.getUserMedia(c).then(function (s) {
     var tr = attach(s, false); if (!T) return;
-    if (tr && tr.label) { PREF.dev = tr.label; save(); }
+    if (tr && tr.label) { PREF.dev = tr.label; PREF.win = false; save(); }
     return fillSel(tr && tr.getSettings ? tr.getSettings().deviceId : '');
   }, function (e) {
     if (!T) return; var n = e && e.name;
@@ -29210,7 +29210,7 @@ function startDev(id) {
 function startWin() {
   if (!canWin()) { toast('Este navegador no permite tomar la imagen de otra ventana'); return Promise.resolve(); }
   return navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15 } }, audio: false }).then(function (s) {
-    attach(s, true); if (!T) return; drawCrop();
+    attach(s, true); if (!T) return; PREF.win = true; save(); drawCrop();
     if (!PREF.cropWin) toast('Conectado. Recorta la imagen endoscópica para que no salga el nombre del paciente en las fotos', 6000);
     return fillSel(WIN);
   }, function (e) {
@@ -29391,7 +29391,8 @@ function open(host, win) {
   window.addEventListener('keydown', onKey, true);
   window.addEventListener('resize', drawCrop);
   // primero se pide permiso con cualquier cámara (sin permiso no hay nombres de dispositivos), luego se elige la capturadora
-  if (win) { startWin().then(function () { if (T) { T.busy = false; drawCrop(); } }); return true; }
+  // si la última vez la torre se vio en una ventana, se vuelve a pedir la ventana (no la cámara del computador)
+  if (win || (PREF.win && canWin())) { startWin().then(function () { if (T) { T.busy = false; drawCrop(); } }); return true; }
   var first = PREF.dev ? listDevs().then(function (L) { var g = guess(L); return startDev(g && g.label ? g.deviceId : ''); }) : startDev('');
   first.then(function () {
     if (!T || PREF.dev) return;
@@ -29420,7 +29421,7 @@ function inject() {
 }
 try { new MutationObserver(inject).observe(document.body, { childList: true, subtree: false }); } catch (e) { }
 document.addEventListener('click', function () { setTimeout(inject, 0); }, true);
-var API = window.EndoUI.torre = { label: null, known: function () { return !!PREF.dev; }, openWindow: function () { if (T) return startWin(); }, open: open, close: close, capture: grab, isOpen: function () { return !!T; } };
+var API = window.EndoUI.torre = { label: null, known: function () { return !!(PREF.dev || (PREF.win && canWin())); }, openWindow: function () { if (T) return startWin(); }, open: open, close: close, capture: grab, isOpen: function () { return !!T; } };
 
 })();}catch(e){console.error("Feature torre.js",e);}
 ;
@@ -29921,7 +29922,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612220042";window.ENDO_APPVER="1.2.59";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202612220058";window.ENDO_APPVER="1.2.59";window.ENDO_WEB_URL="";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */

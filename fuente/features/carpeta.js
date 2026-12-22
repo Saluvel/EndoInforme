@@ -7,7 +7,7 @@
    Necesita showDirectoryPicker (Chrome, Edge y la app de Windows). Donde no existe queda el botón «Carpeta». */
 var U = window.EndoUI; if (!U || !U.rapido) return; // fotos.js carga después (orden alfabético): U.fotos se usa solo al funcionar
 var OK = typeof window.showDirectoryPicker === 'function', H = null, on = false, seen = {}, pend = {}, tick = null, busy = false, err = '', nNew = 0, gen = 0;
-var EXT = /\.(jpe?g|png|bmp|tiff?|webp|dcm|dicom|dic)$/i, EVERY = 3000, MAXF = 3000;
+var EXT = /\.(jpe?g|png|bmp|tiff?|webp|dcm|dicom|dic)$|^[\d.]+$/i /* los PACS nombran el DICOM con su UID: 1.2.840… */, EVERY = 3000, MAXF = 3000;
 function toast(m, ms, a) { try { U.rapido.toast(m, ms, a); } catch (e) { } }
 function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
 // ---------- recordar la carpeta (solo el permiso) ----------

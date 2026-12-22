@@ -55,6 +55,28 @@ module.exports = [
     await t.st(function () { window._pon('IMG1.jpg'); window._dir['leeme.txt'] = new File(['x'], 'leeme.txt'); }); await t.st(function () { return EndoUI.carpeta.scan(); }); t.ok(await n() === 0, 'entró antes de terminar de copiarse');
     await t.st(function () { return EndoUI.carpeta.scan(); }); await p.waitForTimeout(400); t.ok(await n() === 1, 'no entró la foto nueva: ' + await n());
     await t.st(function () { return EndoUI.carpeta.scan(); }); await p.waitForTimeout(200); t.ok(await n() === 1, 'la foto entró dos veces');
+    // DICOM exportado por un PACS: nombre = UID (sin .dcm) y paciente ficticio en la cabecera, que no debe llegar a la app
+    await t.st(function () {
+      var o = []; for (var i = 0; i < 128; i++) o.push(0); 'DICM'.split('').forEach(function (c) { o.push(c.charCodeAt(0)); });
+      var el = function (g, e, vr, v) { if (typeof v === 'string') { if (v.length % 2) v += vr === 'UI' ? '\0' : ' '; v = v.split('').map(function (c) { return c.charCodeAt(0); }); } var n = v.length; o.push(g & 255, g >> 8, e & 255, e >> 8, vr.charCodeAt(0), vr.charCodeAt(1)); if (vr === 'OB') o.push(0, 0, n & 255, n >> 8, 0, 0); else o.push(n & 255, n >> 8); v.forEach(function (b) { o.push(b); }); };
+      var us = function (n) { return [n & 255, n >> 8]; }, px = []; for (i = 0; i < 40 * 30; i++) px.push(200, 90, 80);
+      el(2, 16, 'UI', '1.2.840.10008.1.2.1'); el(16, 16, 'PN', 'FICTICIO^PACIENTE'); el(16, 32, 'LO', 'ID-INVENTADO');
+      el(40, 2, 'US', us(3)); el(40, 4, 'CS', 'RGB'); el(40, 6, 'US', us(0)); el(40, 16, 'US', us(30)); el(40, 17, 'US', us(40)); el(40, 256, 'US', us(8)); el(40, 257, 'US', us(8)); el(40, 259, 'US', us(0)); el(0x7FE0, 16, 'OB', px);
+      window._dir['1.2.840.99999.1.7'] = new File([new Uint8Array(o)], '1.2.840.99999.1.7'); return EndoUI.carpeta.scan();
+    });
+    await t.st(function () { return EndoUI.carpeta.scan(); }); await p.waitForTimeout(500); t.ok(await n() === 2, 'no entró el DICOM con nombre de PACS: ' + await n());
+    t.ok(!/FICTICIO|ID-INVENTADO/.test(await t.st(function () { return document.documentElement.outerHTML + JSON.stringify(localStorage); })), 'el nombre del DICOM llegó a la app');
     await t.st(function () { document.dispatchEvent(new CustomEvent('endo:newreport')); }); t.ok(!(await t.st(function () { return EndoUI.carpeta.state().on; })), 'la carpeta debe pausarse al cambiar de paciente');
+  } },
+  { n: 153, nombre: 'Torre en una ventana: la app recuerda la vía y la próxima vez pide la ventana, no la cámara', run: async function (t) {
+    var p = t.page; await p.addInitScript(function () {
+      var st = function (k) { return function () { window['_' + k] = (window['_' + k] || 0) + 1; var c = document.createElement('canvas'); c.width = 320; c.height = 180; var x = c.getContext('2d'); setInterval(function () { x.fillStyle = 'hsl(' + (Date.now() / 20 % 360) + ',50%,50%)'; x.fillRect(0, 0, 320, 180); }, 50); return Promise.resolve(c.captureStream(20)); }; };
+      navigator.mediaDevices.getUserMedia = st('cam'); navigator.mediaDevices.getDisplayMedia = st('win');
+    });
+    await p.reload(); await p.waitForTimeout(500); await t.normal('colono'); await t.st(function () { EndoUI.sala.open(); });
+    await p.locator('.sanone .btn', { hasText: 'ventana' }).click(); await p.waitForTimeout(500);
+    await t.st(function () { EndoUI.sala.close(); }); await p.waitForTimeout(200); await t.st(function () { EndoUI.sala.open(); }); await p.waitForTimeout(500);
+    var r = await t.st(function () { return [window._win || 0, window._cam || 0, EndoUI.torre.isOpen()]; });
+    t.ok(r[0] === 2 && r[1] === 0 && r[2], 'debe volver a pedir la ventana y no abrir la cámara: ' + r);
   } }
 ];
