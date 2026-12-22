@@ -104,7 +104,7 @@ function paint(root, spans) {
 }
 
 var RV = null; // overlay abierto
-function qkey(x) { return x.sec + '|' + x.fid; }
+function qkey(x) { return x.k || x.sec + '|' + x.fid; }
 function openReview() {
   if (RV) return;
   if ($('#home:not(.out)')) return;
@@ -247,7 +247,7 @@ function focusItem(k, fromText) {
 function goEdit(x) {
   closeReview();
   if (window.matchMedia && window.matchMedia('(max-width: 820px)').matches) { var t = $('#mtabs [data-v="ed"]'); if (t) t.click(); }
-  H.goField(x.sec, x.fid);
+  H.goField(x.sec, x.fid, x.uid);
 }
 
 // atajos: Alt+R abre/cierra; dentro de la revisión, Esc cierra y Ctrl+Enter copia

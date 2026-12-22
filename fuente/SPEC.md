@@ -94,6 +94,10 @@ EndoApp.preset({ id:'eda_normal', label:'EDA normal', exam:'eda', state:{
 }});
 ```
 
+- `group`: título bajo el que se muestra en el inicio y en Plantillas. `kw`: sinónimos para el buscador (sin tildes).
+- `ask` (en un hallazgo o en una sección): campos que la plantilla no puede saber, p. ej. `{ fid:'hem_ulcera', ask:['forrest','size'], v:{ forrest:'IIa', size:'' } }`. Vacío = «Falta por llenar»; con valor de ejemplo = «por confirmar» hasta que el médico lo cambie o confirme. Los sí/no y las listas de signos nunca «faltan»: se confirman.
+- Ninguna plantilla trae medidas, número de bandas o clips, volúmenes ni puntajes: se piden con `ask` (caso 151).
+
 ## Estilo de redacción (estándar de calidad)
 - Cuerpo descriptivo, impersonal ("se observa", "se aprecia", "se identifica"), preciso, con medidas en mm/cm, ubicación anatómica exacta (pared, curvatura, tercio, cm desde arcada dentaria / margen anal), clasificaciones nombradas con su tipo exacto ("París 0-IIa", "Forrest IIb", "Los Ángeles B", "Kimura-Takemoto C-2", "Boston 3+3+3=9").
 - Terapéutica en la misma descripción: técnica, insumos, resultado ("Se realiza polipectomía con asa fría, resección en bloque, lecho sin sangrado ni lesión residual; se recupera pieza para estudio histológico").

@@ -17,7 +17,7 @@ var tocar = async function (t, reg, x, y) {
 };
 var ret = function (t) { return t.st(function () { var r = EndoUI.state()._ret || {}; return !!r.t0; }); };
 module.exports = [
-  { n: 150, nombre: 'Modo sala: retiro que se pausa solo con terapéutica, resumen y salida sin perder el informe', run: async function (t) {
+  { n: 160, nombre: 'Modo sala: retiro que se pausa solo con terapéutica, resumen y salida sin perder el informe', run: async function (t) {
     var p = t.page; await p.locator('#home .hcard[data-home="colono"] .sahm').click(); await p.waitForTimeout(300); t.exam = 'colono';
     t.ok(await p.locator('.sala').count() === 1 && !(await p.locator('#home:not(.out)').count()), 'no abre Modo sala desde el Inicio');
     t.ok(!(await ret(t)), 'el retiro no debe partir solo'); await p.locator('.sarb').click(); t.ok(await ret(t), '«Llegué al ciego» no inicia el retiro');
@@ -33,7 +33,7 @@ module.exports = [
     t.ok(await p.locator('.sala').count() === 0 && await t.st(function () { return document.documentElement.getAttribute('data-theme') === 'light'; }), 'al salir no vuelve el tema claro');
     await t.text(); t.must(/Tiempo de retiro: 7,5min/); t.must(/colon ascendente[^.]*5mm/); t.must(/DIVERTICULOSIS/);
   } },
-  { n: 151, nombre: 'Modo sala con torre: F8 rotula la foto, foto al congelar una sola vez, aviso de imagen negra y video apagado al salir', run: async function (t) {
+  { n: 161, nombre: 'Modo sala con torre: F8 rotula la foto, foto al congelar una sola vez, aviso de imagen negra y video apagado al salir', run: async function (t) {
     var p = t.page; await p.evaluate(torre); await t.normal('colono'); await t.st(function () { EndoUI.sala.open(); });
     await p.locator('.sanone .btn', { hasText: 'Usar una ventana' }).click(); await p.waitForTimeout(900);
     t.ok(await t.st(function () { return window._ventana === 1; }), 'no pide la ventana'); await p.locator('.sasg[data-s="hep"]').click(); await p.keyboard.press('F8'); await p.waitForTimeout(400);
@@ -43,7 +43,7 @@ module.exports = [
     await t.st(function () { window._negra = true; }); await p.waitForTimeout(3900); t.ok(await p.locator('.trwarn').isVisible(), 'sin aviso de imagen negra');
     await t.st(function () { EndoUI.sala.close(); }); t.ok(await t.st(function () { return !EndoUI.torre.isOpen() && window._cam.every(function (s) { return s.getTracks().every(function (k) { return k.readyState === 'ended'; }); }); }), 'el video sigue encendido al salir');
   } },
-  { n: 152, nombre: 'Carpeta vigilada: solo entra lo nuevo y completo, no lo que ya estaba, y se pausa con «Nuevo informe»', run: async function (t) {
+  { n: 162, nombre: 'Carpeta vigilada: solo entra lo nuevo y completo, no lo que ya estaba, y se pausa con «Nuevo informe»', run: async function (t) {
     var p = t.page; await p.addInitScript(function () {
       var jpg = function (nom, edad) { var c = document.createElement('canvas'); c.width = 40; c.height = 30; c.getContext('2d').fillRect(0, 0, 20, 30); var b = atob(c.toDataURL('image/jpeg').split(',')[1]), a = new Uint8Array(b.length); for (var i = 0; i < a.length; i++) a[i] = b.charCodeAt(i); return new File([a], nom, { type: 'image/jpeg', lastModified: Date.now() - (edad || 0) }); };
       var D = window._dir = {}; window._pon = function (n, e) { D[n] = jpg(n, e); };
@@ -68,7 +68,7 @@ module.exports = [
     t.ok(!/FICTICIO|ID-INVENTADO/.test(await t.st(function () { return document.documentElement.outerHTML + JSON.stringify(localStorage); })), 'el nombre del DICOM llegó a la app');
     await t.st(function () { document.dispatchEvent(new CustomEvent('endo:newreport')); }); t.ok(!(await t.st(function () { return EndoUI.carpeta.state().on; })), 'la carpeta debe pausarse al cambiar de paciente');
   } },
-  { n: 153, nombre: 'Torre en una ventana: la app recuerda la vía y la próxima vez pide la ventana, no la cámara', run: async function (t) {
+  { n: 163, nombre: 'Torre en una ventana: la app recuerda la vía y la próxima vez pide la ventana, no la cámara', run: async function (t) {
     var p = t.page; await p.addInitScript(function () {
       var st = function (k) { return function () { window['_' + k] = (window['_' + k] || 0) + 1; var c = document.createElement('canvas'); c.width = 320; c.height = 180; var x = c.getContext('2d'); setInterval(function () { x.fillStyle = 'hsl(' + (Date.now() / 20 % 360) + ',50%,50%)'; x.fillRect(0, 0, 320, 180); }, 50); return Promise.resolve(c.captureStream(20)); }; };
       navigator.mediaDevices.getUserMedia = st('cam'); navigator.mediaDevices.getDisplayMedia = st('win');
