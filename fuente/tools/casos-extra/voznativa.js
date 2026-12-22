@@ -127,7 +127,8 @@ module.exports = [
     t.ok(/ya está listo/.test(ok), 'tras preparar no dice que está listo: ' + ok);
     await t.page.keyboard.press('Escape'); await t.page.waitForTimeout(300);
     // panel de dictado: el modo recomendado marcado
-    await t.st(function () { EndoUI.dictexamen.open(''); }); await t.page.waitForTimeout(600);
+    await t.st(function () { EndoUI.dictexamen.open(''); });
+    try { await t.page.waitForSelector('.dx-mo.dx-rec', { timeout: 5000 }); } catch (e) {}
     var rec = await t.st(function () { var b = document.querySelector('.dx-mo.dx-rec'); return b ? b.getAttribute('data-k') + '|' + b.textContent : ''; });
     t.ok(/^local\|.*recomendado para este equipo/.test(rec), 'no marca el modo recomendado: ' + rec);
   } },
