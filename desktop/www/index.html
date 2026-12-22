@@ -1327,6 +1327,9 @@ html.acc-locked body>*:not(.acclock){filter:blur(14px);pointer-events:none;user-
 .calpend .calph{flex:1;min-width:180px;color:var(--ink2);font-size:13px}
 @media print{.calpend{display:none}}
 
+.cvbtn{max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block}
+.cvbtn.on{border-color:var(--accent);color:var(--accentInk);background:var(--accentSoft)}
+
 .ctxsug{grid-column:1/-1;width:100%;box-sizing:border-box;margin:8px 0 4px;padding:9px 11px;border-radius:10px;background:var(--accentSoft);border:1px solid var(--accentSoft2);animation:ctxin .25s var(--ease)}
 .ctxsug .ctxh{font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--accentInk);margin-bottom:4px}
 .ctxsug .ctxrow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;padding:5px 0;border-top:1px dashed var(--accentSoft2)}
@@ -2860,6 +2863,59 @@ button.ubtn:hover{color:var(--accent);border-color:var(--accent)}
 @keyframes retp{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.retw.run .retst::before{animation:none}}
 
+/* Modo sala (features/sala.js) */
+.ov.sala{padding:0;background:var(--bg);display:flex;flex-direction:column;align-items:stretch;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none;color:var(--ink);overflow:hidden}
+.sahd{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--line)}
+.sahd>b{font-size:16px;white-space:nowrap}
+.satrk{flex:1;display:flex;gap:4px;min-width:0}
+.sasg{flex:1;min-width:0;border:0;border-bottom:4px solid var(--line2);background:transparent;color:var(--ink3);font:600 12.5px var(--font);padding:9px 4px 7px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:6px 6px 0 0}
+.sasg:hover{background:var(--panel3);color:var(--ink)}
+.sasg.seen{border-color:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--ink2)}
+.sasg.cur{border-color:var(--accent);color:var(--ink);background:var(--accentSoft)}
+.saleft{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.satag{position:absolute;left:18px;bottom:16px;font-size:24px;font-weight:700;color:#fff;text-shadow:0 1px 8px #000}
+.saright{display:flex;flex-direction:column;min-height:0;min-width:0}
+.saright .mwb{grid-template-columns:minmax(0,1.12fr) minmax(300px,1fr)}
+.saright .mbb{padding:10px}
+.salive>b{font-size:12.5px;color:var(--ink3)}.salive>div{overflow:auto}
+.salive p{margin:0 0 4px;font-size:13px;line-height:1.45;font-weight:600}.salive p.z{font-weight:400;color:var(--ink2)}
+.sadone{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 88%,transparent);display:grid;place-items:center;z-index:130}
+.sadc{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:32px 36px;width:min(680px,92%)}
+.sadc h2{margin:0 0 22px;font-size:32px}
+.sast{display:flex;gap:34px;margin-bottom:24px}.sast div{display:flex;flex-direction:column;gap:2px}.sast b{font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}.sast span{font-size:14px;color:var(--ink2)}
+.sams{display:block;width:100%;text-align:left;margin-bottom:8px;border:1px solid var(--warn);border-radius:10px;background:transparent;color:var(--ink);padding:11px 14px;font:inherit;font-size:14px;cursor:pointer}
+.saft{display:flex;gap:10px;margin-top:20px}.saft .btn{min-height:44px;font-size:15px}
+.sag{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,.52fr) minmax(0,1fr)}
+.hasv .sag{grid-template-columns:minmax(0,.86fr) minmax(0,1fr)}
+.savid{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.sanone{margin:auto;padding:24px 28px;max-width:420px}.sanone b{font-size:20px}.sanone p{color:var(--ink2);font-size:14px;line-height:1.55;margin:8px 0 0}.sanone .saft{flex-wrap:wrap}
+.sala [hidden]{display:none!important}
+.savid .trov{position:static;width:auto;flex:1;min-height:0;border:0;border-radius:0;box-shadow:none;order:-1}
+.savid .trov .trstage{flex:1;aspect-ratio:auto;min-height:0}.savid .trov .trhd>b,.savid .trov .trhd .btn:first-of-type,.savid .trov .trft{display:none}
+.savid .trov .trthumbs{min-height:86px}.savid .trov .trcap{min-height:44px;font-size:15px}
+.savid .satag{top:58px;bottom:auto;pointer-events:none}.sala:not(.hasv) .satag{display:none}
+.sacv{display:flex;align-items:center;gap:10px;padding:9px 16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink2);background:var(--panel)}
+.salive{border-top:1px solid var(--line);background:var(--panel2);padding:12px 18px;height:124px;display:flex;flex-direction:column;gap:5px}
+.satime{display:flex;align-items:center;gap:18px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+.satx{flex:1;display:flex;flex-direction:column;gap:7px}
+.saclk{font-size:52px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink3);min-width:128px}
+.satime.run .saclk{color:var(--ink)}.satime.ok .saclk{color:#5fd19a}
+.saclks{font-size:14px;color:var(--ink2)}
+.sabar{height:5px;border-radius:3px;background:var(--line2);overflow:hidden;max-width:320px}.sabar i{display:block;height:100%;background:var(--accent)}.satime.ok .sabar i{background:#5fd19a}
+.sarb{min-height:44px;font-size:15px;min-width:132px;justify-content:center}
+.sanr{font-size:13.5px;color:var(--ink2);margin:0 0 4px}
+.saright .mwb{flex:1}
+.sahm{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);background:transparent;color:var(--accentInk);border-radius:99px;padding:5px 13px;font:700 13.5px var(--font);cursor:pointer}.sahm:hover{background:var(--accentSoft)}
+.top .tb .salabtn{gap:6px}@media (max-width:1599px){.salabtn .salx{display:none}.top .tb .salabtn{padding-left:9px;padding-right:9px}}
+body.at-home .top .tb .salabtn{display:none}
+body:has(.ov.sala) .toast{left:16px;right:auto;bottom:136px;max-width:min(560px,60vw)}
+.sala.p-eda .mbb .mfig:nth-child(2),.sala.p-colono .mbb .mfig:first-child:not(:last-child){display:none}
+@media (max-width:1100px){.sala .sag,.sala.hasv .sag{grid-template-columns:minmax(0,1fr);overflow:auto}.hasv .savid{height:46vh;flex:none}.saright{min-height:720px}.saleft{border-right:0}.sahd{flex-wrap:wrap}.sahd>b{flex:1}.satrk{order:9;flex-basis:100%;overflow:auto}.sasg{flex:none;padding:9px 10px 7px}}
+@media (max-width:820px){.sahm,.top .tb .salabtn{display:none}}
+@media (max-height:760px){.savid .trov .trthumbs{min-height:0}.savid .trov .trthumbs canvas{height:38px}.salive{height:92px}}
+@media print{.sala{display:none!important}}
+@media (max-width:1100px){.sala:not(.hasv) .savid{flex:none}.sala:not(.hasv) .sanone{position:static;padding:22px 18px}.sala:not(.hasv) .saleft{height:auto}body:has(.ov.sala) .toast{top:auto;bottom:16px}}
+
 /* v1.2.53: torre en vivo (features/torre.js) */
 .trov{position:fixed;right:18px;bottom:18px;z-index:120;width:min(560px,calc(100vw - 36px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadowPop);display:flex;flex-direction:column;overflow:hidden}
 .trov.min{width:300px}
@@ -2891,6 +2947,10 @@ button.ubtn:hover{color:var(--accent);border-color:var(--accent)}
 .trft .trlock{flex:1}
 @media print{.trov{display:none!important}}
 .trov [hidden]{display:none!important}
+.trmsg{flex-direction:column;gap:14px}.tracts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.trwarn{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(0,0,0,.78);color:#ffd98a;font-size:13px;padding:8px 12px;border-radius:8px;text-align:center}
+.trfz{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink2);cursor:pointer}.trfz input{accent-color:var(--accent);margin:0}
+.trthumbs figure{margin:0;flex:none}.trthumbs canvas{display:block}.trthumbs figcaption{font-size:11.5px;font-weight:600;color:var(--ink2);padding-top:3px;max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -19957,6 +20017,103 @@ window.EndoCalidad = { purge: purge, open: open, close: function () { if (cur) c
 
 })();}catch(e){console.error("Feature calidad.js",e);}
 ;
+/* ===== feature carpeta.js ===== */
+try{(function(){
+/* ===== carpeta.js — Carpeta vigilada: las fotos nuevas de la torre entran solas =====
+   Se elige una vez la carpeta donde la torre, el programa de captura o el pendrive dejan las fotos. Mientras el informe
+   está abierto se revisa cada 3 s y lo NUEVO entra a «Fotos del examen» (nunca lo que ya estaba al empezar).
+   Con «Nuevo informe» la vigilancia se detiene hasta que el médico la reanude (o abra Modo sala), para que una foto
+   atrasada del paciente anterior no entre al siguiente.
+   PRIVACIDAD: solo lectura; no se guarda ninguna foto. En IndexedDB queda solo el permiso a la carpeta elegida.
+   Necesita showDirectoryPicker (Chrome, Edge y la app de Windows). Donde no existe queda el botón «Carpeta». */
+var U = window.EndoUI; if (!U || !U.rapido) return; // fotos.js carga después (orden alfabético): U.fotos se usa solo al funcionar
+var OK = typeof window.showDirectoryPicker === 'function', H = null, on = false, seen = {}, pend = {}, tick = null, busy = false, err = '', nNew = 0, gen = 0;
+var EXT = /\.(jpe?g|png|bmp|tiff?|webp|dcm|dicom|dic)$/i, EVERY = 3000, MAXF = 3000;
+function toast(m, ms, a) { try { U.rapido.toast(m, ms, a); } catch (e) { } }
+function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+// ---------- recordar la carpeta (solo el permiso) ----------
+function db(mode, fn) { return new Promise(function (res) { try { var r = indexedDB.open('endoinforme-carpeta', 1); r.onupgradeneeded = function () { r.result.createObjectStore('k'); }; r.onerror = function () { res(null); }; r.onsuccess = function () { try { var t = r.result.transaction('k', mode), q = fn(t.objectStore('k')); t.oncomplete = function () { res(q && q.result); r.result.close(); }; t.onerror = t.onabort = function () { res(null); }; } catch (e) { res(null); } }; } catch (e) { res(null); } }); }
+function remember(h) { return db('readwrite', function (s) { return s.put(h, 'dir'); }); }
+var ready = OK ? db('readonly', function (s) { return s.get('dir'); }).then(function (h) { if (h && !H) { H = h; emit(); } }) : Promise.resolve();
+function emit() { paint(); try { document.dispatchEvent(new CustomEvent('endo:carpeta')); } catch (e) { } }
+// ---------- leer la carpeta ----------
+async function list() {
+  var out = [], n = 0;
+  async function walk(d, path, depth) {
+    for await (var e of d.values()) {
+      if (++n > MAXF) return;
+      if (/^\./.test(e.name) || /^(DICOMDIR|thumbs\.db|desktop\.ini)$/i.test(e.name)) continue;
+      if (e.kind === 'directory') { if (depth < 5) await walk(e, path + e.name + '/', depth + 1); }
+      else if (EXT.test(e.name) || !/\./.test(e.name)) out.push({ k: path + e.name, h: e });
+    }
+  }
+  await walk(H, '', 0); return out;
+}
+async function stat(L) { // [{k,h,f}] con tamaño y fecha; una torre que reusa el nombre (IMG0001) se reconoce por la fecha
+  var out = []; for (var i = 0; i < L.length; i++) { if (L.length > 600 && seen[L[i].k]) continue; try { var f = await L[i].h.getFile(); out.push({ k: L[i].k, f: f, s: f.size + '|' + f.lastModified }); } catch (e) { } } return out;
+}
+async function scan() {
+  if (!on || busy) return; busy = true; var g = gen;
+  try {
+    var L = await stat(await list()), add = []; if (!on || g !== gen) return;
+    L.forEach(function (x) { if (seen[x.k] === x.s) return; if (x.f.size && pend[x.k] === x.s) { seen[x.k] = x.s; delete pend[x.k]; add.push(x); } else pend[x.k] = x.s; }); // dos lecturas iguales: ya terminó de escribirse
+    err = '';
+    if (add.length) { add.sort(function (a, b) { return a.f.lastModified - b.f.lastModified || (a.k < b.k ? -1 : 1); }); bring(add); }
+  } catch (e) { if (g === gen) { err = e && e.name === 'NotAllowedError' ? 'permiso' : 'nodisp'; if (err === 'permiso') stop(); emit(); } }
+  finally { busy = false; }
+}
+function bring(add) {
+  // pocas fotos recién tomadas llevan el segmento actual (Modo sala); una tanda completa no, porque sería inventar el sitio
+  var lab = add.length <= 2 && API.label ? API.label() : null; nNew += add.length; U.fotos.setOn(true);
+  U.fotos.importFiles(add.map(function (x) { return x.f; }), { open: false, quiet: true, site: lab && lab.site, txt: lab && lab.txt }).then(function () { toast(add.length === 1 ? 'Entró 1 foto de la carpeta' : 'Entraron ' + add.length + ' fotos de la carpeta', 2600, { label: 'Ver', fn: U.fotos.open }); emit(); });
+}
+// ---------- partir / parar ----------
+async function start(ask) {
+  if (!H) return pick();
+  var g = ++gen; clearInterval(tick);
+  try {
+    if (H.queryPermission) { var p = await H.queryPermission({ mode: 'read' }); if (p !== 'granted') { if (!ask) return false; p = await H.requestPermission({ mode: 'read' }); } if (p !== 'granted') { err = 'permiso'; emit(); return false; } }
+    seen = {}; pend = {}; var L = await stat(await list()); if (g !== gen) return false;
+    L.forEach(function (x) { seen[x.k] = x.s; });
+    on = true; err = ''; nNew = 0; tick = setInterval(scan, EVERY); emit();
+    if (ask) { // lo que cayó hace poco puede ser de este examen: se ofrece, no se asume
+      var t = Date.now(), rec = L.filter(function (x) { return t - x.f.lastModified < 30 * 60000; }).sort(function (a, b) { return a.f.lastModified - b.f.lastModified; });
+      if (rec.length) toast((rec.length === 1 ? 'Hay 1 foto' : 'Hay ' + rec.length + ' fotos') + ' de los últimos 30 minutos. ¿Son de este paciente?', 9000, { label: 'Traer', fn: function () { if (g === gen) bring(rec); } });
+      else toast('Listo: las fotos nuevas de «' + H.name + '» entrarán solas');
+    }
+    return true;
+  } catch (e) { err = 'nodisp'; emit(); if (ask) toast('No se pudo leer la carpeta «' + (H && H.name) + '». ¿Está enchufado el pendrive?', 5000); return false; }
+}
+function stop() { gen++; on = false; clearInterval(tick); tick = null; emit(); }
+function pick() {
+  if (!OK) { toast('Este navegador no permite vigilar una carpeta. Usa «Carpeta» para traer las fotos, o abre EndoInforme en Chrome o Edge.', 6000); return Promise.resolve(false); }
+  return window.showDirectoryPicker({ id: 'endoinforme-fotos', mode: 'read' }).then(function (h) { stop(); H = h; remember(h); return start(true); }, function () { return false; });
+}
+document.addEventListener('endo:newreport', function () { if (on) { stop(); toast('Carpeta en pausa por cambio de paciente. Actívala en «Fotos del examen» o abre Modo sala', 4500); } });
+// ---------- botón (galería y Modo sala) ----------
+function button() {
+  var b = mk('button', 'btn sm cvbtn'); b.type = 'button'; b.addEventListener('click', function (e) { e.stopPropagation(); if (on) stop(); else start(true); }); label(b); return b;
+}
+function label(b) {
+  b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.textContent = on ? (err ? 'Carpeta sin conexión' : 'Vigilando «' + H.name + '»' + (nNew ? ': ' + nNew : '')) : H ? 'Vigilar «' + H.name + '»' : 'Vigilar carpeta';
+  b.title = on ? 'Las fotos nuevas de esta carpeta entran solas. Clic para detener' : 'Elige una vez dónde caen las fotos de la torre: las nuevas entran solas al informe';
+}
+function paint() {
+  Array.prototype.forEach.call(document.querySelectorAll('.cvbtn'), label);
+  Array.prototype.forEach.call(document.querySelectorAll('.cvother'), function (b) { b.hidden = !H; });
+}
+function other() { var b = mk('button', 'btn ghost sm cvother', 'Cambiar'); b.type = 'button'; b.title = 'Elegir otra carpeta para vigilar'; b.hidden = !H; b.addEventListener('click', function (e) { e.stopPropagation(); pick(); }); return b; }
+function inject() {
+  if (!OK) return; var hd = document.querySelector('.fotov .fohd');
+  if (hd && !hd.querySelector('.cvbtn')) { var add = hd.querySelector('.fosw'); hd.insertBefore(button(), add); hd.insertBefore(other(), add); }
+  var ea = document.querySelector('.fotov .foeact'); if (ea && !ea.querySelector('.cvbtn')) ea.appendChild(button());
+}
+try { new MutationObserver(inject).observe(document.body, { childList: true }); } catch (e) { }
+var API = window.EndoUI.carpeta = { ok: OK, label: null, start: start, stop: stop, pick: pick, scan: scan, button: button, ready: ready, state: function () { return { on: on, name: H && H.name, n: nNew, err: err }; } };
+
+})();}catch(e){console.error("Feature carpeta.js",e);}
+;
 /* ===== feature contexto.js ===== */
 try{(function(){
 // Plantilla según la indicación / modos de examen (v1.2.18): lee la indicación (chips + texto libre) y ofrece, con un clic,
@@ -24810,7 +24967,7 @@ function importFiles(files, opts) {
     var f = q.shift(); if (!f) return Promise.resolve();
     return decodeFile(f).then(function (ps) {
       if (gen !== IMPORT.gen) { ps.forEach(freeP); return; }
-      ps.forEach(function (p) { added.push(p); P.push(p); });
+      ps.forEach(function (p) { if (opts.site) p.site = opts.site; if (opts.txt) p.txt = opts.txt; added.push(p); P.push(p); });
       if (!manual) sortAll();
       liveUpdate();
     }, function (e) {
@@ -24829,7 +24986,7 @@ function importFiles(files, opts) {
     if (nf) msg += ' · ' + nf + ' omitida' + (nf > 1 ? 's' : '') + ': ' + parts.join(', ');
     if (quiet && !added.length) msg += ' · la carpeta no tenía imágenes reconocibles';
     var od = otherDays(added); if (od) { msg += ' · ' + od; nf = nf || 1; }
-    toast(msg, nf ? 5200 : 2400, !G && added.length ? { label: 'Ver', fn: openGal } : null);
+    if (!opts.quiet || nf || !added.length) toast(msg, nf ? 5200 : 2400, !G && added.length ? { label: 'Ver', fn: openGal } : null);
     if (G) { renderGal(); flashNew(added); }
     syncBlock(); updBtn();
   });
@@ -26637,7 +26794,7 @@ function preview(kind, list, nrm) {
   SRC = function (sid) { return by[sid]; }; SRC.nrm = nrm || {};
   try { return svgFor(kind, true); } finally { SRC = null; }
 }
-UI.mapaFeature = { addAt: addAt, regionOf: regionFor, regions: ALL, openBig: openBig, segments: segments, preview: preview };
+UI.mapaFeature = { workspace: workspace, finds: mapFinds, sum: sumOf, miss: missOf, addAt: addAt, regionOf: regionFor, regions: ALL, openBig: openBig, segments: segments, preview: preview };
 
 })();}catch(e){console.error("Feature mapa.js",e);}
 ;
@@ -28824,6 +28981,151 @@ window.EndoUI.retiro = { start: start, pause: pause, stop: stop, reset: reset, m
 
 })();}catch(e){console.error("Feature retiro.js",e);}
 ;
+/* ===== feature sala.js ===== */
+try{(function(){
+/* ===== sala.js — Modo sala =====
+   Una sola pantalla para usar DURANTE el examen: la torre en vivo (torre.js), el mapa para informar tocando (mapa.js),
+   el cronómetro de retiro (retiro.js), las fotos rotuladas con el segmento actual y la conclusión escribiéndose.
+   No crea datos propios: todo queda en el mismo informe, así que salir a mitad de camino no pierde nada.
+   Retiro: parte al marcar «Ciego»; se pausa solo cuando el hallazgo que se informa lleva terapéutica y sigue al volver. */
+var U = window.EndoUI; if (!U || !U.rapido || !U.mapaFeature || !U.mapaFeature.workspace) return;
+var F = U.mapaFeature, M = U.mapa, S = null;
+var SEGS = { eda: ['eso_sup', 'eso_med', 'eso_inf', 'ueg', 'fondo', 'cuerpo', 'angulo', 'antro', 'piloro', 'bulbo', 'd2'], colono: ['ileon', 'ciego', 'asc', 'hep', 'transv', 'espl', 'desc', 'sigma', 'recto'] };
+var SHORT = { eso_sup: 'E. sup.', eso_med: 'E. medio', eso_inf: 'E. inf.', d2: 'D2' };
+// sitio de la foto en «Fotos del examen»; los que no existen ahí (ángulos del colon, tercios) van con su nombre
+var SITE = { ileon: 1, ciego: 1, asc: 1, transv: 1, desc: 1, sigma: 1, recto: 1, ueg: 1, fondo: 1, cuerpo: 1, angulo: 1, antro: 1, piloro: 1, bulbo: 1, d2: 1 };
+function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+function btn(c, x, t, fn) { var b = mk('button', c, x); b.type = 'button'; if (t) b.title = t; b.addEventListener('click', fn); return b; }
+function reg(id) { return F.regions.filter(function (r) { return r.id === id; })[0]; }
+function clk(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+function colon() { return S.part === 'colono'; }
+function ret() { var r = U.state()._ret || {}; return { on: !!r.t0, any: !!(r.t0 || r.acc) }; }
+function toast(m, ms) { try { U.rapido.toast(m, ms); } catch (e) { } }
+
+function open(ex) {
+  if (S) return;
+  if (typeof ex === 'string') { U.loadNormal(ex); try { U.hideHome(); } catch (e) { } }
+  var both = U.state().exam === 'ambos', ov = mk('div', 'ov mapov sala'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Modo sala');
+  S = { ov: ov, both: both, part: both ? 'eda' : U.state().exam, seg: '', seen: {}, shots: 0, auto: false, t0: Date.now(), known: {}, theme: document.documentElement.getAttribute('data-theme'), prev: document.activeElement };
+  F.finds().forEach(function (x) { S.known[x.fi.uid] = 1; });
+  document.documentElement.setAttribute('data-theme', 'dark'); // sala en penumbra; al salir vuelve el tema de siempre
+  var hd = mk('div', 'sahd'); S.ttl = mk('b'); hd.appendChild(S.ttl); S.track = mk('div', 'satrk'); hd.appendChild(S.track);
+  if (both) { S.swap = btn('btn', '', '', function () { S.part = colon() ? 'eda' : 'colono'; S.seg = ''; track(); paint(); }); hd.appendChild(S.swap); }
+  hd.appendChild(btn('btn ghost', 'Salir', 'Volver al informe (Esc). No se pierde nada', close)); hd.appendChild(btn('btn primary', 'Terminar examen', 'Cierra el retiro y muestra el resumen', finish));
+  // izquierda: torre + conclusión
+  var L = mk('div', 'saleft'); S.host = mk('div', 'savid'); S.none = mk('div', 'sanone');
+  S.none.appendChild(mk('b', null, 'Sin video')); S.none.appendChild(mk('p', null, 'Conecta la torre para verla aquí y tomar las fotos ya rotuladas. También puedes informar sin video.'));
+  var na = mk('div', 'saft'); na.appendChild(btn('btn primary', 'Conectar la torre', 'Por la capturadora USB (HDMI o SDI)', function () { video(); }));
+  if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && window.isSecureContext) na.appendChild(btn('btn', 'Usar una ventana del computador', 'Si ya ves la torre en otro programa de este computador', function () { video(true); }));
+  S.none.appendChild(na); S.host.appendChild(S.none); S.tag = mk('div', 'satag'); S.tag.hidden = true; S.host.appendChild(S.tag); L.appendChild(S.host);
+  if (U.carpeta && U.carpeta.ok) { var cv = mk('div', 'sacv'); cv.appendChild(mk('span', null, 'Fotos que guarda la torre:')); cv.appendChild(U.carpeta.button()); L.appendChild(cv); }
+  S.lv = mk('div', 'salive'); S.lv.appendChild(mk('b', null, 'Conclusión hasta ahora')); S.lvT = mk('div'); S.lv.appendChild(S.lvT); L.appendChild(S.lv);
+  // derecha: reloj + mapa + hallazgo
+  var R = mk('div', 'mwork saright'), tm = mk('div', 'satime'), tx = mk('div', 'satx'); S.tm = tm;
+  S.clk = mk('div', 'saclk', '0:00'); S.clk.setAttribute('role', 'timer'); S.clkS = mk('div', 'saclks'); S.bar = mk('div', 'sabar'); S.bar.appendChild(mk('i')); S.bar.title = 'Meta de calidad: 6 minutos';
+  tx.appendChild(S.clkS); tx.appendChild(S.bar); S.rb = btn('btn sarb', '', '', function () { var r = ret(); S.auto = false; if (r.on) U.retiro.pause(); else if (r.any) U.retiro.start(); else go('ciego'); paint(); });
+  tm.appendChild(S.clk); tm.appendChild(tx); tm.appendChild(S.rb); R.appendChild(tm);
+  var wb = mk('div', 'mwb'); R.appendChild(wb);
+  var g = mk('div', 'sag'); g.appendChild(L); g.appendChild(R); ov.appendChild(hd); ov.appendChild(g); document.body.appendChild(ov);
+  ov.remove = close; // cualquier cierre (incluido el Esc general) apaga el video y devuelve el tema
+  U.torre.label = photoLabel; if (U.carpeta) U.carpeta.label = photoLabel;
+  S.W = F.workspace(wb, { onView: onView }); track();
+  S.tick = setInterval(paint, 250); document.addEventListener('keydown', key, true); document.addEventListener('endo:refresh', live); document.addEventListener('endo:torrefoto', onShot); document.addEventListener('endo:torrecerrada', noVideo);
+  if (U.torre.isOpen() || U.torre.known()) video(); if (U.carpeta) U.carpeta.ready.then(function () { if (S && U.carpeta.state().name) U.carpeta.start(false); });
+  awake(); live(); paint(); ov.tabIndex = -1; ov.focus({ preventScroll: true });
+}
+// la pantalla no se apaga durante el examen (donde el navegador lo permite)
+function awake() { try { if (navigator.wakeLock && S) navigator.wakeLock.request('screen').then(function (w) { if (S) S.wake = w; else w.release(); }, function () { }); } catch (e) { } }
+document.addEventListener('visibilitychange', function () { if (S && !document.hidden) awake(); });
+function video(win) { if (U.torre.open(S.host, win) === false) return; S.none.hidden = true; S.ov.classList.add('hasv'); }
+function noVideo() { if (!S) return; S.none.hidden = false; S.ov.classList.remove('hasv'); }
+function onShot() { if (S) S.shots++; }
+function photoLabel() { if (!S || !S.seg) return null; var r = reg(S.seg); return SITE[S.seg] ? { site: S.seg, short: r.s } : { txt: r.name, short: r.s }; }
+function track() {
+  S.ov.classList.toggle('p-eda', !colon()); S.ov.classList.toggle('p-colono', colon());
+  S.ttl.textContent = colon() ? 'Colonoscopia' : 'Endoscopia alta'; if (S.swap) { S.swap.textContent = colon() ? 'Volver a la EDA' : 'Pasar a colonoscopia'; }
+  S.track.innerHTML = ''; SEGS[S.part].forEach(function (id) { var b = btn('sasg', SHORT[id] || reg(id).s, 'Estoy en ' + reg(id).name.toLowerCase(), function () { go(id); }); b.setAttribute('data-s', id); S.track.appendChild(b); });
+}
+function setSeg(id) {
+  if (SEGS[S.part].indexOf(id) < 0) { S.part = SEGS.eda.indexOf(id) >= 0 ? 'eda' : 'colono'; track(); }
+  S.seg = id; S.seen[id] = 1; if (id === 'ciego' && !ret().any && !S.retMs) U.retiro.start();
+}
+function go(id) { if (S.W.uid || S.W.reg) S.W.home(); setSeg(id); paint(); }
+// ¿el hallazgo lleva terapéutica? Decide la pausa del retiro (biopsias no)
+function therapy(uid) {
+  var x = F.finds().filter(function (y) { return y.fi.uid === uid; })[0]; if (!x) return false; var v = x.fi.v;
+  return ['reseccion', 'manejo', 'tx'].some(function (k) { var a = v[k]; if (a == null || a === '' || !(x.def.fields || []).some(function (f) { return f.id === k; })) return false; return Array.isArray(a) ? a.length > 0 : !/^(no|bx|bxm|bob)$/.test(a) && !/biops/i.test(a); });
+}
+function autoPause() {
+  if (!S || !S.W || !S.W.uid) return; var u = S.W.uid, t = therapy(u);
+  if (t && ret().on && !S.known[u]) { S.auto = true; U.retiro.pause(); } // solo la primera vez: reabrir un hallazgo para corregirlo no detiene el reloj
+  else if (!t && S.auto) resume();
+  if (t) S.known[u] = 1;
+}
+function resume() { if (S.auto) { S.auto = false; if (!ret().on && ret().any) U.retiro.start(); } }
+function onView(name, W) {
+  if (!S || !S.W) return;
+  if (name !== 'edit') resume();
+  if (name === 'pick' && W.reg) setSeg(W.reg.id);
+  if (name === 'edit') autoPause();
+  paint();
+}
+function paint() {
+  if (!S || S.done) return; var r = ret(), ms = colon() ? (r.any ? U.retiro.ms() : S.retMs || 0) : Date.now() - S.t0;
+  S.tm.classList.toggle('run', !colon() || r.on); S.tm.classList.toggle('ok', colon() && ms >= 360000); S.bar.hidden = S.rb.hidden = !colon();
+  S.clk.textContent = clk(ms);
+  S.clkS.textContent = !colon() ? 'Tiempo de examen' : r.on ? 'Retiro en curso' : S.auto ? 'Retiro en pausa: terapéutica' : r.any ? 'Retiro en pausa' : S.retMs ? 'Retiro terminado' : 'El retiro parte al llegar al ciego';
+  S.bar.firstChild.style.width = Math.min(100, ms / 3600) + '%'; S.rb.textContent = r.on ? 'Pausar' : r.any ? 'Seguir' : 'Llegué al ciego';
+  S.tag.textContent = S.seg ? reg(S.seg).name : ''; S.tag.hidden = !S.seg;
+  Array.prototype.forEach.call(S.track.children, function (b) { var id = b.getAttribute('data-s'), c = id === S.seg; b.classList.toggle('cur', c); if (c) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.classList.toggle('seen', !!S.seen[id]); });
+}
+function live() {
+  if (!S) return; autoPause(); var L = F.finds(); S.lvT.innerHTML = '';
+  if (!L.length) S.lvT.appendChild(mk('p', 'z', 'Sin hallazgos: el informe queda como examen normal.'));
+  L.forEach(function (x) { S.lvT.appendChild(mk('p', null, M.tight(M.upper(F.sum(x, false))))); }); S.lvT.scrollTop = 1e5;
+}
+function key(e) {
+  if (!S || e.defaultPrevented || e.key !== 'Escape') return;
+  if (document.querySelector('.scpop')) return; var ovs = document.querySelectorAll('.ov'); if (ovs[ovs.length - 1] !== S.ov) return;
+  if (S.done) { e.preventDefault(); e.stopPropagation(); back(); return; }
+  if (S.ov.querySelector('.mwp').getAttribute('data-v') === 'home') { e.preventDefault(); e.stopPropagation(); close(); }
+}
+function back() { if (S.done) { S.done.remove(); S.done = null; paint(); } }
+function finish() {
+  if (S.W.uid || S.W.reg) S.W.home(); S.auto = false;
+  if (ret().any) { S.retMs = U.retiro.ms(); U.retiro.stop(); }
+  var L = F.finds(), miss = L.filter(function (x) { return F.miss(x).length; }), mi = Math.floor((S.retMs || 0) / 30000) / 2, fr = (U.toText().match(/^Frasco \d+/gm) || []).length, col = U.state().exam !== 'eda';
+  paint(); var d = S.done = mk('div', 'sadone'), c = mk('div', 'sadc'); d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Resumen del examen'); c.appendChild(mk('h2', null, miss.length ? 'Falta poco' : 'Informe listo para revisar'));
+  var ul = mk('div', 'sast'), st = function (n, t) { var x = mk('div'); x.appendChild(mk('b', null, String(n))); x.appendChild(mk('span', null, t)); ul.appendChild(x); }, pl = function (n, a, b) { st(n, n === 1 ? a : b); };
+  pl(L.length, 'hallazgo', 'hallazgos'); pl(fr, 'frasco', 'frascos'); pl(U.fotos.count(), 'foto', 'fotos'); if (mi >= 1) st(String(mi).replace('.', ',') + ' min', 'de retiro'); c.appendChild(ul);
+  miss.forEach(function (x) { c.appendChild(btn('sams', F.sum(x) + '. Falta: ' + F.miss(x).join(', '), 'Completar', function () { back(); S.W.edit(x.fi.uid); })); });
+  if (col && mi < 1) c.appendChild(mk('p', 'sanr', 'No se midió el retiro: el informe queda con el tiempo que escribas en «Tiempo de retiro».'));
+  var ft = mk('div', 'saft'); ft.appendChild(btn('btn primary', 'Revisar el informe', '', close)); ft.appendChild(btn('btn ghost', 'Volver a la sala', '', back)); c.appendChild(ft); d.appendChild(c); S.ov.appendChild(d); ft.firstChild.focus();
+}
+function close() {
+  if (!S) return; resume(); var s = S; S = null;
+  clearInterval(s.tick); document.removeEventListener('keydown', key, true); document.removeEventListener('endo:refresh', live); document.removeEventListener('endo:torrefoto', onShot); document.removeEventListener('endo:torrecerrada', noVideo);
+  U.torre.label = null; if (U.carpeta) U.carpeta.label = null; U.torre.close(); try { if (s.wake) s.wake.release(); } catch (e) { }
+  Element.prototype.remove.call(s.ov); document.documentElement.setAttribute('data-theme', s.theme || 'light'); U.rapido.renderAll();
+  try { if (s.prev && s.prev.isConnected) s.prev.focus({ preventScroll: true }); } catch (e) { }
+}
+// ---------- entradas: una por examen en el Inicio y un botón en la barra superior ----------
+var IC = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><circle cx="12" cy="10" r="2.6"/></svg>';
+function scan() {
+  Array.prototype.forEach.call(document.querySelectorAll('#home .hcard[data-home]'), function (c) {
+    if (c.querySelector('.sahm')) return; var ex = c.getAttribute('data-home'), at = c.querySelector('.dx-hb2') || c.querySelector('.hgo'); if (!at) return;
+    var b = btn('sahm', '', 'Para usar durante el examen: torre en vivo, mapa, retiro y fotos en una pantalla', function (e) { e.stopPropagation(); e.preventDefault(); open(ex); }); b.innerHTML = IC + '<span>Modo sala</span>';
+    b.addEventListener('keydown', function (e) { e.stopPropagation(); }); at.parentNode.insertBefore(b, at.nextSibling);
+  });
+  var tb = document.querySelector('.top .tb'); if (!tb || tb.querySelector('.salabtn')) return;
+  var t = btn('btn ghost salabtn', '', 'Modo sala: torre, mapa, retiro y fotos en una pantalla, durante el examen', function () { open(); }); t.setAttribute('aria-label', 'Modo sala'); t.innerHTML = IC + '<span class="salx">Sala</span>';
+  tb.insertBefore(t, tb.firstChild);
+}
+(function boot() { var t = document.querySelector('.top'); if (!t) return setTimeout(boot, 50); scan(); try { new MutationObserver(scan).observe(document.body, { childList: true }); new MutationObserver(scan).observe(t, { childList: true, subtree: true }); } catch (e) { } })();
+U.sala = { open: open, close: close, go: function (id) { if (S) go(id); }, isOpen: function () { return !!S; } };
+
+})();}catch(e){console.error("Feature sala.js",e);}
+;
 /* ===== feature torre.js ===== */
 try{(function(){
 /* ===== torre.js — Fotos directo desde la torre (v1.2.53) =====
@@ -28834,17 +29136,24 @@ try{(function(){
    (nombre, RUT, fecha) para que no queden en el informe.
    PRIVACIDAD: igual que fotos.js. El video no se graba ni sale del computador; las capturas viven solo en memoria y
    se borran con «Nuevo». Se guarda solo la preferencia (nombre del dispositivo, tecla del pedal y recorte).
+   Sin capturadora: «Ventana del computador» toma la imagen de un programa que ya muestre la torre (getDisplayMedia).
+   «Foto al congelar»: si la imagen estaba en movimiento y queda quieta (el médico congela), se toma la foto sola.
+   Si la capturadora se desconecta, vuelve sola al enchufarla. Modo sala (sala.js) aloja este mismo panel: open(host).
    Requiere contexto seguro (https, app de escritorio o localhost) y permiso de cámara (Safari 15+ / Chrome). */
 var U = window.EndoUI; if (!U || !U.rapido) return;
 var KPREF = 'endoinforme.v1.torre';
 function lsG(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
 function lsS(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
-var PREF = Object.assign({ dev: '', key: 'F8', keyLabel: 'F8', crop: null }, (function (x) { return x && typeof x === 'object' ? x : {}; })(lsG(KPREF, {})));
+var PREF = Object.assign({ dev: '', key: 'F8', keyLabel: 'F8', crop: null, cropWin: null, freeze: false }, (function (x) { return x && typeof x === 'object' ? x : {}; })(lsG(KPREF, {})));
 function save() { lsS(KPREF, PREF); }
 function mk(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 function btn(cls, txt, title, fn) { var b = mk('button', 'btn sm ' + cls, txt); b.type = 'button'; if (title) b.title = title; b.addEventListener('click', fn); return b; }
 function toast(m, ms) { try { U.rapido.toast(m, ms); } catch (e) { } }
 function supported() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+function canWin() { return !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) && !/iPhone|iPad|Android/i.test(navigator.userAgent); }
+// el recorte de la capturadora y el de una ventana se recuerdan por separado
+function getCrop() { return T && T.win ? PREF.cropWin : PREF.crop; }
+function setCrop(c) { if (T && T.win) PREF.cropWin = c; else PREF.crop = c; save(); }
 function pad(n) { return ('00' + n).slice(-3); }
 
 var T = null; // { ov, video, sel, stream, n, learn, cropping, thumbs }
@@ -28855,44 +29164,89 @@ function listDevs() {
   return navigator.mediaDevices.enumerateDevices().then(function (L) { return L.filter(function (d) { return d.kind === 'videoinput'; }); }, function () { return []; });
 }
 // capturadoras típicas (Elgato, AVerMedia, Magewell, «USB Video», «HDMI»…) antes que la cámara del notebook
+var CAPRE = /captur|hdmi|sdi|elgato|avermedia|magewell|usb video|uvc|cam link|ezcap|epiphan/i;
 function guess(L) {
   var pref = L.filter(function (d) { return PREF.dev && d.label === PREF.dev; })[0]; if (pref) return pref;
-  var cap = L.filter(function (d) { return /captur|hdmi|sdi|elgato|avermedia|magewell|usb video|uvc|cam link|video capture|ezcap|epiphan/i.test(d.label || ''); })[0];
+  var cap = L.filter(function (d) { return CAPRE.test(d.label || ''); })[0];
   if (cap) return cap;
   var notFace = L.filter(function (d) { return !/facetime|integrated|built.?in|integrada|webcam/i.test(d.label || ''); })[0];
   return notFace || L[0] || null;
 }
+function say(txt, acts) {
+  if (!T) return; T.msg.innerHTML = ''; T.msg.hidden = !txt; if (!txt) return;
+  T.msg.appendChild(mk('span', null, txt));
+  if (acts) { var w = mk('div', 'tracts'); if (acts.retry) w.appendChild(btn('', 'Reintentar', 'Buscar la capturadora de nuevo', function () { startDev('').then(drawCrop); })); if (canWin()) w.appendChild(btn('', 'Usar una ventana del computador', 'Si ya ves la torre en otro programa de este computador', startWin)); T.msg.appendChild(w); }
+}
+function attach(s, win) {
+  if (!T) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+  stopStream(); T.stream = s; T.win = !!win; T.sig = null; T.video.srcObject = s;
+  var p = T.video.play(); if (p && p.catch) p.catch(function () { });
+  var tr = s.getVideoTracks()[0];
+  if (tr) tr.addEventListener('ended', function () { // cable suelto o ventana cerrada
+    if (!T || T.stream !== s) return; T.stream = null;
+    say(T.win ? 'Se cerró la ventana que mostraba la torre.' : 'Se desconectó la capturadora. Vuelve sola al enchufarla.', { retry: 1 });
+  });
+  say(''); return tr;
+}
 function startDev(id) {
-  stopStream();
+  stopStream(); if (T.win) T.win = false;
   var c = { video: { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } }, audio: false };
   if (id) c.video.deviceId = { exact: id };
-  T.msg.textContent = 'Conectando con la torre…'; T.msg.hidden = false;
+  say('Conectando con la torre…');
   return navigator.mediaDevices.getUserMedia(c).then(function (s) {
-    if (!T) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
-    T.stream = s; T.video.srcObject = s;
-    var p = T.video.play(); if (p && p.catch) p.catch(function () { });
-    var tr = s.getVideoTracks()[0], lab = tr ? tr.label : '';
-    if (lab) { PREF.dev = lab; save(); }
-    T.msg.hidden = true;
+    var tr = attach(s, false); if (!T) return;
+    if (tr && tr.label) { PREF.dev = tr.label; save(); }
     return fillSel(tr && tr.getSettings ? tr.getSettings().deviceId : '');
   }, function (e) {
-    var n = e && e.name;
-    T.msg.textContent = n === 'NotAllowedError' ? 'Sin permiso para la cámara: permítelo en el navegador (o en Ajustes del sistema → Privacidad → Cámara) y vuelve a abrir.'
-      : n === 'NotFoundError' || n === 'OverconstrainedError' ? 'No se encontró la capturadora. Conéctala por USB y elige el dispositivo arriba.'
+    if (!T) return; var n = e && e.name;
+    say(n === 'NotAllowedError' ? 'Sin permiso para la cámara: permítelo en el navegador (o en Ajustes del sistema → Privacidad → Cámara) y vuelve a abrir.'
+      : n === 'NotFoundError' || n === 'OverconstrainedError' ? 'No se encontró una capturadora. Enchúfala por USB y se conecta sola.'
       : n === 'NotReadableError' ? 'La capturadora está ocupada por otro programa (cierra el visor de la torre u OBS) y vuelve a intentar.'
-      : 'No se pudo abrir el video (' + (n || 'error') + ').';
-    T.msg.hidden = false;
+      : 'No se pudo abrir el video (' + (n || 'error') + ').', { retry: 1 });
     return fillSel('');
   });
+}
+// imagen de otra ventana de este computador (visor de la torre, programa del hospital): el navegador pide elegirla cada vez
+function startWin() {
+  if (!canWin()) { toast('Este navegador no permite tomar la imagen de otra ventana'); return Promise.resolve(); }
+  return navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 15 } }, audio: false }).then(function (s) {
+    attach(s, true); if (!T) return; drawCrop();
+    if (!PREF.cropWin) toast('Conectado. Recorta la imagen endoscópica para que no salga el nombre del paciente en las fotos', 6000);
+    return fillSel(WIN);
+  }, function (e) {
+    if (!T) return; if (T.stream) return fillSel(T.win ? WIN : ''); say(e && e.name === 'NotAllowedError' ? 'No elegiste una ventana, o falta el permiso de grabación de pantalla.' : 'No se pudo tomar la imagen de la ventana.', { retry: 1 }); return fillSel('');
+  });
+}
+var WIN = '__ventana';
+// se enchufó una capturadora mientras el panel espera imagen: conectar sola
+function onDevs() {
+  if (!T || T.stream || T.busy) return;
+  listDevs().then(function (L) { if (!T || T.stream || T.busy) return; var g = L.filter(function (d) { return PREF.dev && d.label === PREF.dev; })[0]; if (!g) { g = guess(L); if (!g || !CAPRE.test(g.label || '')) return fillSel(''); } T.busy = true; return startDev(g.deviceId).then(function () { if (T) { T.busy = false; drawCrop(); } }); });
+}
+// ---------- señal: imagen negra y foto al congelar ----------
+// 5 veces por segundo se compara una miniatura en grises (dentro del recorte) con la anterior. No se guarda nada.
+function watchSig() {
+  if (!T || !T.stream) return; var v = T.video; if (!v.videoWidth) return;
+  var W = 48, H = 27, c = T.sc || (T.sc = document.createElement('canvas')), k = getCrop() || { x: 0, y: 0, w: 1, h: 1 }; c.width = W; c.height = H;
+  var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(v, k.x * v.videoWidth, k.y * v.videoHeight, k.w * v.videoWidth, k.h * v.videoHeight, 0, 0, W, H);
+  var d = x.getImageData(0, 0, W, H).data, n = W * H, g = new Float32Array(n), sum = 0, dif = 0, S = T.sig || (T.sig = { g: null, dark: 0, live: 0, still: 0 });
+  for (var i = 0; i < n; i++) { g[i] = d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11; sum += g[i]; if (S.g) dif += Math.abs(g[i] - S.g[i]); }
+  var had = !!S.g; S.g = g; sum /= n; dif /= n; if (!had) return;
+  S.dark = sum < 5 ? S.dark + 1 : 0;
+  if (S.dark === 15) { S.msg = 1; T.warn.textContent = 'Llega señal, pero la imagen está negra: revisa el cable o la salida de video de la torre'; T.warn.hidden = false; } else if (!S.dark && S.msg) { S.msg = 0; T.warn.hidden = true; }
+  if (dif > 1.6) { S.live = Math.min(S.live + 1, 9); S.still = 0; if (S.live >= 4) S.shot = false; }
+  else if (dif < .6) { S.still++; if (S.still === 4) { if (PREF.freeze && S.live >= 4 && !S.shot && sum >= 12 && !T.cropping) { S.shot = true; grab(); } S.live = 0; } }
+  else S.still = 0;
 }
 function fillSel(cur) {
   return listDevs().then(function (L) {
     if (!T) return;
     var s = T.sel; s.innerHTML = '';
-    if (!L.length) { var o0 = mk('option', null, 'Sin dispositivos de video'); o0.value = ''; s.appendChild(o0); s.disabled = true; return; }
-    s.disabled = false;
+    if (!L.length || !T.stream) { var o0 = mk('option', null, L.length ? 'Elegir…' : 'Sin capturadora'); o0.value = ''; s.appendChild(o0); }
     L.forEach(function (d, i) { var o = mk('option', null, d.label || ('Dispositivo de video ' + (i + 1))); o.value = d.deviceId; s.appendChild(o); });
-    if (cur) s.value = cur;
+    if (canWin()) { var ow = mk('option', null, 'Ventana del computador…'); ow.value = WIN; s.appendChild(ow); }
+    s.value = T.win && T.stream ? WIN : cur || '';
+    if (T.stream && !s.value) Array.prototype.forEach.call(s.options, function (o) { if (o.textContent === PREF.dev) o.selected = true; });
   });
 }
 
@@ -28900,10 +29254,11 @@ function fillSel(cur) {
 function grab() {
   if (!T || !T.stream) { toast('Primero conecta la torre'); return; }
   var v = T.video, W = v.videoWidth, H = v.videoHeight; if (!W || !H) { toast('Aún no llega imagen de la torre'); return; }
-  var cr = PREF.crop, sx = 0, sy = 0, sw = W, sh = H;
+  var cr = getCrop(), sx = 0, sy = 0, sw = W, sh = H;
   if (cr) { sx = Math.round(cr.x * W); sy = Math.round(cr.y * H); sw = Math.max(16, Math.round(cr.w * W)); sh = Math.max(16, Math.round(cr.h * H)); }
   var c = document.createElement('canvas'); c.width = sw; c.height = sh;
   c.getContext('2d').drawImage(v, sx, sy, sw, sh, 0, 0, sw, sh);
+  var lab = API.label ? API.label() : null; // Modo sala: segmento en que está el médico
   flash();
   c.toBlob(function (b) {
     if (!b) { toast('No se pudo tomar la foto'); return; }
@@ -28911,19 +29266,21 @@ function grab() {
     try { f = new File([b], name, { type: 'image/jpeg', lastModified: Date.now() }); } catch (e) { f = b; f.name = name; }
     var F = U.fotos; if (!F) return;
     if (F.setOn) try { F.setOn(true); } catch (e) { }
-    F.importFiles([f], { open: false });
-    T && (T.n.textContent = String(n));
-    addThumb(c);
+    F.importFiles([f], { open: false, quiet: !!lab, site: lab && lab.site, txt: lab && lab.txt });
+    if (T) T.n.textContent = String(n);
+    addThumb(c, lab && lab.short);
+    try { document.dispatchEvent(new CustomEvent('endo:torrefoto')); } catch (e) { }
   }, 'image/jpeg', 0.92);
 }
 function flash() {
   if (!T) return; var f = T.flash; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
 }
-function addThumb(c) {
+function addThumb(c, cap) {
   if (!T) return;
-  var t = document.createElement('canvas'), k = 96 / Math.max(c.width, c.height); t.width = Math.round(c.width * k); t.height = Math.round(c.height * k);
+  var t = document.createElement('canvas'), k = 200 / Math.max(c.width, c.height); t.width = Math.round(c.width * k); t.height = Math.round(c.height * k);
   t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
-  T.thumbs.insertBefore(t, T.thumbs.firstChild);
+  var fg = mk('figure'); fg.appendChild(t); if (cap) fg.appendChild(mk('figcaption', null, cap));
+  T.thumbs.insertBefore(fg, T.thumbs.firstChild);
   while (T.thumbs.children.length > 6) T.thumbs.removeChild(T.thumbs.lastChild);
 }
 
@@ -28938,7 +29295,7 @@ function onKey(e) {
     PREF.key = keyName(e); PREF.keyLabel = e.key && e.key.length === 1 ? e.key.toUpperCase() : (e.key || e.code); save();
     T.learn = false; drawKey(); toast('Listo: ' + PREF.keyLabel + ' toma la foto'); return;
   }
-  if (e.key === 'Escape' && T.cropping) { endCrop(false); e.preventDefault(); return; }
+  if (e.key === 'Escape' && T.cropping) { endCrop(false); e.preventDefault(); e.stopPropagation(); return; }
   if (keyName(e) !== PREF.key && e.key !== PREF.key) return;
   var t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
   // al escribir solo se respetan las teclas que no escriben texto (F1-F24, pedal); una letra se deja pasar
@@ -28950,8 +29307,8 @@ function drawKey() { if (!T) return; T.kb.textContent = T.learn ? 'Pisa el pedal
 
 // ---------- recorte ----------
 function drawCrop() {
-  if (!T) return; var r = T.cropBox, c = PREF.crop;
-  T.cropTag.textContent = c ? 'Recorte activo' : 'Sin recorte';
+  if (!T) return; var r = T.cropBox, c = getCrop();
+  T.cropTag.textContent = c ? 'Recorte activo' : 'Sin recorte: revisa que no salga el nombre';
   if (!c || T.cropping) { r.hidden = !T.cropping; return; }
   r.hidden = false; place(r, c);
 }
@@ -28983,20 +29340,22 @@ function bindCrop() {
   st.addEventListener('pointerup', function () {
     if (!a) return; var c = a.c; a = null;
     if (!c || c.w < 0.08 || c.h < 0.08) { endCrop(false); toast('Recorte muy pequeño: no se cambió'); return; }
-    PREF.crop = c; save(); endCrop(true); drawCrop(); toast('Recorte guardado: las próximas fotos salen solo con la imagen endoscópica');
+    setCrop(c); endCrop(true); drawCrop(); toast('Recorte guardado: las próximas fotos salen solo con la imagen endoscópica');
   });
 }
 
 // ---------- panel ----------
-function open() {
+function open(host, win) {
+  win = win === true;
+  host = host && host.nodeType === 1 ? host : null;
   try { if (U.fotos && document.querySelector('.fotov')) U.fotos.close(); } catch (e) { } // la torre flota sobre el informe
-  if (T) { T.ov.classList.remove('min'); return; }
-  if (!supported()) { toast('Este navegador no permite usar la capturadora. Usa la app de escritorio, Chrome o Safari actualizados.', 6000); return; }
-  if (window.isSecureContext === false) { toast('Para ver la torre abre EndoInforme desde la app de escritorio o desde la web (https), no como archivo suelto.', 7000); return; }
+  if (T) { T.ov.classList.remove('min'); if (host && T.ov.parentNode !== host) { host.appendChild(T.ov); T.video.play().catch(function () { }); setTimeout(drawCrop, 30); } if (win) startWin(); return true; }
+  if (!supported()) { toast('Este navegador no permite usar la capturadora. Usa la app de escritorio, Chrome o Safari actualizados.', 6000); return false; }
+  if (window.isSecureContext === false) { toast('Para ver la torre abre EndoInforme desde la app de escritorio o desde la web (https), no como archivo suelto.', 7000); return false; }
   var ov = mk('div', 'trov'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Torre en vivo');
   var hd = mk('div', 'trhd');
   hd.appendChild(mk('b', null, 'Torre en vivo'));
-  var sel = mk('select', 'trsel'); sel.setAttribute('aria-label', 'Dispositivo de video'); sel.addEventListener('change', function () { startDev(sel.value).then(drawCrop); });
+  var sel = mk('select', 'trsel'); sel.setAttribute('aria-label', 'Dispositivo de video'); sel.addEventListener('change', function () { var go = sel.value === WIN ? startWin() : sel.value ? startDev(sel.value) : null; if (go) go.then(drawCrop); });
   hd.appendChild(sel);
   hd.appendChild(mk('span', 'sp'));
   var bMin = btn('ghost', '–', 'Achicar (sigue capturando con la tecla)', function () { ov.classList.toggle('min'); }); hd.appendChild(bMin);
@@ -29005,6 +29364,7 @@ function open() {
   var msg = mk('div', 'trmsg'); msg.hidden = true;
   var fl = mk('div', 'trflash'), cropBox = mk('div', 'trcrop'), cropHint = mk('div', 'trchint', 'Arrastra sobre la imagen endoscópica para recortar · Esc cancela'); cropBox.hidden = true; cropHint.hidden = true;
   stage.appendChild(video); stage.appendChild(cropBox); stage.appendChild(fl); stage.appendChild(msg); stage.appendChild(cropHint);
+  var warn = mk('div', 'trwarn'); warn.hidden = true; stage.appendChild(warn);
   video.addEventListener('loadedmetadata', function () { setTimeout(drawCrop, 30); });
   var bar = mk('div', 'trbar');
   var cap = btn('primary trcap', '', '', grab); cap.innerHTML = '<span>📸 Tomar foto</span> <kbd></kbd>';
@@ -29015,29 +29375,36 @@ function open() {
   bar.appendChild(kb);
   var cropTag = mk('span', 'trctag');
   var bCrop = btn('ghost', '✂ Recortar', 'Dejar solo la imagen endoscópica (sin el nombre ni los datos que muestra la torre)', startCrop);
-  var bNoCrop = btn('ghost', 'Sin recorte', 'Usar la imagen completa', function () { PREF.crop = null; save(); drawCrop(); });
+  var bNoCrop = btn('ghost', 'Imagen completa', 'Quitar el recorte', function () { setCrop(null); drawCrop(); });
   bar.appendChild(bCrop); bar.appendChild(bNoCrop); bar.appendChild(cropTag);
+  var fz = mk('label', 'trfz'); fz.title = 'Cuando congelas la imagen en la torre, la foto se toma sola'; var fzc = mk('input'); fzc.type = 'checkbox'; fzc.checked = !!PREF.freeze; fzc.addEventListener('change', function () { PREF.freeze = fzc.checked; save(); }); fz.appendChild(fzc); fz.appendChild(mk('span', null, 'Foto al congelar')); bar.insertBefore(fz, kb);
   var thumbs = mk('div', 'trthumbs');
   var ft = mk('div', 'trft');
   ft.appendChild(mk('span', 'trlock', '🔒 El video no se graba ni sale del computador. Las fotos viven solo en esta ventana.'));
   ft.appendChild(btn('', 'Ver fotos', 'Abrir «Fotos del examen» para elegir, ordenar y etiquetar', function () { ov.classList.add('min'); try { U.fotos.open(); } catch (e) { } }));
   ov.appendChild(hd); ov.appendChild(stage); ov.appendChild(bar); ov.appendChild(thumbs); ov.appendChild(ft);
-  document.body.appendChild(ov);
-  T = { ov: ov, video: video, sel: sel, msg: msg, flash: fl, n: n, kb: kb, capb: cap, capk: cap.querySelector('kbd'), stage: stage, cropBox: cropBox, cropHint: cropHint, cropTag: cropTag, thumbs: thumbs, learn: false, cropping: false };
+  (host || document.body).appendChild(ov);
+  T = { warn: warn, ov: ov, video: video, sel: sel, msg: msg, flash: fl, n: n, kb: kb, capb: cap, capk: cap.querySelector('kbd'), stage: stage, cropBox: cropBox, cropHint: cropHint, cropTag: cropTag, thumbs: thumbs, learn: false, cropping: false };
   bindCrop(); drawKey(); drawCrop();
+  T.sigT = setInterval(function () { try { watchSig(); } catch (e) { } }, 200); T.busy = true;
+  try { navigator.mediaDevices.addEventListener('devicechange', onDevs); } catch (e) { }
   window.addEventListener('keydown', onKey, true);
   window.addEventListener('resize', drawCrop);
   // primero se pide permiso con cualquier cámara (sin permiso no hay nombres de dispositivos), luego se elige la capturadora
+  if (win) { startWin().then(function () { if (T) { T.busy = false; drawCrop(); } }); return true; }
   var first = PREF.dev ? listDevs().then(function (L) { var g = guess(L); return startDev(g && g.label ? g.deviceId : ''); }) : startDev('');
   first.then(function () {
     if (!T || PREF.dev) return;
     return listDevs().then(function (L) { var g = guess(L), cur = T.stream && T.stream.getVideoTracks()[0]; if (g && cur && g.label && g.label !== cur.label) return startDev(g.deviceId); });
-  }).then(drawCrop);
+  }).then(function () { if (T) { T.busy = false; drawCrop(); } });
+  return true;
 }
 function close() {
-  if (!T) return; stopStream();
+  if (!T) return; stopStream(); clearInterval(T.sigT);
+  try { navigator.mediaDevices.removeEventListener('devicechange', onDevs); } catch (e) { }
   window.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', drawCrop);
   T.ov.remove(); T = null;
+  try { document.dispatchEvent(new CustomEvent('endo:torrecerrada')); } catch (e) { }
 }
 document.addEventListener('endo:newreport', function () { seq = 0; if (T) { T.n.textContent = '0'; T.thumbs.innerHTML = ''; } });
 
@@ -29053,7 +29420,7 @@ function inject() {
 }
 try { new MutationObserver(inject).observe(document.body, { childList: true, subtree: false }); } catch (e) { }
 document.addEventListener('click', function () { setTimeout(inject, 0); }, true);
-window.EndoUI.torre = { open: open, close: close, capture: grab, isOpen: function () { return !!T; } };
+var API = window.EndoUI.torre = { label: null, known: function () { return !!PREF.dev; }, openWindow: function () { if (T) return startWin(); }, open: open, close: close, capture: grab, isOpen: function () { return !!T; } };
 
 })();}catch(e){console.error("Feature torre.js",e);}
 ;
@@ -29554,7 +29921,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612220021";window.ENDO_APPVER="1.2.59";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202612220042";window.ENDO_APPVER="1.2.59";window.ENDO_WEB_URL="";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */

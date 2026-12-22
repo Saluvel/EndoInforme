@@ -1,0 +1,52 @@
+/* Modo sala (features/sala.js) */
+.ov.sala{padding:0;background:var(--bg);display:flex;flex-direction:column;align-items:stretch;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none;color:var(--ink);overflow:hidden}
+.sahd{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--line)}
+.sahd>b{font-size:16px;white-space:nowrap}
+.satrk{flex:1;display:flex;gap:4px;min-width:0}
+.sasg{flex:1;min-width:0;border:0;border-bottom:4px solid var(--line2);background:transparent;color:var(--ink3);font:600 12.5px var(--font);padding:9px 4px 7px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:6px 6px 0 0}
+.sasg:hover{background:var(--panel3);color:var(--ink)}
+.sasg.seen{border-color:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--ink2)}
+.sasg.cur{border-color:var(--accent);color:var(--ink);background:var(--accentSoft)}
+.saleft{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.satag{position:absolute;left:18px;bottom:16px;font-size:24px;font-weight:700;color:#fff;text-shadow:0 1px 8px #000}
+.saright{display:flex;flex-direction:column;min-height:0;min-width:0}
+.saright .mwb{grid-template-columns:minmax(0,1.12fr) minmax(300px,1fr)}
+.saright .mbb{padding:10px}
+.salive>b{font-size:12.5px;color:var(--ink3)}.salive>div{overflow:auto}
+.salive p{margin:0 0 4px;font-size:13px;line-height:1.45;font-weight:600}.salive p.z{font-weight:400;color:var(--ink2)}
+.sadone{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 88%,transparent);display:grid;place-items:center;z-index:130}
+.sadc{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:32px 36px;width:min(680px,92%)}
+.sadc h2{margin:0 0 22px;font-size:32px}
+.sast{display:flex;gap:34px;margin-bottom:24px}.sast div{display:flex;flex-direction:column;gap:2px}.sast b{font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}.sast span{font-size:14px;color:var(--ink2)}
+.sams{display:block;width:100%;text-align:left;margin-bottom:8px;border:1px solid var(--warn);border-radius:10px;background:transparent;color:var(--ink);padding:11px 14px;font:inherit;font-size:14px;cursor:pointer}
+.saft{display:flex;gap:10px;margin-top:20px}.saft .btn{min-height:44px;font-size:15px}
+.sag{flex:1;min-height:0;display:grid;grid-template-columns:minmax(300px,.52fr) minmax(0,1fr)}
+.hasv .sag{grid-template-columns:minmax(0,.86fr) minmax(0,1fr)}
+.savid{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.sanone{margin:auto;padding:24px 28px;max-width:420px}.sanone b{font-size:20px}.sanone p{color:var(--ink2);font-size:14px;line-height:1.55;margin:8px 0 0}.sanone .saft{flex-wrap:wrap}
+.sala [hidden]{display:none!important}
+.savid .trov{position:static;width:auto;flex:1;min-height:0;border:0;border-radius:0;box-shadow:none;order:-1}
+.savid .trov .trstage{flex:1;aspect-ratio:auto;min-height:0}.savid .trov .trhd>b,.savid .trov .trhd .btn:first-of-type,.savid .trov .trft{display:none}
+.savid .trov .trthumbs{min-height:86px}.savid .trov .trcap{min-height:44px;font-size:15px}
+.savid .satag{top:58px;bottom:auto;pointer-events:none}.sala:not(.hasv) .satag{display:none}
+.sacv{display:flex;align-items:center;gap:10px;padding:9px 16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink2);background:var(--panel)}
+.salive{border-top:1px solid var(--line);background:var(--panel2);padding:12px 18px;height:124px;display:flex;flex-direction:column;gap:5px}
+.satime{display:flex;align-items:center;gap:18px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
+.satx{flex:1;display:flex;flex-direction:column;gap:7px}
+.saclk{font-size:52px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink3);min-width:128px}
+.satime.run .saclk{color:var(--ink)}.satime.ok .saclk{color:#5fd19a}
+.saclks{font-size:14px;color:var(--ink2)}
+.sabar{height:5px;border-radius:3px;background:var(--line2);overflow:hidden;max-width:320px}.sabar i{display:block;height:100%;background:var(--accent)}.satime.ok .sabar i{background:#5fd19a}
+.sarb{min-height:44px;font-size:15px;min-width:132px;justify-content:center}
+.sanr{font-size:13.5px;color:var(--ink2);margin:0 0 4px}
+.saright .mwb{flex:1}
+.sahm{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);background:transparent;color:var(--accentInk);border-radius:99px;padding:5px 13px;font:700 13.5px var(--font);cursor:pointer}.sahm:hover{background:var(--accentSoft)}
+.top .tb .salabtn{gap:6px}@media (max-width:1599px){.salabtn .salx{display:none}.top .tb .salabtn{padding-left:9px;padding-right:9px}}
+body.at-home .top .tb .salabtn{display:none}
+body:has(.ov.sala) .toast{left:16px;right:auto;bottom:136px;max-width:min(560px,60vw)}
+.sala.p-eda .mbb .mfig:nth-child(2),.sala.p-colono .mbb .mfig:first-child:not(:last-child){display:none}
+@media (max-width:1100px){.sala .sag,.sala.hasv .sag{grid-template-columns:minmax(0,1fr);overflow:auto}.hasv .savid{height:46vh;flex:none}.saright{min-height:720px}.saleft{border-right:0}.sahd{flex-wrap:wrap}.sahd>b{flex:1}.satrk{order:9;flex-basis:100%;overflow:auto}.sasg{flex:none;padding:9px 10px 7px}}
+@media (max-width:820px){.sahm,.top .tb .salabtn{display:none}}
+@media (max-height:760px){.savid .trov .trthumbs{min-height:0}.savid .trov .trthumbs canvas{height:38px}.salive{height:92px}}
+@media print{.sala{display:none!important}}
+@media (max-width:1100px){.sala:not(.hasv) .savid{flex:none}.sala:not(.hasv) .sanone{position:static;padding:22px 18px}.sala:not(.hasv) .saleft{height:auto}body:has(.ov.sala) .toast{top:auto;bottom:16px}}
