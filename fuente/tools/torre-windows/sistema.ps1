@@ -1,6 +1,12 @@
-# foto <archivo>: captura la pantalla en JPG chico · teclas <texto>: escribe en la ventana activa · ventanas: lista los títulos
+# clic <x;y> · foto <archivo>: captura la pantalla en JPG chico · teclas <texto>: escribe en la ventana activa · ventanas: lista los títulos
 param($que, $dato)
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+if ($que -eq 'clic') { # x,y en fracción de la pantalla
+  Add-Type -Name U -Namespace W -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, int e);'
+  $b = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $xy = $dato.Split(';'); $inv = [Globalization.CultureInfo]::InvariantCulture
+  [W.U]::SetCursorPos([int]([double]::Parse($xy[0], $inv) * $b.Width), [int]([double]::Parse($xy[1], $inv) * $b.Height)) | Out-Null; Start-Sleep -Milliseconds 200
+  [W.U]::mouse_event(2, 0, 0, 0, 0); Start-Sleep -Milliseconds 80; [W.U]::mouse_event(4, 0, 0, 0, 0)
+}
 if ($que -eq 'teclas') { [Windows.Forms.SendKeys]::SendWait($dato) }
 if ($que -eq 'ventanas') { Get-Process | Where-Object MainWindowTitle | ForEach-Object { "$($_.ProcessName): $($_.MainWindowTitle)" } }
 if ($que -eq 'foto') {

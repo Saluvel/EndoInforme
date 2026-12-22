@@ -75,6 +75,12 @@ module.exports = [
     });
     await p.reload(); await p.waitForTimeout(500); await t.normal('colono'); await t.st(function () { EndoUI.sala.open(); });
     await p.locator('.sanone .btn', { hasText: 'ventana' }).click(); await p.waitForTimeout(500);
+    for (var w of [[860, 900], [1024, 640], [1093, 560], [1366, 700]]) { // la app de Windows abre desde 1024 px, y con escala de 125-150 % queda aún menos
+      await p.setViewportSize({ width: w[0], height: w[1] }); await p.waitForTimeout(150);
+      var c = await t.st(function () { var b = function (s) { return document.querySelector(s).getBoundingClientRect(); }, v = b('.trstage'), l = b('.salive'), r = b('.saright'); return [v.height > 90, l.bottom <= r.top + 1 || l.right <= r.left + 1]; });
+      t.ok(c[0] && c[1], 'a ' + w.join('x') + ' el video queda sin alto o el mapa lo tapa: ' + c);
+    }
+    await p.setViewportSize({ width: 1440, height: 900 });
     await t.st(function () { EndoUI.sala.close(); }); await p.waitForTimeout(200); await t.st(function () { EndoUI.sala.open(); }); await p.waitForTimeout(500);
     var r = await t.st(function () { return [window._win || 0, window._cam || 0, EndoUI.torre.isOpen()]; });
     t.ok(r[0] === 2 && r[1] === 0 && r[2], 'debe volver a pedir la ventana y no abrir la cámara: ' + r);
