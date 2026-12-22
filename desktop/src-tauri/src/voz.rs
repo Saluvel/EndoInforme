@@ -154,12 +154,12 @@ pub async fn voz_oculto(desacoplado: Option<bool>) -> Result<Value, String> {
         if p.conectado() { return Ok(json!({ "conectado": true })); }
         // 1) sin ventana, con el permiso ya dado
         pu::abrir_oculto(&p.url(), false, des)?;
-        if pu::esperar_audio(p, 7_000) { return Ok(json!({ "conectado": true })); }
+        if pu::esperar_audio(p, 12_000) { return Ok(json!({ "conectado": true })); }
         // 2) primera vez: ventanita de Edge para «Permitir» (hasta 90 s), luego otra vez sin ventana
         pu::abrir_oculto(&(p.url() + "&v=1"), true, des)?;
         if !pu::esperar_audio(p, 90_000) { pu::cerrar_oculto(); return Err("Edge no entregó audio (¿no se dio «Permitir»?)".to_string()); }
         pu::abrir_oculto(&p.url(), false, des)?;
-        if pu::esperar_audio(p, 7_000) { return Ok(json!({ "conectado": true, "permiso": true })); }
+        if pu::esperar_audio(p, 12_000) { return Ok(json!({ "conectado": true, "permiso": true })); }
         // si Edge no recuerda el permiso sin ventana, se queda la ventanita (minimizable) escuchando
         pu::abrir_oculto(&(p.url() + "&v=1"), true, des)?;
         if pu::esperar_audio(p, 30_000) { return Ok(json!({ "conectado": true, "ventana": true })); }
