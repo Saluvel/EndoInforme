@@ -15,7 +15,7 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function
 function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
 function toast(m) { try { window.EndoUI.rapido.toast(m); } catch (e) { } }
 function lsJSON(k, d) { try { var x = JSON.parse(localStorage.getItem(k) || 'null'); return x == null ? d : x; } catch (e) { return d; } }
-function regList() { var a = lsJSON(KREG, []); return Array.isArray(a) ? a.filter(function (r) { return r && typeof r === 'object' && !Array.isArray(r); }) : []; }
+function regList() { var a = lsJSON(KREG, []); return Array.isArray(a) ? a.filter(function (r) { return r && typeof r === 'object' && !Array.isArray(r) && r.rol !== 'obs'; }) : []; } // los exámenes solo observados (bitácora) no son indicadores propios
 function pad2(n) { return ('0' + n).slice(-2); }
 function iso(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
 function num1(x) { return (Math.round(x * 10) / 10).toFixed(1).replace('.', ','); }

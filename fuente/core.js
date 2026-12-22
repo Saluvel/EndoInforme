@@ -559,12 +559,13 @@
       el('div', { class: 'minst' }, [el('b', { text: settings.inst || 'Unidad de Endoscopia' }), settings.inst2 ? el('small', { text: settings.inst2 }) : null]),
       el('button', { class: 'btn ghost sm mcfg', type: 'button', html: SVG.gear, title: 'Editar institución y logo (Ajustes)', onclick: openSettings })]);
     m.appendChild(top);
+    var cif = false; try { cif = window.EndoPrevio && window.EndoAcceso && EndoPrevio.isOn(EndoAcceso.activeId()); } catch (e) {} // historial y biopsias pendientes activados
     var inp = function (k, lab, ph, w) {
       var i = el('input', { type: 'text', value: patient[k] || '', placeholder: ph, 'aria-label': lab, autocomplete: 'off', spellcheck: 'false' });
       i.oninput = function () { patient[k] = i.value; m.classList.toggle('filled', !!(patient.nombre || patient.rut)); updPrintHdr(); if (k === 'rut' || k === 'nombre') try { document.dispatchEvent(new CustomEvent('endo:patient')); } catch (e) { } };
       return el('label', { class: 'mf', style: w ? 'flex:' + w : '' }, [el('span', { text: lab }), i]);
     };
-    m.appendChild(el('div', { class: 'mrow' }, [inp('nombre', 'Paciente', 'Nombre (no se guarda)', '2 1 140px'), inp('rut', 'RUT / Ficha', '—', '1 1 84px'), inp('edad', 'Edad', '—', '0 0 44px'), inp('fecha', 'Fecha', '', '0 0 84px'), inp('nexam', 'N° examen', '—', '1 1 64px')]));
+    m.appendChild(el('div', { class: 'mrow' }, [inp('nombre', 'Paciente', cif ? 'Nombre (se guarda cifrado)' : 'Nombre (no se guarda)', '2 1 140px'), inp('rut', 'RUT / Ficha', '—', '1 1 84px'), inp('edad', 'Edad', '—', '0 0 44px'), inp('fecha', 'Fecha', '', '0 0 84px'), inp('nexam', 'N° examen', '—', '1 1 64px')]));
     m.classList.toggle('filled', !!(patient.nombre || patient.rut));
   }
 
@@ -3010,6 +3011,22 @@
       if (state._adenoHist === 'Sí' || state._adenoHist === 'No') r.adenoHist = state._adenoHist; // resultado AP ingresado (patologia.js)
       r.hallCol = labs('colono');
     }
+    // bitácora y tiempo de informe (features/bitacora.js): rol, tutor, procedimientos y minutos; recibe solo los valores visibles
+    try {
+      if (window.EndoBitacora) {
+        var FS = [];
+        exs.forEach(function (ex) {
+          sectionsOf(ex).forEach(function (s) {
+            ((state.sections[s.id] || {}).findings || []).forEach(function (fi) {
+              var d = FIND[fi.fid], v = {}; if (!d || FS.some(function (x) { return x.uid === fi.uid; })) return;
+              (d.fields || []).forEach(function (f) { if (h.has((fi.v || {})[f.id]) && showOk(f, fi.v, fieldCtx(s, ex, fi))) v[f.id] = fi.v[f.id]; });
+              FS.push({ uid: fi.uid, fid: fi.fid, v: v });
+            });
+          });
+        });
+        EndoBitacora.extend(r, FS);
+      }
+    } catch (e) { console.error('Bitácora', e); }
     return r;
   }
   function logReg() {
@@ -3028,7 +3045,7 @@
     ['sed', 'Sedación'], ['hallEda', 'Hallazgos EDA'], ['sydney', 'Biopsias Sydney'], ['ureasa', 'Test de ureasa'], ['nFr', 'N° frascos'],
     ['cecal', 'Intubación cecal'], ['alcance', 'Alcance'], ['bD', 'Boston derecho'], ['bT', 'Boston transverso'], ['bI', 'Boston izquierdo'], ['bTot', 'Boston total'], ['bOk', 'Preparación adecuada'],
     ['retiro', 'Tiempo de retiro (min)'], ['ileo', 'Ileoscopia'], ['nPol', 'N° pólipos'], ['nRes', 'N° lesiones resecadas'], ['adeno', 'Adenoma sospechado (NICE 2 / JNET 2A-3 / LST)'], ['hallCol', 'Hallazgos colonoscopia'],
-    ['fotos', 'N° fotos'], ['eventos', 'Eventos adversos'], ['ver', 'Versión app']];
+    ['fotos', 'N° fotos'], ['eventos', 'Eventos adversos'], ['rolTxt', 'Rol'], ['tutor', 'Tutor'], ['procTxt', 'Procedimientos'], ['tInf', 'Tiempo de informe (min)'], ['ver', 'Versión app']];
   function regCSV(sep) {
     var cell = function (x) {
       var t = x == null ? '' : (typeof x === 'number' ? String(x).replace('.', ',') : String(x));
@@ -3040,7 +3057,7 @@
     return rows.join('\r\n');
   }
   function regStats() {
-    var L = regList(), C = L.filter(function (r) { return (r.ex || []).indexOf('colono') >= 0; });
+    var L = regList().filter(function (r) { return r.rol !== 'obs'; }), C = L.filter(function (r) { return (r.ex || []).indexOf('colono') >= 0; });
     var cec = C.filter(function (r) { return r.cecal === 'Sí' || r.cecal === 'No'; }), rt = C.filter(function (r) { return typeof r.retiro === 'number' && r.retiro > 0; });
     var pct = function (a, b) { return b ? Math.round(100 * a / b) + '%' : '—'; };
     return {
