@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var h = EndoHelpers, R = EndoApp._R;
-  var LS = { draft: 'endoinforme.v1.draft', tpl: 'endoinforme.v1.templates', set: 'endoinforme.v1.settings', use: 'endoinforme.v1.usage', loc: 'endoinforme.v1.lastloc', tplUse: 'endoinforme.v1.tpluse', tplName: 'endoinforme.v1.tplname', masop: 'endoinforme.v1.masop', pref: 'endoinforme.v1.prefs' };
+  var LS = { draft: 'endoinforme.v1.draft', tpl: 'endoinforme.v1.templates', set: 'endoinforme.v1.settings', use: 'endoinforme.v1.usage', loc: 'endoinforme.v1.lastloc', tplUse: 'endoinforme.v1.tpluse', tplName: 'endoinforme.v1.tplname', masop: 'endoinforme.v1.masop', pref: 'endoinforme.v1.prefs', gus: 'endoinforme.v1.gustos' };
   var EXAMS = { eda: 'Endoscopia digestiva alta', colono: 'Colonoscopia' };
   var TITLES = { eda: 'ENDOSCOPIA DIGESTIVA ALTA', colono: 'COLONOSCOPIA' };
   var NORMAL = { eda: 'ENDOSCOPIA DIGESTIVA ALTA DENTRO DE LÍMITES NORMALES', colono: 'COLONOSCOPIA SIN HALLAZGOS PATOLÓGICOS' };
@@ -167,6 +167,68 @@
   // otra pestaña guardó ajustes (firma, logo…): tomarlos, para no pisarlos al guardar desde esta
   window.addEventListener('storage', function (e) { if (e.key !== LS.set || !e.newValue) return; var x = null; try { x = JSON.parse(e.newValue); } catch (er) { } if (isObj(x)) { Object.keys(settings).forEach(function (k) { if (!(k in x)) delete settings[k]; }); Object.assign(settings, x); } });
   if (!settings._recMig) { settings.altaDefault = true; settings._recMig = 1; try { localStorage.setItem(LS.set, JSON.stringify(settings)); } catch (e) { } }
+  // ---------- gustos: lo que la app recuerda de cada usuario (Lucho, 2026-12-23) ----------
+  // `settings` tiene siempre los gustos del usuario activo (settings._de = de quién son). Al cambiar de usuario se guardan en
+  // LS.gus = { 'u:<id>' | '-' (sin perfil): { set: {…}, esq: esquema habitual } } y se ponen los del que entra.
+  // Solo presentación y partes opcionales: NUNCA hallazgos, datos del paciente ni valores clínicos (nada debe faltar sin que se note).
+  // Institución y logo son del equipo; la firma sigue al perfil (perfil.js).
+  var GUS = ['mapa', 'altaDefault', 'medDefault', 'conclNum', 'titles', 'rich', 'confirmCopy', 'theme', 'units', 'sydney', 'autoFrasco', 'allOpen', 'fullCards', 'tipsOpen'];
+  var GUS0 = { altaDefault: true, conclNum: false, titles: true, rich: true, confirmCopy: true, theme: '' };
+  function gusUsers() { var m = lsGet('endoinforme.v1.medicos', {}), l = (isObj(m) && Array.isArray(m.list) ? m.list : []).filter(function (p) { return isObj(p) && p.id; }), a = l.filter(function (p) { return p.id === m.active; })[0] || l[0]; return { yo: a ? 'u:' + a.id : '-', all: l.map(function (p) { return 'u:' + p.id; }) }; }
+  function gusAll() { var g = lsGet(LS.gus, {}); return isObj(g) ? g : {}; }
+  function gusPack() { var o = {}; GUS.forEach(function (k) { if (settings[k] !== undefined) o[k] = clone(settings[k]); }); return { set: o, esq: clone(prefAll()) }; }
+  function gusSync() {
+    var U = gusUsers(), de = settings._de; if (de === U.yo) return false;
+    var G = gusAll();
+    if (de === undefined) { // primera vez: hasta ahora los ajustes eran del equipo; cada usuario que ya existe parte con ellos
+      var viejo = lsGet('endoinforme.v1.sinMapa', {}), base = gusPack();
+      U.all.concat(U.yo === '-' ? ['-'] : []).forEach(function (k) { if (isObj(G[k])) return; G[k] = clone(base); if (isObj(viejo) && viejo[k]) G[k].set.mapa = false; });
+      try { localStorage.removeItem('endoinforme.v1.sinMapa'); } catch (e) { }
+    } else if (de === '-' && !isObj(G[U.yo])) { G[U.yo] = gusPack(); delete G['-']; } // creó su perfil: conserva lo que ya había elegido
+    else if (de === '-' || U.all.indexOf(de) >= 0) G[de] = gusPack();
+    Object.keys(G).forEach(function (k) { if (k !== '-' && U.all.indexOf(k) < 0) delete G[k]; }); // perfiles eliminados
+    var g = isObj(G[U.yo]) ? G[U.yo] : {}, S = Object.assign({}, GUS0, isObj(g.set) ? g.set : {});
+    GUS.forEach(function (k) { if (S[k] === undefined) delete settings[k]; else settings[k] = clone(S[k]); });
+    settings._de = U.yo;
+    lsSet(LS.pref, isObj(g.esq) ? g.esq : {}); lsSet(LS.gus, G); lsSet(LS.set, settings);
+    return true;
+  }
+  // cambió el usuario activo (perfil.js): sus gustos al tiro, sin tocar lo ya escrito en el informe en curso
+  function gusUser() { if (!gusSync()) return; try { applyTheme(); if (state && $('#paper') && !document.body.classList.contains('at-home')) renderAll(); } catch (e) { console.error(e); } document.dispatchEvent(new CustomEvent('endo:gustos')); }
+  function gusOn(k) { return settings[k] !== false; }
+  // guarda el gusto y avisa; «Solo en este» lo deja como estaba para los próximos informes. En una plantilla no se aprende nada
+  function gusSet(k, v, si, no, solo) {
+    if (tplEdit || gusOn(k) === v) return false;
+    var de = settings._de;
+    var put = function (x) { if (x && !(k in GUS0)) delete settings[k]; else settings[k] = x; lsSet(LS.set, settings); document.dispatchEvent(new CustomEvent('endo:gustos')); };
+    put(v); toast(v ? si : no, 7000, { label: 'Solo en este', fn: function () { if (settings._de === de) put(!v); if (solo) solo(); save(); toast('Listo: solo en este informe', 2500); } });
+    return true;
+  }
+  function footKey(s) { return s.med ? 'medDefault' : 'altaDefault'; }
+  // Ajustes: lista de lo recordado, cada cosa se olvida con un clic
+  function gusList() {
+    var L = [], off = function (k, t) { if (!gusOn(k)) L.push([t, function () { if (k in GUS0) settings[k] = true; else delete settings[k]; }]); };
+    off('mapa', 'Informes sin mapa de hallazgos'); off('altaDefault', 'Informes sin indicaciones al alta'); off('medDefault', 'Sin hoja aparte para el médico');
+    if (Object.keys(prefAll()).some(function (k) { return isObj(prefAll()[k]) && Object.keys(prefAll()[k]).length; })) L.push(['Tu esquema habitual de fármacos y dosis', function () { lsSet(LS.pref, {}); }]);
+    if (settings.sydney) L.push(['Sydney en ' + settings.sydney + (String(settings.sydney) === '1' ? ' frasco' : ' frascos'), function () { delete settings.sydney; }]);
+    var u = isObj(settings.units) ? Object.keys(settings.units).filter(function (f) { return UNIT_FAM[f] && unitName(f) !== UNIT_FAM[f][0][0]; }) : [];
+    if (u.length) L.push(['Unidades: ' + u.map(unitName).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', '), function () { delete settings.units; }]);
+    if (settings.theme === 'dark') L.push(['Tema oscuro', function () { settings.theme = ''; }]);
+    return L;
+  }
+  function gusPanel() {
+    var w = el('div', { class: 'gus' });
+    var draw = function () {
+      w.innerHTML = ''; var L = gusList();
+      w.appendChild(el('b', { text: 'Lo que la app recuerda de ti' }));
+      w.appendChild(el('small', { text: L.length ? 'Vale para tus informes nuevos, solo en tu usuario y en este equipo. Toca ✕ para olvidarlo.' : 'Si quitas el mapa, las indicaciones al alta o la hoja para el médico, la app lo recuerda para tus próximos informes. Lo verás aquí.' }));
+      if (L.length) w.appendChild(el('div', { class: 'gusl' }, L.map(function (x) {
+        return el('span', { class: 'gusi' }, [el('span', { text: x[0] }), el('button', { type: 'button', text: '✕', title: 'Olvidar', 'aria-label': 'Olvidar: ' + x[0], onclick: function () { x[1](); lsSet(LS.set, settings); applyTheme(); if (!document.body.classList.contains('at-home')) renderAll(); document.dispatchEvent(new CustomEvent('endo:gustos')); toast('Olvidado: ' + x[0], 2500); } })]);
+      })));
+    };
+    draw(); w._draw = draw; return w;
+  }
+  gusSync();
   function recTitle(ex) { ex = ex || []; var e = ex.indexOf('eda') >= 0, c = ex.indexOf('colono') >= 0; return e && c ? 'Recomendaciones post-endoscopia y post-colonoscopia' : c ? 'Recomendaciones post-colonoscopia' : 'Recomendaciones post-endoscopia'; }
   var usage = (function (x) { return isObj(x) ? x : {}; })(lsGet(LS.use, {}));
   var lastLoc = (function (x) { return isObj(x) ? x : {}; })(lsGet(LS.loc, {}));
@@ -201,7 +263,7 @@
       var seen = {};
       ss.findings.forEach(function (fi) { if (!fi.uid || seen[fi.uid]) fi.uid = uid(); seen[fi.uid] = 1; fi.v = sanitize(FIND[fi.fid].fields, fi.v); });
       if (typeof ss.note !== 'string') ss.note = ss.note == null ? '' : String(ss.note);
-      if (s.kind === 'footer' && ss.on == null) ss.on = s.med ? true : !!settings.altaDefault;
+      if (s.kind === 'footer' && ss.on == null) ss.on = gusOn(footKey(s));
     });
     st.frascos.forEach(function (f) { f.uid = f.uid || uid(); f.sitio = f.sitio == null ? '' : String(f.sitio); });
     st.conclExtra.forEach(function (c) { c.uid = c.uid || uid(); c.text = c.text == null ? '' : String(c.text); });
@@ -1135,7 +1197,11 @@
     var hd = el('div', { class: 'hd' }, [el('button', { class: 'btn ghost sm', type: 'button', html: SVG.chev, title: 'Contraer', onclick: function () { ss._min = !ss._min; card.classList.toggle('collapsed', ss._min); save(); } }), el('h2', { text: s.title }), badge, el('span', { class: 'sp' })]);
     if (isFoot) {
       var tg = el('span', { class: 'tgl' + (ss.on ? ' on' : '') }, [el('i'), el('span', { text: 'Incluir en el informe' })]);
-      tg.onclick = function () { ss.on = !ss.on; tg.classList.toggle('on', ss.on); refresh(); };
+      tg.onclick = function () {
+        ss.on = !ss.on; tg.classList.toggle('on', ss.on); refresh();
+        var q = s.med ? 'la hoja para el médico' : 'las indicaciones al alta';
+        gusSet(footKey(s), ss.on, 'Tus próximos informes vuelven a incluir ' + q, 'Lo recuerdo: tus próximos informes van sin ' + q);
+      };
       hd.appendChild(tg);
     } else {
       var fsAvail = findingsFor(s.id);
@@ -2841,7 +2907,7 @@
 
   // ---------- templates ----------
   function templates() { var T = lsGet(LS.tpl, []); return Array.isArray(T) ? T.filter(function (t) { return isObj(t) && isObj(t.state); }) : []; }
-  function stripState(st) { var c = clone(st); delete c._rid; delete c._qc; delete c._ctx; delete c._fr; delete c._frOff; Object.keys(c.sections).forEach(function (k) { delete c.sections[k]._min; (c.sections[k].findings || []).forEach(function (f) { delete f._tag; delete f._min; if (isObj(f.ask)) f.ask = Object.keys(f.ask); }); }); return c; }
+  function stripState(st) { var c = clone(st); delete c._rid; delete c._mapa; delete c._qc; delete c._ctx; delete c._fr; delete c._frOff; Object.keys(c.sections).forEach(function (k) { delete c.sections[k]._min; if (SEC[k] && SEC[k].kind === 'footer' && c.sections[k].on === false && !gusOn(footKey(SEC[k]))) delete c.sections[k].on; /* apagada por gusto del usuario, no por la plantilla */ (c.sections[k].findings || []).forEach(function (f) { delete f._tag; delete f._min; if (isObj(f.ask)) f.ask = Object.keys(f.ask); }); }); return c; }
   function loadState(st, label) {
     snapshot();
     var s = clone(st); s.exam = s.exam || state.exam;
@@ -2854,6 +2920,7 @@
         (Array.isArray(src.findings) ? src.findings : []).forEach(function (fi) { if (!fi || !(FIND[fi.fid] || FIND[(FID_MIG[k] || {})[fi.fid]])) lost++; });
         base.sections[k] = Object.assign(base.sections[k] || {}, src);
         if (isObj(src.v)) base.sections[k].v = Object.assign(secDefaults(SEC[k], base.exam), src.v);
+        if (SEC[k].kind === 'footer' && base.sections[k].on && !tplOpen && !gusOn(footKey(SEC[k]))) base.sections[k].on = false; // el gusto del usuario manda sobre la plantilla
       });
       ['frascos', 'conclExtra'].forEach(function (k) { if (Array.isArray(s[k])) base[k] = s[k]; });
       if (EXAMS[s.exam]) base.frascos.forEach(function (f) { if (isObj(f) && !f.ex) f.ex = s.exam; });
@@ -3127,11 +3194,15 @@
     drawLZ();
     box.appendChild(el('div', { class: 'fld', style: 'margin-bottom:12px' }, [el('label', { text: 'Membrete: institución / unidad' }), inst, inst2, lz]));
     box.appendChild(el('button', { class: 'btn sm ghost', type: 'button', style: 'margin:6px 0', text: 'Ver el tutorial de nuevo', onclick: function () { settings.noTour = false; lsSet(LS.set, settings); var o = $('.ov'); if (o) o.remove(); maybeTour(true); } }));
+    var tgs = [], gp = gusPanel();
+    var onGus = function () { if (!box.isConnected) { document.removeEventListener('endo:gustos', onGus); return; } tgs.forEach(function (x) { x[0].classList.toggle('on', !!settings[x[1]]); }); gp._draw(); };
+    document.addEventListener('endo:gustos', onGus);
     [['conclNum', 'Numerar las líneas de la conclusión'], ['titles', 'Incluir título del examen en el texto copiado'], ['altaDefault', 'Incluir indicaciones al alta por defecto en informes nuevos'], ['rich', 'Copiar con formato (títulos en negrita al pegar en Word) además de texto plano'], ['confirmCopy', 'Pedir confirmación antes de copiar si hay datos sin confirmar']].forEach(function (o) {
       var tg = el('span', { class: 'tgl' + (settings[o[0]] ? ' on' : ''), style: 'display:flex;margin:8px 0' }, [el('i'), el('span', { text: o[1] })]);
-      tg.onclick = function () { settings[o[0]] = !settings[o[0]]; tg.classList.toggle('on', settings[o[0]]); lsSet(LS.set, settings); refresh(); };
-      box.appendChild(tg);
+      tg.onclick = function () { settings[o[0]] = !settings[o[0]]; tg.classList.toggle('on', settings[o[0]]); lsSet(LS.set, settings); refresh(); document.dispatchEvent(new CustomEvent('endo:gustos')); };
+      tgs.push([tg, o[0]]); box.appendChild(tg);
     });
+    box.appendChild(gp);
     box.appendChild(regPanel());
     box.appendChild(el('div', { class: 'row', style: 'margin-top:14px;justify-content:flex-end' }, [el('button', { class: 'btn primary', type: 'button', text: 'Listo', onclick: close })]));
     try { document.dispatchEvent(new CustomEvent('endo:settings', { detail: { box: box } })); } catch (e) { }
@@ -3488,7 +3559,8 @@
     if (keep) { try { var k = JSON.parse(keep); state = ensure(k.s); if (isObj(k.p)) { patient = k.p; renderMemb(); } lsSet(LS.draft, state); renderAll(); } catch (e) { } }
   }
   // editar (✎) una plantilla desde el Inicio sin perder el informe en curso
-  function editTpl(fn) { var keep = JSON.stringify({ s: state, p: patient }); patient = { nombre: '', rut: '', edad: '', fecha: todayStr(), nexam: '' }; renderMemb(); fn(); if (tplEdit) tplEdit.keep = keep; }
+  var tplOpen = false; // abriendo una plantilla para editarla: se ve tal como está guardada, sin los gustos del usuario
+  function editTpl(fn) { var keep = JSON.stringify({ s: state, p: patient }); patient = { nombre: '', rut: '', edad: '', fecha: todayStr(), nexam: '' }; renderMemb(); tplOpen = true; try { fn(); } finally { tplOpen = false; } if (tplEdit) tplEdit.keep = keep; }
   function saveTplEdit(nm) {
     if (!tplEdit) return; if (!nm) { toast('Escribe un nombre para la plantilla'); return; }
     var T = templates(), now = new Date().toISOString().slice(0, 10), st = stripState(state);
@@ -3521,7 +3593,7 @@
   function normalState(ex) {
     var st = { exam: ex, sections: {}, frascos: [] };
     examList(ex).forEach(function (e) { sectionsOf(e).forEach(function (s) { st.sections[s.id] = { v: secDefaults(s, ex), findings: [], note: '' }; }); });
-    footerSecs().forEach(function (s) { st.sections[s.id] = { v: secDefaults(s), findings: [], note: '', on: true }; });
+    footerSecs().forEach(function (s) { st.sections[s.id] = { v: secDefaults(s), findings: [], note: '', on: gusOn(footKey(s)) }; });
     if (examList(ex).indexOf('colono') >= 0 && st.sections.col_datos) {
       var cv = st.sections.col_datos.v, has = function (id) { return (SEC.col_datos.fields || []).some(function (f) { return f.id === id; }); };
       ['bost_d', 'bost_t', 'bost_i'].forEach(function (k) { if (has(k)) cv[k] = '3'; });
@@ -3873,6 +3945,7 @@
   window.EndoUI.rapido = { snapshot: snapshot, renderAll: renderAll, copy: function (p) { copy(p); }, addSydney: addSydney, SYDNEY: SYDNEY, newReport: function (ex) { if (tplEdit) endTplEdit(); snapshot(); state = freshState(ex); resetPatient(); hideHome(); renderAll(); }, undoGroup: function (fn) { snapshot(); var top = undoStack[undoStack.length - 1]; try { fn(); } finally { var i = undoStack.lastIndexOf(top); if (i >= 0) undoStack.splice(i + 1); } }, templates: function () { return templates(); }, resolver: function (o) { return openPalette(null, Object.assign({ headless: true }, o || {})); }, palQuery: function (q) { return palQuery(q); }, addFrasco: function (sitio, n, ex) { return addFrasco(sitio, n, true, true, ex); }, resetPatient: function () { resetPatient(); }, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.mapa = { undo: undo, soloConcl: soloConcl, tight: unitTight, upper: upper, quickFields: quickFields, splitFields: splitFields, fieldCtx: fieldCtx, SEC: SEC, FIND: FIND, findingsFor: findingsFor, useCmp: useCmp, locChoices: locChoices, goFinding: goFinding, goSection: goSection, flashFind: flashFind, renderAll: renderAll, snapshot: snapshot, mview: mview, norm: norm, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.ctx = { SEC: SEC, FIND: FIND, secDefaults: secDefaults, initVals: initVals, addFinding: addFinding, snapshot: snapshot, renderAll: renderAll, flashFind: flashFind, goSection: goSection, examList: examList, norm: norm, undoGroup: function (fn) { window.EndoUI.rapido.undoGroup(fn); }, toast: function (m, ms, a) { toast(m, ms, a); } };
+  window.EndoUI.gustos = { on: gusOn, set: gusSet, usuario: gusUser, lista: function () { return gusList().map(function (x) { return x[0]; }); } };
   window.EndoUI.hoja = { qualityItems: qualityItems, qconfirm: function (x) { state._qc = state._qc || {}; state._qc[qwKey(x)] = 1; save(); renderQuality(); }, copy: function () { copy(); }, print: function () { doPrint(); }, goField: goField, refresh: function () { refresh(); }, settings: function () { return settings; }, staleFinds: staleFinds };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

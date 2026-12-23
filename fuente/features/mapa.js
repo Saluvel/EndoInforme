@@ -556,11 +556,14 @@ function openBig(o) {
 var FIG = (function () {
   var F = {}, blk = null, sg = '';
   try { localStorage.removeItem('endoinforme.v1.mapaInf'); } catch (e) { } // casilla antigua «Imprimir el mapa en el informe»
-  var K = 'endoinforme.v1.sinMapa', off = {}; // { id del usuario: 1 } = no lo quiere en sus informes
-  try { var o0 = JSON.parse(localStorage.getItem(K) || '{}'); if (o0 && typeof o0 === 'object' && !Array.isArray(o0)) off = o0; } catch (e) { }
-  function yo() { try { var m = JSON.parse(localStorage.getItem('endoinforme.v1.medicos') || '{}'), l = (m.list || []).filter(function (p) { return p && p.id; }), u = l.filter(function (p) { return p.id === m.active; })[0] || l[0]; return u ? 'u:' + u.id : '-'; } catch (e) { return '-'; } }
-  F.on = function () { return !off[yo()]; };
-  F.set = function (v) { if (v) delete off[yo()]; else off[yo()] = 1; try { localStorage.setItem(K, JSON.stringify(off)); } catch (e) { } F.sync(); M.toast(v ? 'Tus informes vuelven a llevar el mapa' : 'Mapa quitado. Lo recuerdo para tus próximos informes', 4000); };
+  // gusto del usuario (EndoUI.gustos); state._mapa solo existe si eligió «Solo en este» para este informe
+  F.on = function () { var m = st()._mapa; return m === true || m === false ? m : window.EndoUI.gustos.on('mapa'); };
+  F.set = function (v) {
+    var s = st(), G = window.EndoUI.gustos;
+    delete s._mapa;
+    if (G.on('mapa') !== v && !G.set('mapa', v, 'Tus próximos informes vuelven a llevar el mapa', 'Lo recuerdo: tus próximos informes van sin mapa', function () { s._mapa = v; F.sync(); })) s._mapa = v; // editando una plantilla: no se aprende nada
+    M.renderAll();
+  };
   F.sync = function () {
     var paper = document.getElementById('paper'); if (!paper) return;
     var on = F.on(), L = on ? mapFinds() : [];
@@ -568,7 +571,7 @@ var FIG = (function () {
     var s = L.map(function (x) { return lab[x.fi.uid] + sumOf(x) + (regionFor(x.sec, x.fi) || {}).id + JSON.stringify(x.fi.mp || 0); }).join('|') + st().exam + on;
     if (!blk || s !== sg) {
       var nb = mkE('section', 'mapblk' + (on ? '' : ' off') + (examList().length === 1 && L.length <= 3 ? ' lado' : '')); nb.setAttribute('contenteditable', 'false');
-      if (on) nb.appendChild(mkE('h3', null, 'MAPA DE HALLAZGOS:')); else nb.appendChild(mkE('span', null, 'Tus informes van sin mapa'));
+      if (on) nb.appendChild(mkE('h3', null, 'MAPA DE HALLAZGOS:')); else nb.appendChild(mkE('span', null, 'Este informe va sin mapa'));
       nb.appendChild(mkB('mapsw', on ? 'Quitar mapa' : 'Poner mapa', on ? 'Quita el mapa de este informe y de tus próximos informes, solo en tu usuario' : 'Vuelve a poner el mapa en este informe y en los próximos', function (e) { e.stopPropagation(); F.set(!on); }));
       var g = mkE('div', 'mapfig');
       if (on) examList().forEach(function (k) {

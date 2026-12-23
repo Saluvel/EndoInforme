@@ -299,7 +299,7 @@ function mineActs(m) {
 function apply(x, o, auto) {
   var key = keyOf(x, o), mode = modeOf(x, o), mine = mineAll()[key];
   var acts = mine ? mineActs(mine) : o.act.slice();
-  if (!mine && mode.alta && secOk('alta')) acts.push({ on: 'alta' });
+  if (!mine && mode.alta && secOk('alta') && window.EndoUI.gustos.on('altaDefault')) acts.push({ on: 'alta' });
   var rec = { id: x.r.id, key: key, name: mode.name, finds: [], sets: [], on: [], frascos: [], titles: [], hide: [], mine: !!mine };
   var skipped = 0, added = [];
   API.undoGroup(function () {
