@@ -346,7 +346,7 @@ fn main() {
                 "window.ENDO_DISCO={d};try{{if(!sessionStorage.getItem('endoinforme.disco')){{sessionStorage.setItem('endoinforme.disco','1');var D=window.ENDO_DISCO;for(var k in D){{if(/^endoinforme\\./.test(k)&&typeof D[k]==='string'&&localStorage.getItem(k)===null)localStorage.setItem(k,D[k]);}}}}}}catch(e){{}}",
                 d = datos
             );
-            WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+            let ventana = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("EndoInforme")
                 .inner_size(1440.0, 900.0)
                 .min_inner_size(1024.0, 640.0)
@@ -355,8 +355,19 @@ fn main() {
                 .initialization_script(&js)
                 // sin el manejador nativo de arrastre de Tauri: en Windows bloquea el arrastrar y soltar de la página
                 // (fotos desde el Explorador y reordenar en la galería). La página maneja todo con eventos HTML.
-                .disable_drag_drop_handler()
-                .build()?;
+                .disable_drag_drop_handler();
+            // Mac: sin este manejador, macOS cancela en silencio toda descarga de la página (respaldo, Excel, fotos, video)
+            // aunque la app diga «exportado». Con él, el archivo queda en Descargas y se avisa si no se pudo guardar.
+            // Windows no lo necesita: WebView2 muestra su propia ventana de descargas.
+            #[cfg(not(target_os = "windows"))]
+            let ventana = ventana.on_download(|w, ev| {
+                if let tauri::webview::DownloadEvent::Finished { success, .. } = ev {
+                    let msg = if success { "Archivo guardado en tu carpeta Descargas" } else { "No se pudo guardar el archivo en Descargas. Revisa los permisos o el espacio y vuelve a intentarlo." };
+                    let _ = w.eval(format!("try{{EndoUI.rapido.toast({:?},{})}}catch(e){{}}", msg, if success { 3200 } else { 7000 }));
+                }
+                true
+            });
+            ventana.build()?;
             Ok(())
         })
         .on_window_event(|window, event| {
