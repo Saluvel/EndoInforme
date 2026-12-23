@@ -57,7 +57,7 @@ function descargar(name, text, mime) {
     try { navigator.clipboard.writeText(text).then(function () { toast('Respaldo copiado al portapapeles: pégalo en un archivo .json', 4000); }, function () { toast('No se pudo copiar'); }); } catch (e) { toast('No se pudo copiar'); }
     return 'clipboard';
   }
-  // web/PWA y app de escritorio (WebView2 y WKWebView ≥ 14.1 respetan a[download])
+  // web/PWA y app de escritorio (en Mac, Tauri necesita on_download en main.rs: sin él la descarga se cancela en silencio)
   var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
   return 'download';

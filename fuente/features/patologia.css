@@ -12,6 +12,7 @@
 .apbar>b{font-size:15.5px}
 .apbar .sp{flex:1}
 .aptip{margin:8px 14px 0;font-size:12px;color:var(--ink3)}
+.aptip.apwarn{padding:8px 10px;border-radius:8px;background:var(--warnSoft);color:var(--warn);font-size:12.5px;line-height:1.4}
 
 /* ---- hoja (solicitud y carta): papel blanco en ambos temas ---- */
 .apsheet{--pi:#16212c;--pi2:#45566a;--pr:#cfd8df;--pa:#0b5f69;--pt:#f3f6f8;margin:12px auto 16px;width:calc(100% - 28px);max-width:780px;background:#fff;color:var(--pi);border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 8px 26px rgba(15,30,45,.14);padding:34px 40px 30px;font-family:var(--doc-font,"Segoe UI",Arial,sans-serif);font-size:13px;line-height:1.45}

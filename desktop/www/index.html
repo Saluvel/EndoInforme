@@ -761,8 +761,10 @@ details.params.fixed>summary{cursor:default}details.params.fixed>summary:hover{c
 #home .hexit{height:36px;border-radius:999px;padding:0 12px;font-size:13px}
 #home .hexit .ico{width:16px;height:16px}
 /* táctil: iOS no hace zoom al enfocar (≥16px); ⓘ y el interruptor de Biopsias tocables */
+@media screen and (pointer:coarse){
+  input:not([type=checkbox]):not([type=radio]),select,textarea,[contenteditable=true]:focus{font-size:16px!important}
+}
 @media (pointer:coarse){
-  input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}
   a.scl{display:inline-block;padding:10px 4px;margin:-10px -4px}
   a.scl.info{padding:10px 10px;margin:-10px -6px -10px -1px}
   .bxsw{min-height:44px}
@@ -1063,6 +1065,14 @@ table.sest tr.sne th{color:var(--ink3);font-size:12px}
 @media (max-width:1400px) and (min-width:1181px){.top .tb .tbl{display:none}}
 @media (max-width:1300px) and (min-width:1181px){.top .seg button{padding-left:8px;padding-right:8px}}
 @media (max-width:1000px) and (min-width:821px){.top .tb .tbl{display:none}.pvbar .btn{white-space:normal;height:auto;min-width:0;max-width:100%}}
+/* Safari anterior a 16.2 no conoce color-mix: la barra, el fondo de las ventanas y la pantalla de bloqueo quedaban
+   transparentes (con la clave puesta se veía el informe detrás). Color fijo; !important porque los estilos de cada módulo van después */
+@supports not (color:color-mix(in srgb,red,blue)){
+  .top{background:var(--panel)!important}
+  .ov,.fotov,.rspov,.calov,.repov,.usrov{background:rgba(10,22,34,.46)!important}
+  .acclock,.sadone{background:var(--bg,#f4f7f9)!important}
+  .fodz{background:rgba(10,22,34,.3)!important}
+}
 
 /* Pantalla de bloqueo con clave numérica */
 .acclock{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;padding:16px;
@@ -2812,6 +2822,7 @@ button.ubtn:hover{color:var(--accent);border-color:var(--accent)}
 .apbar>b{font-size:15.5px}
 .apbar .sp{flex:1}
 .aptip{margin:8px 14px 0;font-size:12px;color:var(--ink3)}
+.aptip.apwarn{padding:8px 10px;border-radius:8px;background:var(--warnSoft);color:var(--warn);font-size:12.5px;line-height:1.4}
 
 /* ---- hoja (solicitud y carta): papel blanco en ambos temas ---- */
 .apsheet{--pi:#16212c;--pi2:#45566a;--pr:#cfd8df;--pa:#0b5f69;--pt:#f3f6f8;margin:12px auto 16px;width:calc(100% - 28px);max-width:780px;background:#fff;color:var(--pi);border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 8px 26px rgba(15,30,45,.14);padding:34px 40px 30px;font-family:var(--doc-font,"Segoe UI",Arial,sans-serif);font-size:13px;line-height:1.45}
@@ -28794,13 +28805,15 @@ document.addEventListener('endo:newreport', function () { P = null; if (!CTX) cl
 function frRes(f) { var p = cur(); return p.fr[f.uid] || (p.fr[f.uid] = { org: '', dx: [], eos: '', les: '', txt: '' }); }
 // Texto libre que nombra un cáncer, displasia de alto grado o su sospecha. Ante la duda avisa: un aviso de más es
 // inofensivo, uno de menos no. La negación («sin», «negativo para»…) vale solo si va antes y en la misma frase.
-var MALO = /carcinom|cancer|malign|linfoma|sarcoma|melanoma|metasta|neoplasia(?! (intraepitelial )?de bajo grado)|tumor|\bgist\b|\btne\b|\bnet\b|alto grado|anillo de sello|atipi(?!a (reactiva|regenerativa))|adenoca\b/;
+var MALO = /carcinom|cancer|malign|linfoma|sarcoma|melanoma|metasta|neoplasia(?! (intraepitelial )?(de )?bajo grado)|neoplasic|tumor|displasia (severa|grave|intensa|acentuada)|celulas (atipicas|discohesivas)|neuroendocrin|\bgist\b|\btne\b|\bnet\b|alto grado|anillo de sello|atipi(?!a (reactiva|regenerativa))|adenoca\b/;
 var NIEGA = /\b(sin|ni|^ ?negativ[oa]s?|negativ[oa]s? (para|a|de|en)|ausencia de|ausentes?|libres? de|se descarta|no (se )?(observ|identific|evidenci|reconoc|hay|muestr|present|encuentr|detect|demuestr|apreci|contien|corresponde)\w*)\b/;
 function alarma(t) {
-  return norm(t).replace(/(helicobacter )?pylori|helicobacter/g, '.').split(/[.;:,\n]| con | pero | aunque /).some(function (s) {
+  return norm(t).replace(/(helicobacter )?pylori|helicobacter/g, '.').replace(/\bno neoplasic\w*|(celulas|hiperplasia|marcadores) neuroendocrin\w*/g, '').split(/[.;:,\n]| con | pero | aunque /).some(function (s) {
     var m = MALO.exec(s); if (!m) return false;
     if (/\bno (\w+ ){0,3}descart/.test(s)) return true; // «no se puede descartar carcinoma»
-    return !NIEGA.test(s.slice(0, m.index));
+    var pre = s.slice(0, m.index).replace(/\S*$/, '');
+    // «no hay invasión en el adenocarcinoma»: niega la invasión, no el cáncer
+    return /\b(en|del|el|la|dich[oa]|est[ea])( un| una)? $/.test(pre) || !NIEGA.test(pre);
   });
 }
 function importante(r) { return !!r && ((r.dx || []).some(function (x) { return x === 'ca' || x === 'dag' || x === 'b_dag'; }) || alarma(r.txt)); }
@@ -29176,9 +29189,11 @@ function plainResults() {
     else if (e.gastritis) out.push('El estómago presenta una gastritis crónica (inflamación de su mucosa).');
     if (e.marsh) out.push(/^3/.test(e.marsh) ? 'Las biopsias del duodeno muestran daño de las vellosidades del intestino, compatible con enfermedad celíaca (intolerancia al gluten), lo que se confirma junto con su examen de sangre.' : e.marsh === '0' ? 'Las biopsias del duodeno fueron normales.' : 'Las biopsias del duodeno muestran cambios leves e inespecíficos, que debemos interpretar junto con sus exámenes de sangre.');
   }
-  var p = cur(); frascos().forEach(function (f) { var r = p.fr[f.uid]; if (r && has(r.txt) && (!r.dx.length && !has(r.eos))) out.push('Frasco ' + frIndex(f) + ' (' + f.sitio + '): ' + r.txt.trim().replace(/\.?$/, '.')); });
+  var p = cur(); frascos().forEach(function (f) { var r = p.fr[f.uid]; if (r && alarma(r.txt) && !r.dx.some(function (d) { return d === 'ca' || d === 'dag' || d === 'b_dag'; })) out.push(EN_PERSONA(frIndex(f), f.sitio)); else if (r && has(r.txt) && (!r.dx.length && !has(r.eos))) out.push('Frasco ' + frIndex(f) + ' (' + f.sitio + '): ' + r.txt.trim().replace(/\.?$/, '.')); });
   return out;
 }
+// Un cáncer o su sospecha escritos a mano no van tal cual en una carta que el paciente puede leer solo
+function EN_PERSONA(n, sitio) { return 'Frasco ' + n + ' (' + sitio + '): este resultado necesita conversarse en persona. Le pedimos agendar pronto una consulta con su médico.'; }
 function nextSteps() {
   var S = summary() || {}, e = S.eda, out = [];
   if (e && e.eos != null && e.eos >= 15) out.push('Iniciaremos tratamiento y repetiremos la endoscopia con biopsias en 8 a 12 semanas para ver cómo responde.');
@@ -29216,6 +29231,7 @@ function cartaText() {
   if (N.length) { L.push(''); L.push('Qué haremos ahora:'); N.forEach(function (x) { L.push('• ' + x); }); }
   L.push('');
   L.push('Próximo control:');
+  if (frascos().some(function (f) { var r = cur().fr[f.uid]; return r && alarma(r.txt); })) C = ['Su médico coordinará con usted los próximos pasos en esa consulta.']; // un control «en 8 a 12 semanas» le restaría urgencia
   (C.length ? C : ['Su médico tratante le indicará cuándo debe controlarse.']).forEach(function (x) { L.push('• ' + x.replace(/\.?$/, '.')); });
   L.push('');
   L.push('Si presenta síntomas nuevos antes de esa fecha, consulte antes, sin esperar el control. Ante cualquier duda, con gusto la conversamos.');
@@ -29226,7 +29242,7 @@ function cartaText() {
   return L.join('\n');
 }
 function openCarta() {
-  if (!summaryAll()) { toast('Primero ingresa el resultado de al menos un frasco'); openResultado(); return; }
+  if (!nRes()) { toast('Primero ingresa el resultado de al menos un frasco'); openResultado(); return; }
   var p = cur(), o = openOv('apcarta', 'Carta al paciente');
   var box = mk('div', 'apbox');
   var body;
@@ -29234,6 +29250,11 @@ function openCarta() {
   var cp = btn('btn sm', '⧉ Copiar', 'Copiar la carta como texto', function () { copyTxt(bodyTxt()); });
   box.appendChild(bar('Carta al paciente', [btn('btn sm', '🔬 Resultado', 'Volver al resultado', openResultado), regen, cp, btn('btn primary sm', '🖨 Imprimir', 'Imprime solo la carta', printIt)]));
   box.appendChild(mk('p', 'aptip', 'Lenguaje simple para el paciente. Puedes editar el texto directamente antes de copiar o imprimir.'));
+  var fr = frascos(), av = [], quien = function (L) { return L.map(function (f) { return frIndex(f); }).join(', '); };
+  var malos = fr.filter(function (f) { var r = p.fr[f.uid]; return r && alarma(r.txt); }), fuera = fr.filter(function (f) { var r = p.fr[f.uid]; return r && has(r.txt) && !alarma(r.txt) && (r.dx.length || has(r.eos)); });
+  if (malos.length) av.push('Revisa el frasco ' + quien(malos) + ': lo escrito a mano puede nombrar un cáncer o su sospecha. La carta no lo repite y le pide al paciente conversarlo en persona. Edítala si ya se lo contaste.');
+  if (fuera.length) av.push('Lo que escribiste a mano en el frasco ' + quien(fuera) + ' no aparece en la carta. Agrégalo si el paciente debe saberlo.');
+  av.forEach(function (t) { box.appendChild(mk('p', 'aptip apwarn', t)); });
   if (CTX) box.insertBefore(ctxHead(), box.children[1]);
   var sh = mk('div', 'apsheet apletter'); box.appendChild(sh); o.appendChild(box);
   function bodyTxt() { var x = sh.querySelector('.apctx'); var t = x ? x.innerText.replace(/ /g, ' ').replace(/\n{3,}/g, '\n\n').trim() : ''; var d = doctor(); return t + '\n\n' + [d.nombre, d.esp, d.reg ? (/^(rut|reg|n°|nº|rnpi|sis)/i.test(d.reg) ? d.reg : 'RUT / Reg. ' + d.reg) : ''].filter(has).join('\n'); }
@@ -29522,8 +29543,10 @@ function toast(m, ms) { U.rapido.toast(m, ms); }
 function reducido() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
 // ---------- palabras simples ----------
-var GRAVE = /^(col_neoplasia|les_neo_|les_linfoma|les_tne|les_sup_|les_lugol_voiding|eii_displasia|les_adenoma_duodenal|les_spigelman|col_poliposis|proc_complicacion)/;
-function grave(x) { var v = x.fi.v || {}; return GRAVE.test(x.fi.fid) || String(v.nice) === '3' || /^(2B|3)$/.test(String(v.jnet || '')) || (x.fi.fid === 'hem_ulcera' && /irregular|sobreelev/.test(String(v.bordes || ''))) || (x.fi.fid === 'les_polipo_gastrico' && v.tipo === 'ne'); }
+var GRAVE = /^(col_neoplasia|x_ileon_subepitelial|les_neo_|les_linfoma|les_tne|les_sup_|les_lugol_voiding|eii_displasia|les_adenoma_duodenal|les_spigelman|col_poliposis|proc_complicacion)/;
+// Además de esos hallazgos, cualquiera que lleve marcada una sospecha (TNE, GIST, «neoplásica», «tumor»…)
+function sospecha(x) { var v = x.fi.v || {}, A = window.EndoPAT && EndoPAT.alarma; return x.fi.fid !== 'eii_vigilancia' && !!A && Object.keys(v).some(function (k) { return arr(v[k]).some(function (t) { return typeof t === 'string' && A(t); }); }); }
+function grave(x) { var v = x.fi.v || {}; return sospecha(x) || GRAVE.test(x.fi.fid) || String(v.nice) === '3' || /^(2B|3)$/.test(String(v.jnet || '')) || (x.fi.fid === 'hem_ulcera' && /irregular|sobreelev/.test(String(v.bordes || ''))) || (x.fi.fid === 'les_polipo_gastrico' && v.tipo === 'ne'); }
 function donde(x) { var r = MF.regionOf(x.sec, x.fi), N = { eso_sup: 'la parte alta del esófago', eso_med: 'la parte media del esófago', eso_inf: 'la parte baja del esófago', ueg: 'la unión del esófago con el estómago', fondo: 'la parte alta del estómago', cuerpo: 'el cuerpo del estómago', angulo: 'la zona media del estómago', antro: 'la parte final del estómago', piloro: 'la salida del estómago', bulbo: 'el comienzo del duodeno', d2: 'el duodeno', ileon: 'el final del intestino delgado', ciego: 'el comienzo del colon (ciego)', asc: 'el lado derecho del colon', hep: 'el lado derecho del colon', transv: 'la parte central del colon', espl: 'el lado izquierdo del colon', desc: 'el lado izquierdo del colon', sigma: 'el colon sigmoides', recto: 'el recto' }; return (r && N[r.id]) || 'el tubo digestivo'; }
 function sacado(v) { var t = [v.reseccion, v.manejo, v.tx].filter(function (x) { return typeof x === 'string'; }).join(' '); return /asa|pinza|emr|esd|mucosect|papil|resec|asaf|asac/i.test(t) && !/^(no|bx)$/i.test(t.trim()); }
 function mm(v) { var n = Number(v.size) || Number(v.smax) || 0; return n ? ' de ' + String(n).replace('.', ',') + 'mm' : ''; }
@@ -29550,14 +29573,28 @@ var P = [
   [/^(eso_estenosis|eso_schatzki|eso_membrana|duo_estenosis|cb_estenosis)$/, 'Una zona estrecha', function (v, x) { return 'En ' + donde(x) + ' había una zona más estrecha de lo habitual. Su médico le explicará los pasos que siguen.'; }],
   [/^(eso_inlet_patch|eso_glicogenoacantosis|est_xantoma|les_pancreas_ectopico|duo_brunner|duo_hnl|cb_hnl|x_pseudomelanosis|duo_diverticulo|cb_papila|cb_plicomas)$/, 'Un hallazgo benigno', function (v, x) { return 'En ' + donde(x) + ' se vio un detalle benigno, que por lo general no necesita tratamiento.'; }],
   [/^hem_varices/, 'Várices', function (v) { return 'Había venas dilatadas' + (arr(v.txv).concat(arr(v.txg)).some(function (t) { return t && t !== 'no'; }) ? ', que se trataron durante el examen.' : '. Su médico le indicará cómo cuidarlas.'); }],
-  [/^(hem_ulcera|eso_ulcera|est_ulcera_marginal|hem_ulcera_rectal)$/, 'Una úlcera', function (v, x) { return 'En ' + donde(x) + ' había una herida llamada úlcera.' + (arr(v.tx).length ? ' Se trató durante el examen.' : '') + ' Siga el tratamiento que le indicó su médico.'; }],
+  [/^(hem_ulcera|eso_ulcera|est_ulcera_marginal|hem_ulcera_rectal)$/, 'Una úlcera', function (v, x) { return 'En ' + donde(x) + ' había ' + (/^([2-9]|m[uú]ltiples|varias)/.test(String(v.numero || '')) ? 'heridas llamadas úlceras.' : 'una herida llamada úlcera.') + (arr(v.tx).length ? ' Se trató durante el examen.' : '') + ' Siga el tratamiento que le indicó su médico.'; }],
   [/^hem_angiectasia$/, 'Vasos dilatados', function (v, x) { return 'En ' + donde(x) + ' había pequeños vasos de sangre dilatados.' + (arr(v.tx).length ? ' Se trataron durante el examen.' : ''); }],
   [/^(est_gastropatia|est_erosiones|est_aines|est_nodular|est_gph|duo_duodenitis|duo_erosiones|duo_aines)$/, 'Superficie irritada', function (v, x) { return (x.fi.fid === 'est_gastropatia' && v.tipo === 'atrofica') ? 'La superficie del estómago se vio más delgada en algunas zonas. Su médico le dirá si necesita controles.' : 'En ' + donde(x) + ' la superficie se vio irritada. Es un hallazgo frecuente.'; }],
   [/^(est_atrofia_focal|est_mi_focal|est_autoinmune)$/, 'Cambios en la superficie del estómago', function () { return 'Algunas zonas del estómago cambiaron de aspecto. Su médico le dirá si necesita controles.'; }],
   [/^(est_bypass|est_manga|est_billroth|est_gastrectomia_total|est_funduplicatura|est_banda|est_balon|est_peg|eso_anastomosis|cb_anastomosis|cb_colostomia|cb_ileostomia|cb_hartmann|cb_pouch|eso_post_miotomia)$/, 'Su operación anterior', function () { return 'Se revisó la zona de su operación o procedimiento anterior.'; }],
-  [/^tx_(dilatacion|dilatacion_col)$/, 'Dilatación', function () { return 'Se amplió con cuidado una zona estrecha para facilitar el paso.'; }],
-  [/^(tx_(cromo|cromo_col|tatuaje)|duo_limitacion)/, '', null] // el alcance del examen lo cuenta «Por dónde pasamos»
+  [/^(tx_|duo_limitacion)/, '', null] // el alcance del examen lo cuenta «Por dónde pasamos»
 ];
+// Procedimientos: no tienen lugar en el mapa, se cuentan aparte. [título, texto(v), va por algo que no estaba bien]
+var Q = {
+  tx_dilatacion: ['Dilatación', function () { return 'Se amplió con cuidado una zona estrecha para facilitar el paso.'; }, 1],
+  tx_cuerpo_extrano: ['Algo detenido en el paso', function (v) { var o = v.tipo === 'bolo' ? 'comida detenida' : 'un objeto detenido'; return v.resultado === 'fallida' ? 'Había ' + o + ' y no se pudo sacar en este examen. Su médico le explicará los pasos que siguen.' : 'Había ' + o + (v.resultado === 'empuje' ? ' y se empujó con cuidado hasta el estómago.' : ' y se sacó durante el examen.'); }, 1],
+  tx_gep: ['Sonda para alimentarse', function () { return 'Se puso una sonda que llega al estómago a través de la piel, para poder alimentarse.'; }],
+  tx_recambio_sonda: ['Cambio de sonda', function () { return 'Se cambió la sonda para alimentarse que ya tenía.'; }],
+  tx_sny: ['Sonda para alimentarse', function (v) { return 'Se puso una sonda delgada que entra por la nariz y llega hasta el ' + (v.tipo === 'ng' ? 'estómago' : 'intestino') + '.'; }],
+  tx_stent: ['Una prótesis (stent)', function () { return 'Se puso una prótesis: un tubo de malla que queda por dentro. Su médico le explicará los cuidados.'; }, 1],
+  tx_apc: ['Tratamiento con calor', function () { return 'Se trató con calor una zona de la superficie durante el examen.'; }, 1],
+  tx_rfa: ['Tratamiento con calor', function () { return 'Se trató con calor la zona del esófago que había cambiado de aspecto (esófago de Barrett).'; }, 1],
+  tx_tmf: ['Trasplante de microbiota', function () { return 'Se llevaron al colon bacterias intestinales de un donante sano.'; }],
+  tx_descompresion: ['El colon estaba dilatado', function (v) { return v.logrado === false ? 'Se intentó vaciar el aire acumulado en el colon. Su médico le explicará los pasos que siguen.' : 'Se vació el aire acumulado en el colon para aliviarlo.'; }, 1],
+  tx_botox: ['Un medicamento en el músculo', function () { return 'Se inyectó un medicamento que relaja un músculo que estaba muy apretado.'; }, 1]
+};
+Q.tx_dilatacion_col = Q.tx_dilatacion; Q.tx_stent_col = Q.tx_stent; Q.tx_apc_col = Q.tx_apc;
 var REST = { esofago: 'el esófago', estomago: 'el estómago', duodeno: 'el duodeno', ileon: 'el final del intestino delgado', colon: 'el colon', recto: 'el recto' };
 function lista(L) { return L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' y ' + L[L.length - 1]; }
 function fechaEx() { var p = U.patient ? U.patient() : {}, m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/.exec(String(p.fecha || '').trim()); return m ? +m[1] + ' de ' + MES[+m[2] - 1] + ' de ' + m[3] : ''; }
@@ -29603,14 +29640,26 @@ function guion(nombre) {
     F.forEach(function (x) {
       if (U.mapa.SEC[x.sec].exam !== k) return; con[x.sec === 'piloro' ? 'estomago' : x.sec] = 1; var d = null; P.some(function (p) { if (p[0].test(x.fi.fid)) { d = p; return true; } return false; }); if (d && !d[2]) return;
       var r = MF.regionOf(x.sec, x.fi), pt = r ? MF.lugar(r.id) : null; if (!pt) return; if (x.fi.mp && x.fi.mp.r === r.id) pt = { x: k === 'eda' ? 130 - x.fi.mp.x : x.fi.mp.x, y: x.fi.mp.y };
-      var g = grave(x), lab = String(x.def.label || '').replace(/\s*[(·:].*$/, '');
+      var g = grave(x), lab = String(x.def.label || '').replace(/\s*([(·:]| \/ ).*$/, '');
       if (g) av.push(lab);
       M.push({ t: 'hallazgo', k: k, p: pt, o: orden(k, pt), off: g, grave: g, tit: g ? 'Una zona que hay que estudiar' : d ? d[1] : lab, txt: g ? 'En ' + donde(x) + ' se vio una zona que necesita más estudio. Su médico le explicará los pasos que siguen.' : d ? d[2](x.fi.v || {}, x) : 'Se vio en ' + donde(x) + '. Su médico le explicará qué significa.' });
+    });
+    var T = [], noBien = false;
+    Object.keys(s.sections).forEach(function (q) {
+      if (!U.mapa.SEC[q] || U.mapa.SEC[q].exam !== k) return;
+      (s.sections[q].findings || []).forEach(function (f) {
+        var v = f.v || {}, d = Q[f.fid], cr = /^tx_cromo/.test(f.fid); if (!d && !cr) return;
+        var g = grave({ fi: f }) || !!v.pink || v.desgarro === 'profundo' || /isquemia|necrosis/.test(String(v.mucosa || ''));
+        if (g || (d && d[2])) noBien = true; // el procedimiento dice que algo no estaba bien, aunque no se marcó dónde
+        if (g) av.push(String((U.ctx.FIND[f.fid] || {}).label || '').replace(/\s*[(·:].*$/, ''));
+        if (d) T.push({ t: 'hecho', k: k, off: g, grave: g, tit: d[0], txt: d[1](v) });
+      });
     });
     if (k === 'eda') { var ev = ((s.sections.estomago || {}).v) || {}; if (al.lim.indexOf('estomago') >= 0 && has(ev.kimura) && ev.kimura !== 'C-0' && !M.some(function (m) { return /estómago (se vio más delgada|cambiaron)/.test(m.txt); })) { con.estomago = 1; var pa = MF.lugar('antro'); M.push({ t: 'hallazgo', k: k, p: pa, o: orden(k, pa), tit: 'Superficie más delgada', txt: 'La superficie del estómago se vio más delgada en algunas zonas. Su médico le dirá si necesita controles.' }); } }
     M.sort(function (a, b) { return a.o - b.o; }).forEach(function (m) { E.push(m); });
     var lim = al.lim.filter(function (q) { return s.sections[q] && !con[q]; });
-    if (lim.length) E.push({ t: 'bien', k: k, tit: M.some(function (m) { return m.grave; }) ? 'Otras zonas revisadas' : al.sucio || al.corto ? 'Lo que se alcanzó a ver' : M.length ? 'El resto se vio bien' : 'Todo se vio bien', txt: (al.sucio ? 'En lo que se alcanzó a ver, no hubo' : 'No se vieron') + ' alteraciones en ' + lista(lim.map(function (q) { return REST[q]; })) + '.' });
+    if (lim.length && !noBien) E.push({ t: 'bien', k: k, tit: M.some(function (m) { return m.grave; }) ? 'Otras zonas revisadas' : al.sucio || al.corto ? 'Lo que se alcanzó a ver' : M.length ? 'El resto se vio bien' : 'Todo se vio bien', txt: (al.sucio ? 'En lo que se alcanzó a ver, no hubo' : 'No se vieron') + ' alteraciones en ' + lista(lim.map(function (q) { return REST[q]; })) + '.' });
+    T.forEach(function (e) { E.push(e); });
   });
   Object.keys(s.sections).forEach(function (q) { (s.sections[q].findings || []).forEach(function (f) { if (f.fid === 'proc_complicacion' && (f.v || {}).tipo !== 'ninguna') av.push('complicación del procedimiento'); }); });
   var kf = K[K.length - 1], ca = !!pl.malo || pl.txt.some(function (t) { return /cáncer \(adenocarcinoma\)|displasia de alto/.test(t); }), tec = false;
@@ -31264,7 +31313,7 @@ function descargar(name, text, mime) {
     try { navigator.clipboard.writeText(text).then(function () { toast('Respaldo copiado al portapapeles: pégalo en un archivo .json', 4000); }, function () { toast('No se pudo copiar'); }); } catch (e) { toast('No se pudo copiar'); }
     return 'clipboard';
   }
-  // web/PWA y app de escritorio (WebView2 y WKWebView ≥ 14.1 respetan a[download])
+  // web/PWA y app de escritorio (en Mac, Tauri necesita on_download en main.rs: sin él la descarga se cancela en silencio)
   var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
   return 'download';
@@ -32566,7 +32615,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612231635";window.ENDO_APPVER="1.2.69";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202612231639";window.ENDO_APPVER="1.2.69";window.ENDO_WEB_URL="";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */
