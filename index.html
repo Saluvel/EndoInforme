@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-cbETH+oVticvYIJPj9WTt3NLLdKzSADjKx9bTyE0ZQE=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-do3qMrgCDizC4ZM0LTmGthuomDHTtnKcV/sriB6X4d4=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>EndoInforme</title>
 <meta name="description" content="Redacción de informes de endoscopia digestiva alta y colonoscopia en clics.">
 <meta name="theme-color" content="#0d7480">
@@ -1730,6 +1730,17 @@ span.dx-ck.i:not(:empty){background:var(--panel3);color:var(--ink3)}
 .estb tr:first-child th{border-top:0;color:var(--ink3);font-size:12px}
 .home .eshome svg{color:var(--accent)}
 @media (max-width:700px){.estop{grid-template-columns:1fr}}
+
+.fotbar{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));border-radius:12px;background:var(--panel)}
+.fotbar .fbi{flex:none;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:var(--accentSoft);color:var(--accentInk)}
+.fotbar .fbt1{flex:1;min-width:0;line-height:1.3}.fotbar .fbt1 b{display:block;font-size:14px;color:var(--ink)}.fotbar .fbt1 small{display:block;font-size:12.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fotbar .btn{flex:none;gap:6px;white-space:nowrap}.fotbar .btn[hidden]{display:none}
+.fohm{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);background:transparent;color:var(--accentInk);border-radius:99px;padding:5px 13px;font:700 13.5px var(--font);cursor:pointer}.fohm:hover{background:var(--accentSoft)}
+.fohm:focus-visible{outline:none;box-shadow:0 0 0 3px var(--ring)}
+.foempty.want{border-color:var(--accent)!important}
+@media (max-width:820px){.fohm{min-height:38px}.fotbar .btn{min-height:40px}}
+@media (max-width:480px){.fotbar .fbver{display:none}}
+@media print{.fotbar{display:none!important}}
 
 /* ===== fotoeditor.css — Editor de fotos: siempre oscuro (la foto manda), mismos acentos que el tema oscuro de la app ===== */
 .fed{--bg:#0a0f14;--panel:#131a21;--panel2:#10161c;--panel3:#1c252e;--ink:#e6edf2;--ink2:#a9b7c4;--ink3:#8c9dad;--line:#222c36;--line2:#364452;--accent:#4fb8c1;--accent2:#6fcad2;--accentSoft:#12303a;--accentSoft2:#174049;--accentInk:#a3e0e5;--onAccent:#04252a;--ring:rgba(79,184,193,.45);--warn:#e9ae62;--bad:#f08593;--badSoft:#3a1820;
@@ -25302,6 +25313,46 @@ window.EndoEspejo = { on: on, open: abrir, linea: linea, recoger: recoger, resum
 
 })();}catch(e){console.error("Feature espejo.js",e);}
 ;
+/* ===== feature fotoacceso.js ===== */
+try{(function(){
+/* ===== fotoacceso.js — Accesos a la vista del editor de fotos =====
+   Una franja al comienzo del informe y un botón por examen en el Inicio. Los dos llaman a EndoUI.fotos.edit():
+   con fotos abre el editor; sin fotos pide agregar una y lo abre apenas entra. */
+(function () {
+'use strict';
+var U = window.EndoUI;
+var ICO = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+var CAM = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+function on() { return !!(U.fotos && U.fotos.isOn && U.fotos.isOn() && U.fotoed); }
+function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+function bt(c, h, title, fn) { var b = mk('button', c); b.type = 'button'; b.innerHTML = h; b.title = title; b.addEventListener('click', fn); return b; }
+function paint() {
+  var ed = document.getElementById('ed'), b = document.querySelector('.fotbar'); if (!ed) return;
+  if (!on()) { if (b) b.remove(); return; }
+  var n = U.fotos.count(); if (!b) {
+    b = mk('div', 'fotbar'); b.innerHTML = '<span class="fbi">' + CAM + '</span>'; var t = mk('div', 'fbt1'); t.appendChild(mk('b', '', 'Fotos del examen')); t.appendChild(mk('small')); b.appendChild(t);
+    b.appendChild(bt('btn sm fbver', '<span>Ver todas</span>', 'Ordenar, agregar o quitar fotos', function () { U.fotos.open(); }));
+    b.appendChild(bt('btn sm primary fbed', ICO + '<span>Editar fotos</span>', 'Editor de fotos: luz, recorte, flechas, medidas y ocultar datos', function () { U.fotos.edit(); }));
+  }
+  var s = n ? n + (n === 1 ? ' foto' : ' fotos') + ' en este examen' : 'Luz, recorte, flechas, medidas'; var sm = b.querySelector('small'); if (sm.textContent !== s) sm.textContent = s; b.querySelector('.fbver').hidden = !n;
+  if (b.parentNode !== ed) { var r = ed.querySelector(':scope > .btbar'); ed.insertBefore(b, r ? r.nextSibling : ed.firstChild); }
+}
+function home() {
+  Array.prototype.forEach.call(document.querySelectorAll('#home .hcard[data-home]'), function (c) {
+    var b = c.querySelector('.fohm'); if (!on()) { if (b) b.remove(); return; } if (b) return;
+    var at = c.querySelector('.sahm') || c.querySelector('.dx-hb2') || c.querySelector('.hgo'); if (!at) return;
+    b = bt('fohm', ICO + '<span>Editar fotos</span>', 'Empieza el informe por las fotos: agrégalas, edítalas y quedan en el informe', function (e) { e.stopPropagation(); e.preventDefault(); c.click(); espera(0); });
+    b.addEventListener('keydown', function (e) { e.stopPropagation(); }); at.parentNode.insertBefore(b, at.nextSibling);
+  });
+}
+function espera(i) { if (!document.getElementById('home') || document.querySelector('#home.out')) return U.fotos.edit(); if (i < 40) setTimeout(function () { espera(i + 1); }, 50); }
+document.addEventListener('endo:refresh', paint);
+(function boot() { if (!document.querySelector('.top') || !U.fotos) return setTimeout(boot, 50); paint(); home(); try { new MutationObserver(function () { home(); }).observe(document.body, { childList: true }); } catch (e) { } })();
+U.fotoacceso = { paint: paint };
+})();
+
+})();}catch(e){console.error("Feature fotoacceso.js",e);}
+;
 /* ===== feature fotoeditor.js ===== */
 try{(function(){
 /* ===== fotoeditor.js — Editor de fotos (v1.2.65) =====
@@ -26492,7 +26543,7 @@ function importFiles(files, opts) {
     var od = otherDays(added); if (od) { msg += ' · ' + od; nf = nf || 1; }
     if (!opts.quiet || nf || !added.length) toast(msg, nf ? 5200 : 2400, !G && added.length ? { label: 'Ver', fn: openGal } : null);
     if (G) { renderGal(); flashNew(added); }
-    syncBlock(); updBtn(); return added;
+    syncBlock(); updBtn(); if (PIDE && G && added.length) { closeGal(); edit(P.filter(function (p) { return added.indexOf(p) >= 0; })[0]); } return added;
   });
 }
 // fecha de las fotos (EXIF/DICOM) distinta a la del examen: posible carpeta de otro paciente (solo avisa)
@@ -26578,7 +26629,7 @@ function caption(p, long) { var a = siteTxt(p, long), b = findLabel(p.fuid), c =
 function updBtn() {
   if (U.fotoed) U.fotoed.refresh();
   var b = $('.top .tb .fotbtn');
-  if (!ON) { if (b) b.remove(); return; }
+  if (!ON) { if (b) b.remove(); if (U.fotoacceso) U.fotoacceso.paint(); return; }
   var tb = $('.top .tb'); if (!tb) return;
   if (!b) {
     b = btn('btn ghost fotbtn', ico(I.cam, 17) + '<span class="fotx">Fotos</span><b class="fotn" hidden></b>', 'Fotos del examen: importar, ordenar y agregar al informe (Alt+I) · también puedes arrastrar o pegar imágenes', function () { openGal(); });
@@ -26588,6 +26639,7 @@ function updBtn() {
   }
   var n = b.querySelector('.fotn'); n.hidden = !P.length; n.textContent = P.length;
   b.classList.toggle('has', !!P.length); b.classList.toggle('busy', IMPORT.busy > 0);
+  if (U.fotoacceso) U.fotoacceso.paint();
 }
 
 // ---------- galería ----------
@@ -26605,7 +26657,7 @@ function openGal() {
   var bAdd = btn('btn sm primary', ico(I.plus) + '<span>Agregar fotos</span>', 'Elegir fotos (JPG, PNG, TIFF, BMP, DICOM…)', pickFiles);
   hd.appendChild(bAdd);
   if (canFolder) hd.appendChild(btn('btn sm', ico(I.folder) + '<span>Carpeta</span>', 'Elegir la carpeta exportada desde AGFA / PACS (busca las imágenes dentro)', pickFolder));
-  hd.appendChild(btn('btn sm foedb', ico(I.edit) + '<span>Editor</span>', 'Editor de fotos: luz, recorte, flechas, medidas y más (E)', function () { var L = selList(); if (L[0] || P[0]) edit(L[0] || P[0]); }));
+  hd.appendChild(btn('btn sm foedb', ico(I.edit) + '<span>Editor</span>', 'Editor de fotos: luz, recorte, flechas, medidas y más (E)', startEdit));
   var lab = mk('label', 'fosw sm'); lab.title = 'Etiquetar cada foto con el sitio anatómico (opcional)';
   var chkL = mk('input'); chkL.type = 'checkbox'; chkL.checked = LAB; chkL.onchange = function () { setLab(chkL.checked); };
   lab.appendChild(chkL); lab.appendChild(mk('i')); lab.appendChild(mk('span', null, 'Etiquetas'));
@@ -26659,11 +26711,11 @@ function openGal() {
   ov.addEventListener('click', function (e) { if (e.target === ov && G && G.downOut) closeGal(); });
   G = { lam: bLam, selBar: selBar, selN: selN, ov: ov, box: box, grid: grid, empty: empty, cnt: cnt, note: note, prog: prog, progB: progB, progT: progT, seg: seg, bAll: bAll, bSug: bSug, tb: tb, clr: bClr, chkL: chkL, els: {}, prevFocus: document.activeElement };
   document.body.appendChild(ov); document.body.classList.add('fot-open');
-  renderGal(); progress();
+  renderGal(); emptyTxt(); progress();
   try { (P.length ? grid.querySelector('.fimg') : empty.querySelector('.btn')).focus({ preventScroll: true }); } catch (e) { }
 }
 function closeGal() {
-  if (!G) return; closePick(); closeLB();
+  if (!G) return; closePick(); closeLB(); PIDE = false;
   var g = G; G = null; document.body.classList.remove('fot-open');
   var fin = function () { if (g.ov.parentNode) g.ov.remove(); };
   if (rmo()) fin(); else { g.ov.classList.add('out'); setTimeout(fin, 160); }
@@ -26813,6 +26865,14 @@ function updCard(el, p, i, sug) {
     var ad = btn('fchip add', ico(I.tag, 13) + (sug ? '' : '<span>Etiquetar</span>'), 'Elegir sitio o hallazgo', function () { openPick(p, ad); });
     lb.appendChild(ad);
   }
+}
+// «Editar fotos»: con fotos abre el editor; sin fotos pide agregar una y lo abre solo apenas entra (Lucho no lo encontraba)
+var PIDE = false, TOQUE = !!(window.matchMedia && matchMedia('(hover:none)').matches);
+function startEdit() { if (!ON) return; if (P.length) return edit(selList()[0] || P[0]); PIDE = true; openGal(); emptyTxt(); }
+function emptyTxt() {
+  if (!G) return; var b = G.empty.querySelector('b'), s = G.empty.querySelector('span'); G.empty.classList.toggle('want', PIDE);
+  b.textContent = PIDE ? 'Agrega una foto para editarla' : TOQUE ? 'Agrega las fotos del examen' : 'Arrastra aquí las fotos del examen';
+  if (PIDE) s.textContent = 'Apenas la elijas se abre el editor: luz, recorte, flechas, medidas y ocultar datos'; else if (TOQUE) s.textContent = 'Desde la fototeca, la cámara o tus archivos'; else s.innerHTML = 'o la carpeta exportada desde AGFA · también puedes pegarlas con <kbd>Ctrl</kbd> <kbd>V</kbd>';
 }
 function edit(p) { if (U.fotoed && p) U.fotoed.open(p.id); }
 function rotate(p) { p.rot = (p.rot + 90) % 360; if (p.ed && p.ed.c) p.ed = Object.assign({}, p.ed, { c: U.fotomotor.rotCrop(p.ed.c) }); derive(p).then(function () { if (G) renderGal(); if (LB) drawLB(); syncBlock(true); }); }
@@ -27114,7 +27174,7 @@ function init() {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 // solo para pruebas / integración (no expone imágenes a almacenamiento alguno)
-window.EndoUI.fotos = { open: openGal, close: closeGal, importFiles: importFiles, clear: clearAll, count: function () { return P.length; }, lastImportMs: function () { return IMPORT.last; }, setOn: setOn, setLabels: setLab, _decode: { dicom: dcmDecode, tiff: tiffDecode, sniff: sniff } };
+window.EndoUI.fotos = { open: openGal, edit: startEdit, isOn: function () { return ON; }, close: closeGal, importFiles: importFiles, clear: clearAll, count: function () { return P.length; }, lastImportMs: function () { return IMPORT.last; }, setOn: setOn, setLabels: setLab, _decode: { dicom: dcmDecode, tiff: tiffDecode, sniff: sniff } };
 // para el editor (fotoeditor.js): misma lista, misma imagen, misma leyenda
 window.EndoUI.fotos.ed = {
   list: function () { return P; }, get: function (id) { return P[idx(id)] || null; }, decode: nativeDecode, derive: derive, caption: caption, site: siteTxt, finds: findList, cols: function () { return CFG.cols; }, legend: function () { return CFG.ley; },
@@ -27433,7 +27493,8 @@ var BR = /Edg\//.test(ua) ? 'edge' : /OPR\//.test(ua) ? 'opera' : /Firefox\//.te
 var OSN = { windows: 'Windows', mac: 'Mac', linux: 'Linux', ios: 'iPhone/iPad', android: 'Android', otro: 'tu computador' }[OS];
 var BRN = { edge: 'Edge', chrome: 'Chrome', safari: 'Safari', firefox: 'Firefox', opera: 'Opera', otro: 'tu navegador' }[BR];
 function standalone() { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } }
-var isWeb = /^https?:/.test(location.protocol) && !window.ENDO_ARTIFACT;
+// solo se instala desde la web oficial: un ícono creado desde otra dirección queda pegado en su versión (PR 60)
+function isWeb() { return /^https?:/.test(location.protocol) && !window.ENDO_ARTIFACT && (!web() || location.href.toLowerCase().indexOf(web().toLowerCase()) === 0); } // ENDO_WEB_URL se define al final del script: leerla siempre al momento
 
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; refresh(); });
 window.addEventListener('appinstalled', function () { installed = true; deferred = null; refresh(); toast('EndoInforme quedó instalada en tu ' + OSN + ' ✓'); });
@@ -27455,11 +27516,11 @@ function refresh() {
 function steps() {
   var WEB = web();
   // Devuelve {title, html} con las instrucciones que corresponden
-  if (!isWeb) {
+  if (!isWeb()) {
     var where = WEB ? '<a href="' + WEB + '" target="_blank" rel="noopener">' + WEB.replace(/^https?:\/\//, '') + '</a>' : 'la dirección web de EndoInforme (GitHub Pages)';
     return { title: 'Para instalar, abre la versión web',
-      html: '<p>Ahora la estás usando ' + (window.ENDO_ARTIFACT ? 'dentro de Claude' : 'como archivo en tu computador') + '. Así funciona, pero los navegadores solo instalan apps que vienen de una dirección web.</p>' +
-        '<ol><li>Abre ' + where + ' en <b>' + (OS === 'mac' ? 'Chrome, Edge o Safari' : 'Chrome o Edge') + '</b>.</li><li>Aprieta otra vez <b>' + label() + '</b> (abajo en la pantalla de inicio).</li><li>Listo: queda con su ícono, se abre en su propia ventana y funciona sin internet.</li></ol>' +
+      html: '<p>Ahora la estás usando ' + (window.ENDO_ARTIFACT ? 'dentro de Claude' : (/^https?:/.test(location.protocol) ? 'desde otra dirección' : 'como archivo en tu equipo')) + '. Así funciona, pero los navegadores solo instalan apps que vienen de una dirección web.</p>' +
+        '<ol><li>Abre ' + where + ' en <b>' + (OS === 'ios' ? 'Safari' : OS === 'mac' ? 'Chrome, Edge o Safari' : 'Chrome o Edge') + '</b>.</li><li>Aprieta otra vez <b>' + label() + '</b> (abajo en la pantalla de inicio).</li><li>Listo: queda con su ícono, se abre en su propia ventana y funciona sin internet.</li></ol>' +
         (WEB ? '<p class="instcopy"><button type="button" class="btn sm" data-copy>Copiar dirección</button></p>' : '') };
   }
   if (OS === 'ios') return { title: 'Instalar en iPhone o iPad', html: '<ol><li>Abre esta página en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (cuadrado con flecha).</li><li>Elige <b>Agregar a pantalla de inicio</b>.</li></ol>' };
@@ -27505,7 +27566,7 @@ function inject() {
     if (foot) foot.parentNode.insertBefore(wrap, foot.nextSibling); else (home.querySelector('.hin') || home).appendChild(wrap);
   }
   document.querySelectorAll('.modal').forEach(function (m) {
-    var t = m.querySelector('h2'); if (window.ENDO_DESKTOP || !t || t.textContent !== 'Ajustes' || m.querySelector('.instbtn')) return; // en la app de escritorio ya está instalada
+    var t = m.querySelector('h2'); if (window.ENDO_DESKTOP || !t || t.textContent !== 'Ajustes' || m.querySelector('.instbtn') || standalone()) return; // en la app de escritorio ya está instalada
     var sec = h('div', { class: 'instset' }, '<b>Aplicación</b><span>Instálala en ' + OSN + ' para abrirla con su ícono y sin internet.</span>');
     sec.appendChild(makeBtn('insts')); var sub = m.querySelector('.sub'); if (sub) sub.parentNode.insertBefore(sec, sub.nextSibling); else m.appendChild(sec);
   });
@@ -31729,6 +31790,7 @@ try{(function(){
 if (window.__TAURI_INTERNALS__ || window.ENDO_DESKTOP) return;
 var copia = !!window.ENDO_ARTIFACT || location.protocol.indexOf('http') !== 0;
 function web() { return window.ENDO_WEB_URL || 'https://saluvel.github.io/EndoInforme/'; }
+function oficial() { return location.href.toLowerCase().indexOf(web().toLowerCase()) === 0; }
 // ENDO_VERSION/ENDO_APPVER se definen al final del script (después de los features): leerlos siempre al momento
 function mia() { return window.ENDO_VERSION || ''; }
 var nueva = null; // { version, build } cuando el sitio tiene una versión más nueva que la abierta
@@ -31750,7 +31812,13 @@ function revisar() {
     if (j && j.build && mia() && String(j.build) > String(mia())) { nueva = { version: j.version || '', build: String(j.build) }; estado = 'new'; }
     else { nueva = null; estado = 'ok'; }
     pintar();
-  }).catch(function () { clearTimeout(to); estado = navigator.onLine === false ? 'off' : 'err'; pintar(); });
+  }).catch(function () {
+    clearTimeout(to);
+    // Copia alojada en otra dirección (p. ej. un ícono del teléfono creado desde un enlace de prueba): ahí no hay
+    // version.json y nunca se actualizaría. Se trata como copia suelta y se pregunta a la web oficial (PR 60).
+    if (!copia && !oficial() && navigator.onLine !== false) { copia = true; return revisar(); }
+    estado = navigator.onLine === false ? 'off' : 'err'; pintar();
+  });
 }
 // Recarga con la versión nueva: pide el index fresco (el service worker lo guarda) y vuelve a abrir la app.
 // Lo que estás escribiendo se guarda solo; los datos del paciente (nombre, RUT…) viven solo en memoria: se avisa antes.
@@ -31794,13 +31862,14 @@ function pintarCopia(sec, st, mi) {
   st.innerHTML = (estado === 'new' ? '<b>Hay una versión nueva' + (nv ? ' (' + esc(nv) + ')' : '') + '</b>' + (mi ? ' · esta copia es la ' + esc(mi) : '') + '. '
     : estado === 'ok' ? 'Esta copia está al día' + (mi ? ' (' + esc(mi) + ')' : '') + '. '
     : estado === 'off' ? 'Sin conexión: no se pudo revisar ahora. ' : estado === 'err' ? 'No se pudo revisar ahora. ' : 'Revisando… ') +
-    'Es un archivo suelto y no se actualiza solo: usa la versión web (' + esc(web().replace(/^https?:\/\/|\/$/g, '')) + '), que siempre es la última. Tus plantillas de esta copia se pasan con «Respaldo y traspaso», aquí en Ajustes.';
+    'Es una copia fuera de la web oficial y no se actualiza sola: usa la versión web (' + esc(web().replace(/^https?:\/\/|\/$/g, '')) + '), que siempre es la última. Tus plantillas de esta copia se pasan con «Respaldo y traspaso», aquí en Ajustes.';
   var a = sec.querySelector('[data-verweb]');
   if (!a) {
     a = h('a', 'btn sm primary', 'Abrir la última versión'); a.setAttribute('data-verweb', '');
     a.href = web(); a.target = '_blank'; a.rel = 'noopener'; a.style.textDecoration = 'none';
     sec.querySelector('.accbtns').appendChild(a);
   }
+  sec.querySelector('.updver').textContent = 'EndoInforme' + (mi ? ' ' + mi : '') + ' · copia suelta';
   a.style.display = estado === 'ok' ? 'none' : '';
 }
 // Aviso pequeño en el inicio solo cuando hay una versión nueva (el mismo de la app de escritorio)
@@ -32276,7 +32345,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612230449";window.ENDO_APPVER="1.2.66";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202612230822";window.ENDO_APPVER="1.2.67";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */
