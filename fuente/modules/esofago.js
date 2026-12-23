@@ -320,6 +320,7 @@
     });
     return r;
   }
+  if (typeof window !== 'undefined') window.EndoAlcance = Object.assign(window.EndoAlcance || {}, { eda: noAvanzaInfo }); // pelicula.js
   function noAvanza(ctx) { var r = noAvanzaInfo(ctx); return r ? r.seg : ''; }
   // ---- coherencia texto base / hallazgos: tercios comprometidos por hallazgos mucosos ----
   var NO_MUC_E = ['eso_hernia_hiatal', 'hem_varices_eso', 'eso_diverticulo', 'eso_acalasia', 'les_compresion_extrinseca', 'les_subepitelial',

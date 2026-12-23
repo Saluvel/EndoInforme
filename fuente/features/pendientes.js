@@ -71,7 +71,7 @@ function purge(d) {
 function ctx(e) { if (!e.ap) e.ap = { fr: {} }; if (!e.ap.fr) e.ap.fr = {}; e.ap.rid = e.id; e.ap.notas = e.ap.notas || {}; return { s: e.s, p: e.ap, pt: e.p, save: function () { PV().persist(); } }; }
 function info(e) {
   var F = arr(e.s.frascos), n = F.filter(function (f) { return EndoPAT.filled((e.ap && e.ap.fr || {})[f.uid]); }).length, imp = false;
-  Object.keys((e.ap && e.ap.fr) || {}).forEach(function (k) { if (arr(e.ap.fr[k].dx).some(function (x) { return x === 'ca' || x === 'dag' || x === 'b_dag'; })) imp = true; });
+  Object.keys((e.ap && e.ap.fr) || {}).forEach(function (k) { if (EndoPAT.importante(e.ap.fr[k])) imp = true; });
   return { F: F, n: n, st: e.av ? 'ok' : n >= F.length && n ? 'res' : 'pend', imp: imp, d: dias(e.f) };
 }
 function list() { var B = box(); return B ? Object.keys(B).map(function (k) { return { e: B[k], i: info(B[k]) }; }) : []; }
@@ -186,5 +186,5 @@ window.EndoPend = {
   on: isOn, open: open, close: function () { try { if (window.EndoPAT) EndoPAT.shut(); } catch (e) { } if (cur) cur.close(); q = ''; wait = ''; homeBtn(true); setTimeout(function () { homeBtn(true); }, 0); }, list: list, counts: counts, openResult: function (id) { var B = box(); if (B && B[id]) openResult(B[id]); }, _purge: purge,
   has: function (rid) { var B = box(); return !!(B && B[rid]); },
   apOf: function (rid) { var B = box(); return B && B[rid] && B[rid].ap && B[rid].ap.fr ? clone(B[rid].ap.fr) : null; },
-  sync: function (rid, fr) { var B = box(); if (B && B[rid]) { B[rid].ap.fr = clone(fr); PV().persist(); } }
+  isoOf: isoOf, sync: function (rid, fr) { var B = box(); if (B && B[rid]) { B[rid].ap.fr = clone(fr); PV().persist(); } }
 };

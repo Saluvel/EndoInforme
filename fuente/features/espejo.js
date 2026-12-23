@@ -38,7 +38,7 @@ function gastrico(s, I) {
   if (!est.length || est.some(function (i) { return !i.dx.length; })) return out;
   var dx = [].concat.apply([], est.map(function (i) { return i.dx; })), hay = function (re) { return dx.some(function (x) { return re.test(x); }); };
   var foco = function (id) { return F.some(function (f) { return f.fid === id; }); };
-  var at = foco('est_atrofia_focal') || (has(v.kimura) && v.kimura !== 'C-0') || F.some(function (f) { return f.fid === 'est_gastropatia' && (f.v || {}).tipo === 'atrofica'; });
+  var at = foco('est_atrofia_focal') || foco('est_autoinmune') || (has(v.kimura) && v.kimura !== 'C-0') || F.some(function (f) { return f.fid === 'est_gastropatia' && (f.v || {}).tipo === 'atrofica'; });
   if (at || has(v.kimura)) out.at = { t: 'at', o: at ? 'si' : 'no', b: has(v.kimura) ? 'Kimura-Takemoto ' + String(v.kimura).replace('-', '') : 'aspecto atrófico', h: hay(/^atrofia$/) ? 'si' : 'no' };
   var eg = v.eggim_on ? ['eg_ame', 'eg_ama', 'eg_inc', 'eg_cme', 'eg_cma'].reduce(function (a, k) { return a + (parseInt(v[k], 10) || 0); }, 0) : null, mi = foco('est_mi_focal') || eg > 0;
   if (mi || eg != null) out.mi = { t: 'mi', o: mi ? 'si' : 'no', b: eg != null ? 'EGGIM ' + eg + '/10' : 'aspecto de metaplasia', h: hay(/^(mi|ol[1-4])$/) ? 'si' : 'no' };

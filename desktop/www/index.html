@@ -1056,6 +1056,13 @@ table.sest tr.sne th{color:var(--ink3);font-size:12px}
 .modal .tplq{font:inherit;font-size:13px;width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);color:var(--ink);margin-bottom:8px}
 .modal .tplg{font-size:12px;font-weight:700;color:var(--ink2);margin:12px 0 6px}
 @media (pointer:coarse){.home .hqq{min-height:44px;font-size:16px}}
+/* el buscador se lee completo y ningún botón queda cortado, con holgura para otras letras del sistema; los rótulos quedan en el globo de cada botón */
+@media (max-width:1900px) and (min-width:821px){.top .brand>span:not(.logo),.top .tb .tbexit span,.top .usrchip:not(.usrhome) span{display:none}}
+@media (max-width:1480px) and (min-width:821px){.top .homebtn{font-size:0;gap:0}}
+@media (max-width:1480px) and (min-width:1181px){.top{gap:8px}}
+@media (max-width:1400px) and (min-width:1181px){.top .tb .tbl{display:none}}
+@media (max-width:1300px) and (min-width:1181px){.top .seg button{padding-left:8px;padding-right:8px}}
+@media (max-width:1000px) and (min-width:821px){.top .tb .tbl{display:none}.pvbar .btn{white-space:normal;height:auto;min-width:0;max-width:100%}}
 
 /* Pantalla de bloqueo con clave numérica */
 .acclock{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;padding:16px;
@@ -4102,6 +4109,7 @@ try{(function(){
     var bx = bostExpl(v, scope(v, ctx));
     return !bx || !bx.length || bx.some(function (p) { return p[0] === id; });
   }
+  if (typeof window !== 'undefined') window.EndoAlcance = Object.assign(window.EndoAlcance || {}, { colono: scope, boston: bostonLow }); // pelicula.js
   function bostExpl(v, sc) {
     var S3 = [['bost_d', 'colon derecho'], ['bost_t', 'colon transverso'], ['bost_i', 'colon izquierdo']];
     if (sc.alcance === 'anastomosis' && (sc.anast || v.anast_tipo) === 'ileorrectal') return [S3[2]];
@@ -7864,6 +7872,7 @@ try{(function(){
     });
     return r;
   }
+  if (typeof window !== 'undefined') window.EndoAlcance = Object.assign(window.EndoAlcance || {}, { eda: noAvanzaInfo }); // pelicula.js
   function noAvanza(ctx) { var r = noAvanzaInfo(ctx); return r ? r.seg : ''; }
   // ---- coherencia texto base / hallazgos: tercios comprometidos por hallazgos mucosos ----
   var NO_MUC_E = ['eso_hernia_hiatal', 'hem_varices_eso', 'eso_diverticulo', 'eso_acalasia', 'les_compresion_extrinseca', 'les_subepitelial',
@@ -25172,7 +25181,7 @@ function gastrico(s, I) {
   if (!est.length || est.some(function (i) { return !i.dx.length; })) return out;
   var dx = [].concat.apply([], est.map(function (i) { return i.dx; })), hay = function (re) { return dx.some(function (x) { return re.test(x); }); };
   var foco = function (id) { return F.some(function (f) { return f.fid === id; }); };
-  var at = foco('est_atrofia_focal') || (has(v.kimura) && v.kimura !== 'C-0') || F.some(function (f) { return f.fid === 'est_gastropatia' && (f.v || {}).tipo === 'atrofica'; });
+  var at = foco('est_atrofia_focal') || foco('est_autoinmune') || (has(v.kimura) && v.kimura !== 'C-0') || F.some(function (f) { return f.fid === 'est_gastropatia' && (f.v || {}).tipo === 'atrofica'; });
   if (at || has(v.kimura)) out.at = { t: 'at', o: at ? 'si' : 'no', b: has(v.kimura) ? 'Kimura-Takemoto ' + String(v.kimura).replace('-', '') : 'aspecto atrófico', h: hay(/^atrofia$/) ? 'si' : 'no' };
   var eg = v.eggim_on ? ['eg_ame', 'eg_ama', 'eg_inc', 'eg_cme', 'eg_cma'].reduce(function (a, k) { return a + (parseInt(v[k], 10) || 0); }, 0) : null, mi = foco('est_mi_focal') || eg > 0;
   if (mi || eg != null) out.mi = { t: 'mi', o: mi ? 'si' : 'no', b: eg != null ? 'EGGIM ' + eg + '/10' : 'aspecto de metaplasia', h: hay(/^(mi|ol[1-4])$/) ? 'si' : 'no' };
@@ -27982,9 +27991,11 @@ function regOpt(def, r) {
   for (var i = 0; i < flds.length; i++) { var ov = optVals(flds[i]); for (var j = 0; j < want.length; j++) if (ov.indexOf(want[j]) >= 0) return { f: flds[i], val: want[j] }; }
   return null;
 }
+var FIJA = { eso_inlet_patch: 'eso_sup' }; // sin campo de ubicación, pero siempre va en el mismo lugar
 function regionFor(secId, fi) {
   if (fi.reg && BYID[fi.reg] && BYID[fi.reg].sec === secId) return BYID[fi.reg]; // región fija (escalas dictadas: Kimura en antro, Hill en la UEG)
   var def = M.FIND[fi.fid] || {}, loc = M.norm(locOf(def, fi));
+  if (!loc && FIJA[fi.fid] && BYID[FIJA[fi.fid]].sec === secId) return BYID[FIJA[fi.fid]];
   if (!loc) { // la región donde ese valor es más propio (corporal: cuerpo antes que fondo)
     var rr = ALL.filter(function (r) { return r.sec === secId; }), best = null, bi = 99;
     for (var q = 0; q < rr.length; q++) { var ro = regOpt(def, rr[q]); if (!ro) continue; var k = (REGOPT[rr[q].id] || []).indexOf(fi.v[ro.f.id]); if (k >= 0 && k < bi) { bi = k; best = rr[q]; } }
@@ -28676,6 +28687,18 @@ function cur() {
 }
 document.addEventListener('endo:newreport', function () { P = null; if (!CTX) closeAll(); });
 function frRes(f) { var p = cur(); return p.fr[f.uid] || (p.fr[f.uid] = { org: '', dx: [], eos: '', les: '', txt: '' }); }
+// Texto libre que nombra un cáncer, displasia de alto grado o su sospecha. Ante la duda avisa: un aviso de más es
+// inofensivo, uno de menos no. La negación («sin», «negativo para»…) vale solo si va antes y en la misma frase.
+var MALO = /carcinom|cancer|malign|linfoma|sarcoma|melanoma|metasta|neoplasia(?! (intraepitelial )?de bajo grado)|tumor|\bgist\b|\btne\b|\bnet\b|alto grado|anillo de sello|atipi(?!a (reactiva|regenerativa))|adenoca\b/;
+var NIEGA = /\b(sin|ni|^ ?negativ[oa]s?|negativ[oa]s? (para|a|de|en)|ausencia de|ausentes?|libres? de|se descarta|no (se )?(observ|identific|evidenci|reconoc|hay|muestr|present|encuentr|detect|demuestr|apreci|contien|corresponde)\w*)\b/;
+function alarma(t) {
+  return norm(t).replace(/(helicobacter )?pylori|helicobacter/g, '.').split(/[.;:,\n]| con | pero | aunque /).some(function (s) {
+    var m = MALO.exec(s); if (!m) return false;
+    if (/\bno (\w+ ){0,3}descart/.test(s)) return true; // «no se puede descartar carcinoma»
+    return !NIEGA.test(s.slice(0, m.index));
+  });
+}
+function importante(r) { return !!r && ((r.dx || []).some(function (x) { return x === 'ca' || x === 'dag' || x === 'b_dag'; }) || alarma(r.txt)); }
 function resFilled(r) { return !!r && (r.dx.length > 0 || has(r.eos) || has(r.txt)); }
 
 // ---------- frascos ----------
@@ -28887,7 +28910,7 @@ function colItem(f, r) {
   if (!t) return null;
   var n = lesN(f, r), cls = /^a/.test(t) ? 'adeno' : /^ssl/.test(t) ? 'ssl' : t === 'hp' ? 'hp' : t === 'ca' ? 'ca' : 'normal';
   var desc = t === 'nl' ? 'sin neoplasia' : (n > 1 && t !== 'ca' ? n + ' ' + COLD[t][1] : COLD[t][0]) + (cls === 'adeno' && (dag || dbg) ? ' con displasia de ' + (dag ? 'alto' : 'bajo') + ' grado' : '');
-  return { cls: cls, n: n, size: lesSize(f), vill: t === 'atv' || t === 'av', dag: dag, ssld: t === 'ssl1', desc: desc };
+  return { cls: cls, n: n, size: lesSize(f), vill: t === 'atv' || t === 'av', dag: dag, ssld: t === 'ssl1', desc: desc, insitu: !!srcFinding(f) && !resecado(f) };
 }
 var MORD = ['m0', 'm1', 'm2', 'm3a', 'm3b', 'm3c'];
 // Resumen que lee modules/terapeutica.js (intervalo definitivo) y la carta
@@ -29027,8 +29050,9 @@ function plainResults() {
     if (cls('ca').length) out.push('La biopsia del colon mostró un cáncer (adenocarcinoma). Sabemos que es una noticia difícil. Lo importante es que ya está diagnosticado y que hay un equipo especialista que lo evaluará pronto para indicarle el mejor tratamiento.');
     var A = cls('adeno'), Sx = cls('ssl'), Hp = cls('hp');
     var nA = A.reduce(function (a, x) { return a + x.n; }, 0), nS = Sx.reduce(function (a, x) { return a + x.n; }, 0);
-    if (nA) out.push((nA > 1 ? 'Los ' + nA + ' pólipos que le sacamos eran adenomas' : 'El pólipo que le sacamos era un adenoma') + ': un tipo de pólipo benigno (no es cáncer), pero que con los años podría transformarse en uno. Por eso fue muy bueno retirarlo' + (nA > 1 ? 's' : '') + '.' + (A.some(function (x) { return x.dag || x.vill; }) ? ' Tenía' + (nA > 1 ? 'n' : '') + ' algunas características de mayor riesgo, por lo que es importante no faltar a su próximo control.' : ''));
-    if (nS) out.push((nS > 1 ? 'Además, ' + nS + ' pólipos eran' : (nA ? 'Además, un pólipo era' : 'El pólipo era')) + ' de tipo "serrado": también benigno, pero conviene vigilarlo con controles.');
+    var quedo = A.some(function (x) { return x.insitu; }); // solo se tomó biopsia: no se dice que se sacó
+    if (nA) out.push((nA > 1 ? 'Los ' + nA + ' pólipos que le ' + (quedo ? 'estudiamos' : 'sacamos') + ' eran adenomas' : 'El pólipo que le ' + (quedo ? 'estudiamos' : 'sacamos') + ' era un adenoma') + ': un tipo de pólipo benigno (no es cáncer), pero que con los años podría transformarse en uno.' + (quedo ? '' : ' Por eso fue muy bueno retirarlo' + (nA > 1 ? 's' : '') + '.') + (A.some(function (x) { return x.dag || x.vill; }) ? ' Tenía' + (nA > 1 ? 'n' : '') + ' algunas características de mayor riesgo, por lo que es importante no faltar a su próximo control.' : ''));
+    if (nS) out.push((nS > 1 ? (nA ? 'Además, ' + nS + ' pólipos eran' : 'Los ' + nS + ' pólipos eran') : (nA ? 'Además, un pólipo era' : 'El pólipo era')) + ' de tipo "serrado": también benigno, pero conviene vigilarlo con controles.');
     var nH = Hp.reduce(function (a, x) { return a + x.n; }, 0);
     if (nH && !nA && !nS) out.push((nH > 1 ? 'Los ' + nH + ' pólipos eran hiperplásicos: pólipos benignos' : 'El pólipo era hiperplásico: un pólipo benigno') + ', sin riesgo relevante de transformarse en cáncer.');
     else if (nH) out.push('Además, ' + (nH > 1 ? nH + ' pólipos eran hiperplásicos' : 'un pólipo era hiperplásico') + ': benigno' + (nH > 1 ? 's' : '') + ', sin riesgo relevante de transformarse en cáncer.');
@@ -29149,14 +29173,20 @@ function itemOf(f) {
   return { org: o, src: f.src ? String(f.src).split('#')[0] : '', fid: s ? s.fid : '', sec: s ? s.sec : '', v: s ? s.v : {}, n: lesN(f, r), cls: it ? it.cls : '', desc: it ? it.desc : '', dx: r.dx.slice(), filled: resFilled(r) };
 }
 // Resultado, pasos y controles en palabras simples del informe en pantalla (pelicula.js)
-function plain() { return live(function () { var F = frascos(); return { n: F.length, res: nRes(), txt: plainResults(), next: nextSteps(), ctl: controls() }; }); }
+// malo: algún frasco con cáncer o displasia de alto grado escrito a mano
+function plain() {
+  return live(function () {
+    var F = frascos(), fr = cur().fr, R = F.map(function (f) { return fr[f.uid]; }).filter(function (r) { return r && has(r.txt); });
+    return { n: F.length, res: nRes(), txt: plainResults(), next: nextSteps(), ctl: controls(), malo: R.some(function (r) { return alarma(r.txt); }) };
+  });
+}
 // Resultado de un examen guardado (pendientes.js)
 function openSaved(c) { closeUi(); CTX = c; openResultado(); }
 function peek(c, fn) { return withCtx(c, fn); }
 window.EndoPAT = {
   openSaved: openSaved, shut: function () { if (CTX) { try { CTX.save(); } catch (e) { } CTX.back = null; closeAll(); } }, // al bloquear la app: guarda y no vuelve a la lista
   savedCtl: function (c) { return peek(c, function () { var L = ctlLines(); return [].concat(L.eda || [], L.col ? [L.col] : []); }); },
-  filled: resFilled, frascosOf: function (c) { return peek(c, frascos); }, items: function (c) { return peek(c, function () { return frascos().map(itemOf); }); }, plain: plain, dropLive: function (rid) { if (P && P.rid === rid) P = null; },
+  importante: importante, alarma: alarma, filled: resFilled, frascosOf: function (c) { return peek(c, frascos); }, items: function (c) { return peek(c, function () { return frascos().map(itemOf); }); }, plain: plain, dropLive: function (rid) { if (P && P.rid === rid) P = null; },
   summary: function () { return inCtl ? summary() : live(summary); }, solicitud: openSolicitud, resultado: openResultado, carta: openCarta, close: closeAll, _printPrep: printPrep, _printDone: printDone, _mem: function () { return live(cur); } };
 
 var tmr = 0;
@@ -29387,7 +29417,7 @@ function toast(m, ms) { U.rapido.toast(m, ms); }
 function reducido() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
 // ---------- palabras simples ----------
-var GRAVE = /^(col_neoplasia|les_neo_|les_linfoma|les_tne|les_sup_|eii_displasia|les_adenoma_duodenal|les_spigelman|col_poliposis|proc_complicacion)/;
+var GRAVE = /^(col_neoplasia|les_neo_|les_linfoma|les_tne|les_sup_|les_lugol_voiding|eii_displasia|les_adenoma_duodenal|les_spigelman|col_poliposis|proc_complicacion)/;
 function grave(x) { var v = x.fi.v || {}; return GRAVE.test(x.fi.fid) || String(v.nice) === '3' || /^(2B|3)$/.test(String(v.jnet || '')) || (x.fi.fid === 'hem_ulcera' && /irregular|sobreelev/.test(String(v.bordes || ''))) || (x.fi.fid === 'les_polipo_gastrico' && v.tipo === 'ne'); }
 function donde(x) { var r = MF.regionOf(x.sec, x.fi), N = { eso_sup: 'la parte alta del esófago', eso_med: 'la parte media del esófago', eso_inf: 'la parte baja del esófago', ueg: 'la unión del esófago con el estómago', fondo: 'la parte alta del estómago', cuerpo: 'el cuerpo del estómago', angulo: 'la zona media del estómago', antro: 'la parte final del estómago', piloro: 'la salida del estómago', bulbo: 'el comienzo del duodeno', d2: 'el duodeno', ileon: 'el final del intestino delgado', ciego: 'el comienzo del colon (ciego)', asc: 'el lado derecho del colon', hep: 'el lado derecho del colon', transv: 'la parte central del colon', espl: 'el lado izquierdo del colon', desc: 'el lado izquierdo del colon', sigma: 'el colon sigmoides', recto: 'el recto' }; return (r && N[r.id]) || 'el tubo digestivo'; }
 function sacado(v) { var t = [v.reseccion, v.manejo, v.tx].filter(function (x) { return typeof x === 'string'; }).join(' '); return /asa|pinza|emr|esd|mucosect|papil|resec|asaf|asac/i.test(t) && !/^(no|bx)$/i.test(t.trim()); }
@@ -29397,7 +29427,7 @@ var P = [
   [/^col_polipo$/, 'Un pólipo', function (v, x) { var n = Number(v.n) || 1; return (n > 1 ? 'En ' + donde(x) + ' había ' + n + ' pólipos. Son pequeños bultos que crecen en la pared del intestino. ' : 'En ' + donde(x) + ' había un pólipo' + mm(v) + '. Es un pequeño bulto que crece en la pared del intestino. ') + (sacado(v) ? (n > 1 ? 'Se sacaron' : 'Se sacó') + ' durante el mismo examen.' : 'No se sacó en este examen. Su médico le explicará los pasos que siguen.'); }],
   [/^col_polipos_mult$/, 'Varios pólipos', function (v) { return 'Había ' + (Number(v.n) > 1 ? v.n + ' ' : 'varios ') + 'pólipos: pequeños bultos que crecen en la pared del intestino. ' + (sacado(v) ? 'Se sacaron durante el mismo examen.' : 'No se sacaron en este examen. Su médico le explicará los pasos que siguen.'); }],
   [/^col_lst$/, 'Un pólipo plano', function (v, x) { return 'En ' + donde(x) + ' había un pólipo plano' + mm(v) + '. ' + (sacado(v) ? 'Se sacó durante el mismo examen.' : 'No se sacó en este examen. Su médico le explicará los pasos que siguen.'); }],
-  [/^les_polipo_gastrico$/, 'Pólipo en el estómago', function (v) { return 'En el estómago había ' + (v.n && String(v.n) !== '1' ? 'pólipos: pequeños bultos' : 'un pólipo: un pequeño bulto') + ' en su pared. ' + (sacado(v) ? 'Se sacó durante el examen.' : 'Su médico le dirá si necesita control.'); }],
+  [/^les_polipo_gastrico$/, 'Pólipo en el estómago', function (v) { return 'En el estómago había ' + (v.n && String(v.n) !== '1' ? 'pólipos: pequeños bultos' : 'un pólipo: un pequeño bulto') + ' en su pared. ' + (sacado(v) ? (v.n && String(v.n) !== '1' ? 'Se sacaron' : 'Se sacó') + ' durante el examen.' : 'Su médico le dirá si necesita' + (v.n && String(v.n) !== '1' ? 'n' : '') + ' control.'); }],
   [/^cb_diverticulos$/, 'Divertículos', function () { return 'Son pequeños sacos que se forman en la pared del colon. Son muy frecuentes con la edad y la mayoría de las personas no tiene molestias.'; }],
   [/^cb_hemorroides/, 'Hemorroides', function () { return 'Son venas dilatadas al final del recto. Son muy frecuentes y benignas. A veces sangran o molestan.'; }],
   [/^cb_fisura$/, 'Fisura anal', function () { return 'Es una pequeña herida en el borde del ano. Suele doler al ir al baño y tiene tratamiento.'; }],
@@ -29407,20 +29437,21 @@ var P = [
   [/^(cb_colitis|cb_isquemica|cb_microscopica|x_ileocecal|x_farmacos)$/, 'Zona inflamada', function (v, x) { return 'En ' + donde(x) + ' había una zona irritada. Su médico le explicará la causa probable y el tratamiento.'; }],
   [/^col_cicatriz$/, 'Cicatriz de un tratamiento previo', function () { return 'Se revisó el lugar donde antes se sacó un pólipo.'; }],
   [/^eso_esofagitis_la$/, 'Irritación por reflujo', function () { return 'La parte baja del esófago está irritada porque sube ácido desde el estómago. Se llama esofagitis y tiene tratamiento.'; }],
-  [/^(eso_hernia_hiatal|est_hernia_pe)$/, 'Hernia hiatal', function () { return 'Una parte del estómago sube un poco hacia el tórax. Es muy frecuente y puede facilitar el reflujo.'; }],
+  [/^est_hernia_pe$/, 'Hernia hiatal', function () { return 'Una parte del estómago sube hacia el tórax. Su médico le explicará si necesita algún tratamiento.'; }],
+  [/^eso_hernia_hiatal$/, 'Hernia hiatal', function () { return 'Una parte del estómago sube un poco hacia el tórax. Es muy frecuente y puede facilitar el reflujo.'; }],
   [/^eso_barrett$/, 'Esófago de Barrett', function () { return 'En la parte baja del esófago la superficie cambió de aspecto, por lo general después de años de reflujo. Requiere controles.'; }],
   [/^eso_eoe$/, 'Aspecto de inflamación alérgica', function () { return 'El esófago mostró cambios que pueden verse en una inflamación de tipo alérgico. Las biopsias ayudan a aclararlo.'; }],
   [/^eso_candidiasis$/, 'Hongos en el esófago', function () { return 'Había placas blancas que suelen deberse a hongos. Tiene tratamiento.'; }],
   [/^(eso_estenosis|eso_schatzki|eso_membrana|duo_estenosis|cb_estenosis)$/, 'Una zona estrecha', function (v, x) { return 'En ' + donde(x) + ' había una zona más estrecha de lo habitual. Su médico le explicará los pasos que siguen.'; }],
   [/^(eso_inlet_patch|eso_glicogenoacantosis|est_xantoma|les_pancreas_ectopico|duo_brunner|duo_hnl|cb_hnl|x_pseudomelanosis|duo_diverticulo|cb_papila|cb_plicomas)$/, 'Un hallazgo benigno', function (v, x) { return 'En ' + donde(x) + ' se vio un detalle benigno, que por lo general no necesita tratamiento.'; }],
-  [/^hem_varices/, 'Várices', function (v) { return 'Había venas dilatadas' + (arr(v.txv).length && arr(v.txv)[0] !== 'no' ? ', que se trataron durante el examen.' : '. Su médico le indicará cómo cuidarlas.'); }],
+  [/^hem_varices/, 'Várices', function (v) { return 'Había venas dilatadas' + (arr(v.txv).concat(arr(v.txg)).some(function (t) { return t && t !== 'no'; }) ? ', que se trataron durante el examen.' : '. Su médico le indicará cómo cuidarlas.'); }],
   [/^(hem_ulcera|eso_ulcera|est_ulcera_marginal|hem_ulcera_rectal)$/, 'Una úlcera', function (v, x) { return 'En ' + donde(x) + ' había una herida llamada úlcera.' + (arr(v.tx).length ? ' Se trató durante el examen.' : '') + ' Siga el tratamiento que le indicó su médico.'; }],
   [/^hem_angiectasia$/, 'Vasos dilatados', function (v, x) { return 'En ' + donde(x) + ' había pequeños vasos de sangre dilatados.' + (arr(v.tx).length ? ' Se trataron durante el examen.' : ''); }],
   [/^(est_gastropatia|est_erosiones|est_aines|est_nodular|est_gph|duo_duodenitis|duo_erosiones|duo_aines)$/, 'Superficie irritada', function (v, x) { return (x.fi.fid === 'est_gastropatia' && v.tipo === 'atrofica') ? 'La superficie del estómago se vio más delgada en algunas zonas. Su médico le dirá si necesita controles.' : 'En ' + donde(x) + ' la superficie se vio irritada. Es un hallazgo frecuente.'; }],
   [/^(est_atrofia_focal|est_mi_focal|est_autoinmune)$/, 'Cambios en la superficie del estómago', function () { return 'Algunas zonas del estómago cambiaron de aspecto. Su médico le dirá si necesita controles.'; }],
   [/^(est_bypass|est_manga|est_billroth|est_gastrectomia_total|est_funduplicatura|est_banda|est_balon|est_peg|eso_anastomosis|cb_anastomosis|cb_colostomia|cb_ileostomia|cb_hartmann|cb_pouch|eso_post_miotomia)$/, 'Su operación anterior', function () { return 'Se revisó la zona de su operación o procedimiento anterior.'; }],
   [/^tx_(dilatacion|dilatacion_col)$/, 'Dilatación', function () { return 'Se amplió con cuidado una zona estrecha para facilitar el paso.'; }],
-  [/^tx_(cromo|cromo_col|tatuaje)/, '', null]
+  [/^(tx_(cromo|cromo_col|tatuaje)|duo_limitacion)/, '', null] // el alcance del examen lo cuenta «Por dónde pasamos»
 ];
 var REST = { esofago: 'el esófago', estomago: 'el estómago', duodeno: 'el duodeno', ileon: 'el final del intestino delgado', colon: 'el colon', recto: 'el recto' };
 function lista(L) { return L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' y ' + L[L.length - 1]; }
@@ -29429,34 +29460,63 @@ function kinds() { var e = U.state().exam; return e === 'ambos' ? ['eda', 'colon
 function orden(kind, p) { // posición a lo largo del recorrido, para visitar los hallazgos en el orden del examen
   var R = MF.ruta(kind), b = 0, bd = 1e9; R.forEach(function (q, i) { var d = (q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y); if (d < bd) { bd = d; b = i; } }); return b / (R.length - 1);
 }
-function hasta(kind) { // una colonoscopia incompleta no llega al ciego
-  if (kind !== 'colono') return 1; var v = ((U.state().sections.col_datos || {}).v) || {}; if (v.alcance !== 'incompleto') return 1;
-  var R = { recto: 'recto', 'colon sigmoides': 'sigma', 'colon descendente': 'desc', 'ángulo esplénico': 'espl', 'colon transverso': 'transv', 'ángulo hepático': 'hep', 'colon ascendente': 'asc', ciego: 'ciego' }, p = MF.lugar(R[v.hasta] || 'sigma'); return p ? orden(kind, p) : .5;
+// Hasta dónde llegó de verdad el examen, con la misma regla que usa el informe (EndoAlcance, de los módulos):
+// { b: fracción del recorrido, txt: por dónde se pasó, lim: segmentos que se vieron (los únicos que pueden «verse bien») }
+function alcance(kind) {
+  var s = U.state(), S = s.sections, vals = {}, A = window.EndoAlcance || {}, fid = {}; Object.keys(S).forEach(function (k) { vals[k] = S[k].v || {}; (S[k].findings || []).forEach(function (f) { fid[f.fid] = f; }); });
+  var ctx = { sections: S, values: vals, exam: kind }, C = 'Una cámara delgada ', NO = ' Su médico le explicará por qué.', en = function (id) { var p = MF.lugar(id); return p ? orden(kind, p) : 1; };
+  if (kind === 'eda') {
+    var r = A.eda ? A.eda(ctx) : null, seg = r ? r.seg : (fid.duo_limitacion && fid.duo_limitacion.v.hasta !== 'antro') || (vals.duodeno || {}).alcance === 'bulbo' ? 'bulbo' : '';
+    if (seg === 'esofago') return { b: en(/super/.test(r.loc) ? 'eso_sup' : /medio/.test(r.loc) ? 'eso_med' : 'eso_inf'), lim: [], txt: C + 'recorrió el esófago. Esta vez no se pudo pasar hasta el estómago.' + NO };
+    if (seg === 'estomago') return { corto: true, b: en('antro'), lim: ['esofago', 'estomago'], txt: C + 'recorrió el esófago y el estómago. Esta vez no se pudo pasar al intestino delgado.' + NO };
+    if (fid.est_gastrectomia_total) return { b: 1, lim: ['esofago'], txt: C + 'recorrió el esófago y la parte del intestino que se unió a él en su operación.' };
+    if (fid.est_bypass || fid.est_billroth) return { b: 1, lim: ['esofago', 'estomago'], txt: C + 'recorrió el esófago, el estómago y la unión con el intestino que se hizo en su operación.' };
+    if (seg === 'bulbo') return { corto: true, b: en('bulbo'), lim: ['esofago', 'estomago'], txt: C + 'recorrió el esófago, el estómago y solo la primera parte del intestino delgado.' };
+    return { b: 1, lim: ['esofago', 'estomago', 'duodeno'], txt: C + 'recorrió el esófago, el estómago y el comienzo del intestino delgado.' };
+  }
+  var H = vals.col_datos || {}, sc = A.colono ? A.colono(H, ctx) : { alcance: H.alcance, hasta: H.hasta }, al = sc.alcance, low = A.boston ? A.boston(H, ctx) : null, o;
+  if (al === 'incompleto') o = { b: hastaCol(sc.hasta), lim: [], txt: C + 'recorrió el colon desde el recto. Esta vez no se llegó hasta el comienzo del colon.' + NO };
+  else if (al === 'muñón') o = { b: en('recto'), lim: ['recto'], txt: C + 'revisó el recto, la parte que quedó después de su operación.' };
+  else if (al === 'reservorio') o = { b: en('recto'), lim: [], txt: C + 'revisó el reservorio, la parte del intestino que se formó en su operación.' };
+  else if (al === 'anastomosis') { var ir = (sc.anast || H.anast_tipo) === 'ileorrectal'; o = { b: en(ir ? 'recto' : 'hep'), lim: ir ? ['recto'] : ['colon', 'recto'], txt: C + 'recorrió el ' + (ir ? 'recto' : 'colon') + ' hasta la unión con el intestino delgado que se hizo en su operación.' }; }
+  else if (fid.cb_colostomia) o = { b: 1, lim: ['colon'], txt: C + 'recorrió el colon hasta el ciego, que es donde comienza.' };
+  else o = { b: 1, lim: ['colon', 'recto'], txt: C + 'recorrió el colon completo, desde el recto hasta el ciego.' };
+  if (low) { o.sucio = true; o.txt += ' Quedaban restos en el intestino, que pueden tapar detalles.'; }
+  return o;
+}
+function hastaCol(h) {
+  var R = { recto: 'recto', 'colon sigmoides': 'sigma', 'colon descendente': 'desc', 'ángulo esplénico': 'espl', 'colon transverso': 'transv', 'ángulo hepático': 'hep', 'colon ascendente': 'asc', ciego: 'ciego' }, p = MF.lugar(R[h] || 'sigma'); return p ? orden('colono', p) : .5;
 }
 function guion(nombre) {
   var E = [], s = U.state(), K = kinds(), F = MF.finds(), av = [], pl = window.EndoPAT && EndoPAT.plain ? EndoPAT.plain() : { n: 0, res: 0, txt: [], next: [], ctl: [] };
   var tit = K.length > 1 ? 'Su endoscopia y su colonoscopia' : K[0] === 'eda' ? 'Su endoscopia digestiva alta' : 'Su colonoscopia', fe = fechaEx();
   E.push({ t: 'portada', k: K[0], tit: (has(nombre) ? nombre + ', ' + tit.charAt(0).toLowerCase() + tit.slice(1) : tit), txt: (fe ? 'Examen del ' + fe + '. ' : '') + 'Le contamos qué se vio y qué viene ahora.' });
   K.forEach(function (k) {
-    var h = hasta(k), inc = h < 1;
-    E.push({ t: 'viaje', k: k, a: 0, b: h, tit: 'Por dónde pasamos', txt: k === 'eda' ? 'Una cámara delgada recorrió el esófago, el estómago y el comienzo del intestino delgado.' : inc ? 'Una cámara delgada recorrió el colon desde el recto. Esta vez no se llegó hasta el comienzo del colon. Su médico le explicará por qué.' : 'Una cámara delgada recorrió el colon completo, desde el recto hasta el ciego.' });
+    var al = alcance(k);
+    E.push({ t: 'viaje', k: k, a: 0, b: al.b, tit: 'Por dónde pasamos', txt: al.txt });
     var M = [], con = {};
     F.forEach(function (x) {
-      if (U.mapa.SEC[x.sec].exam !== k) return; con[x.sec] = 1; var d = null; P.some(function (p) { if (p[0].test(x.fi.fid)) { d = p; return true; } return false; }); if (d && !d[2]) return;
+      if (U.mapa.SEC[x.sec].exam !== k) return; con[x.sec === 'piloro' ? 'estomago' : x.sec] = 1; var d = null; P.some(function (p) { if (p[0].test(x.fi.fid)) { d = p; return true; } return false; }); if (d && !d[2]) return;
       var r = MF.regionOf(x.sec, x.fi), pt = r ? MF.lugar(r.id) : null; if (!pt) return; if (x.fi.mp && x.fi.mp.r === r.id) pt = { x: k === 'eda' ? 130 - x.fi.mp.x : x.fi.mp.x, y: x.fi.mp.y };
       var g = grave(x), lab = String(x.def.label || '').replace(/\s*[(·:].*$/, '');
       if (g) av.push(lab);
       M.push({ t: 'hallazgo', k: k, p: pt, o: orden(k, pt), off: g, grave: g, tit: g ? 'Una zona que hay que estudiar' : d ? d[1] : lab, txt: g ? 'En ' + donde(x) + ' se vio una zona que necesita más estudio. Su médico le explicará los pasos que siguen.' : d ? d[2](x.fi.v || {}, x) : 'Se vio en ' + donde(x) + '. Su médico le explicará qué significa.' });
     });
-    if (k === 'eda') { var ev = ((s.sections.estomago || {}).v) || {}; if (has(ev.kimura) && ev.kimura !== 'C-0' && !M.some(function (m) { return /estómago (se vio más delgada|cambiaron)/.test(m.txt); })) { con.estomago = 1; var pa = MF.lugar('antro'); M.push({ t: 'hallazgo', k: k, p: pa, o: orden(k, pa), tit: 'Superficie más delgada', txt: 'La superficie del estómago se vio más delgada en algunas zonas. Su médico le dirá si necesita controles.' }); } }
+    if (k === 'eda') { var ev = ((s.sections.estomago || {}).v) || {}; if (al.lim.indexOf('estomago') >= 0 && has(ev.kimura) && ev.kimura !== 'C-0' && !M.some(function (m) { return /estómago (se vio más delgada|cambiaron)/.test(m.txt); })) { con.estomago = 1; var pa = MF.lugar('antro'); M.push({ t: 'hallazgo', k: k, p: pa, o: orden(k, pa), tit: 'Superficie más delgada', txt: 'La superficie del estómago se vio más delgada en algunas zonas. Su médico le dirá si necesita controles.' }); } }
     M.sort(function (a, b) { return a.o - b.o; }).forEach(function (m) { E.push(m); });
-    var lim = (k === 'eda' ? ['esofago', 'estomago', 'duodeno'] : inc ? [] : ['colon', 'recto']).filter(function (q) { return s.sections[q] && !con[q]; });
-    if (lim.length) E.push({ t: 'bien', k: k, tit: M.some(function (m) { return m.grave; }) ? 'Otras zonas revisadas' : M.length ? 'El resto se vio bien' : 'Todo se vio bien', txt: 'No se vieron alteraciones en ' + lista(lim.map(function (q) { return REST[q]; })) + '.' });
+    var lim = al.lim.filter(function (q) { return s.sections[q] && !con[q]; });
+    if (lim.length) E.push({ t: 'bien', k: k, tit: M.some(function (m) { return m.grave; }) ? 'Otras zonas revisadas' : al.sucio || al.corto ? 'Lo que se alcanzó a ver' : M.length ? 'El resto se vio bien' : 'Todo se vio bien', txt: (al.sucio ? 'En lo que se alcanzó a ver, no hubo' : 'No se vieron') + ' alteraciones en ' + lista(lim.map(function (q) { return REST[q]; })) + '.' });
   });
-  var kf = K[K.length - 1], ca = pl.txt.some(function (t) { return /cáncer \(adenocarcinoma\)|displasia de alto/.test(t); });
+  Object.keys(s.sections).forEach(function (q) { (s.sections[q].findings || []).forEach(function (f) { if (f.fid === 'proc_complicacion' && (f.v || {}).tipo !== 'ninguna') av.push('complicación del procedimiento'); }); });
+  var kf = K[K.length - 1], ca = !!pl.malo || pl.txt.some(function (t) { return /cáncer \(adenocarcinoma\)|displasia de alto/.test(t); }), tec = false;
   if (pl.n) E.push({ t: 'hecho', k: kf, tit: 'Se tomaron muestras', txt: pl.res >= pl.n ? 'Las muestras ya se analizaron en el laboratorio.' : 'Son trozos muy pequeños que se analizan en el laboratorio. Tomarlas no duele. El resultado demora algunos días.' });
   if (ca) { av.push('resultado de la biopsia'); E.push({ t: 'hecho', k: kf, off: true, grave: true, tit: 'El resultado de las muestras', txt: 'El resultado ya está listo. Su médico lo conversará con usted.' }); }
-  else pl.txt.slice(0, 4).forEach(function (t) { E.push({ t: 'hecho', k: kf, tit: 'El resultado de las muestras', txt: t }); });
+  else pl.txt.slice(0, 4).forEach(function (t) {
+    if (!/^Frasco \d/.test(t)) return E.push({ t: 'hecho', k: kf, tit: 'El resultado de las muestras', txt: t });
+    // texto del patólogo tal cual: viene en lenguaje técnico, así que lo enciende el médico si quiere
+    if (!tec) { tec = true; E.push({ t: 'hecho', k: kf, tit: 'El resultado de las muestras', txt: 'El resultado ya está listo. Su médico se lo explicará.' }); }
+    E.push({ off: true, t: 'hecho', k: kf, tit: 'El resultado de las muestras', txt: t });
+  });
   if (!ca) pl.next.slice(0, 2).forEach(function (t) { E.push({ t: 'hecho', k: kf, tit: 'Lo que haremos ahora', txt: t }); });
   // con una escena apagada, la película avisa que no lo cuenta todo: callarlo daría una falsa tranquilidad
   if (av.length) E.push({ t: 'hecho', k: kf, tit: 'Converse el resultado con su médico', txt: 'Este video no incluye todo lo que se vio. Su médico le explicará el resto en persona.' });
@@ -29656,7 +29716,7 @@ function purge(d) {
 function ctx(e) { if (!e.ap) e.ap = { fr: {} }; if (!e.ap.fr) e.ap.fr = {}; e.ap.rid = e.id; e.ap.notas = e.ap.notas || {}; return { s: e.s, p: e.ap, pt: e.p, save: function () { PV().persist(); } }; }
 function info(e) {
   var F = arr(e.s.frascos), n = F.filter(function (f) { return EndoPAT.filled((e.ap && e.ap.fr || {})[f.uid]); }).length, imp = false;
-  Object.keys((e.ap && e.ap.fr) || {}).forEach(function (k) { if (arr(e.ap.fr[k].dx).some(function (x) { return x === 'ca' || x === 'dag' || x === 'b_dag'; })) imp = true; });
+  Object.keys((e.ap && e.ap.fr) || {}).forEach(function (k) { if (EndoPAT.importante(e.ap.fr[k])) imp = true; });
   return { F: F, n: n, st: e.av ? 'ok' : n >= F.length && n ? 'res' : 'pend', imp: imp, d: dias(e.f) };
 }
 function list() { var B = box(); return B ? Object.keys(B).map(function (k) { return { e: B[k], i: info(B[k]) }; }) : []; }
@@ -29771,7 +29831,7 @@ window.EndoPend = {
   on: isOn, open: open, close: function () { try { if (window.EndoPAT) EndoPAT.shut(); } catch (e) { } if (cur) cur.close(); q = ''; wait = ''; homeBtn(true); setTimeout(function () { homeBtn(true); }, 0); }, list: list, counts: counts, openResult: function (id) { var B = box(); if (B && B[id]) openResult(B[id]); }, _purge: purge,
   has: function (rid) { var B = box(); return !!(B && B[rid]); },
   apOf: function (rid) { var B = box(); return B && B[rid] && B[rid].ap && B[rid].ap.fr ? clone(B[rid].ap.fr) : null; },
-  sync: function (rid, fr) { var B = box(); if (B && B[rid]) { B[rid].ap.fr = clone(fr); PV().persist(); } }
+  isoOf: isoOf, sync: function (rid, fr) { var B = box(); if (B && B[rid]) { B[rid].ap.fr = clone(fr); PV().persist(); } }
 };
 
 })();}catch(e){console.error("Feature pendientes.js",e);}
@@ -30148,27 +30208,83 @@ var busy = null;
 function isOn(id) { return !!readStore(id || uid()); }
 function isOpen() { return !!(M && M.id === uid()); }
 function wrapWith(pin, raw) { var salt = rnd(16); return kek(pin, salt, ITER).then(function (k) { return enc(k, raw); }).then(function (w) { return { s: b64(salt), it: ITER, w: w }; }); }
+// Guardar: de a uno (dos cifrados a la vez podían terminar al revés y dejar lo antiguo) y sin pisar lo que guardó otra
+// ventana de EndoInforme: si el historial cambió desde la última lectura, primero se junta con lo de esta ventana.
+var COLA = Promise.resolve();
+function enCola(id, fn) {
+  var p = COLA.then(function () {
+    var L = navigator.locks, ya = false; if (!L || !L.request) return fn();
+    return L.request('endoinforme-previo-' + id, function () { ya = true; return fn(); }).catch(function (e) { if (ya) throw e; return fn(); }); // sin permiso para usar candados: igual se guarda
+  });
+  COLA = p.catch(function () { }); return p;
+}
+function plano(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+function conId(L) { return Array.isArray(L) && L.every(function (x) { return plano(x) && x.id; }); }
+function igual(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+// b: lo último leído; mio: lo de esta ventana (se modifica en su lugar); suyo: lo guardado por la otra
+function juntar(b, mio, suyo) {
+  b = plano(b) ? b : {};
+  Object.keys(suyo).concat(Object.keys(b)).forEach(function (k, i, T) {
+    if (T.indexOf(k) !== i || k === '__proto__') return;
+    var B = b[k], A = mio[k], S = suyo[k];
+    if (igual(B, S)) return; // la otra ventana no lo tocó
+    if (plano(A) && plano(S)) return juntar(B, A, S); // en su lugar: puede haber una hoja abierta escribiendo en él
+    if (conId(A) && conId(S) && A.length + S.length) {
+      var ix = function (L) { var o = {}; arr(L).forEach(function (x) { o[x.id] = x; }); return o; }, oa = ix(A); juntar(ix(B), oa, ix(S));
+      var ord = A.concat(S).map(function (x) { return x.id; }).filter(function (x, j, L) { return oa[x] && L.indexOf(x) === j; });
+      A.length = 0; ord.forEach(function (x) { A.push(oa[x]); });
+    } else if (A === undefined || igual(A, B)) { if (S === undefined) delete mio[k]; else mio[k] = S; }
+  });
+  return mio;
+}
+// trae a M lo que guardó otra ventana; false = ya no se puede leer con esta llave (se borró o se activó de nuevo)
+function alDia(m) {
+  var o = readStore(m.id); if (!o || !o.d) return Promise.resolve(false);
+  if (o.d.ct === m.ct) return Promise.resolve(true);
+  return dec(m.key, o.d).then(function (p) {
+    var t = TD.decode(p), s = JSON.parse(t); if (!plano(s) || !plano(s.pts)) return false;
+    juntar(JSON.parse(m.base), m.data, s); m.base = t; m.ct = o.d.ct; return true;
+  }, function () { return false; });
+}
+function cerrarViejo(m) { if (M === m) { M = null; draw(true); } }
 function persist() {
   if (!M) return Promise.resolve(false);
-  var m = M, o = readStore(m.id); if (!o) return Promise.resolve(false);
-  return enc(m.key, TE.encode(JSON.stringify(m.data))).then(function (d) { o.d = d; return writeStore(m.id, o); });
+  var m = M;
+  return enCola(m.id, function () {
+    if (!readStore(m.id)) return false;
+    return alDia(m).then(function (ok) {
+      if (!ok) { cerrarViejo(m); if (readStore(m.id)) toast('El historial cambió en otra ventana: ingresa tu clave de nuevo en «Examen anterior»', 7000); return false; }
+      var t = JSON.stringify(m.data);
+      return enc(m.key, TE.encode(t)).then(function (d) {
+        var o = readStore(m.id); if (!o) return false; // se borró mientras se cifraba
+        o.d = d; if (!writeStore(m.id, o)) return false; m.base = t; m.ct = d.ct; return true;
+      });
+    });
+  });
 }
+window.addEventListener('storage', function (e) {
+  if (!M || (e.key !== null && e.key !== KPRE + M.id)) return; var m = M;
+  if (!readStore(m.id)) return cerrarViejo(m); // se desactivó en otra ventana
+  enCola(m.id, function () { return alDia(m); }).then(function (ok) { if (M !== m) return; if (!ok) return cerrarViejo(m); later(); try { document.dispatchEvent(new CustomEvent('endo:historial')); } catch (x) { } });
+});
 function enable(id, pin) {
   if (!SUB) return Promise.reject(new Error('nosub'));
   var raw = rnd(32);
   return Promise.all([wrapWith(pin, raw), dekKey(raw)]).then(function (r) {
     var o = { v: 1, s: r[0].s, it: r[0].it, w: r[0].w, d: null };
-    M = { id: id, raw: raw, key: r[1], data: { pts: {} } };
-    return enc(M.key, TE.encode(JSON.stringify(M.data))).then(function (d) { o.d = d; return writeStore(id, o); });
+    var m = M = { id: id, raw: raw, key: r[1], data: { pts: {} }, base: '{"pts":{}}', ct: '' };
+    return enc(m.key, TE.encode(m.base)).then(function (d) { o.d = d; m.ct = d.ct; return writeStore(id, o); });
   });
 }
 function openWith(id, pin) {
   var o = readStore(id); if (!o || !SUB) return Promise.resolve(false);
   if (M && M.id === id) return Promise.resolve(true);
   if (busy) return busy;
-  busy = kek(pin, unb64(o.s), o.it).then(function (k) { return dec(k, o.w); }).then(function (raw) {
-    return dekKey(raw).then(function (key) { return dec(key, o.d).then(function (p) { M = { id: id, raw: raw, key: key, data: JSON.parse(TD.decode(p)) }; if (!M.data || typeof M.data.pts !== 'object') M.data = { pts: {} }; purgeOld(); return true; }); });
-  }, function () { return false; }).then(function (ok) { busy = null; draw(true); if (ok) try { document.dispatchEvent(new CustomEvent('endo:historial')); } catch (e) { } return ok; }, function () { busy = null; return false; });
+  busy = enCola(id, function () { // en la cola: si se bloqueó con algo a medio guardar, primero termina de guardarse
+    o = readStore(id); if (!o) return false;
+    return kek(pin, unb64(o.s), o.it).then(function (k) { return dec(k, o.w); }).then(function (raw) {
+    return dekKey(raw).then(function (key) { return dec(key, o.d).then(function (p) { var t = TD.decode(p); M = { id: id, raw: raw, key: key, data: JSON.parse(t), base: t, ct: o.d.ct }; if (!M.data || typeof M.data.pts !== 'object') M.data = { pts: {} }; purgeOld(); return true; }); });
+  }, function () { return false; }); }).then(function (ok) { busy = null; draw(true); if (ok) try { document.dispatchEvent(new CustomEvent('endo:historial')); } catch (e) { } return ok; }, function () { busy = null; return false; });
   return busy;
 }
 function purgeOld() {
@@ -30184,7 +30300,7 @@ function _pin(id, pin) { if (M && M.id !== id) M = null; if (readStore(id)) open
 function _rekey(id, pin) {
   var o = readStore(id); if (!o) return;
   if (!(M && M.id === id)) { toast('El historial quedó con tu clave anterior: ingrésala una vez en «Examen anterior» para pasarlo a la nueva', 7000); return; }
-  wrapWith(pin, M.raw).then(function (w) { o.s = w.s; o.it = w.it; o.w = w.w; writeStore(id, o); });
+  var raw = M.raw; enCola(id, function () { return wrapWith(pin, raw).then(function (w) { var n = readStore(id); if (!n) return; n.s = w.s; n.it = w.it; n.w = w.w; writeStore(id, n); }); }); // se relee: puede haber cambiado mientras se calculaba
 }
 function disable(id) { OLDK = false; if (window.EndoLinea) EndoLinea.borrarFotos(id); try { localStorage.removeItem(KPRE + id); } catch (e) { } if (M && M.id === id) M = null; draw(true); }
 
@@ -30231,10 +30347,11 @@ function saveCurrent() {
   if (s._rid) Object.keys(pts).forEach(function (k) { if (k === rk) return; pts[k].e = arr(pts[k].e).filter(function (x) { return x.id !== s._rid; }); if (!pts[k].e.length) delete pts[k]; });
   P = pts[rk] || (pts[rk] = { n: '', r: '', e: [] });
   if (has(p.nombre)) P.n = String(p.nombre).trim(); P.r = String(p.rut).trim();
-  var e = { id: s._rid, f: isoToday(), x: s.exam, c: conclusions(), m: measures() };
+  var fEx = window.EndoPend && EndoPend.isoOf ? EndoPend.isoOf(p.fecha) : ''; // la fecha del examen, no la del día en que se copia
+  var e = { id: s._rid, f: fEx || isoToday(), x: s.exam, c: conclusions(), m: measures() };
   if (window.EndoLinea) try { e.h = EndoLinea.compacto(); } catch (x) { console.error('linea', x); } // hallazgos para el mapa a través de los años
   var i = -1; P.e.forEach(function (x, j) { if (x.id === e.id) i = j; });
-  if (i >= 0) { e.f = P.e[i].f || e.f; if (P.e[i].fo) e.fo = P.e[i].fo; P.e[i] = e; } else P.e.push(e);
+  if (i >= 0) { e.f = fEx || P.e[i].f || e.f; if (P.e[i].fo) e.fo = P.e[i].fo; P.e[i] = e; } else P.e.push(e);
   if (P.e.length > 40) P.e = P.e.slice(-40);
   persist();
   if (window.EndoLinea) EndoLinea.guardarFotos(e);
@@ -32344,7 +32461,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612230822";window.ENDO_APPVER="1.2.67";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202612231546";window.ENDO_APPVER="1.2.68";window.ENDO_WEB_URL="";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */

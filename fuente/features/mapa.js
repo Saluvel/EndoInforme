@@ -65,9 +65,11 @@ function regOpt(def, r) {
   for (var i = 0; i < flds.length; i++) { var ov = optVals(flds[i]); for (var j = 0; j < want.length; j++) if (ov.indexOf(want[j]) >= 0) return { f: flds[i], val: want[j] }; }
   return null;
 }
+var FIJA = { eso_inlet_patch: 'eso_sup' }; // sin campo de ubicación, pero siempre va en el mismo lugar
 function regionFor(secId, fi) {
   if (fi.reg && BYID[fi.reg] && BYID[fi.reg].sec === secId) return BYID[fi.reg]; // región fija (escalas dictadas: Kimura en antro, Hill en la UEG)
   var def = M.FIND[fi.fid] || {}, loc = M.norm(locOf(def, fi));
+  if (!loc && FIJA[fi.fid] && BYID[FIJA[fi.fid]].sec === secId) return BYID[FIJA[fi.fid]];
   if (!loc) { // la región donde ese valor es más propio (corporal: cuerpo antes que fondo)
     var rr = ALL.filter(function (r) { return r.sec === secId; }), best = null, bi = 99;
     for (var q = 0; q < rr.length; q++) { var ro = regOpt(def, rr[q]); if (!ro) continue; var k = (REGOPT[rr[q].id] || []).indexOf(fi.v[ro.f.id]); if (k >= 0 && k < bi) { bi = k; best = rr[q]; } }
