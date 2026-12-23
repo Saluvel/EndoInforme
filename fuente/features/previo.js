@@ -122,9 +122,11 @@ function openWith(id, pin) {
   var o = readStore(id); if (!o || !SUB) return Promise.resolve(false);
   if (M && M.id === id) return Promise.resolve(true);
   if (busy) return busy;
-  busy = kek(pin, unb64(o.s), o.it).then(function (k) { return dec(k, o.w); }).then(function (raw) {
+  busy = enCola(id, function () { // en la cola: si se bloqueó con algo a medio guardar, primero termina de guardarse
+    o = readStore(id); if (!o) return false;
+    return kek(pin, unb64(o.s), o.it).then(function (k) { return dec(k, o.w); }).then(function (raw) {
     return dekKey(raw).then(function (key) { return dec(key, o.d).then(function (p) { var t = TD.decode(p); M = { id: id, raw: raw, key: key, data: JSON.parse(t), base: t, ct: o.d.ct }; if (!M.data || typeof M.data.pts !== 'object') M.data = { pts: {} }; purgeOld(); return true; }); });
-  }, function () { return false; }).then(function (ok) { busy = null; draw(true); if (ok) try { document.dispatchEvent(new CustomEvent('endo:historial')); } catch (e) { } return ok; }, function () { busy = null; return false; });
+  }, function () { return false; }); }).then(function (ok) { busy = null; draw(true); if (ok) try { document.dispatchEvent(new CustomEvent('endo:historial')); } catch (e) { } return ok; }, function () { busy = null; return false; });
   return busy;
 }
 function purgeOld() {

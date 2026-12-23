@@ -1,4 +1,4 @@
-// Auditoría de la v1.2.67 (casos 250-258): lo que la película le cuenta al paciente, el resultado de biopsia escrito a
+// Auditoría de la v1.2.67 (casos 250-259): lo que la película le cuenta al paciente, el resultado de biopsia escrito a
 // mano, la fecha en el historial y el guardado con dos ventanas abiertas.
 'use strict';
 var sha = function (x) { return require('crypto').createHash('sha256').update(x).digest('hex'); };
@@ -111,8 +111,17 @@ module.exports = [
     await t.normal('eda'); await t.add('esofago', 'les_lugol_voiding', {}); a.has(await film(t), '[NO] Una zona que hay que estudiar');
     await t.normal('eda'); await t.add('esofago', 'eso_inlet_patch', {}); a.has(await film(t), 'En la parte alta del esófago');
   } },
+  { n: 259, nombre: 'Bloquear y volver a entrar al tiro no pierde lo que se estaba guardando', run: async function (t) {
+    var a = A(t); await usuario(t);
+    var r = await t.st(function () {
+      var d = EndoPrevio.data(); d.relleno = new Array(300000).join('x'); for (var i = 1; i <= 4; i++) { d.cfg = { n: i }; EndoPrevio.persist(); }
+      EndoPrevio.lock(); return EndoPrevio.open('u190', '4821').then(function () { return EndoPrevio.data().cfg.n; });
+    });
+    a.eq(r, 4, 'lo último guardado');
+  } },
+  // letter-spacing: imita letras del sistema más anchas (en CI la barra medía ~60 px más)
   { n: 258, nombre: 'Barra superior: con usuario, el buscador se lee y ningún botón queda cortado entre 900 y 1920 px', run: async function (t) {
-    var a = A(t); await usuario(t); await t.normal('eda'); var W = [900, 1181, 1271, 1366, 1381, 1440, 1536, 1601, 1800, 1801, 1920];
+    var a = A(t); await usuario(t); await t.normal('eda'); await t.page.addStyleTag({ content: '.top *{letter-spacing:.35px}' }); var W = [821, 900, 1001, 1181, 1280, 1366, 1401, 1440, 1481, 1536, 1601, 1900, 1901, 1920];
     for (var i = 0; i < W.length; i++) {
       await t.page.setViewportSize({ width: W[i], height: 768 }); await t.page.waitForTimeout(80);
       var r = await t.st(function () { return [document.documentElement.scrollWidth - innerWidth, Math.round(document.querySelector('.searchbtn').getBoundingClientRect().width)]; });

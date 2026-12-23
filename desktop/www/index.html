@@ -1056,10 +1056,12 @@ table.sest tr.sne th{color:var(--ink3);font-size:12px}
 .modal .tplq{font:inherit;font-size:13px;width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);color:var(--ink);margin-bottom:8px}
 .modal .tplg{font-size:12px;font-weight:700;color:var(--ink2);margin:12px 0 6px}
 @media (pointer:coarse){.home .hqq{min-height:44px;font-size:16px}}
-/* notebooks (1181 a 1800 px): el buscador se lee completo y ningún botón queda cortado; nombre y rótulos quedan en el globo de cada botón */
-@media (max-width:1800px) and (min-width:1181px){.top .brand>span:not(.logo),.top .tb .tbexit span,.top .usrchip:not(.usrhome) span{display:none}}
-@media (max-width:1380px) and (min-width:1181px){.top{gap:8px}.top .homebtn{font-size:0;gap:0}}
-@media (max-width:1270px) and (min-width:1181px){.top .tb .tbl{display:none}}
+/* el buscador se lee completo y ningún botón queda cortado, con holgura para otras letras del sistema; los rótulos quedan en el globo de cada botón */
+@media (max-width:1900px) and (min-width:821px){.top .brand>span:not(.logo),.top .tb .tbexit span,.top .usrchip:not(.usrhome) span{display:none}}
+@media (max-width:1480px) and (min-width:821px){.top .homebtn{font-size:0;gap:0}}
+@media (max-width:1480px) and (min-width:1181px){.top{gap:8px}}
+@media (max-width:1400px) and (min-width:1181px){.top .tb .tbl{display:none}}
+@media (max-width:1000px) and (min-width:821px){.top .tb .tbl{display:none}}
 
 /* Pantalla de bloqueo con clave numérica */
 .acclock{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;padding:16px;
@@ -30277,9 +30279,11 @@ function openWith(id, pin) {
   var o = readStore(id); if (!o || !SUB) return Promise.resolve(false);
   if (M && M.id === id) return Promise.resolve(true);
   if (busy) return busy;
-  busy = kek(pin, unb64(o.s), o.it).then(function (k) { return dec(k, o.w); }).then(function (raw) {
+  busy = enCola(id, function () { // en la cola: si se bloqueó con algo a medio guardar, primero termina de guardarse
+    o = readStore(id); if (!o) return false;
+    return kek(pin, unb64(o.s), o.it).then(function (k) { return dec(k, o.w); }).then(function (raw) {
     return dekKey(raw).then(function (key) { return dec(key, o.d).then(function (p) { var t = TD.decode(p); M = { id: id, raw: raw, key: key, data: JSON.parse(t), base: t, ct: o.d.ct }; if (!M.data || typeof M.data.pts !== 'object') M.data = { pts: {} }; purgeOld(); return true; }); });
-  }, function () { return false; }).then(function (ok) { busy = null; draw(true); if (ok) try { document.dispatchEvent(new CustomEvent('endo:historial')); } catch (e) { } return ok; }, function () { busy = null; return false; });
+  }, function () { return false; }); }).then(function (ok) { busy = null; draw(true); if (ok) try { document.dispatchEvent(new CustomEvent('endo:historial')); } catch (e) { } return ok; }, function () { busy = null; return false; });
   return busy;
 }
 function purgeOld() {
@@ -32456,7 +32460,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612231308";window.ENDO_APPVER="1.2.67";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202612231325";window.ENDO_APPVER="1.2.67";window.ENDO_WEB_URL="";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */
