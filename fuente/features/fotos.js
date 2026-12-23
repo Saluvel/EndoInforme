@@ -546,7 +546,7 @@ function importFiles(files, opts) {
     var od = otherDays(added); if (od) { msg += ' · ' + od; nf = nf || 1; }
     if (!opts.quiet || nf || !added.length) toast(msg, nf ? 5200 : 2400, !G && added.length ? { label: 'Ver', fn: openGal } : null);
     if (G) { renderGal(); flashNew(added); }
-    syncBlock(); updBtn(); return added;
+    syncBlock(); updBtn(); if (PIDE && G && added.length) { closeGal(); edit(P.filter(function (p) { return added.indexOf(p) >= 0; })[0]); } return added;
   });
 }
 // fecha de las fotos (EXIF/DICOM) distinta a la del examen: posible carpeta de otro paciente (solo avisa)
@@ -632,7 +632,7 @@ function caption(p, long) { var a = siteTxt(p, long), b = findLabel(p.fuid), c =
 function updBtn() {
   if (U.fotoed) U.fotoed.refresh();
   var b = $('.top .tb .fotbtn');
-  if (!ON) { if (b) b.remove(); return; }
+  if (!ON) { if (b) b.remove(); if (U.fotoacceso) U.fotoacceso.paint(); return; }
   var tb = $('.top .tb'); if (!tb) return;
   if (!b) {
     b = btn('btn ghost fotbtn', ico(I.cam, 17) + '<span class="fotx">Fotos</span><b class="fotn" hidden></b>', 'Fotos del examen: importar, ordenar y agregar al informe (Alt+I) · también puedes arrastrar o pegar imágenes', function () { openGal(); });
@@ -642,6 +642,7 @@ function updBtn() {
   }
   var n = b.querySelector('.fotn'); n.hidden = !P.length; n.textContent = P.length;
   b.classList.toggle('has', !!P.length); b.classList.toggle('busy', IMPORT.busy > 0);
+  if (U.fotoacceso) U.fotoacceso.paint();
 }
 
 // ---------- galería ----------
@@ -659,7 +660,7 @@ function openGal() {
   var bAdd = btn('btn sm primary', ico(I.plus) + '<span>Agregar fotos</span>', 'Elegir fotos (JPG, PNG, TIFF, BMP, DICOM…)', pickFiles);
   hd.appendChild(bAdd);
   if (canFolder) hd.appendChild(btn('btn sm', ico(I.folder) + '<span>Carpeta</span>', 'Elegir la carpeta exportada desde AGFA / PACS (busca las imágenes dentro)', pickFolder));
-  hd.appendChild(btn('btn sm foedb', ico(I.edit) + '<span>Editor</span>', 'Editor de fotos: luz, recorte, flechas, medidas y más (E)', function () { var L = selList(); if (L[0] || P[0]) edit(L[0] || P[0]); }));
+  hd.appendChild(btn('btn sm foedb', ico(I.edit) + '<span>Editor</span>', 'Editor de fotos: luz, recorte, flechas, medidas y más (E)', startEdit));
   var lab = mk('label', 'fosw sm'); lab.title = 'Etiquetar cada foto con el sitio anatómico (opcional)';
   var chkL = mk('input'); chkL.type = 'checkbox'; chkL.checked = LAB; chkL.onchange = function () { setLab(chkL.checked); };
   lab.appendChild(chkL); lab.appendChild(mk('i')); lab.appendChild(mk('span', null, 'Etiquetas'));
@@ -713,11 +714,11 @@ function openGal() {
   ov.addEventListener('click', function (e) { if (e.target === ov && G && G.downOut) closeGal(); });
   G = { lam: bLam, selBar: selBar, selN: selN, ov: ov, box: box, grid: grid, empty: empty, cnt: cnt, note: note, prog: prog, progB: progB, progT: progT, seg: seg, bAll: bAll, bSug: bSug, tb: tb, clr: bClr, chkL: chkL, els: {}, prevFocus: document.activeElement };
   document.body.appendChild(ov); document.body.classList.add('fot-open');
-  renderGal(); progress();
+  renderGal(); emptyTxt(); progress();
   try { (P.length ? grid.querySelector('.fimg') : empty.querySelector('.btn')).focus({ preventScroll: true }); } catch (e) { }
 }
 function closeGal() {
-  if (!G) return; closePick(); closeLB();
+  if (!G) return; closePick(); closeLB(); PIDE = false;
   var g = G; G = null; document.body.classList.remove('fot-open');
   var fin = function () { if (g.ov.parentNode) g.ov.remove(); };
   if (rmo()) fin(); else { g.ov.classList.add('out'); setTimeout(fin, 160); }
@@ -867,6 +868,14 @@ function updCard(el, p, i, sug) {
     var ad = btn('fchip add', ico(I.tag, 13) + (sug ? '' : '<span>Etiquetar</span>'), 'Elegir sitio o hallazgo', function () { openPick(p, ad); });
     lb.appendChild(ad);
   }
+}
+// «Editar fotos»: con fotos abre el editor; sin fotos pide agregar una y lo abre solo apenas entra (Lucho no lo encontraba)
+var PIDE = false, TOQUE = !!(window.matchMedia && matchMedia('(hover:none)').matches);
+function startEdit() { if (!ON) return; if (P.length) return edit(selList()[0] || P[0]); PIDE = true; openGal(); emptyTxt(); }
+function emptyTxt() {
+  if (!G) return; var b = G.empty.querySelector('b'), s = G.empty.querySelector('span'); G.empty.classList.toggle('want', PIDE);
+  b.textContent = PIDE ? 'Agrega una foto para editarla' : TOQUE ? 'Agrega las fotos del examen' : 'Arrastra aquí las fotos del examen';
+  if (PIDE) s.textContent = 'Apenas la elijas se abre el editor: luz, recorte, flechas, medidas y ocultar datos'; else if (TOQUE) s.textContent = 'Desde la fototeca, la cámara o tus archivos'; else s.innerHTML = 'o la carpeta exportada desde AGFA · también puedes pegarlas con <kbd>Ctrl</kbd> <kbd>V</kbd>';
 }
 function edit(p) { if (U.fotoed && p) U.fotoed.open(p.id); }
 function rotate(p) { p.rot = (p.rot + 90) % 360; if (p.ed && p.ed.c) p.ed = Object.assign({}, p.ed, { c: U.fotomotor.rotCrop(p.ed.c) }); derive(p).then(function () { if (G) renderGal(); if (LB) drawLB(); syncBlock(true); }); }
@@ -1168,7 +1177,7 @@ function init() {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 // solo para pruebas / integración (no expone imágenes a almacenamiento alguno)
-window.EndoUI.fotos = { open: openGal, close: closeGal, importFiles: importFiles, clear: clearAll, count: function () { return P.length; }, lastImportMs: function () { return IMPORT.last; }, setOn: setOn, setLabels: setLab, _decode: { dicom: dcmDecode, tiff: tiffDecode, sniff: sniff } };
+window.EndoUI.fotos = { open: openGal, edit: startEdit, isOn: function () { return ON; }, close: closeGal, importFiles: importFiles, clear: clearAll, count: function () { return P.length; }, lastImportMs: function () { return IMPORT.last; }, setOn: setOn, setLabels: setLab, _decode: { dicom: dcmDecode, tiff: tiffDecode, sniff: sniff } };
 // para el editor (fotoeditor.js): misma lista, misma imagen, misma leyenda
 window.EndoUI.fotos.ed = {
   list: function () { return P; }, get: function (id) { return P[idx(id)] || null; }, decode: nativeDecode, derive: derive, caption: caption, site: siteTxt, finds: findList, cols: function () { return CFG.cols; }, legend: function () { return CFG.ley; },
