@@ -33,7 +33,7 @@ function revisar() {
   }).catch(function () {
     clearTimeout(to);
     // Copia alojada en otra dirección (p. ej. un ícono del teléfono creado desde un enlace de prueba): ahí no hay
-    // version.json y nunca se actualizaría. Se trata como copia suelta y se pregunta a la web oficial (v1.2.66).
+    // version.json y nunca se actualizaría. Se trata como copia suelta y se pregunta a la web oficial (PR 60).
     if (!copia && !oficial() && navigator.onLine !== false) { copia = true; return revisar(); }
     estado = navigator.onLine === false ? 'off' : 'err'; pintar();
   });

@@ -23,16 +23,16 @@
 .sigpad .sigpadh{position:absolute;left:0;right:0;top:64px;text-align:center;color:#8a97a6;font-size:12.5px;pointer-events:none;transition:opacity .2s}
 .sigpad .sigpadbar{display:flex;gap:6px;align-items:center}.sigpad .sigpadbar .sp{flex:1}
 @media (max-width:560px){.perf .perfgrid{grid-template-columns:minmax(0,1fr)}}
-/* selector rápido "Firma: …" bajo el bloque de firma (solo en la hoja en pantalla) */
+/* sin perfil: acceso para crearlo; con perfil: el espacio de la firma se toca para agregarla o cambiarla (solo en la hoja en pantalla) */
 .paper .sigsw{display:none}
 @media screen{
   .sheet .paper .sigsw{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;font:500 11.5px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink3);letter-spacing:0;text-transform:none}
-  .sheet .paper .sigsw b{font-weight:650;color:var(--ink2)}
-  .sheet .paper .sigsw em{font-style:normal}
-  .sheet .paper .sigsw select{font:inherit;font-weight:650;color:var(--ink2);border:1px solid var(--line2);border-radius:6px;background:#fff;padding:2px 4px;max-width:150px}
   .sheet .paper .sigsw button{font:inherit;border:0;background:none;color:var(--accent);cursor:pointer;padding:2px 4px;border-radius:5px}
   .sheet .paper .sigsw button:hover{background:var(--accentSoft)}
   .sheet .paper .sigsw .sigadd{border:1px dashed color-mix(in srgb,var(--accent) 50%,transparent);padding:3px 9px}
+  .sheet .paper .sig .sgtap{cursor:pointer;border-radius:6px}
+  .sheet .paper .sig .sgtap:hover,.sheet .paper .sig .sgtap:focus-visible{background:var(--accentSoft);outline:none}
+  .sheet .paper .sig .sgtap.empty{height:64px}
 }
 @media print{.paper .sigsw{display:none!important}}
 /* usuarios: bienvenida + selector en la barra superior */
