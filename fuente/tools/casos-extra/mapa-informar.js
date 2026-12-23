@@ -1,4 +1,4 @@
-// «Informar en el mapa»: tocar el lugar, elegir el hallazgo y afinarlo sin salir del mapa; mapa impreso opcional
+// «Informar en el mapa»: tocar el lugar, elegir el hallazgo y afinarlo sin salir del mapa; mapa fijo en el informe
 var tap = async function (t, reg, dx, dy) {
   var c = await t.page.evaluate(function (a) {
     var s = document.querySelector('.mwork svg [data-reg="' + a[0] + '"]').closest('svg'), R = EndoUI.mapaFeature.regions.filter(function (x) { return x.id === a[0]; })[0];
@@ -23,7 +23,7 @@ module.exports = [
     await p.keyboard.press('Escape'); t.ok(await view(t) === 'home' && await p.locator('.mwr').count() === 2, 'Esc no vuelve a la lista');
     await p.keyboard.press('Escape'); await p.waitForTimeout(100); t.ok(await p.locator('.mapov').count() === 0, 'Esc en la lista no cierra');
     await t.text(); t.must(/colon ascendente[^.]*5mm \(#1\)/); t.must(/colon transverso[^.]*5mm \(#2\)/); t.must(/Frasco 2: Pólipo del colon transverso/);
-    t.ok(await p.locator('.mapblk').count() === 0, 'el mapa no debe imprimirse por defecto');
+    t.ok(await p.locator('#paper .mapblk .mapl > div').count() === 2, 'el informe no muestra los dos hallazgos en su mapa');
   } },
   { n: 141, nombre: 'Mapa: quitar y deshacer; el mapa chico abre en el segmento; Enter en el buscador', run: async function (t) {
     var p = t.page; await p.keyboard.press('Shift'); await p.waitForTimeout(400); // salta la animación de entrada, que se queda con la primera tecla
@@ -36,10 +36,31 @@ module.exports = [
     await p.keyboard.press('Control+z'); await p.waitForTimeout(150); await t.text(); t.must(/ÚLCERA/, 'la úlcera recuperada con Ctrl+Z');
     t.ok(await p.locator('.mwr').count() === 1, 'deshacer no actualiza la lista del mapa');
   } },
-  { n: 142, nombre: 'Mapa impreso opcional: numerado, recordado, no entra al texto y se va al apagarlo', run: async function (t) {
-    var p = t.page; await t.normal('colono'); await t.add('colon', 'col_polipo', { size: 6 }); var antes = await t.text();
-    await p.locator('.mbigb').click(); await p.locator('.mwsw input').check(); await p.waitForTimeout(150);
-    t.ok(await p.locator('#paper .mapblk .mapl > div').count() === 1, 'sin mapa en la hoja'); t.ok((await t.text()) === antes, 'el mapa cambió el texto del informe');
-    await p.locator('.mwsw input').uncheck(); await p.waitForTimeout(150); t.ok(await p.locator('.mapblk').count() === 0, 'no se apaga');
+  { n: 142, nombre: 'Mapa puesto en el informe (EDA, colonoscopia y ambos): sigue a los hallazgos, no entra al texto, y se quita o pone en la vista previa', run: async function (t) {
+    var p = t.page, n = function (s) { return p.locator('#paper .mapblk ' + s).count(); };
+    for (var ex of ['eda', 'colono', 'ambos']) {
+      await t.normal(ex); await p.waitForTimeout(100);
+      t.ok(await n('.mapd svg') === (ex === 'ambos' ? 2 : 1) && await n('.mapl > div') === 0, ex + ': el informe normal no trae su mapa limpio');
+    }
+    await t.normal('colono'); await t.add('colon', 'col_polipo', { size: 6 }); var tx = await t.text();
+    t.ok(await n('.mapl > div') === 1 && await n('.mmk') === 1, 'el hallazgo no llegó al mapa'); t.ok(!/MAPA DE HALLAZGOS|Esquema de referencia/i.test(tx), 'el mapa entró al texto del informe');
+    await t.st(function () { EndoUI.mapaFeature.openBig(); }); t.ok(await p.locator('.mapov input[type=checkbox]').count() === 0, 'sigue la casilla de imprimir');
+    await p.locator('.mwr').first().click(); await p.locator('.mwh .danger').click(); await p.waitForTimeout(150);
+    t.ok(await n('.mapl > div') === 0 && await n('.mapd svg') === 1, 'al quitar el hallazgo el mapa no se actualiza');
+    await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+    // quitar y poner desde la vista previa: solo este informe; nada del botón se imprime
+    var sw = p.locator('#paper .mapsw'), ver = async function (s) { await p.emulateMedia({ media: 'print' }); var v = await p.locator(s).first().isVisible(); await p.emulateMedia({ media: 'screen' }); return v; };
+    t.ok(await ver('#paper .mapblk .mapd') && !(await ver('#paper .mapsw')), 'impreso: falta el mapa o sale el botón');
+    await sw.click(); await p.waitForTimeout(100); t.ok(await n('svg') === 0 && !(await ver('#paper .mapblk')) && await p.locator('.mapov').count() === 0, 'el botón no quita el mapa'); t.ok(!/sin mapa/.test(await t.text()), 'el aviso entró al texto');
+    await t.add('colon', 'col_polipo', { size: 4 }); t.ok(await n('svg') === 0, 'el mapa volvió solo al agregar un hallazgo');
+    await sw.click(); await p.waitForTimeout(100); t.ok(await n('.mapl > div') === 1, 'no vuelve a ponerse al día');
+    await sw.click(); await t.normal('colono'); t.ok(await n('svg') === 1, 'quitarlo en un informe afectó al siguiente');
+    // teléfono: la leyenda no se sale de la hoja y el nombre de cada hallazgo cabe en su botón
+    await t.normal('colono'); await t.add('colon', 'col_polipo', { size: 6 }); await p.setViewportSize({ width: 393, height: 760 }); await t.st(function () { EndoUI.mapa.mview('pv'); }); await p.waitForTimeout(100);
+    t.ok(await t.st(function () { var b = document.querySelector('#paper .mapblk'); return b.offsetWidth > 0 && b.scrollWidth <= b.clientWidth + 1; }), 'en el teléfono la leyenda del mapa se sale de la hoja');
+    await t.normal('eda');
+    await t.st(function () { var F = EndoUI.mapaFeature; F.openBig({ reg: F.regions.filter(function (r) { return r.id === 'cuerpo'; })[0] }); }); await p.waitForTimeout(150);
+    var mal = await t.st(function () { return Array.prototype.filter.call(document.querySelectorAll('.mwi'), function (b) { return b.scrollHeight > b.clientHeight + 1; }).map(function (b) { return b.textContent; }); });
+    t.ok(await p.locator('.mwi').count() === 8 && !mal.length, 'texto fuera del botón: ' + mal.join(' | '));
   } }
 ];

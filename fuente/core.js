@@ -2841,7 +2841,7 @@
 
   // ---------- templates ----------
   function templates() { var T = lsGet(LS.tpl, []); return Array.isArray(T) ? T.filter(function (t) { return isObj(t) && isObj(t.state); }) : []; }
-  function stripState(st) { var c = clone(st); delete c._rid; delete c._qc; delete c._ctx; delete c._fr; delete c._frOff; Object.keys(c.sections).forEach(function (k) { delete c.sections[k]._min; (c.sections[k].findings || []).forEach(function (f) { delete f._tag; delete f._min; if (isObj(f.ask)) f.ask = Object.keys(f.ask); }); }); return c; }
+  function stripState(st) { var c = clone(st); delete c._rid; delete c._mapa; delete c._qc; delete c._ctx; delete c._fr; delete c._frOff; Object.keys(c.sections).forEach(function (k) { delete c.sections[k]._min; (c.sections[k].findings || []).forEach(function (f) { delete f._tag; delete f._min; if (isObj(f.ask)) f.ask = Object.keys(f.ask); }); }); return c; }
   function loadState(st, label) {
     snapshot();
     var s = clone(st); s.exam = s.exam || state.exam;

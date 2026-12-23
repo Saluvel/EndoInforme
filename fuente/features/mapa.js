@@ -539,8 +539,6 @@ function openBig(o) {
   ov.innerHTML = '<div class="mbig mwork" role="dialog" aria-modal="true" aria-label="Informar en el mapa"><div class="mbh"><b>Informar en el mapa</b><span class="mtip">Toca el lugar exacto del hallazgo</span></div><div class="mwb"></div></div>';
   document.body.appendChild(ov);
   var big = ov.querySelector('.mbig'), hd = ov.querySelector('.mbh'), W;
-  var lab = mkE('label', 'mwsw'); lab.title = 'Agrega el dibujo con los hallazgos numerados al informe impreso y al PDF. Se recuerda en este equipo'; var ck = mkE('input'); ck.type = 'checkbox'; ck.checked = FIG.on; lab.appendChild(ck); lab.appendChild(mkE('span', null, 'Imprimir el mapa en el informe'));
-  ck.addEventListener('change', function () { FIG.set(ck.checked); }); hd.appendChild(lab);
   hd.appendChild(mkB('btn ghost sm', '↶ Deshacer', 'Deshacer (Ctrl+Z)', function () { M.undo(); W.sync(); }));
   hd.appendChild(mkB('btn primary sm', 'Volver al informe', 'Cerrar el mapa (Esc)', function () { ov.remove(); }));
   var prev = document.activeElement;
@@ -552,29 +550,35 @@ function openBig(o) {
   return W;
 }
 
-// ---------- mapa con los hallazgos numerados en el informe impreso (opcional, apagado por defecto) ----------
-// Número = el mismo (#n) del informe; los hallazgos sin número llevan letra. Va antes de las imágenes. No entra al texto copiado.
+// ---------- mapa con los hallazgos numerados: viene puesto en todo informe (EDA y colonoscopia) y se actualiza solo con los hallazgos ----------
+// Se quita o se pone en ESTE informe con el botón de la vista previa (state._mapa === false: quitado).
+// Sin hallazgos en un examen queda el dibujo limpio. Número = el mismo (#n) del informe; los hallazgos sin número llevan letra. Va antes de las imágenes. No entra al texto copiado.
 var FIG = (function () {
-  var K = 'endoinforme.v1.mapaInf', F = { on: false }, blk = null, sg = '';
-  try { F.on = localStorage.getItem(K) === '1'; } catch (e) { }
-  F.set = function (v) { F.on = !!v; try { if (v) localStorage.setItem(K, '1'); else localStorage.removeItem(K); } catch (e) { } F.sync(); M.toast(v ? 'El mapa se imprimirá al final del informe cuando haya hallazgos' : 'El mapa ya no se imprime en el informe'); };
+  var F = {}, blk = null, sg = '';
+  try { localStorage.removeItem('endoinforme.v1.mapaInf'); } catch (e) { } // casilla antigua «Imprimir el mapa en el informe»
+  F.on = function () { return st()._mapa !== false; };
+  F.set = function (v) { M.snapshot(); st()._mapa = !!v; M.renderAll(); };
   F.sync = function () {
     var paper = document.getElementById('paper'); if (!paper) return;
-    var L = F.on ? mapFinds() : [];
-    if (!L.length) { if (blk) { blk.remove(); blk = null; sg = ''; } return; }
+    var on = F.on(), L = on ? mapFinds() : [];
     var lab = {}, c = 0; L.forEach(function (x) { var n = /\d+/.exec(x.fi._tag || ''); lab[x.fi.uid] = n ? n[0] : String.fromCharCode(97 + c++ % 26); });
-    var s = L.map(function (x) { return lab[x.fi.uid] + sumOf(x) + (regionFor(x.sec, x.fi) || {}).id + JSON.stringify(x.fi.mp || 0); }).join('|') + st().exam;
+    var s = L.map(function (x) { return lab[x.fi.uid] + sumOf(x) + (regionFor(x.sec, x.fi) || {}).id + JSON.stringify(x.fi.mp || 0); }).join('|') + st().exam + on;
     if (!blk || s !== sg) {
-      var nb = mkE('section', 'mapblk'); nb.setAttribute('contenteditable', 'false'); nb.appendChild(mkE('h3', null, 'MAPA DE HALLAZGOS:'));
+      var nb = mkE('section', 'mapblk' + (on ? '' : ' off') + (examList().length === 1 && L.length <= 3 ? ' lado' : '')); nb.setAttribute('contenteditable', 'false'); 
+      if (on) nb.appendChild(mkE('h3', null, 'MAPA DE HALLAZGOS:')); else nb.appendChild(mkE('span', null, 'Este informe va sin mapa'));
+      nb.appendChild(mkB('mapsw', on ? 'Quitar mapa' : 'Poner mapa', on ? 'Quita el mapa solo de este informe. No se imprime este botón' : 'Vuelve a poner el mapa en este informe', function (e) { e.stopPropagation(); F.set(!on); }));
       var g = mkE('div', 'mapfig');
-      examList().forEach(function (k) {
-        var mine = L.filter(function (x) { return M.SEC[x.sec].exam === k; }); if (!mine.length) return;
+      if (on) examList().forEach(function (k) {
+        var mine = L.filter(function (x) { return M.SEC[x.sec].exam === k; });
         var f = mkE('div', 'mapf1'), d = mkE('div', 'mapd'); d.innerHTML = svgFor(k, true, { lab: function (u) { return lab[u] || ''; } }); f.appendChild(d);
-        var ol = mkE('div', 'mapl'); mine.forEach(function (x) { var p = mkE('div'); p.appendChild(mkE('i', null, lab[x.fi.uid])); p.appendChild(mkE('span', null, sumOf(x))); ol.appendChild(p); }); f.appendChild(ol); g.appendChild(f);
+        var ol = mkE('div', 'mapl'); if (!mine.length) ol.appendChild(mkE('p', null, 'Sin hallazgos marcados.')); mine.forEach(function (x) { var p = mkE('div'); p.appendChild(mkE('i', null, lab[x.fi.uid])); p.appendChild(mkE('span', null, sumOf(x))); ol.appendChild(p); }); ol.appendChild(mkE('small', null, 'Esquema de referencia.')); f.appendChild(ol); g.appendChild(f);
       });
-      nb.appendChild(g); nb.addEventListener('click', function (e) { e.stopPropagation(); openBig(); }); nb.title = 'Clic: abrir el mapa';
+      nb.appendChild(g); if (on) { nb.addEventListener('click', function (e) { e.stopPropagation(); openBig(); }); nb.title = 'Clic: abrir el mapa'; }
       if (blk && blk.parentNode) blk.parentNode.replaceChild(nb, blk); blk = nb; sg = s;
     }
+    // un examen con pocos hallazgos: al lado de la firma, para que el informe siga cabiendo en una hoja
+    var sg1 = blk.classList.contains('lado') && paper.querySelector(':scope > .endblk > .sig');
+    if (sg1) { if (blk.nextSibling !== sg1) sg1.parentNode.insertBefore(blk, sg1); return; }
     var ref = paper.querySelector(':scope > .fotosblk') || paper.querySelector(':scope > .medrec');
     if (ref ? blk.nextSibling !== ref : blk.parentNode !== paper || (paper.lastChild !== blk)) paper.insertBefore(blk, ref);
   };
