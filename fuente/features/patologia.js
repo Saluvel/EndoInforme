@@ -461,6 +461,7 @@ function cartaText() {
   if (N.length) { L.push(''); L.push('Qué haremos ahora:'); N.forEach(function (x) { L.push('• ' + x); }); }
   L.push('');
   L.push('Próximo control:');
+  if (frascos().some(function (f) { var r = cur().fr[f.uid]; return r && alarma(r.txt); })) C = ['Su médico coordinará con usted los próximos pasos en esa consulta.']; // un control «en 8 a 12 semanas» le restaría urgencia
   (C.length ? C : ['Su médico tratante le indicará cuándo debe controlarse.']).forEach(function (x) { L.push('• ' + x.replace(/\.?$/, '.')); });
   L.push('');
   L.push('Si presenta síntomas nuevos antes de esa fecha, consulte antes, sin esperar el control. Ante cualquier duda, con gusto la conversamos.');

@@ -35,7 +35,7 @@ module.exports = [
     await t.st(function () { var s = EndoUI.state(); s.bxOn = true; s.frascos.length = 0; s.frascos.push({ uid: 'fz1', sitio: 'úlcera de antro', n: 6 }); EndoUI.rapido.renderAll(); EndoPAT.resultado(); });
     var ta = t.page.locator('.apfr textarea').first(); await ta.fill('Adenocarcinoma gástrico.'); await t.page.waitForTimeout(300);
     await t.st(function () { EndoPAT.carta(); }); var c = await t.page.locator('.apletter').innerText(), w = await t.page.locator('.apwarn').allInnerTexts();
-    a.not(c, /adenocarcinoma/i); a.has(c, 'necesita conversarse en persona'); a.has(w.join(' '), 'Revisa el frasco 1');
+    a.not(c, /adenocarcinoma/i); a.has(c, 'necesita conversarse en persona'); a.not(c, /en \d+ a \d+ semanas/); a.has(c, 'coordinará con usted los próximos pasos'); a.has(w.join(' '), 'Revisa el frasco 1');
     await t.st(function () { EndoPAT.resultado(); }); await t.page.locator('.apfr textarea').first().fill('Gastritis crónica leve.'); await t.page.waitForTimeout(300);
     await t.st(function () { EndoPAT.carta(); }); a.has(await t.page.locator('.apletter').innerText(), 'Gastritis crónica leve.'); t.ok(!await t.page.locator('.apwarn').count(), 'sin aviso si no hay nada que revisar');
   } },
