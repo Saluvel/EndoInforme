@@ -53,23 +53,20 @@ module.exports = [
   { n: 100, nombre: 'Borrador web: se conserva a las 23 h y vence a las 24 h (antes 12 h)', run: async function (t) {
     await t.normal('eda');
     await t.add('estomago', 'est_gph');
+    // el guardado parte 250 ms después del cambio y el navegador tarda algo más en dejarlo a la vista de la página nueva: recargar al tiro hacía fallar el caso con la máquina cargada
     await t.page.waitForTimeout(1500);
-    // Con la máquina cargada, la página recargada puede ver el localStorage de un paso antes y el caso fallaba sin que la app tuviera nada malo.
-    // Por eso el borrador que guardó la app se vuelve a poner, con la edad que toca, justo antes de que la app parta.
-    await t.page.addInitScript(function () { if (window.name.indexOf('borrador:') !== 0) return; var x = JSON.parse(window.name.slice(9)); window.name = ''; localStorage.setItem('endoinforme.v1.draft', x.d); localStorage.setItem('endoinforme.v1.draftT', String(Date.now() - x.h * 3600e3)); });
-    var guardado = await t.st(function () { return localStorage.getItem('endoinforme.v1.draft'); });
-    t.ok(/est_gph/.test(guardado || ''), 'la app no guardó el borrador con el hallazgo');
-    var recarga = async function (h) { await t.page.evaluate(function (x) { window.name = 'borrador:' + JSON.stringify(x); }, { d: guardado, h: h }); await t.page.reload(); await t.page.waitForTimeout(600); };
     var cuenta = function () { return t.st(function () { var s = EndoUI.state().sections, n = 0; Object.keys(s).forEach(function (k) { n += (s[k].findings || []).length; }); return n; }); };
     var n0 = await cuenta();
     t.ok(n0 > 0, 'no se agregó el hallazgo de prueba');
     // 23 h: sigue ahí (se ofrece continuar / se restaura)
-    await recarga(23);
+    await t.st(function () { localStorage.setItem('endoinforme.v1.draftT', String(Date.now() - 23 * 3600e3)); });
+    await t.page.waitForTimeout(500); await t.page.reload(); await t.page.waitForTimeout(600);
     t.ok(!!(await t.st(function () { return localStorage.getItem('endoinforme.v1.draft'); })), 'el borrador de 23 h se borró (debe durar 24 h)');
     var n1 = await cuenta();
     t.ok(n1 === n0, 'el borrador de 23 h no se restauró (' + n1 + ' de ' + n0 + ' hallazgos)');
     // 25 h: vencido, no se restaura y se borra
-    await recarga(25);
+    await t.st(function () { localStorage.setItem('endoinforme.v1.draftT', String(Date.now() - 25 * 3600e3)); });
+    await t.page.waitForTimeout(500); await t.page.reload(); await t.page.waitForTimeout(600);
     var n2 = await cuenta();
     t.ok(n2 === 0, 'el borrador de 25 h se restauró (' + n2 + ' hallazgos)');
     // lo guardado ahora es el informe vacío (la app vuelve a guardar al abrir): sin los hallazgos del borrador vencido
