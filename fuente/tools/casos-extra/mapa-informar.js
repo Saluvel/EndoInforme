@@ -36,7 +36,7 @@ module.exports = [
     await p.keyboard.press('Control+z'); await p.waitForTimeout(150); await t.text(); t.must(/ÚLCERA/, 'la úlcera recuperada con Ctrl+Z');
     t.ok(await p.locator('.mwr').count() === 1, 'deshacer no actualiza la lista del mapa');
   } },
-  { n: 142, nombre: 'Mapa puesto en el informe (EDA, colonoscopia y ambos): sigue a los hallazgos, no entra al texto, y se quita o pone en la vista previa', run: async function (t) {
+  { n: 142, nombre: 'Mapa puesto en el informe (EDA, colonoscopia y ambos): sigue a los hallazgos, no entra al texto, y cada usuario lo quita o pone para sus informes', run: async function (t) {
     var p = t.page, n = function (s) { return p.locator('#paper .mapblk ' + s).count(); };
     for (var ex of ['eda', 'colono', 'ambos']) {
       await t.normal(ex); await p.waitForTimeout(100);
@@ -48,13 +48,17 @@ module.exports = [
     await p.locator('.mwr').first().click(); await p.locator('.mwh .danger').click(); await p.waitForTimeout(150);
     t.ok(await n('.mapl > div') === 0 && await n('.mapd svg') === 1, 'al quitar el hallazgo el mapa no se actualiza');
     await p.keyboard.press('Escape'); await p.waitForTimeout(150);
-    // quitar y poner desde la vista previa: solo este informe; nada del botón se imprime
+    // quitar y poner desde la vista previa: se recuerda por usuario; nada del botón se imprime
     var sw = p.locator('#paper .mapsw'), ver = async function (s) { await p.emulateMedia({ media: 'print' }); var v = await p.locator(s).first().isVisible(); await p.emulateMedia({ media: 'screen' }); return v; };
     t.ok(await ver('#paper .mapblk .mapd') && !(await ver('#paper .mapsw')), 'impreso: falta el mapa o sale el botón');
     await sw.click(); await p.waitForTimeout(100); t.ok(await n('svg') === 0 && !(await ver('#paper .mapblk')) && await p.locator('.mapov').count() === 0, 'el botón no quita el mapa'); t.ok(!/sin mapa/.test(await t.text()), 'el aviso entró al texto');
     await t.add('colon', 'col_polipo', { size: 4 }); t.ok(await n('svg') === 0, 'el mapa volvió solo al agregar un hallazgo');
     await sw.click(); await p.waitForTimeout(100); t.ok(await n('.mapl > div') === 1, 'no vuelve a ponerse al día');
-    await sw.click(); await t.normal('colono'); t.ok(await n('svg') === 1, 'quitarlo en un informe afectó al siguiente');
+    var med = function (a) { return t.st(function (a) { localStorage.setItem('endoinforme.v1.medicos', JSON.stringify({ active: a, list: [{ id: 'a', nombre: 'A' }, { id: 'b', nombre: 'B' }] })); EndoUI.rapido.renderAll(); }, a); };
+    await med('a'); await sw.click(); await t.normal('eda'); t.ok(await n('svg') === 0, 'no recuerda para el próximo informe que el usuario lo quitó');
+    await med('b'); t.ok(await n('svg') === 1, 'lo que quitó un usuario afectó a otro'); await med('a'); t.ok(await n('svg') === 0, 'al volver el primer usuario no se respeta lo suyo');
+    t.ok(await t.st(function () { return JSON.parse(localStorage.getItem('endoinforme.v1.sinMapa'))['u:a'] === 1; }), 'no queda guardado en el equipo');
+    await sw.click(); await t.normal('colono'); t.ok(await n('svg') === 1, '«Poner mapa» no vuelve para los próximos');
     // teléfono: la leyenda no se sale de la hoja y el nombre de cada hallazgo cabe en su botón
     await t.normal('colono'); await t.add('colon', 'col_polipo', { size: 6 }); await p.setViewportSize({ width: 393, height: 760 }); await t.st(function () { EndoUI.mapa.mview('pv'); }); await p.waitForTimeout(100);
     t.ok(await t.st(function () { var b = document.querySelector('#paper .mapblk'); return b.offsetWidth > 0 && b.scrollWidth <= b.clientWidth + 1; }), 'en el teléfono la leyenda del mapa se sale de la hoja');
