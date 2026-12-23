@@ -1,5 +1,5 @@
 // «Crear plantilla desde mi Word o PDF» (Lucho, 2026-12-23): lectura de archivos dentro de la app, limpieza de datos del
-// paciente, espacios por llenar, varias plantillas en un documento y hallazgos solo propuestos. Rango n 290-296.
+// paciente, espacios por llenar, varias plantillas en un documento y hallazgos solo propuestos. Rango n 290-298.
 // Los documentos de tools/formatos/plantillas/ son INVENTADOS (nombres ficticios, RUT 11.111.111-1).
 'use strict';
 var path = require('path'), fs = require('fs'), DIR = path.join(__dirname, '..', 'formatos', 'plantillas');
@@ -76,5 +76,27 @@ module.exports = [
     var ta = p.locator('.pgtx').first(), v = await ta.inputValue(); await ta.fill(v + ' Acompaña Juana Inventada Soto.'); t.ok(await p.getByText('Guardar y usar').isDisabled(), 'deja guardar con un posible nombre'); await ta.fill(v);
     await p.getByText('Guardar y usar').click(); await p.waitForTimeout(300); var r = await p.evaluate(function () { return { x: EndoUI.toText(), q: EndoUI.hoja.qualityItems().filter(function (x) { return !x.ok; }).map(function (x) { return x.label; }).join('|') }; });
     t.must(/PÓLIPO/, 'conclusión de la app', r.x); t.mustNot(/DIVERTICULOSIS DE SIGMOIDES|6 ?mm/, 'conclusión o tamaño del paciente anterior', r.x); t.ok(/tamaño/i.test(r.q) && /Recto[^|]*describe un hallazgo/.test(r.q), 'pendientes: ' + r.q);
+  } },
+  { n: 297, nombre: 'Plantilla con títulos sueltos, párrafos y lista de biopsias vacía: conserva párrafos y conclusión; tolerancia y complicaciones quedan por confirmar', run: async function (t) {
+    var T = 'ENDOSCOPIA DIGESTIVA ALTA\n\nIndicación:\n\nTolerancia: Adecuada.\n\nESÓFAGO\n\nMucosa de aspecto normal.\n\nLínea Z a ___ cm.\n\nESTÓMAGO\n\nFondo gástrico: sin lesiones.\n\nAntro: mucosa homogénea.\n\nPíloro: permeable.\n\nDUODENO\n\nBulbo duodenal: normal.\n\nBIOPSIAS\n\n* Esófago:\n* Estómago:\n* Duodeno:\n\nCOMPLICACIONES\n\nSin complicaciones inmediatas.\n\nCONCLUSIÓN\n\nExamen sin alteraciones';
+    var r = await t.st(function (T) { var A = EndoPegar.analizar(T, ''), x = A.lista[0]; return { n: A.lista.length, s: x.secs.map(function (s) { return s.id + '=' + s.txt; }).join('|'), c: x.concl.eda && x.concl.eda.txt, st: EndoPegar.aEstado(x), dos: EndoPegar.analizar(T + '\n\nESÓFAGO\n\nHernia hiatal pequeña.\n\nESTÓMAGO\n\nNormal.', '').lista.length }; }, T);
+    t.ok(r.n === 1 && r.s === 'esofago=Mucosa de aspecto normal.\nLínea Z a ____ cm.|estomago=Fondo gástrico: sin lesiones.\nAntro: mucosa homogénea.|piloro=Permeable.|duodeno=Bulbo duodenal: normal.', 'secciones: ' + r.n + ' ' + r.s);
+    t.ok(r.c === 'Examen sin alteraciones', 'se perdió la conclusión: ' + r.c); t.ok(r.dos === 2, 'la segunda plantilla después de las biopsias: ' + r.dos);
+    await t.st(function (s) { EndoUI.loadState(s, 'x'); }, r.st); t.tolerancia = true; var x = await t.text(), q = await t.st(function () { return EndoUI.hoja.qualityItems().filter(function (x) { return !x.ok; }).map(function (x) { return x.label; }).join('|'); });
+    t.ok(/Tolerancia/.test(q) && /Eventos adversos/.test(q), 'no pide confirmar: ' + q); t.ok(/Mucosa de aspecto normal\.\nLínea Z/.test(x), 'párrafos en el informe: ' + x.slice(0, 400));
+  } },
+  { n: 298, nombre: 'Formatos de distintos especialistas: en prosa, sin títulos, con guiones, siglas, por segmento; otros exámenes se avisan', run: async function (t) {
+    var D = { prosa: 'Informe de endoscopia digestiva alta\nSe introduce el endoscopio bajo visión directa. El esófago es de calibre normal. La línea Z está a 38 cm. El estómago distiende bien, con mucosa antral eritematosa, sin úlceras. El píloro es permeable. El bulbo y la segunda porción del duodeno son normales.\nImpresión: Gastropatía eritematosa.',
+      sueltas: 'Esófago normal, línea Z a XX cm.\nEstómago con mucosa normal.\nDuodeno sin lesiones.\nEDA normal.', guiones: 'EDA\n- ESOFAGO - sin alteraciones\n- UEG - a __ cm de AD\n- Estómago – mucosa sana\n- DUODENO - normal\nIDg: EDA normal\nConducta: control SOS',
+      colono: 'Colonoscopía\nDescripción del procedimiento: Se progresa hasta el ciego. Preparación adecuada, Boston 8. Mucosa normal en todo el trayecto. En el recto, plexos hemorroidales pequeños.\nConclusión: Hemorroides internas.',
+      segmentos: 'COLONOSCOPIA TOTAL\nRecto: normal\nSigmoides: normal\nCiego: normal\nÍleon terminal: normal\nRetroflexión rectal: sin hemorroides\nTiempo de retirada: 8 min\nJUICIO CLÍNICO: Normal', cpre: 'COLANGIOPANCREATOGRAFÍA RETRÓGRADA ENDOSCÓPICA\nPapila: normal\nConclusión: Coledocolitiasis resuelta', nada: 'Carta de presentación del servicio.' };
+    var r = await t.st(function (D) { var o = {}; Object.keys(D).forEach(function (k) { var A = EndoPegar.analizar(D[k], ''), x = A.lista[0]; o[k] = x ? [x.exam, x.secs.map(function (s) { return s.id + '=' + s.txt; }).join('|'), Object.keys(x.concl).map(function (c) { return x.concl[c].txt; }).join(), x.prosa, x.alta] : [A.otro]; }); return o; }, D);
+    t.ok(r.prosa[0] === 'eda' && r.prosa[3] && r.prosa[1] === 'esofago=Se introduce el endoscopio bajo visión directa. El esófago es de calibre normal. La línea Z está a ____ cm.|estomago=El estómago distiende bien, con mucosa antral eritematosa, sin úlceras.|piloro=El píloro es permeable.|duodeno=El bulbo y la segunda porción del duodeno son normales.' && r.prosa[2] === 'Gastropatía eritematosa.', 'prosa: ' + r.prosa);
+    t.ok(/^esofago=Esófago normal, línea Z a ____ cm\.\|estomago=.*\|duodeno=/.test(r.sueltas[1]) && r.sueltas[2] === 'EDA normal', 'frases sueltas: ' + r.sueltas);
+    t.ok(r.guiones[1] === 'esofago=Sin alteraciones.\nUEG: a ____ cm de AD.|estomago=Mucosa sana.|duodeno=Normal.' && r.guiones[2] === 'EDA normal' && /ontrol SOS/.test(r.guiones[4]), 'guiones: ' + r.guiones);
+    t.ok(r.colono[0] === 'colono' && /^colon=Se progresa hasta el ciego\. Mucosa normal en todo el trayecto\.\|recto=En el recto/.test(r.colono[1]), 'colonoscopia en prosa: ' + r.colono);
+    t.ok(/recto=Normal\.\nRetroflexión rectal: sin hemorroides\./.test(r.segmentos[1]) && !/retirada/i.test(r.segmentos[1]) && r.segmentos[2] === 'Normal', 'por segmento: ' + r.segmentos);
+    t.ok(/COLANGIO/.test(r.cpre[0]) && r.nada[0] === '', 'otro examen: ' + r.cpre + ' / ' + r.nada);
+    var p = t.page; await t.st(function () { EndoPegar.open(); }); await p.locator('.pgpaste summary').click(); await p.fill('.pgta', D.cpre); await p.getByText('Revisar', { exact: true }).click(); t.ok(/solo hace informes de endoscopia alta y colonoscopia/.test(await p.locator('.pgwarn').textContent()), 'no avisa que es otro examen');
   } }
 ];
