@@ -1,0 +1,25 @@
+/* ===== pelicula.css — La película del paciente ===== */
+.plov .calbox{width:min(1000px,100%)}
+.plg{display:grid;grid-template-columns:minmax(260px,350px) 1fr;gap:18px;align-items:start}
+.plv{position:sticky;top:0;display:flex;flex-direction:column;gap:9px}
+.plcv{display:block;width:100%;height:auto;max-height:66vh;object-fit:contain;border-radius:18px;border:1px solid var(--line);background:#e9f3f5;cursor:pointer}
+.plcv:fullscreen{max-height:none;width:100vw;height:100vh;border:0;border-radius:0;background:#0b2a30}
+.plbt{display:flex;flex-wrap:wrap;gap:7px}
+.plnom{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer}
+.plnom input,.plesc>input{width:17px;height:17px;accent-color:var(--accent);flex:none}
+.pll{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pll h3{margin:0;font-size:16px}.pll .bpnote{margin:0 0 2px}
+.plesc{display:flex;gap:11px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);transition:border-color .2s}
+.plesc>input{margin-top:8px}
+.plesc>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.plesc.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.plesc.off>div{opacity:.5}.plesc.grave{border-style:dashed;border-color:var(--warn)}
+.plesc input.pltit,.plesc textarea{width:100%;border:1px solid transparent;background:none;border-radius:7px;padding:4px 7px;color:var(--ink);font:inherit}
+.plesc input.pltit{font-weight:700;font-size:14.5px}
+.plesc textarea{font-size:13.5px;line-height:1.45;color:var(--ink2);resize:vertical;field-sizing:content;min-height:44px}
+.plesc input.pltit:hover,.plesc textarea:hover{border-color:var(--line2)}
+.plav{display:flex;flex-wrap:wrap;gap:3px 9px;padding:11px 14px;border-radius:12px;background:var(--warnSoft);font-size:14px;line-height:1.45}
+.plav b{color:var(--warn)}
+.plbtn svg{flex:none}
+.grab .pll{opacity:.55;pointer-events:none}
+@media (max-width:760px){.plg{grid-template-columns:1fr}.plv{position:static}}

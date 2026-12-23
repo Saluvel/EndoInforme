@@ -92,7 +92,7 @@ function markers(regs) {
       var r = regionFor(sid, fi); if (!r || per[r.id] === undefined) return;
       var k = per[r.id]++, def = M.FIND[fi.fid] || {}, o = OFF[k % OFF.length];
       var n = /\d+/.exec(fi._tag || ''); n = n ? n[0] : '';
-      var mp = !SRC && fi.mp && fi.mp.r === r.id ? fi.mp : null; if (mp) per[r.id]--; // punto exacto que tocó el médico (si no cambió la ubicación)
+      var mp = fi.mp && fi.mp.r === r.id ? fi.mp : null; if (mp) per[r.id]--; // punto exacto que tocó el médico (si no cambió la ubicación)
       out.push({ uid: fi.uid, fresh: fi._fresh, x: mp ? mp.x : r.m[0] + o[0], y: mp ? mp.y : r.m[1] + o[1] + Math.floor(k / OFF.length) * 4, n: n, label: fi.label || (def.label || '') + (locOf(def, fi) ? ' · ' + locOf(def, fi) : '') });
     });
   });
@@ -284,8 +284,9 @@ function svgFor(kind, big, fig) {
   var FL = kind === 'eda', fx = function (x) { return FL ? +(130 - x).toFixed(2) : x; }, fa = function (a) { return !FL ? a : a === 'start' ? 'end' : a === 'end' ? 'start' : a; };
   var TF = FL ? ' transform="matrix(-1 0 0 1 130 0)"' : '';
   p.push('<g class="o-3d" filter="url(#v' + u + ')"><g class="o-base" aria-hidden="true"' + TF + '>' + anatomy(kind, u) + '</g></g>');
+  if (SRC && SRC.capa) p.push('<g class="mcapa" aria-hidden="true"' + TF + '>' + SRC.capa(u) + '</g>'); // esquema extra (linea.js)
   regs.forEach(function (r) {
-    if (!M.SEC[r.sec] || !st().sections[r.sec]) return;
+    if (!M.SEC[r.sec] || (!(SRC && SRC.all) && !st().sections[r.sec])) return;
     var k = count(r.id), nm = esc(r.name) + (k ? ', ' + k + (k === 1 ? ' hallazgo' : ' hallazgos') : '');
     if (fig) { p.push('<g class="mreg' + (k ? ' f' : '') + '"><g' + TF + '><g' + (r.z ? ' clip-path="url(#z' + r.id + u + ')"' : '') + '>' + overlay(r, u) + '</g></g><text class="mlab" x="' + fx(r.l[0]) + '" y="' + r.l[1] + '" text-anchor="' + fa(r.l[2]) + '">' + esc(r.s) + '</text></g>'); return; }
     p.push('<g class="mreg' + (k ? ' f' : '') + (SRC && SRC.nrm && SRC.nrm[r.sec] && !k ? ' nrm' : '') + '" data-reg="' + r.id + '" tabindex="0" role="button" aria-label="' + nm + '">' +
@@ -703,9 +704,18 @@ function startPaper() {
 startPaper();
 // vista previa para «Dictar examen»: el mapa se ilumina con lo dictado antes de aplicarlo.
 // list: [{ uid, sec, fid, v, n, fresh }] · nrm: { secId: 1 } secciones dictadas como normales
-function preview(kind, list, nrm) {
-  var by = {}; (list || []).forEach(function (x) { (by[x.sec] = by[x.sec] || []).push({ uid: x.uid, fid: x.fid, v: x.v || {}, _tag: x.n ? '(#' + x.n + ')' : '', _fresh: x.fresh, reg: x.reg, label: x.label }); });
-  SRC = function (sid) { return by[sid]; }; SRC.nrm = nrm || {};
-  try { return svgFor(kind, true); } finally { SRC = null; }
+// o: { all: dibuja también las secciones que no están en el informe en pantalla · capa(u): SVG extra sobre el órgano · fig: rótulos fijos }
+function preview(kind, list, nrm, o) {
+  o = o || {};
+  var by = {}; (list || []).forEach(function (x) { (by[x.sec] = by[x.sec] || []).push({ uid: x.uid, fid: x.fid, v: x.v || {}, _tag: x.n ? '(#' + x.n + ')' : '', _fresh: x.fresh, reg: x.reg, label: x.label, mp: x.mp }); });
+  SRC = function (sid) { return by[sid]; }; SRC.nrm = nrm || {}; SRC.all = o.all; SRC.capa = o.capa;
+  try { return svgFor(kind, true, o.fig); } finally { SRC = null; }
 }
-UI.mapaFeature = { workspace: workspace, finds: mapFinds, sum: sumOf, miss: missOf, addAt: addAt, sinSitio: sinSitio, regionOf: regionFor, regions: ALL, openBig: openBig, segments: segments, preview: preview };
+// recorrido del endoscopio (pelicula.js): puntos en coordenadas del mapa ya reflejadas, desde la entrada
+var RUTA = { eda: GEO.eso.d + ' C58 74 40 78 37 92 C35 112 62 121 82 109 C90 104 95 101 100 100 C106 93 115 95 116 106 C117 119 116 129 108 138' };
+function ruta(kind) {
+  var P = samp(kind === 'eda' ? RUTA.eda : GEO.col.d + ' ', 1), out = P.map(function (p) { return { x: kind === 'eda' ? 130 - p.x : p.x, y: p.y }; });
+  return kind === 'eda' ? out : out.reverse();
+}
+function lugar(regId) { var r = BYID[regId], e = EDA.indexOf(r) >= 0; return r ? { x: e ? 130 - r.m[0] : r.m[0], y: r.m[1], kind: e ? 'eda' : 'colono', name: r.name } : null; }
+UI.mapaFeature = { ruta: ruta, lugar: lugar, geo: GEO, workspace: workspace, finds: mapFinds, sum: sumOf, miss: missOf, addAt: addAt, sinSitio: sinSitio, regionOf: regionFor, regions: ALL, openBig: openBig, segments: segments, preview: preview };

@@ -280,6 +280,8 @@
       { id: 'pediculo', label: 'Pedículo', type: 'chips', options: ['corto', 'largo', 'grueso', 'fino'], default: '', show: function (v) { return v.paris === '0-Ip' || v.paris === '0-Isp'; } },
       { id: 'nice', key: true, label: 'NICE', type: 'chips', options: NICE, default: '' },
       { id: 'jnet', key: true, label: 'JNET', type: 'chips', options: JNET, default: '' },
+      // seguridad con que se clasificó: solo para el Espejo diagnóstico, no va al informe
+      { id: 'conf', label: 'Seguridad (espejo)', type: 'chips', options: [{ v: 'alta', label: 'Alta', hint: 'Alta confianza. No aparece en el informe: la usa el Espejo diagnóstico (norma SODA de la ESGE)' }, { v: 'baja', label: 'Baja', hint: 'Baja confianza. No aparece en el informe' }], default: '', show: function (v) { return (has(v.nice) || has(v.jnet)) && typeof window !== 'undefined' && !!window.EndoEspejo && window.EndoEspejo.on(); } },
       { id: 'kudo', label: 'Kudo (pit pattern)', type: 'chips', options: KUDO, default: '' },
       { id: 'ssl', label: 'Sugerente de SSL', type: 'bool', default: false, hint: 'Lesión serrada sésil: ≥ 2 de 4 signos WASP' },
       { id: 'wasp', label: 'Signos WASP / SSL', type: 'multi', options: WASP, default: ['superficie nubosa (cloud-like)', 'bordes indistintos', 'capuchón mucoso (mucus cap)'], show: function (v) { return !!v.ssl; } },
