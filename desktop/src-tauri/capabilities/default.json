@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "En Mac, window.print() pasa por Tauri y necesita este permiso (sin él, Imprimir y Guardar PDF no hacen nada). Es el único permiso de la ventana.",
+  "windows": ["main"],
+  "permissions": ["core:webview:allow-print"]
+}

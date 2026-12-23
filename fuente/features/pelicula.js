@@ -14,8 +14,10 @@ function toast(m, ms) { U.rapido.toast(m, ms); }
 function reducido() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
 // ---------- palabras simples ----------
-var GRAVE = /^(col_neoplasia|les_neo_|les_linfoma|les_tne|les_sup_|les_lugol_voiding|eii_displasia|les_adenoma_duodenal|les_spigelman|col_poliposis|proc_complicacion)/;
-function grave(x) { var v = x.fi.v || {}; return GRAVE.test(x.fi.fid) || String(v.nice) === '3' || /^(2B|3)$/.test(String(v.jnet || '')) || (x.fi.fid === 'hem_ulcera' && /irregular|sobreelev/.test(String(v.bordes || ''))) || (x.fi.fid === 'les_polipo_gastrico' && v.tipo === 'ne'); }
+var GRAVE = /^(col_neoplasia|x_ileon_subepitelial|les_neo_|les_linfoma|les_tne|les_sup_|les_lugol_voiding|eii_displasia|les_adenoma_duodenal|les_spigelman|col_poliposis|proc_complicacion)/;
+// Además de esos hallazgos, cualquiera que lleve marcada una sospecha (TNE, GIST, «neoplásica», «tumor»…)
+function sospecha(x) { var v = x.fi.v || {}, A = window.EndoPAT && EndoPAT.alarma; return x.fi.fid !== 'eii_vigilancia' && !!A && Object.keys(v).some(function (k) { return arr(v[k]).some(function (t) { return typeof t === 'string' && A(t); }); }); }
+function grave(x) { var v = x.fi.v || {}; return sospecha(x) || GRAVE.test(x.fi.fid) || String(v.nice) === '3' || /^(2B|3)$/.test(String(v.jnet || '')) || (x.fi.fid === 'hem_ulcera' && /irregular|sobreelev/.test(String(v.bordes || ''))) || (x.fi.fid === 'les_polipo_gastrico' && v.tipo === 'ne'); }
 function donde(x) { var r = MF.regionOf(x.sec, x.fi), N = { eso_sup: 'la parte alta del esófago', eso_med: 'la parte media del esófago', eso_inf: 'la parte baja del esófago', ueg: 'la unión del esófago con el estómago', fondo: 'la parte alta del estómago', cuerpo: 'el cuerpo del estómago', angulo: 'la zona media del estómago', antro: 'la parte final del estómago', piloro: 'la salida del estómago', bulbo: 'el comienzo del duodeno', d2: 'el duodeno', ileon: 'el final del intestino delgado', ciego: 'el comienzo del colon (ciego)', asc: 'el lado derecho del colon', hep: 'el lado derecho del colon', transv: 'la parte central del colon', espl: 'el lado izquierdo del colon', desc: 'el lado izquierdo del colon', sigma: 'el colon sigmoides', recto: 'el recto' }; return (r && N[r.id]) || 'el tubo digestivo'; }
 function sacado(v) { var t = [v.reseccion, v.manejo, v.tx].filter(function (x) { return typeof x === 'string'; }).join(' '); return /asa|pinza|emr|esd|mucosect|papil|resec|asaf|asac/i.test(t) && !/^(no|bx)$/i.test(t.trim()); }
 function mm(v) { var n = Number(v.size) || Number(v.smax) || 0; return n ? ' de ' + String(n).replace('.', ',') + 'mm' : ''; }
@@ -42,14 +44,28 @@ var P = [
   [/^(eso_estenosis|eso_schatzki|eso_membrana|duo_estenosis|cb_estenosis)$/, 'Una zona estrecha', function (v, x) { return 'En ' + donde(x) + ' había una zona más estrecha de lo habitual. Su médico le explicará los pasos que siguen.'; }],
   [/^(eso_inlet_patch|eso_glicogenoacantosis|est_xantoma|les_pancreas_ectopico|duo_brunner|duo_hnl|cb_hnl|x_pseudomelanosis|duo_diverticulo|cb_papila|cb_plicomas)$/, 'Un hallazgo benigno', function (v, x) { return 'En ' + donde(x) + ' se vio un detalle benigno, que por lo general no necesita tratamiento.'; }],
   [/^hem_varices/, 'Várices', function (v) { return 'Había venas dilatadas' + (arr(v.txv).concat(arr(v.txg)).some(function (t) { return t && t !== 'no'; }) ? ', que se trataron durante el examen.' : '. Su médico le indicará cómo cuidarlas.'); }],
-  [/^(hem_ulcera|eso_ulcera|est_ulcera_marginal|hem_ulcera_rectal)$/, 'Una úlcera', function (v, x) { return 'En ' + donde(x) + ' había una herida llamada úlcera.' + (arr(v.tx).length ? ' Se trató durante el examen.' : '') + ' Siga el tratamiento que le indicó su médico.'; }],
+  [/^(hem_ulcera|eso_ulcera|est_ulcera_marginal|hem_ulcera_rectal)$/, 'Una úlcera', function (v, x) { return 'En ' + donde(x) + ' había ' + (/^([2-9]|m[uú]ltiples|varias)/.test(String(v.numero || '')) ? 'heridas llamadas úlceras.' : 'una herida llamada úlcera.') + (arr(v.tx).length ? ' Se trató durante el examen.' : '') + ' Siga el tratamiento que le indicó su médico.'; }],
   [/^hem_angiectasia$/, 'Vasos dilatados', function (v, x) { return 'En ' + donde(x) + ' había pequeños vasos de sangre dilatados.' + (arr(v.tx).length ? ' Se trataron durante el examen.' : ''); }],
   [/^(est_gastropatia|est_erosiones|est_aines|est_nodular|est_gph|duo_duodenitis|duo_erosiones|duo_aines)$/, 'Superficie irritada', function (v, x) { return (x.fi.fid === 'est_gastropatia' && v.tipo === 'atrofica') ? 'La superficie del estómago se vio más delgada en algunas zonas. Su médico le dirá si necesita controles.' : 'En ' + donde(x) + ' la superficie se vio irritada. Es un hallazgo frecuente.'; }],
   [/^(est_atrofia_focal|est_mi_focal|est_autoinmune)$/, 'Cambios en la superficie del estómago', function () { return 'Algunas zonas del estómago cambiaron de aspecto. Su médico le dirá si necesita controles.'; }],
   [/^(est_bypass|est_manga|est_billroth|est_gastrectomia_total|est_funduplicatura|est_banda|est_balon|est_peg|eso_anastomosis|cb_anastomosis|cb_colostomia|cb_ileostomia|cb_hartmann|cb_pouch|eso_post_miotomia)$/, 'Su operación anterior', function () { return 'Se revisó la zona de su operación o procedimiento anterior.'; }],
-  [/^tx_(dilatacion|dilatacion_col)$/, 'Dilatación', function () { return 'Se amplió con cuidado una zona estrecha para facilitar el paso.'; }],
-  [/^(tx_(cromo|cromo_col|tatuaje)|duo_limitacion)/, '', null] // el alcance del examen lo cuenta «Por dónde pasamos»
+  [/^(tx_|duo_limitacion)/, '', null] // el alcance del examen lo cuenta «Por dónde pasamos»
 ];
+// Procedimientos: no tienen lugar en el mapa, se cuentan aparte. [título, texto(v), va por algo que no estaba bien]
+var Q = {
+  tx_dilatacion: ['Dilatación', function () { return 'Se amplió con cuidado una zona estrecha para facilitar el paso.'; }, 1],
+  tx_cuerpo_extrano: ['Algo detenido en el paso', function (v) { var o = v.tipo === 'bolo' ? 'comida detenida' : 'un objeto detenido'; return v.resultado === 'fallida' ? 'Había ' + o + ' y no se pudo sacar en este examen. Su médico le explicará los pasos que siguen.' : 'Había ' + o + (v.resultado === 'empuje' ? ' y se empujó con cuidado hasta el estómago.' : ' y se sacó durante el examen.'); }, 1],
+  tx_gep: ['Sonda para alimentarse', function () { return 'Se puso una sonda que llega al estómago a través de la piel, para poder alimentarse.'; }],
+  tx_recambio_sonda: ['Cambio de sonda', function () { return 'Se cambió la sonda para alimentarse que ya tenía.'; }],
+  tx_sny: ['Sonda para alimentarse', function (v) { return 'Se puso una sonda delgada que entra por la nariz y llega hasta el ' + (v.tipo === 'ng' ? 'estómago' : 'intestino') + '.'; }],
+  tx_stent: ['Una prótesis (stent)', function () { return 'Se puso una prótesis: un tubo de malla que queda por dentro. Su médico le explicará los cuidados.'; }, 1],
+  tx_apc: ['Tratamiento con calor', function () { return 'Se trató con calor una zona de la superficie durante el examen.'; }, 1],
+  tx_rfa: ['Tratamiento con calor', function () { return 'Se trató con calor la zona del esófago que había cambiado de aspecto (esófago de Barrett).'; }, 1],
+  tx_tmf: ['Trasplante de microbiota', function () { return 'Se llevaron al colon bacterias intestinales de un donante sano.'; }],
+  tx_descompresion: ['El colon estaba dilatado', function (v) { return v.logrado === false ? 'Se intentó vaciar el aire acumulado en el colon. Su médico le explicará los pasos que siguen.' : 'Se vació el aire acumulado en el colon para aliviarlo.'; }, 1],
+  tx_botox: ['Un medicamento en el músculo', function () { return 'Se inyectó un medicamento que relaja un músculo que estaba muy apretado.'; }, 1]
+};
+Q.tx_dilatacion_col = Q.tx_dilatacion; Q.tx_stent_col = Q.tx_stent; Q.tx_apc_col = Q.tx_apc;
 var REST = { esofago: 'el esófago', estomago: 'el estómago', duodeno: 'el duodeno', ileon: 'el final del intestino delgado', colon: 'el colon', recto: 'el recto' };
 function lista(L) { return L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' y ' + L[L.length - 1]; }
 function fechaEx() { var p = U.patient ? U.patient() : {}, m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/.exec(String(p.fecha || '').trim()); return m ? +m[1] + ' de ' + MES[+m[2] - 1] + ' de ' + m[3] : ''; }
@@ -95,14 +111,26 @@ function guion(nombre) {
     F.forEach(function (x) {
       if (U.mapa.SEC[x.sec].exam !== k) return; con[x.sec === 'piloro' ? 'estomago' : x.sec] = 1; var d = null; P.some(function (p) { if (p[0].test(x.fi.fid)) { d = p; return true; } return false; }); if (d && !d[2]) return;
       var r = MF.regionOf(x.sec, x.fi), pt = r ? MF.lugar(r.id) : null; if (!pt) return; if (x.fi.mp && x.fi.mp.r === r.id) pt = { x: k === 'eda' ? 130 - x.fi.mp.x : x.fi.mp.x, y: x.fi.mp.y };
-      var g = grave(x), lab = String(x.def.label || '').replace(/\s*[(·:].*$/, '');
+      var g = grave(x), lab = String(x.def.label || '').replace(/\s*([(·:]| \/ ).*$/, '');
       if (g) av.push(lab);
       M.push({ t: 'hallazgo', k: k, p: pt, o: orden(k, pt), off: g, grave: g, tit: g ? 'Una zona que hay que estudiar' : d ? d[1] : lab, txt: g ? 'En ' + donde(x) + ' se vio una zona que necesita más estudio. Su médico le explicará los pasos que siguen.' : d ? d[2](x.fi.v || {}, x) : 'Se vio en ' + donde(x) + '. Su médico le explicará qué significa.' });
+    });
+    var T = [], noBien = false;
+    Object.keys(s.sections).forEach(function (q) {
+      if (!U.mapa.SEC[q] || U.mapa.SEC[q].exam !== k) return;
+      (s.sections[q].findings || []).forEach(function (f) {
+        var v = f.v || {}, d = Q[f.fid], cr = /^tx_cromo/.test(f.fid); if (!d && !cr) return;
+        var g = grave({ fi: f }) || !!v.pink || v.desgarro === 'profundo' || /isquemia|necrosis/.test(String(v.mucosa || ''));
+        if (g || (d && d[2])) noBien = true; // el procedimiento dice que algo no estaba bien, aunque no se marcó dónde
+        if (g) av.push(String((U.ctx.FIND[f.fid] || {}).label || '').replace(/\s*[(·:].*$/, ''));
+        if (d) T.push({ t: 'hecho', k: k, off: g, grave: g, tit: d[0], txt: d[1](v) });
+      });
     });
     if (k === 'eda') { var ev = ((s.sections.estomago || {}).v) || {}; if (al.lim.indexOf('estomago') >= 0 && has(ev.kimura) && ev.kimura !== 'C-0' && !M.some(function (m) { return /estómago (se vio más delgada|cambiaron)/.test(m.txt); })) { con.estomago = 1; var pa = MF.lugar('antro'); M.push({ t: 'hallazgo', k: k, p: pa, o: orden(k, pa), tit: 'Superficie más delgada', txt: 'La superficie del estómago se vio más delgada en algunas zonas. Su médico le dirá si necesita controles.' }); } }
     M.sort(function (a, b) { return a.o - b.o; }).forEach(function (m) { E.push(m); });
     var lim = al.lim.filter(function (q) { return s.sections[q] && !con[q]; });
-    if (lim.length) E.push({ t: 'bien', k: k, tit: M.some(function (m) { return m.grave; }) ? 'Otras zonas revisadas' : al.sucio || al.corto ? 'Lo que se alcanzó a ver' : M.length ? 'El resto se vio bien' : 'Todo se vio bien', txt: (al.sucio ? 'En lo que se alcanzó a ver, no hubo' : 'No se vieron') + ' alteraciones en ' + lista(lim.map(function (q) { return REST[q]; })) + '.' });
+    if (lim.length && !noBien) E.push({ t: 'bien', k: k, tit: M.some(function (m) { return m.grave; }) ? 'Otras zonas revisadas' : al.sucio || al.corto ? 'Lo que se alcanzó a ver' : M.length ? 'El resto se vio bien' : 'Todo se vio bien', txt: (al.sucio ? 'En lo que se alcanzó a ver, no hubo' : 'No se vieron') + ' alteraciones en ' + lista(lim.map(function (q) { return REST[q]; })) + '.' });
+    T.forEach(function (e) { E.push(e); });
   });
   Object.keys(s.sections).forEach(function (q) { (s.sections[q].findings || []).forEach(function (f) { if (f.fid === 'proc_complicacion' && (f.v || {}).tipo !== 'ninguna') av.push('complicación del procedimiento'); }); });
   var kf = K[K.length - 1], ca = !!pl.malo || pl.txt.some(function (t) { return /cáncer \(adenocarcinoma\)|displasia de alto/.test(t); }), tec = false;
