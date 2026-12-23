@@ -11,7 +11,7 @@ async function usuario(t) { // usuario con clave 4821 e historial cifrado abiert
 async function copia(t) {
   var p = t.page; await p.locator('button:has-text("Copiar informe"):visible').first().click(); await p.waitForTimeout(200);
   var R = await p.locator('.dcov .dcrow').all(); for (var i = 0; i < R.length; i++) await R[i].locator('.chip').filter({ hasText: /^Sí \(|^No$|No realizado/ }).first().click();
-  await p.waitForTimeout(450); var g = p.locator('.ov .btn.primary').last(); if (await g.count()) await g.click(); await p.waitForTimeout(450);
+  await p.waitForTimeout(450); var g = p.locator('.ov .btn.primary').last(); if (await g.count()) await g.click({ timeout: 3000 }).catch(function () { }); await p.waitForTimeout(450); // el doble chequeo puede cerrarse solo justo antes
 }
 async function paciente(t, n, r, f) {
   var L = [['Paciente', n], ['RUT / Ficha', r], ['Fecha', f]]; for (var i = 0; i < 3; i++) await t.page.locator('input[aria-label="' + L[i][0] + '"]').first().fill(L[i][1]);
