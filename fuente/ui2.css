@@ -283,4 +283,5 @@ table.sest tr.sne th{color:var(--ink3);font-size:12px}
 @media (max-width:1480px) and (min-width:821px){.top .homebtn{font-size:0;gap:0}}
 @media (max-width:1480px) and (min-width:1181px){.top{gap:8px}}
 @media (max-width:1400px) and (min-width:1181px){.top .tb .tbl{display:none}}
-@media (max-width:1000px) and (min-width:821px){.top .tb .tbl{display:none}}
+@media (max-width:1300px) and (min-width:1181px){.top .seg button{padding-left:8px;padding-right:8px}}
+@media (max-width:1000px) and (min-width:821px){.top .tb .tbl{display:none}.pvbar .btn{white-space:normal;height:auto;min-width:0;max-width:100%}}

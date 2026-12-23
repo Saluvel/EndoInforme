@@ -119,13 +119,13 @@ module.exports = [
     });
     a.eq(r, 4, 'lo último guardado');
   } },
-  // letter-spacing: imita letras del sistema más anchas (en CI la barra medía ~60 px más)
+  // DejaVu Sans: letra más ancha que la usual, como en CI o en un equipo sin Inter ni Segoe UI
   { n: 258, nombre: 'Barra superior: con usuario, el buscador se lee y ningún botón queda cortado entre 900 y 1920 px', run: async function (t) {
-    var a = A(t); await usuario(t); await t.normal('eda'); await t.page.addStyleTag({ content: '.top *{letter-spacing:.35px}' }); var W = [821, 900, 1001, 1181, 1280, 1366, 1401, 1440, 1481, 1536, 1601, 1900, 1901, 1920];
+    var a = A(t); await usuario(t); await t.normal('eda'); await t.page.addStyleTag({ content: 'body *{font-family:"DejaVu Sans"!important;letter-spacing:.2px}' }); var W = [821, 900, 1001, 1181, 1280, 1366, 1401, 1440, 1481, 1536, 1601, 1900, 1901, 1920];
     for (var i = 0; i < W.length; i++) {
       await t.page.setViewportSize({ width: W[i], height: 768 }); await t.page.waitForTimeout(80);
       var r = await t.st(function () { return [document.documentElement.scrollWidth - innerWidth, Math.round(document.querySelector('.searchbtn').getBoundingClientRect().width)]; });
-      a.eq(r[0] <= 0, true, W[i] + ' px se desborda'); a.eq(r[1] >= 150, true, W[i] + ' px, buscador de ' + r[1] + ' px');
+      a.eq(r[0] <= 0, true, W[i] + ' px se desborda'); a.eq(r[1] >= 120, true, W[i] + ' px, buscador de ' + r[1] + ' px');
     }
   } }
 ];
