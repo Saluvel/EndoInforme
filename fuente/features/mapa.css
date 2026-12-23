@@ -203,3 +203,45 @@ body.at-home .top .tb .mapbtn{display:none}
 /* botón de unidad (mm/cm, µg/mg): sin el gris del navegador */
 button.ubtn{font:600 12px var(--font);color:var(--ink2);background:transparent;border:1px solid var(--line2);border-radius:6px;padding:3px 7px;cursor:pointer}
 button.ubtn:hover{color:var(--accent);border-color:var(--accent)}
+/* ===== dibujo con relieve (mapa-arte.js): Relieve, Atlas y Cristal ===== */
+.mmap.arte .mreg.f>g,:root[data-theme="dark"] .mmap.arte .mreg.f:not(:hover):not(.hov):not(.sel):not(:focus-visible)>g{opacity:0;mix-blend-mode:normal}
+.mmap.arte .mreg:hover>g,.mmap.arte .mreg.hov>g,.mmap.arte .mreg:focus-visible>g,.mmap.arte .mreg.sel>g,:root[data-theme="dark"] .mmap.arte .mreg.f.sel>g{opacity:.3}
+.mmap.arte .mreg.sel>g{animation:none}
+.mmap.arte .mlab{paint-order:stroke;stroke:var(--panel,#fff);stroke-width:.9px;stroke-linejoin:round}
+.mmap .ml0{stroke:#fff;stroke-linecap:round;opacity:.85}
+.mmap .ml1{stroke:#7c2d12;stroke-linecap:round}
+.mmap .mhit{fill:transparent}
+.mmap.arte.atlas .mlab{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:5.1px}
+.mmap.arte.atlas:not(.fig){background:#fbf5e8;border-radius:14px}
+.mmap.arte.atlas:not(.fig) .mlab{fill:#5b3a34;stroke:#fbf5e8}
+.mmap.arte.cristal:not(.fig){background:#071620;border-radius:14px}
+.mmap.arte.cristal:not(.fig) .mlab{fill:#a9d3e2;stroke:#071620}
+.mmap.arte.cristal:not(.fig) .ml0{stroke:#071620}
+.mmap.arte.cristal:not(.fig) .ml1{stroke:#ffd9b8}
+.mwb .mbb .mmap.arte{height:auto;border-radius:14px}
+.mmap.arte.atlas:not(.fig) .mreg.f .mlab{fill:#9a3412}
+.mmap.arte.cristal:not(.fig) .mreg.f .mlab{fill:#ffb27a}
+.mmap.arte.fig .mlab{stroke:#fff}
+.mmap.arte.fig .mreg>g{opacity:0!important}
+.mmap.zm{overflow:hidden}
+.mmap.zm .mlab{display:none}
+.mbb .mfig.no{display:none}
+.mbb .mzoom{position:absolute;left:16px;top:12px;z-index:2}
+.mwb .mbb{position:relative}
+.mmap .o-det{animation:mdet .28s ease-out}
+@keyframes mdet{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.mmap .o-det{animation:none}}
+/* elección en Ajustes */
+.modal .mest{margin:14px 0}
+.mest>b{display:block;font-size:14px;color:var(--ink)}
+.mest>small{display:block;font-size:12px;color:var(--ink3);margin-top:2px;line-height:1.4}
+.mestl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.mestl button{display:flex;flex-direction:column;gap:2px;text-align:left;padding:8px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.mestl button[aria-checked="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.mestl button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mestl b{font-size:13.5px;margin-top:6px}
+.mestl small{font-size:12px;color:var(--ink3);line-height:1.35}
+.mestv{display:block;width:100%;height:auto;aspect-ratio:116/92;border-radius:8px;background:var(--panel2)}
+.mestv.atlas{background:#fbf5e8}
+.mestv.cristal{background:#071620}
+@media (max-width:480px){.mestl small{display:none}}

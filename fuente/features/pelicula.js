@@ -163,7 +163,7 @@ function estilos() {
 function imagen(k) {
   if (IMG[k]) return IMG[k];
   var vb = k === 'eda' ? [-35, -2, 170, 154] : [-13, -2, 168, 154], W = MW * 2, H = Math.round(W * vb[3] / vb[2]);
-  var h = MF.preview(k, [], {}, { all: true, fig: { lab: function () { return ''; } } });
+  var h = MF.preview(k, [], {}, { all: true, clasico: true, fig: { lab: function () { return ''; } } });
   h = h.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" ').replace('<defs>', '<style>' + estilos().replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</style><defs>');
   return (IMG[k] = new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok({ i: i, vb: vb, w: MW, h: MW * vb[3] / vb[2] }); }; i.onerror = function () { delete IMG[k]; no(new Error('mapa')); }; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(h); }));
 }
