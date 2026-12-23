@@ -2854,16 +2854,16 @@ button.ubtn:hover{color:var(--accent);border-color:var(--accent)}
 .sigpad .sigpadh{position:absolute;left:0;right:0;top:64px;text-align:center;color:#8a97a6;font-size:12.5px;pointer-events:none;transition:opacity .2s}
 .sigpad .sigpadbar{display:flex;gap:6px;align-items:center}.sigpad .sigpadbar .sp{flex:1}
 @media (max-width:560px){.perf .perfgrid{grid-template-columns:minmax(0,1fr)}}
-/* selector rápido "Firma: …" bajo el bloque de firma (solo en la hoja en pantalla) */
+/* sin perfil: acceso para crearlo; con perfil: el espacio de la firma se toca para agregarla o cambiarla (solo en la hoja en pantalla) */
 .paper .sigsw{display:none}
 @media screen{
   .sheet .paper .sigsw{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;font:500 11.5px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink3);letter-spacing:0;text-transform:none}
-  .sheet .paper .sigsw b{font-weight:650;color:var(--ink2)}
-  .sheet .paper .sigsw em{font-style:normal}
-  .sheet .paper .sigsw select{font:inherit;font-weight:650;color:var(--ink2);border:1px solid var(--line2);border-radius:6px;background:#fff;padding:2px 4px;max-width:150px}
   .sheet .paper .sigsw button{font:inherit;border:0;background:none;color:var(--accent);cursor:pointer;padding:2px 4px;border-radius:5px}
   .sheet .paper .sigsw button:hover{background:var(--accentSoft)}
   .sheet .paper .sigsw .sigadd{border:1px dashed color-mix(in srgb,var(--accent) 50%,transparent);padding:3px 9px}
+  .sheet .paper .sig .sgtap{cursor:pointer;border-radius:6px}
+  .sheet .paper .sig .sgtap:hover,.sheet .paper .sig .sgtap:focus-visible{background:var(--accentSoft);outline:none}
+  .sheet .paper .sig .sgtap.empty{height:64px}
 }
 @media print{.paper .sigsw{display:none!important}}
 /* usuarios: bienvenida + selector en la barra superior */
@@ -28927,36 +28927,35 @@ function decorate(force) {
       sg.className = 'sig pf';
       sg.innerHTML = '';
       var im = mk('div', 'sgimg'); if (p.firma) { var i = mk('img'); i.src = p.firma; i.alt = 'Firma'; im.appendChild(i); } else im.classList.add('empty');
+      if (inSheet) tapFirma(im, p);
       sg.appendChild(im); sg.appendChild(mk('span'));
       sg.appendChild(mk('b', 'sgn', has(p.nombre) ? p.nombre : 'Firma y timbre del endoscopista'));
       if (has(p.esp)) sg.appendChild(mk('small', 'sge', p.esp));
       if (has(p.reg)) sg.appendChild(mk('small', 'sgr', regTxt(p.reg)));
     } else sg.className = 'sig';
-    if (inSheet) sg.appendChild(switcher(p));
+    if (inSheet && !p) sg.appendChild(addLink());
   });
 }
-// selector rápido en la hoja (solo pantalla): quién firma
-function switcher(p) {
-  var w = mk('div', 'sigsw');
-  if (!store.list.length) {
-    var a = mk('button', 'sigadd', '+ Perfil y firma del médico'); a.type = 'button'; a.title = 'Guarda tu nombre, especialidad, registro y firma (Ajustes)';
-    a.onclick = function (e) { e.stopPropagation(); openPerfil(); }; w.appendChild(a); return w;
-  }
-  w.appendChild(mk('em', null, 'Firma:'));
-  if (store.list.length > 1) {
-    var sel = mk('select'); sel.setAttribute('aria-label', 'Médico que informa');
-    store.list.forEach(function (x) { var o = mk('option', null, x.nombre || 'Sin nombre'); o.value = x.id; if (p && x.id === p.id) o.selected = true; sel.appendChild(o); });
-    sel.onclick = function (e) { e.stopPropagation(); };
-    sel.onchange = function () { var tg = sel.value; sel.value = store.active; var go = function () { store.active = tg; syncFirma(); toast('Firma: ' + (active().nombre || 'perfil')); }; if (window.EndoAcceso && tg !== store.active) window.EndoAcceso.cambiarA(tg, go); else go(); };
-    w.appendChild(sel);
-  } else w.appendChild(mk('b', null, p.nombre || 'Sin nombre'));
-  var ed = mk('button', 'sigedit', 'Editar'); ed.type = 'button'; ed.title = 'Editar perfil y firma (Ajustes)';
-  ed.onclick = function (e) { e.stopPropagation(); openPerfil(); }; w.appendChild(ed);
-  return w;
+// sin perfil: acceso para crearlo (solo pantalla). Con perfil no se repite el nombre: la firma se toca para cambiarla
+// y quién informa se elige en la barra superior o en Ajustes.
+function addLink() {
+  var w = mk('div', 'sigsw'), a = mk('button', 'sigadd', '+ Perfil y firma del médico'); a.type = 'button'; a.title = 'Guarda tu nombre, especialidad, registro y firma (Ajustes)';
+  a.onclick = function (e) { e.stopPropagation(); openPerfil(); }; w.appendChild(a); return w;
 }
-function openPerfil() {
+function tapFirma(im, p) {
+  var t = p.firma ? 'Cambiar la firma' : 'Agregar tu firma digital';
+  im.classList.add('sgtap'); im.setAttribute('role', 'button'); im.tabIndex = 0; im.title = t; im.setAttribute('aria-label', t);
+  im.onclick = function (e) { e.stopPropagation(); openPerfil(true); };
+  im.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openPerfil(true); } };
+}
+function openPerfil(aFirma) {
   var b = $('#memb .mcfg'); if (b) b.click();
-  setTimeout(function () { var s = $('.modal .perf'); if (s) { s.scrollIntoView({ block: 'start', behavior: 'smooth' }); var i = s.querySelector('input'); if (i && !s.classList.contains('none')) try { i.focus({ preventScroll: true }); } catch (e) { } } }, 60);
+  setTimeout(function () {
+    var s = $('.modal .perf'); if (!s) return;
+    var f = aFirma === true && s.querySelector('.perffirma');
+    if (f) { f.scrollIntoView({ block: 'center', behavior: 'smooth' }); var u = f.querySelector('.perfact button'); if (u) try { u.focus({ preventScroll: true }); } catch (e) { } return; }
+    s.scrollIntoView({ block: 'start', behavior: 'smooth' }); var i = s.querySelector('input'); if (i && !s.classList.contains('none')) try { i.focus({ preventScroll: true }); } catch (e) { }
+  }, 60);
 }
 try { new MutationObserver(function () { decorate(false); }).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
 
@@ -31434,7 +31433,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612230140";window.ENDO_APPVER="1.2.65";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202612230420";window.ENDO_APPVER="1.2.66";window.ENDO_WEB_URL="";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */

@@ -45,36 +45,35 @@ function decorate(force) {
       sg.className = 'sig pf';
       sg.innerHTML = '';
       var im = mk('div', 'sgimg'); if (p.firma) { var i = mk('img'); i.src = p.firma; i.alt = 'Firma'; im.appendChild(i); } else im.classList.add('empty');
+      if (inSheet) tapFirma(im, p);
       sg.appendChild(im); sg.appendChild(mk('span'));
       sg.appendChild(mk('b', 'sgn', has(p.nombre) ? p.nombre : 'Firma y timbre del endoscopista'));
       if (has(p.esp)) sg.appendChild(mk('small', 'sge', p.esp));
       if (has(p.reg)) sg.appendChild(mk('small', 'sgr', regTxt(p.reg)));
     } else sg.className = 'sig';
-    if (inSheet) sg.appendChild(switcher(p));
+    if (inSheet && !p) sg.appendChild(addLink());
   });
 }
-// selector rápido en la hoja (solo pantalla): quién firma
-function switcher(p) {
-  var w = mk('div', 'sigsw');
-  if (!store.list.length) {
-    var a = mk('button', 'sigadd', '+ Perfil y firma del médico'); a.type = 'button'; a.title = 'Guarda tu nombre, especialidad, registro y firma (Ajustes)';
-    a.onclick = function (e) { e.stopPropagation(); openPerfil(); }; w.appendChild(a); return w;
-  }
-  w.appendChild(mk('em', null, 'Firma:'));
-  if (store.list.length > 1) {
-    var sel = mk('select'); sel.setAttribute('aria-label', 'Médico que informa');
-    store.list.forEach(function (x) { var o = mk('option', null, x.nombre || 'Sin nombre'); o.value = x.id; if (p && x.id === p.id) o.selected = true; sel.appendChild(o); });
-    sel.onclick = function (e) { e.stopPropagation(); };
-    sel.onchange = function () { var tg = sel.value; sel.value = store.active; var go = function () { store.active = tg; syncFirma(); toast('Firma: ' + (active().nombre || 'perfil')); }; if (window.EndoAcceso && tg !== store.active) window.EndoAcceso.cambiarA(tg, go); else go(); };
-    w.appendChild(sel);
-  } else w.appendChild(mk('b', null, p.nombre || 'Sin nombre'));
-  var ed = mk('button', 'sigedit', 'Editar'); ed.type = 'button'; ed.title = 'Editar perfil y firma (Ajustes)';
-  ed.onclick = function (e) { e.stopPropagation(); openPerfil(); }; w.appendChild(ed);
-  return w;
+// sin perfil: acceso para crearlo (solo pantalla). Con perfil no se repite el nombre: la firma se toca para cambiarla
+// y quién informa se elige en la barra superior o en Ajustes.
+function addLink() {
+  var w = mk('div', 'sigsw'), a = mk('button', 'sigadd', '+ Perfil y firma del médico'); a.type = 'button'; a.title = 'Guarda tu nombre, especialidad, registro y firma (Ajustes)';
+  a.onclick = function (e) { e.stopPropagation(); openPerfil(); }; w.appendChild(a); return w;
 }
-function openPerfil() {
+function tapFirma(im, p) {
+  var t = p.firma ? 'Cambiar la firma' : 'Agregar tu firma digital';
+  im.classList.add('sgtap'); im.setAttribute('role', 'button'); im.tabIndex = 0; im.title = t; im.setAttribute('aria-label', t);
+  im.onclick = function (e) { e.stopPropagation(); openPerfil(true); };
+  im.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openPerfil(true); } };
+}
+function openPerfil(aFirma) {
   var b = $('#memb .mcfg'); if (b) b.click();
-  setTimeout(function () { var s = $('.modal .perf'); if (s) { s.scrollIntoView({ block: 'start', behavior: 'smooth' }); var i = s.querySelector('input'); if (i && !s.classList.contains('none')) try { i.focus({ preventScroll: true }); } catch (e) { } } }, 60);
+  setTimeout(function () {
+    var s = $('.modal .perf'); if (!s) return;
+    var f = aFirma === true && s.querySelector('.perffirma');
+    if (f) { f.scrollIntoView({ block: 'center', behavior: 'smooth' }); var u = f.querySelector('.perfact button'); if (u) try { u.focus({ preventScroll: true }); } catch (e) { } return; }
+    s.scrollIntoView({ block: 'start', behavior: 'smooth' }); var i = s.querySelector('input'); if (i && !s.classList.contains('none')) try { i.focus({ preventScroll: true }); } catch (e) { }
+  }, 60);
 }
 try { new MutationObserver(function () { decorate(false); }).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
 
