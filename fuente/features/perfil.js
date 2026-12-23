@@ -26,7 +26,7 @@ function syncFirma() {
   else if (store.legacy != null) { want = store.legacy; delete store.legacy; }
   else want = s.firma;
   if (p && store.active !== p.id) store.active = p.id;
-  persist();
+  persist(); try { U.gustos.usuario(); } catch (e) { } // cada usuario con sus gustos (core.js)
   if (want !== s.firma) { s.firma = want; try { localStorage.setItem(KSET, JSON.stringify(s)); } catch (e) { } }
   try { H.refresh(); } catch (e) { } // en el inicio aún no hay informe
   decorate(true); syncSettingsField(); try { chip(); } catch (e) { }
