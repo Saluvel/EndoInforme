@@ -9,7 +9,8 @@ var BR = /Edg\//.test(ua) ? 'edge' : /OPR\//.test(ua) ? 'opera' : /Firefox\//.te
 var OSN = { windows: 'Windows', mac: 'Mac', linux: 'Linux', ios: 'iPhone/iPad', android: 'Android', otro: 'tu computador' }[OS];
 var BRN = { edge: 'Edge', chrome: 'Chrome', safari: 'Safari', firefox: 'Firefox', opera: 'Opera', otro: 'tu navegador' }[BR];
 function standalone() { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } }
-var isWeb = /^https?:/.test(location.protocol) && !window.ENDO_ARTIFACT;
+// solo se instala desde la web oficial: un ícono creado desde otra dirección queda pegado en su versión (v1.2.65)
+function isWeb() { return /^https?:/.test(location.protocol) && !window.ENDO_ARTIFACT && (!web() || location.href.toLowerCase().indexOf(web().toLowerCase()) === 0); } // ENDO_WEB_URL se define al final del script: leerla siempre al momento
 
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; refresh(); });
 window.addEventListener('appinstalled', function () { installed = true; deferred = null; refresh(); toast('EndoInforme quedó instalada en tu ' + OSN + ' ✓'); });
@@ -31,11 +32,11 @@ function refresh() {
 function steps() {
   var WEB = web();
   // Devuelve {title, html} con las instrucciones que corresponden
-  if (!isWeb) {
+  if (!isWeb()) {
     var where = WEB ? '<a href="' + WEB + '" target="_blank" rel="noopener">' + WEB.replace(/^https?:\/\//, '') + '</a>' : 'la dirección web de EndoInforme (GitHub Pages)';
     return { title: 'Para instalar, abre la versión web',
-      html: '<p>Ahora la estás usando ' + (window.ENDO_ARTIFACT ? 'dentro de Claude' : 'como archivo en tu computador') + '. Así funciona, pero los navegadores solo instalan apps que vienen de una dirección web.</p>' +
-        '<ol><li>Abre ' + where + ' en <b>' + (OS === 'mac' ? 'Chrome, Edge o Safari' : 'Chrome o Edge') + '</b>.</li><li>Aprieta otra vez <b>' + label() + '</b> (abajo en la pantalla de inicio).</li><li>Listo: queda con su ícono, se abre en su propia ventana y funciona sin internet.</li></ol>' +
+      html: '<p>Ahora la estás usando ' + (window.ENDO_ARTIFACT ? 'dentro de Claude' : (/^https?:/.test(location.protocol) ? 'desde otra dirección' : 'como archivo en tu equipo')) + '. Así funciona, pero los navegadores solo instalan apps que vienen de una dirección web.</p>' +
+        '<ol><li>Abre ' + where + ' en <b>' + (OS === 'ios' ? 'Safari' : OS === 'mac' ? 'Chrome, Edge o Safari' : 'Chrome o Edge') + '</b>.</li><li>Aprieta otra vez <b>' + label() + '</b> (abajo en la pantalla de inicio).</li><li>Listo: queda con su ícono, se abre en su propia ventana y funciona sin internet.</li></ol>' +
         (WEB ? '<p class="instcopy"><button type="button" class="btn sm" data-copy>Copiar dirección</button></p>' : '') };
   }
   if (OS === 'ios') return { title: 'Instalar en iPhone o iPad', html: '<ol><li>Abre esta página en <b>Safari</b>.</li><li>Toca el botón <b>Compartir</b> (cuadrado con flecha).</li><li>Elige <b>Agregar a pantalla de inicio</b>.</li></ol>' };
@@ -81,7 +82,7 @@ function inject() {
     if (foot) foot.parentNode.insertBefore(wrap, foot.nextSibling); else (home.querySelector('.hin') || home).appendChild(wrap);
   }
   document.querySelectorAll('.modal').forEach(function (m) {
-    var t = m.querySelector('h2'); if (window.ENDO_DESKTOP || !t || t.textContent !== 'Ajustes' || m.querySelector('.instbtn')) return; // en la app de escritorio ya está instalada
+    var t = m.querySelector('h2'); if (window.ENDO_DESKTOP || !t || t.textContent !== 'Ajustes' || m.querySelector('.instbtn') || standalone()) return; // en la app de escritorio ya está instalada
     var sec = h('div', { class: 'instset' }, '<b>Aplicación</b><span>Instálala en ' + OSN + ' para abrirla con su ícono y sin internet.</span>');
     sec.appendChild(makeBtn('insts')); var sub = m.querySelector('.sub'); if (sub) sub.parentNode.insertBefore(sec, sub.nextSibling); else m.appendChild(sec);
   });
