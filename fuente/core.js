@@ -1129,7 +1129,8 @@
   function sectionCard(s, ex) {
     var ss = state.sections[s.id], isFoot = s.kind === 'footer';
     // modo "todo normal + excepciones": una sección sin hallazgos parte plegada (una línea verde)
-    if (ss._min === undefined && !isFoot && s.kind !== 'header' && !ss.findings.length && !settings.allOpen) { var edt = 0; try { edt = advChanged(s.fields || [], ss.v, fieldCtx(s, ex)); } catch (e) { } ss._min = !edt; } // con datos distintos de lo normal (p. ej. ureasa en curso) parte abierta
+    if (ss._min === undefined && !isFoot && s.kind !== 'header' && !ss.findings.length && !settings.allOpen && !(h.has(ss.ovNormal) && (ss.ovHall || huecos(ss.ovNormal).length))) { // un texto propio con algo pendiente queda abierto
+      var edt = 0; try { edt = advChanged(s.fields || [], ss.v, fieldCtx(s, ex)); } catch (e) { } ss._min = !edt; } // con datos distintos de lo normal (p. ej. ureasa en curso) parte abierta
     var card = el('div', { class: 'card sec' + (ss._min ? ' collapsed' : ''), id: 'sec-' + s.id });
     var badge = el('span', { class: 'badge' });
     var hd = el('div', { class: 'hd' }, [el('button', { class: 'btn ghost sm', type: 'button', html: SVG.chev, title: 'Contraer', onclick: function () { ss._min = !ss._min; card.classList.toggle('collapsed', ss._min); save(); } }), el('h2', { text: s.title }), badge, el('span', { class: 'sp' })]);
@@ -1144,18 +1145,20 @@
       nrm.style.display = secChanged(s, ss) ? '' : 'none'; hd.appendChild(nrm);
       if (fsAvail.length) hd.appendChild(el('button', { class: 'btn primary sm', type: 'button', html: SVG.plus + 'Hallazgo', onclick: function () { openPalette(s.id); } }));
     }
-    if (!isFoot && s.kind !== 'header') { var nsum = el('span', { class: 'nsum', text: ss.findings.length ? ss.findings.map(function (fi) { return (FIND[fi.fid] || {}).label || ''; }).join(' · ') : h.has(ss.ovNormal) ? 'Tu texto normal' : (fieldSummary(s.fields || [], ss.v, s.locations, fieldCtx(s, ex)) || '') }); var h2 = hd.querySelector('h2'); if (h2 && h2.nextSibling) hd.insertBefore(nsum, h2.nextSibling.nextSibling || null); else hd.appendChild(nsum); hd.addEventListener('click', function (e) { if (!ss._min || e.target.closest('button')) return; ss._min = false; card.classList.remove('collapsed'); save(); }); }
+    if (!isFoot && s.kind !== 'header') { var nsum = el('span', { class: 'nsum', text: ss.findings.length ? ss.findings.map(function (fi) { return (FIND[fi.fid] || {}).label || ''; }).join(' · ') : h.has(ss.ovNormal) ? (ss.ovHall ? 'Tu texto (con hallazgo)' : 'Tu texto normal') : (fieldSummary(s.fields || [], ss.v, s.locations, fieldCtx(s, ex)) || '') }); var h2 = hd.querySelector('h2'); if (h2 && h2.nextSibling) hd.insertBefore(nsum, h2.nextSibling.nextSibling || null); else hd.appendChild(nsum); hd.addEventListener('click', function (e) { if (!ss._min || e.target.closest('button')) return; ss._min = false; card.classList.remove('collapsed'); save(); }); }
     card.appendChild(hd);
     var bd = el('div', { class: 'bd' }); card.appendChild(bd);
     // texto normal propio (de una plantilla pegada): se ve y se edita aquí; con hallazgos se usa el texto de la app
     if (s.kind !== 'header' && !isFoot && h.has(ss.ovNormal)) {
-      var ovT = el('textarea', { class: 'ovn-t', rows: 3, 'aria-label': 'Tu texto normal de ' + s.title });
+      var ovT = el('textarea', { class: 'ovn-t', rows: Math.min(8, Math.max(3, Math.ceil(String(ss.ovNormal).length / 72))), 'aria-label': 'Tu texto normal de ' + s.title });
       ovT.value = ss.ovNormal;
-      ovT.oninput = function () { ss.ovNormal = ovT.value; lazy(refresh); };
-      bd.appendChild(el('div', { class: 'ovn' }, [
-        el('div', { class: 'ovn-h' }, [el('b', { text: 'Tu texto normal' }), el('span', { class: 'muted', text: ss.findings.length ? 'No se usa mientras haya hallazgos: la app redacta la sección' : 'Se escribe tal cual en el informe' }), el('span', { class: 'sp' }),
-          el('button', { class: 'btn ghost sm', type: 'button', text: '↺ Texto automático', title: 'Quitar tu texto y volver a la redacción automática de la app', onclick: function () { snapshot(); delete ss.ovNormal; renderAll(); toast(s.title + ': texto automático'); } })]),
-        ovT]));
+      var ovH = huecosUI(function () { return ovT.value; }, function (t) { ovT.value = t; ss.ovNormal = t; lazy(refresh); });
+      ovT.oninput = function () { ss.ovNormal = ovT.value; ovH._draw(-1); lazy(refresh); };
+      bd.appendChild(el('div', { class: 'ovn fld', 'data-f': 'ovNormal' }, [
+        el('div', { class: 'ovn-h' }, [el('b', { text: ss.ovHall ? 'Tu texto' : 'Tu texto normal' }), el('span', { class: 'muted', text: ss.findings.length ? 'No se usa mientras haya hallazgos: la app redacta la sección' : 'Se escribe tal cual en el informe' }), el('span', { class: 'sp' }),
+          el('button', { class: 'btn ghost sm', type: 'button', text: '↺ Texto automático', title: 'Quitar tu texto y volver a la redacción automática de la app', onclick: function () { snapshot(); delete ss.ovNormal; delete ss.ovHall; renderAll(); toast(s.title + ': texto automático'); } })]),
+        ss.ovHall && !ss.findings.length ? el('div', { class: 'ovn-w', text: 'Este texto describe un hallazgo. Revísalo en cada paciente: escrito así no aparece en el mapa ni en tus indicadores. Para eso, agrégalo con «+ Hallazgo».' }) : null,
+        ovH, ovT]));
     }
     if ((s.fields || []).length) {
       var host = bd, sumEl = null;
@@ -1631,6 +1634,8 @@
     bd.innerHTML = '';
     var mini = function (txt, title, fn, dis) { return el('button', { class: 'btn ghost sm', type: 'button', text: txt, title: title, disabled: dis ? true : null, style: 'padding:2px 6px;min-width:0', onclick: function (e) { e.stopPropagation(); fn(); } }); };
     m.blocks.forEach(function (b) {
+      // conclusión de una plantilla propia con espacios «____»: casillas para llenarlos
+      if (!b.hasFind && isObj(state.conclNormOv) && huecos(state.conclNormOv[b.exam]).length) { var hc = huecosUI(function () { return state.conclNormOv[b.exam] || ''; }, function (t) { state.conclNormOv[b.exam] = t; lazy(refresh); save(); }); hc.classList.add('hue-concl'); bd.appendChild(hc); }
       // EDA + colonoscopia: "+ Línea" en cada bloque (la línea libre queda bajo ese examen)
       if (m.blocks.length > 1) bd.appendChild(el('div', { class: 'muted', style: 'font-size:11.5px;font-weight:700;display:flex;align-items:center;gap:6px' }, [el('span', { text: b.title }),
         mini('+ Línea', 'Agregar una línea libre bajo ' + b.title, function () { snapshot(); var u = uid(); state.conclExtra.push({ uid: u, text: '', exam: b.exam }); renderAll(); var t = document.querySelector('#sec-concl [data-k="x:' + u + '"] input.cx'); if (t) t.focus(); })]));
@@ -1936,6 +1941,32 @@
     if (orderFrascos()) changed = true;
     return changed;
   }
+  // espacios por llenar dentro de un texto propio: «____» o «[regular/irregular]»
+  function huecos(t) { var re = /_{3,}|\[[^\[\]\n]{0,80}\]/g, m, o = []; t = String(t || ''); while ((m = re.exec(t))) o.push({ i: m.index, n: m[0].length, t: m[0] }); return o; }
+  // Casillas para llenar esos espacios sin buscarlos en el texto. get/set: texto completo
+  function huecosUI(get, set) {
+    var box = el('div', { class: 'hue' });
+    var draw = function (foco) {
+      var t = get(), H = huecos(t); box.innerHTML = ''; box.style.display = H.length ? '' : 'none'; if (!H.length) return;
+      box.appendChild(el('span', { class: 'hue-t', text: H.length === 1 ? 'Falta 1 dato:' : 'Faltan ' + H.length + ' datos:' }));
+      H.forEach(function (x, i) {
+        var a = t.slice(0, x.i).split(/[.;\n\]]|_{3,}/).pop().trim().split(/\s+/).slice(-4).join(' '), z = (t.slice(x.i + x.n).match(/^\s*(cm|mm|mg|mcg|ml|cc|min(?:utos)?|años|horas)\b/i) || [])[1] || '';
+        var put = function (v, sig) { v = String(v).trim(); var t2 = get(), y = huecos(t2)[i]; if (!v || !y) return; set(t2.slice(0, y.i) + v + t2.slice(y.i + y.n)); draw(sig ? i : -1); };
+        var ops = x.t.charAt(0) === '[' ? x.t.slice(1, -1).split(/\s*[\/|]\s*/).filter(Boolean) : [];
+        var c = el('span', { class: 'hue-i' }, [el('span', { class: 'hue-c', text: (a ? '…' + a : 'Dato ' + (i + 1)) })]);
+        if (ops.length > 1) ops.forEach(function (o) { c.appendChild(el('button', { class: 'chip', type: 'button', text: o, onclick: function () { put(o, true); } })); });
+        else {
+          var inp = el('input', { type: 'text', 'aria-label': (a || 'dato ' + (i + 1)) + (z ? ' (' + z + ')' : ''), placeholder: ops[0] || '' });
+          inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); inp.onchange = null; put(inp.value, true); } };
+          inp.onchange = function () { put(inp.value); };
+          c.appendChild(inp); if (z) c.appendChild(el('span', { class: 'hue-c', text: z }));
+        }
+        box.appendChild(c);
+      });
+      if (foco >= 0) { var q = box.querySelectorAll('.hue-i'), g = q[Math.min(foco, q.length - 1)], b = g && g.querySelector('input,button'); if (b) b.focus(); }
+    };
+    draw(-1); box._draw = draw; return box;
+  }
   // ---------- calidad: campos por confirmar ----------
   function qualityItems() {
     var out = [];
@@ -1980,6 +2011,22 @@
         });
       });
     });
+    // Plantilla propia (features/pegar.js): espacios «____» o «[a/b]» que el médico dejó en su texto y hallazgos descritos solo como texto
+    examList(state.exam).forEach(function (ex) {
+      var hayF = false;
+      sectionsOf(ex).forEach(function (s) {
+        var ss = state.sections[s.id]; if (!ss) return; if (ss.findings.length && s.kind !== 'header' && s.kind !== 'footer' && s.kind !== 'proc') hayF = true;
+        if (s.kind === 'header' || s.kind === 'footer' || ss.findings.length || !h.has(ss.ovNormal)) return;
+        var n = huecos(ss.ovNormal).length;
+        if (n) out.push({ sec: s.id, fid: 'ovNormal', k: 'ov|' + s.id, warn: true, empty: true, ok: false, label: s.title + ': ' + n + (n === 1 ? ' espacio de tu texto' : ' espacios de tu texto') });
+        else if (ss.ovHall) out.push({ sec: s.id, fid: 'ovNormal', k: 'ovh|' + s.id, warn: true, empty: false, ok: !!(state._qc && state._qc['ovh|' + s.id]), label: s.title + ': tu texto describe un hallazgo' });
+      });
+      var cn = isObj(state.conclNormOv) && state.conclNormOv[ex], nc = 0;
+      if (!hayF && h.has(cn)) String(cn).split(/\n+/).filter(function (l) { return l.replace(/^\s*(\d+[.)-]+|[-•*·])\s*/, '').trim(); }).forEach(function (l, i) { var ck = 'normov:' + ex + ':' + i; if (!state.conclOv[ck] && !state.conclHidden[ck]) nc += huecos(l).length; }); // línea ya editada a mano o quitada: no se pide
+      if (nc) out.push({ sec: 'concl', fid: 'conclNormOv', k: 'ovc|' + ex, warn: true, empty: true, ok: false, label: 'Conclusión: ' + nc + (nc === 1 ? ' espacio de tu texto' : ' espacios de tu texto') });
+    });
+    var al = state.sections.alta, na = al && al.on && al.v ? huecos(al.v.otra).length : 0;
+    if (na) out.push({ sec: 'alta', fid: 'otra', k: 'ova', warn: true, empty: true, ok: false, label: 'Indicaciones al alta: ' + na + (na === 1 ? ' espacio de tu texto' : ' espacios de tu texto') });
     // Indicación: dato real (no se asume); sin ella el informe queda incompleto. En EDA + Colono basta una.
     var ind = indicItems();
     if (ind.length) { var anyInd = ind.some(function (x) { return x.ok; }); out.unshift(anyInd ? ind.filter(function (x) { return x.ok; })[0] : ind[0]); }
@@ -3156,6 +3203,7 @@
   // móvil en la pestaña Informe: ir a un campo o hallazgo pasa antes a Editar (si no, no se ve)
   function toEd() { if (window.matchMedia && window.matchMedia('(max-width: 820px)').matches && document.body.classList.contains('m-pv')) mview('ed'); }
   function goField(secId, fid, fu) {
+    if (fid === 'conclNormOv') { toEd(); var cb = document.querySelector('.hue-concl'); if (cb) { cb.scrollIntoView({ behavior: 'smooth', block: 'center' }); var ci = cb.querySelector('input,button'); if (ci) try { ci.focus({ preventScroll: true }); } catch (e) { } } return; }
     var c = document.getElementById('sec-' + secId); if (!c) return;
     toEd();
     if (state.sections[secId]) state.sections[secId]._min = false; c.classList.remove('collapsed');
@@ -3870,6 +3918,9 @@
   }
   window.addEventListener('beforeprint', function () { logReg(); });
   window.EndoUI = { patient: function () { return Object.assign({}, patient); }, openSettings: function () { openSettings(); }, showHome: showHome, hideHome: hideHome, state: function () { return state; }, build: build, toText: function (p) { return toText(build(), p); }, addFinding: addFinding, loadState: loadState, loadNormal: loadNormal };
+  // Probar algo sobre un informe de mentira (features/pegar.js: reconocer hallazgos del Word), sin tocar el que está abierto
+  window.EndoUI.probar = function (exam, fn) { var old = state; state = freshState(exam); try { return fn(state); } finally { state = old; } };
+  window.EndoUI.huecos = huecos;
   window.EndoUI.rapido = { snapshot: snapshot, renderAll: renderAll, copy: function (p) { copy(p); }, addSydney: addSydney, SYDNEY: SYDNEY, newReport: function (ex) { if (tplEdit) endTplEdit(); snapshot(); state = freshState(ex); resetPatient(); hideHome(); renderAll(); }, undoGroup: function (fn) { snapshot(); var top = undoStack[undoStack.length - 1]; try { fn(); } finally { var i = undoStack.lastIndexOf(top); if (i >= 0) undoStack.splice(i + 1); } }, templates: function () { return templates(); }, resolver: function (o) { return openPalette(null, Object.assign({ headless: true }, o || {})); }, palQuery: function (q) { return palQuery(q); }, addFrasco: function (sitio, n, ex) { return addFrasco(sitio, n, true, true, ex); }, resetPatient: function () { resetPatient(); }, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.mapa = { undo: undo, soloConcl: soloConcl, tight: unitTight, upper: upper, quickFields: quickFields, splitFields: splitFields, fieldCtx: fieldCtx, SEC: SEC, FIND: FIND, findingsFor: findingsFor, useCmp: useCmp, locChoices: locChoices, goFinding: goFinding, goSection: goSection, flashFind: flashFind, renderAll: renderAll, snapshot: snapshot, mview: mview, norm: norm, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.ctx = { SEC: SEC, FIND: FIND, secDefaults: secDefaults, initVals: initVals, addFinding: addFinding, snapshot: snapshot, renderAll: renderAll, flashFind: flashFind, goSection: goSection, examList: examList, norm: norm, undoGroup: function (fn) { window.EndoUI.rapido.undoGroup(fn); }, toast: function (m, ms, a) { toast(m, ms, a); } };

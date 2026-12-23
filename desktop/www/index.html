@@ -2899,21 +2899,62 @@ button.ubtn:hover{color:var(--accent);border-color:var(--accent)}
 }
 @media print{.apbtns{display:none!important}}
 
-.pgbox{max-width:760px}
-.pgbtn{display:inline-flex;align-items:center;gap:7px;margin:0 0 14px;border-style:dashed}
-.pgta{width:100%;box-sizing:border-box;font:inherit;font-size:13.5px;line-height:1.45;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);color:var(--ink);resize:vertical;min-height:170px}
-.pgbox>.btn.ghost.sm{margin:6px 0 8px}
-.pgpv{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto;margin:4px 0 12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
-.pgsum{font-weight:800;color:var(--accentInk);font-size:13px}
-.pgit{display:grid;grid-template-columns:130px 1fr;gap:2px 10px;font-size:13px;line-height:1.4;padding:6px 0;border-top:1px solid var(--line)}
-.pgit b{color:var(--ink)}
-.pgit span{color:var(--ink2)}
-.pgit small{grid-column:2;color:var(--ink3);font-size:11.5px}
-.pgwarn{font-size:12.5px;padding:6px 9px;border-radius:8px;background:var(--warnSoft);color:var(--warn)}
-.pgnote{font-size:11.5px}
-.pgrow{gap:8px;flex-wrap:wrap}
-.pgrow input{flex:1;min-width:200px}
-@media (max-width:600px){.pgit{grid-template-columns:1fr}.pgit small{grid-column:1}}
+.pgbox{max-width:880px;width:100%}
+.pgbtn{display:inline-flex;align-items:center;gap:7px;margin:0 0 14px}
+.pghome{display:inline-flex;align-items:center;gap:6px;width:100%;background:none;border:0;padding:8px 4px 2px;font:inherit;font-size:12.5px;font-weight:600;color:var(--accentInk);cursor:pointer;text-align:left}
+.pghome:hover{text-decoration:underline}
+.pgdz{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:30px 16px;border:1.5px dashed var(--accent);border-radius:14px;background:var(--accentSoft);color:var(--accentInk);cursor:pointer;font:inherit}
+.pgdz b{font-size:16px;margin-top:6px}
+.pgdz span{font-size:13.5px}
+.pgdz small{font-size:12.5px;color:var(--ink2)}
+.pgdz:hover,.pgdz.on{background:var(--accentSoft2)}
+.pgpriv{margin:10px 0 14px;font-size:12.5px;color:var(--ink2);text-align:center}
+.pgpaste summary{cursor:pointer;font-weight:600;font-size:13.5px;padding:4px 0}
+.pgta{width:100%;box-sizing:border-box;font:inherit;font-size:13.5px;line-height:1.45;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:6px;background:var(--panel);color:var(--ink);resize:vertical;min-height:170px}
+.pgrow{gap:8px;flex-wrap:wrap;margin-top:8px}
+.pgrow .sp,.pgpie .sp{flex:1}
+.pgwarn{font-size:13px;line-height:1.45;padding:8px 11px;border-radius:8px;background:var(--warnSoft);color:var(--warn);margin:8px 0}
+.pgwarn label{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-weight:600;cursor:pointer}
+.pgtabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.pgtab{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:9px;padding:0 10px;background:var(--panel);max-width:100%}
+.pgtab button{background:none;border:0;padding:8px 0;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;overflow:hidden;text-overflow:ellipsis}
+.pgtab.on{border-color:var(--accent);background:var(--accentSoft)}
+.pgtab.on button{font-weight:700;color:var(--accentInk)}
+.pgtab.off button{color:var(--ink3);text-decoration:line-through}
+.pgtop{display:flex;align-items:flex-end;gap:10px;margin-bottom:10px}
+.pgtop label{flex:1;display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.pgtop .badge{margin-bottom:8px}
+.pgname{font-size:15px;font-weight:600}
+.pgres{margin:0 0 10px;padding-left:18px;font-size:13px;line-height:1.5;color:var(--ink2)}
+.pgres .at{color:var(--ink);font-weight:600}
+.pgmed{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.45;padding:8px 11px;border:1px solid var(--qyLine);background:var(--qy);color:var(--qyInk);border-radius:9px;margin-bottom:10px;cursor:pointer}
+.pgsep{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;margin-bottom:10px}
+.pgsecs{border-bottom:1px solid var(--line)}
+.pgit{display:grid;grid-template-columns:118px minmax(0,1fr);gap:4px 14px;font-size:13.5px;line-height:1.45;padding:11px 0;border-top:1px solid var(--line)}
+.pgit>b{padding-top:7px}
+.pgit>span{padding-top:7px;color:var(--ink2)}
+.pgit small{display:block;color:var(--ink2);font-size:12px;line-height:1.4}
+.pgit small:empty{display:none}
+.pgit small.pghue{color:var(--qyInk);font-weight:600;margin-top:2px}
+.pgtx{width:100%;box-sizing:border-box;font:inherit;font-size:13.5px;line-height:1.5;padding:7px 10px;resize:vertical;overflow:auto}
+.pgit.hon .pgtx{opacity:.5}
+.pghall{margin-top:7px;padding:9px 11px;border-radius:9px;background:var(--panel3)}
+.pghall label{display:flex;align-items:flex-start;gap:8px;padding:4px 0;cursor:pointer}
+.pght{font-weight:700;font-size:13px}
+.pgsu{margin-top:14px;font-size:13px}
+.pgsur{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.pgsur span{flex:1;min-width:0}
+.pgfin{position:sticky;bottom:-22px;background:var(--panel);padding:10px 0 22px;margin-bottom:-22px;z-index:2}
+.pgpie{gap:8px;flex-wrap:wrap;margin-top:6px}
+.hue{display:flex;flex-wrap:wrap;align-items:center;gap:7px 14px;margin:0 0 8px;padding:8px 10px;border:1px solid var(--qyLine);background:var(--qy);border-radius:9px;font-size:13px}
+.hue-t{font-weight:700;color:var(--qyInk)}
+.hue-i{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hue-c{color:var(--ink2)}
+.hue input{width:84px;padding:5px 8px}
+.ovn-w{font-size:12.5px;line-height:1.45;color:var(--ink);margin-bottom:8px}
+@media (max-width:600px){.pgit{grid-template-columns:1fr}.pgit>b,.pgit>span{padding-top:0}.pgsur{flex-wrap:wrap}.pgtop{flex-wrap:wrap}.pgpie .btn{flex:1 1 auto}.pgpie .sp{display:none}}
+.pgit small.pgat{color:var(--ink);margin-top:3px}
+.ovn>.qtag{align-self:flex-start;width:max-content;margin-top:6px}
 
 /* ===== pelicula.css — La película del paciente ===== */
 .plov .calbox{width:min(1000px,100%)}
@@ -16490,7 +16531,8 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
   function sectionCard(s, ex) {
     var ss = state.sections[s.id], isFoot = s.kind === 'footer';
     // modo "todo normal + excepciones": una sección sin hallazgos parte plegada (una línea verde)
-    if (ss._min === undefined && !isFoot && s.kind !== 'header' && !ss.findings.length && !settings.allOpen) { var edt = 0; try { edt = advChanged(s.fields || [], ss.v, fieldCtx(s, ex)); } catch (e) { } ss._min = !edt; } // con datos distintos de lo normal (p. ej. ureasa en curso) parte abierta
+    if (ss._min === undefined && !isFoot && s.kind !== 'header' && !ss.findings.length && !settings.allOpen && !(h.has(ss.ovNormal) && (ss.ovHall || huecos(ss.ovNormal).length))) { // un texto propio con algo pendiente queda abierto
+      var edt = 0; try { edt = advChanged(s.fields || [], ss.v, fieldCtx(s, ex)); } catch (e) { } ss._min = !edt; } // con datos distintos de lo normal (p. ej. ureasa en curso) parte abierta
     var card = el('div', { class: 'card sec' + (ss._min ? ' collapsed' : ''), id: 'sec-' + s.id });
     var badge = el('span', { class: 'badge' });
     var hd = el('div', { class: 'hd' }, [el('button', { class: 'btn ghost sm', type: 'button', html: SVG.chev, title: 'Contraer', onclick: function () { ss._min = !ss._min; card.classList.toggle('collapsed', ss._min); save(); } }), el('h2', { text: s.title }), badge, el('span', { class: 'sp' })]);
@@ -16505,18 +16547,20 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       nrm.style.display = secChanged(s, ss) ? '' : 'none'; hd.appendChild(nrm);
       if (fsAvail.length) hd.appendChild(el('button', { class: 'btn primary sm', type: 'button', html: SVG.plus + 'Hallazgo', onclick: function () { openPalette(s.id); } }));
     }
-    if (!isFoot && s.kind !== 'header') { var nsum = el('span', { class: 'nsum', text: ss.findings.length ? ss.findings.map(function (fi) { return (FIND[fi.fid] || {}).label || ''; }).join(' · ') : h.has(ss.ovNormal) ? 'Tu texto normal' : (fieldSummary(s.fields || [], ss.v, s.locations, fieldCtx(s, ex)) || '') }); var h2 = hd.querySelector('h2'); if (h2 && h2.nextSibling) hd.insertBefore(nsum, h2.nextSibling.nextSibling || null); else hd.appendChild(nsum); hd.addEventListener('click', function (e) { if (!ss._min || e.target.closest('button')) return; ss._min = false; card.classList.remove('collapsed'); save(); }); }
+    if (!isFoot && s.kind !== 'header') { var nsum = el('span', { class: 'nsum', text: ss.findings.length ? ss.findings.map(function (fi) { return (FIND[fi.fid] || {}).label || ''; }).join(' · ') : h.has(ss.ovNormal) ? (ss.ovHall ? 'Tu texto (con hallazgo)' : 'Tu texto normal') : (fieldSummary(s.fields || [], ss.v, s.locations, fieldCtx(s, ex)) || '') }); var h2 = hd.querySelector('h2'); if (h2 && h2.nextSibling) hd.insertBefore(nsum, h2.nextSibling.nextSibling || null); else hd.appendChild(nsum); hd.addEventListener('click', function (e) { if (!ss._min || e.target.closest('button')) return; ss._min = false; card.classList.remove('collapsed'); save(); }); }
     card.appendChild(hd);
     var bd = el('div', { class: 'bd' }); card.appendChild(bd);
     // texto normal propio (de una plantilla pegada): se ve y se edita aquí; con hallazgos se usa el texto de la app
     if (s.kind !== 'header' && !isFoot && h.has(ss.ovNormal)) {
-      var ovT = el('textarea', { class: 'ovn-t', rows: 3, 'aria-label': 'Tu texto normal de ' + s.title });
+      var ovT = el('textarea', { class: 'ovn-t', rows: Math.min(8, Math.max(3, Math.ceil(String(ss.ovNormal).length / 72))), 'aria-label': 'Tu texto normal de ' + s.title });
       ovT.value = ss.ovNormal;
-      ovT.oninput = function () { ss.ovNormal = ovT.value; lazy(refresh); };
-      bd.appendChild(el('div', { class: 'ovn' }, [
-        el('div', { class: 'ovn-h' }, [el('b', { text: 'Tu texto normal' }), el('span', { class: 'muted', text: ss.findings.length ? 'No se usa mientras haya hallazgos: la app redacta la sección' : 'Se escribe tal cual en el informe' }), el('span', { class: 'sp' }),
-          el('button', { class: 'btn ghost sm', type: 'button', text: '↺ Texto automático', title: 'Quitar tu texto y volver a la redacción automática de la app', onclick: function () { snapshot(); delete ss.ovNormal; renderAll(); toast(s.title + ': texto automático'); } })]),
-        ovT]));
+      var ovH = huecosUI(function () { return ovT.value; }, function (t) { ovT.value = t; ss.ovNormal = t; lazy(refresh); });
+      ovT.oninput = function () { ss.ovNormal = ovT.value; ovH._draw(-1); lazy(refresh); };
+      bd.appendChild(el('div', { class: 'ovn fld', 'data-f': 'ovNormal' }, [
+        el('div', { class: 'ovn-h' }, [el('b', { text: ss.ovHall ? 'Tu texto' : 'Tu texto normal' }), el('span', { class: 'muted', text: ss.findings.length ? 'No se usa mientras haya hallazgos: la app redacta la sección' : 'Se escribe tal cual en el informe' }), el('span', { class: 'sp' }),
+          el('button', { class: 'btn ghost sm', type: 'button', text: '↺ Texto automático', title: 'Quitar tu texto y volver a la redacción automática de la app', onclick: function () { snapshot(); delete ss.ovNormal; delete ss.ovHall; renderAll(); toast(s.title + ': texto automático'); } })]),
+        ss.ovHall && !ss.findings.length ? el('div', { class: 'ovn-w', text: 'Este texto describe un hallazgo. Revísalo en cada paciente: escrito así no aparece en el mapa ni en tus indicadores. Para eso, agrégalo con «+ Hallazgo».' }) : null,
+        ovH, ovT]));
     }
     if ((s.fields || []).length) {
       var host = bd, sumEl = null;
@@ -16992,6 +17036,8 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     bd.innerHTML = '';
     var mini = function (txt, title, fn, dis) { return el('button', { class: 'btn ghost sm', type: 'button', text: txt, title: title, disabled: dis ? true : null, style: 'padding:2px 6px;min-width:0', onclick: function (e) { e.stopPropagation(); fn(); } }); };
     m.blocks.forEach(function (b) {
+      // conclusión de una plantilla propia con espacios «____»: casillas para llenarlos
+      if (!b.hasFind && isObj(state.conclNormOv) && huecos(state.conclNormOv[b.exam]).length) { var hc = huecosUI(function () { return state.conclNormOv[b.exam] || ''; }, function (t) { state.conclNormOv[b.exam] = t; lazy(refresh); save(); }); hc.classList.add('hue-concl'); bd.appendChild(hc); }
       // EDA + colonoscopia: "+ Línea" en cada bloque (la línea libre queda bajo ese examen)
       if (m.blocks.length > 1) bd.appendChild(el('div', { class: 'muted', style: 'font-size:11.5px;font-weight:700;display:flex;align-items:center;gap:6px' }, [el('span', { text: b.title }),
         mini('+ Línea', 'Agregar una línea libre bajo ' + b.title, function () { snapshot(); var u = uid(); state.conclExtra.push({ uid: u, text: '', exam: b.exam }); renderAll(); var t = document.querySelector('#sec-concl [data-k="x:' + u + '"] input.cx'); if (t) t.focus(); })]));
@@ -17297,6 +17343,32 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     if (orderFrascos()) changed = true;
     return changed;
   }
+  // espacios por llenar dentro de un texto propio: «____» o «[regular/irregular]»
+  function huecos(t) { var re = /_{3,}|\[[^\[\]\n]{0,80}\]/g, m, o = []; t = String(t || ''); while ((m = re.exec(t))) o.push({ i: m.index, n: m[0].length, t: m[0] }); return o; }
+  // Casillas para llenar esos espacios sin buscarlos en el texto. get/set: texto completo
+  function huecosUI(get, set) {
+    var box = el('div', { class: 'hue' });
+    var draw = function (foco) {
+      var t = get(), H = huecos(t); box.innerHTML = ''; box.style.display = H.length ? '' : 'none'; if (!H.length) return;
+      box.appendChild(el('span', { class: 'hue-t', text: H.length === 1 ? 'Falta 1 dato:' : 'Faltan ' + H.length + ' datos:' }));
+      H.forEach(function (x, i) {
+        var a = t.slice(0, x.i).split(/[.;\n\]]|_{3,}/).pop().trim().split(/\s+/).slice(-4).join(' '), z = (t.slice(x.i + x.n).match(/^\s*(cm|mm|mg|mcg|ml|cc|min(?:utos)?|años|horas)\b/i) || [])[1] || '';
+        var put = function (v, sig) { v = String(v).trim(); var t2 = get(), y = huecos(t2)[i]; if (!v || !y) return; set(t2.slice(0, y.i) + v + t2.slice(y.i + y.n)); draw(sig ? i : -1); };
+        var ops = x.t.charAt(0) === '[' ? x.t.slice(1, -1).split(/\s*[\/|]\s*/).filter(Boolean) : [];
+        var c = el('span', { class: 'hue-i' }, [el('span', { class: 'hue-c', text: (a ? '…' + a : 'Dato ' + (i + 1)) })]);
+        if (ops.length > 1) ops.forEach(function (o) { c.appendChild(el('button', { class: 'chip', type: 'button', text: o, onclick: function () { put(o, true); } })); });
+        else {
+          var inp = el('input', { type: 'text', 'aria-label': (a || 'dato ' + (i + 1)) + (z ? ' (' + z + ')' : ''), placeholder: ops[0] || '' });
+          inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); inp.onchange = null; put(inp.value, true); } };
+          inp.onchange = function () { put(inp.value); };
+          c.appendChild(inp); if (z) c.appendChild(el('span', { class: 'hue-c', text: z }));
+        }
+        box.appendChild(c);
+      });
+      if (foco >= 0) { var q = box.querySelectorAll('.hue-i'), g = q[Math.min(foco, q.length - 1)], b = g && g.querySelector('input,button'); if (b) b.focus(); }
+    };
+    draw(-1); box._draw = draw; return box;
+  }
   // ---------- calidad: campos por confirmar ----------
   function qualityItems() {
     var out = [];
@@ -17341,6 +17413,22 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
         });
       });
     });
+    // Plantilla propia (features/pegar.js): espacios «____» o «[a/b]» que el médico dejó en su texto y hallazgos descritos solo como texto
+    examList(state.exam).forEach(function (ex) {
+      var hayF = false;
+      sectionsOf(ex).forEach(function (s) {
+        var ss = state.sections[s.id]; if (!ss) return; if (ss.findings.length && s.kind !== 'header' && s.kind !== 'footer' && s.kind !== 'proc') hayF = true;
+        if (s.kind === 'header' || s.kind === 'footer' || ss.findings.length || !h.has(ss.ovNormal)) return;
+        var n = huecos(ss.ovNormal).length;
+        if (n) out.push({ sec: s.id, fid: 'ovNormal', k: 'ov|' + s.id, warn: true, empty: true, ok: false, label: s.title + ': ' + n + (n === 1 ? ' espacio de tu texto' : ' espacios de tu texto') });
+        else if (ss.ovHall) out.push({ sec: s.id, fid: 'ovNormal', k: 'ovh|' + s.id, warn: true, empty: false, ok: !!(state._qc && state._qc['ovh|' + s.id]), label: s.title + ': tu texto describe un hallazgo' });
+      });
+      var cn = isObj(state.conclNormOv) && state.conclNormOv[ex], nc = 0;
+      if (!hayF && h.has(cn)) String(cn).split(/\n+/).filter(function (l) { return l.replace(/^\s*(\d+[.)-]+|[-•*·])\s*/, '').trim(); }).forEach(function (l, i) { var ck = 'normov:' + ex + ':' + i; if (!state.conclOv[ck] && !state.conclHidden[ck]) nc += huecos(l).length; }); // línea ya editada a mano o quitada: no se pide
+      if (nc) out.push({ sec: 'concl', fid: 'conclNormOv', k: 'ovc|' + ex, warn: true, empty: true, ok: false, label: 'Conclusión: ' + nc + (nc === 1 ? ' espacio de tu texto' : ' espacios de tu texto') });
+    });
+    var al = state.sections.alta, na = al && al.on && al.v ? huecos(al.v.otra).length : 0;
+    if (na) out.push({ sec: 'alta', fid: 'otra', k: 'ova', warn: true, empty: true, ok: false, label: 'Indicaciones al alta: ' + na + (na === 1 ? ' espacio de tu texto' : ' espacios de tu texto') });
     // Indicación: dato real (no se asume); sin ella el informe queda incompleto. En EDA + Colono basta una.
     var ind = indicItems();
     if (ind.length) { var anyInd = ind.some(function (x) { return x.ok; }); out.unshift(anyInd ? ind.filter(function (x) { return x.ok; })[0] : ind[0]); }
@@ -18517,6 +18605,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
   // móvil en la pestaña Informe: ir a un campo o hallazgo pasa antes a Editar (si no, no se ve)
   function toEd() { if (window.matchMedia && window.matchMedia('(max-width: 820px)').matches && document.body.classList.contains('m-pv')) mview('ed'); }
   function goField(secId, fid, fu) {
+    if (fid === 'conclNormOv') { toEd(); var cb = document.querySelector('.hue-concl'); if (cb) { cb.scrollIntoView({ behavior: 'smooth', block: 'center' }); var ci = cb.querySelector('input,button'); if (ci) try { ci.focus({ preventScroll: true }); } catch (e) { } } return; }
     var c = document.getElementById('sec-' + secId); if (!c) return;
     toEd();
     if (state.sections[secId]) state.sections[secId]._min = false; c.classList.remove('collapsed');
@@ -19231,6 +19320,9 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
   }
   window.addEventListener('beforeprint', function () { logReg(); });
   window.EndoUI = { patient: function () { return Object.assign({}, patient); }, openSettings: function () { openSettings(); }, showHome: showHome, hideHome: hideHome, state: function () { return state; }, build: build, toText: function (p) { return toText(build(), p); }, addFinding: addFinding, loadState: loadState, loadNormal: loadNormal };
+  // Probar algo sobre un informe de mentira (features/pegar.js: reconocer hallazgos del Word), sin tocar el que está abierto
+  window.EndoUI.probar = function (exam, fn) { var old = state; state = freshState(exam); try { return fn(state); } finally { state = old; } };
+  window.EndoUI.huecos = huecos;
   window.EndoUI.rapido = { snapshot: snapshot, renderAll: renderAll, copy: function (p) { copy(p); }, addSydney: addSydney, SYDNEY: SYDNEY, newReport: function (ex) { if (tplEdit) endTplEdit(); snapshot(); state = freshState(ex); resetPatient(); hideHome(); renderAll(); }, undoGroup: function (fn) { snapshot(); var top = undoStack[undoStack.length - 1]; try { fn(); } finally { var i = undoStack.lastIndexOf(top); if (i >= 0) undoStack.splice(i + 1); } }, templates: function () { return templates(); }, resolver: function (o) { return openPalette(null, Object.assign({ headless: true }, o || {})); }, palQuery: function (q) { return palQuery(q); }, addFrasco: function (sitio, n, ex) { return addFrasco(sitio, n, true, true, ex); }, resetPatient: function () { resetPatient(); }, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.mapa = { undo: undo, soloConcl: soloConcl, tight: unitTight, upper: upper, quickFields: quickFields, splitFields: splitFields, fieldCtx: fieldCtx, SEC: SEC, FIND: FIND, findingsFor: findingsFor, useCmp: useCmp, locChoices: locChoices, goFinding: goFinding, goSection: goSection, flashFind: flashFind, renderAll: renderAll, snapshot: snapshot, mview: mview, norm: norm, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.ctx = { SEC: SEC, FIND: FIND, secDefaults: secDefaults, initVals: initVals, addFinding: addFinding, snapshot: snapshot, renderAll: renderAll, flashFind: flashFind, goSection: goSection, examList: examList, norm: norm, undoGroup: function (fn) { window.EndoUI.rapido.undoGroup(fn); }, toast: function (m, ms, a) { toast(m, ms, a); } };
@@ -27606,6 +27698,453 @@ inject();
 
 })();}catch(e){console.error("Feature intro.js",e);}
 ;
+/* ===== feature leerdoc.js ===== */
+try{(function(){
+/* ===== leerdoc.js — Leer un documento del médico DENTRO de la app (Word, PDF, OpenOffice, RTF, HTML, texto) =====
+   EndoLeer.leer(File | {name, bytes}) → Promise<{ tipo, texto, avisos: [], encabezado: bool }>
+   Todo ocurre en este computador: el archivo no se sube, no se guarda y no se usa ninguna biblioteca externa
+   (la CSP de la app no permite cargar código de otro lado). El tipo se reconoce por el contenido, no por la extensión.
+   Hasta dónde llega: .docx/.docm/.dotx, .doc (Word 97-2003), .odt, .rtf, .html, .txt y PDF con texto.
+   No lee: PDF escaneado o foto (no hay texto adentro), PDF o Word con contraseña, Word 6/95, .pages.
+   Los espacios del documento (campos de formulario vacíos, listas desplegables sin elegir) salen como «____» o «[a/b/c]». */
+'use strict';
+var MAX = 25 * 1024 * 1024, OUT = 60 * 1024 * 1024;
+function E(msg, cod) { var e = new Error(msg); e.cod = cod || 'formato'; e.claro = true; return e; }
+function mapa(cs, base) { var o = {}; for (var i = 0; i < cs.length; i++) o[base + i] = cs[i]; return o; }
+var W1252 = mapa('€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ', 128);
+function ch1252(b) { return W1252[b] || String.fromCharCode(b); }
+function bin(u8, a, b) { var s = '', i; a = a || 0; b = b == null ? u8.length : b; for (i = a; i < b; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, Math.min(b, i + 0x8000))); return s; }
+function u16(u, p) { return u[p] | (u[p + 1] << 8); }
+function u32(u, p) { return (u[p] | (u[p + 1] << 8) | (u[p + 2] << 16) | (u[p + 3] << 24)) >>> 0; }
+
+// ---------- inflate (RFC 1951): propio, para que ande igual en navegadores antiguos y sin conexión ----------
+var LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258], LX = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
+var DB = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577], DX = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13];
+var CLO = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15], FIX = null;
+function huff(len) { var c = new Uint16Array(16), o = new Uint16Array(16), s = new Uint16Array(len.length), i; for (i = 0; i < len.length; i++) c[len[i]]++; c[0] = 0; for (i = 1; i < 16; i++) o[i] = o[i - 1] + c[i - 1]; for (i = 0; i < len.length; i++) if (len[i]) s[o[len[i]]++] = i; return { c: c, s: s }; }
+function inflate(src, pos) {
+  var p = pos || 0, bb = 0, bn = 0, out = new Uint8Array(Math.max(1024, src.length * 4)), n = 0;
+  function need(k) { if (n + k <= out.length) return; if (n + k > OUT) throw E('El documento es demasiado grande para leerlo aquí.', 'grande'); var o = new Uint8Array(Math.min(OUT, Math.max(out.length * 2, n + k))); o.set(out); out = o; }
+  function bits(k) { while (bn < k) { if (p >= src.length) throw new Error('fin'); bb |= src[p++] << bn; bn += 8; } var v = bb & ((1 << k) - 1); bb >>>= k; bn -= k; return v; }
+  function sym(h) { var code = 0, first = 0, idx = 0; for (var l = 1; l < 16; l++) { code |= bits(1); var c = h.c[l]; if (code - c < first) return h.s[idx + (code - first)]; idx += c; first = (first + c) << 1; code <<= 1; } throw new Error('huffman'); }
+  try {
+    var last, t;
+    do {
+      last = bits(1); t = bits(2);
+      if (t === 0) { bb = 0; bn = 0; var L = u16(src, p); p += 4; need(L); out.set(src.subarray(p, p + L), n); n += L; p += L; if (p > src.length) throw new Error('fin'); continue; }
+      if (t === 3) throw new Error('bloque');
+      var hl, hd, i;
+      if (t === 1) { if (!FIX) { var a = new Uint8Array(288); for (i = 0; i < 288; i++) a[i] = i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8; var d = new Uint8Array(30); for (i = 0; i < 30; i++) d[i] = 5; FIX = [huff(a), huff(d)]; } hl = FIX[0]; hd = FIX[1]; }
+      else {
+        var nl = bits(5) + 257, nd = bits(5) + 1, nc = bits(4) + 4, cl = new Uint8Array(19); for (i = 0; i < nc; i++) cl[CLO[i]] = bits(3);
+        var hc = huff(cl), le = new Uint8Array(nl + nd); i = 0;
+        while (i < nl + nd) { var s = sym(hc), prev = 0, r; if (s < 16) { le[i++] = s; continue; } if (s === 16) { prev = le[i - 1]; r = 3 + bits(2); } else if (s === 17) r = 3 + bits(3); else r = 11 + bits(7); while (r-- && i < nl + nd) le[i++] = prev; }
+        hl = huff(le.subarray(0, nl)); hd = huff(le.subarray(nl));
+      }
+      for (;;) {
+        var y = sym(hl); if (y === 256) break;
+        if (y < 256) { need(1); out[n++] = y; continue; }
+        y -= 257; if (y > 28) throw new Error('largo'); var ln = LB[y] + bits(LX[y]), z = sym(hd); if (z > 29) throw new Error('dist'); var ds = DB[z] + bits(DX[z]); if (ds > n) throw new Error('dist'); need(ln); for (i = 0; i < ln; i++) { out[n] = out[n - ds]; n++; }
+      }
+    } while (!last);
+  } catch (e) { if (e.claro || !n) throw e; } // flujo cortado: se usa lo que alcanzó a salir
+  return out.subarray(0, n);
+}
+
+// ---------- ZIP (docx, odt) ----------
+function unzip(u) {
+  var e = -1, i; for (i = u.length - 22; i >= 0 && i > u.length - 66000; i--) if (u32(u, i) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw E('El archivo está incompleto o dañado. Ábrelo en Word y guárdalo de nuevo.', 'roto');
+  var n = u16(u, e + 10), p = u32(u, e + 16), F = {}, TD = new TextDecoder();
+  for (i = 0; i < n && u32(u, p) === 0x02014b50; i++) { var nl = u16(u, p + 28), nm = TD.decode(u.subarray(p + 46, p + 46 + nl)); F[nm] = { m: u16(u, p + 10), cs: u32(u, p + 20), o: u32(u, p + 42) }; p += 46 + nl + u16(u, p + 30) + u16(u, p + 32); }
+  return { names: Object.keys(F), get: function (nm) { var f = F[nm]; if (!f) return ''; var q = f.o + 30 + u16(u, f.o + 26) + u16(u, f.o + 28), d = u.subarray(q, q + f.cs); return TD.decode(f.m === 8 ? inflate(d) : d); } };
+}
+function xml(s) { var d = new DOMParser().parseFromString(s, 'application/xml'); if (d.getElementsByTagName('parsererror').length) throw E('El archivo está dañado por dentro. Ábrelo en Word y guárdalo de nuevo.', 'roto'); return d; }
+function kids(n, name) { return Array.prototype.filter.call(n.childNodes, function (c) { return c.nodeType === 1 && (!name || c.localName === name); }); }
+function find1(n, name) { var a = n.getElementsByTagNameNS('*', name); return a.length ? a[0] : null; }
+function at(n, name) { if (!n) return null; for (var i = 0; i < n.attributes.length; i++) if (n.attributes[i].localName === name) return n.attributes[i].value; return null; }
+// fila de tabla «Esófago | Mucosa normal» → «Esófago: Mucosa normal»
+function fila(cs) {
+  cs = cs.map(function (c) { return c.replace(/^\s+|\s+$/g, ''); }).filter(Boolean); if (!cs.length) return '';
+  if (cs.length > 1 && cs.every(function (c, i) { return i % 2 || (c.length <= 45 && c.indexOf('\n') < 0); }) && cs.length % 2 === 0) { var o = []; for (var i = 0; i < cs.length; i += 2) o.push(cs[i].replace(/\s*:?\s*$/, ': ') + cs[i + 1]); return o.join('\n'); }
+  return cs.join('\n');
+}
+var MARCA = { '\uf0a8': '☐', '\uf06f': '☐', '\uf0fe': '☒', '\uf078': '☒', '\uf0fc': '☒' };
+
+function docx(u) {
+  var z = unzip(u), main = z.names.filter(function (n) { return /^word\/document\d*\.xml$/.test(n); })[0];
+  if (!main) { if (z.names.indexOf('content.xml') >= 0) return odt(z); if (z.names.some(function (n) { return /^(xl|ppt)\//.test(n); })) throw E('Es una planilla o una presentación. Pasa el texto a Word y prueba de nuevo.'); if (z.names.some(function (n) { return /\.iwa$/.test(n); })) throw E('Es un documento de Pages. En Pages usa Archivo › Exportar a › Word y trae ese archivo.'); throw E('No reconozco este archivo. Usa Word, PDF, OpenOffice, RTF o texto.'); }
+  var body = find1(xml(z.get(main)), 'body'), L = [], img = false;
+  function inl(p, st) { // texto de un párrafo, con los trozos en negrita marcados para reconocer títulos sin dos puntos
+    kids(p).forEach(function (r) {
+      var k = r.localName;
+      if (k === 'del' || k === 'moveFrom' || k === 'Fallback' || k === 'pPr' || k === 'rPr') return;
+      if (k === 'sdt') {
+        var pr = kids(r, 'sdtPr')[0], ct = kids(r, 'sdtContent')[0];
+        if (pr && kids(pr, 'showingPlcHdr').length) { st.add(ops(pr) || '____', false); return; }
+        if (ct) inl(ct, st); return;
+      }
+      if (k === 'r') {
+        var rp = kids(r, 'rPr')[0], b = rp && kids(rp, 'b')[0], bold = !!b && !/^(0|false|off)$/.test(at(b, 'val') || '');
+        kids(r).forEach(function (c) {
+          var q = c.localName;
+          if (q === 'fldChar') { var ty = at(c, 'fldCharType'); if (ty === 'begin') { var fd = find1(c, 'ffData'); st.fld.push({ ins: true, res: '', form: !!fd && !!find1(fd, 'textInput'), dd: fd && find1(fd, 'ddList') }); } else if (ty === 'separate') { if (st.fld.length) st.fld[st.fld.length - 1].ins = false; } else if (ty === 'end') { var f = st.fld.pop(); if (f) st.add(f.dd ? ddl(f.dd) : f.form && !f.res.replace(/[\s\u2002\u00a0]/g, '') ? '____' : f.res, false); } return; }
+          var tx = q === 't' ? c.textContent : q === 'tab' ? ' ' : q === 'br' || q === 'cr' ? (at(c, 'type') === 'page' ? '\n' : '\n') : q === 'noBreakHyphen' ? '-' : q === 'sym' ? (MARCA[String.fromCharCode(parseInt(at(c, 'char') || '0', 16))] || '') : '';
+          if (q === 'drawing' || q === 'pict' || q === 'object' || q === 'AlternateContent') { img = true; Array.prototype.forEach.call(c.getElementsByTagNameNS('*', 'txbxContent'), function (tb) { for (var a = tb.parentNode; a && a !== c; a = a.parentNode) if (a.localName === 'Fallback' || a.localName === 'txbxContent') return; bloque(tb, L); }); return; }
+          if (!tx) return;
+          if (st.fld.length) { var f2 = st.fld[st.fld.length - 1]; if (!f2.ins) f2.res += tx; return; }
+          st.add(tx, bold);
+        });
+        return;
+      }
+      if (k !== 'bookmarkStart' && k !== 'bookmarkEnd' && k !== 'proofErr') inl(r, st); // hyperlink, ins, smartTag, fldSimple…
+    });
+  }
+  function ops(pr) { var d = kids(pr, 'dropDownList')[0] || kids(pr, 'comboBox')[0]; if (!d) return ''; var o = kids(d, 'listItem').filter(function (x) { return at(x, 'value'); }).map(function (x) { return at(x, 'displayText') || at(x, 'value'); }).filter(function (x) { return !/^elija|^seleccion/i.test(x); }); return o.length > 1 ? '[' + o.map(function (x) { return x.replace(/[\/\[\]\n]/g, ' ').trim(); }).join('/').slice(0, 78) + ']' : ''; }
+  function ddl(d) { var o = kids(d, 'listEntry').map(function (x) { return at(x, 'val'); }).filter(Boolean); return o.length > 1 ? '[' + o.join('/').slice(0, 78) + ']' : '____'; }
+  function par(p) {
+    var st = { fld: [], t: '', neg: '', abierto: true, add: function (x, b) { if (this.abierto) { if (b || !x.trim()) this.neg += x; else this.abierto = false; } this.t += x; } };
+    inl(p, st);
+    // «ESÓFAGO Mucosa…» con el título en negrita y sin dos puntos
+    var ng = st.neg.trim(), rest = st.t.slice(st.neg.length).trim();
+    if (ng && rest && ng.length <= 45 && !/[:.;,]$/.test(ng) && !/^[:.;,]/.test(rest) && window.EndoPegar && EndoPegar.esTitulo && EndoPegar.esTitulo(ng)) return ng + ': ' + rest;
+    return st.t;
+  }
+  function bloque(n, L) {
+    kids(n).forEach(function (c) {
+      var k = c.localName;
+      if (k === 'p') { var t = par(c); L.push(t); }
+      else if (k === 'tbl') Array.prototype.forEach.call(kids(c, 'tr'), function (tr) { var cs = []; (function celdas(x) { kids(x).forEach(function (y) { if (y.localName === 'tc') { var o = []; bloque(y, o); cs.push(o.join('\n')); } else if (y.localName === 'sdt' || y.localName === 'sdtContent') celdas(y); }); })(tr); L.push(fila(cs)); });
+      else if (k === 'sdt' || k === 'sdtContent' || k === 'ins' || k === 'customXml') bloque(c, L);
+    });
+  }
+  if (body) bloque(body, L);
+  var t = L.join('\n');
+  if (!t.replace(/\s/g, '') && img) throw E('El documento es solo una imagen: no trae texto que se pueda leer. ' + COMO, 'imagen');
+  return { tipo: 'Word', texto: t, encabezado: z.names.some(function (n) { return /^word\/header\d*\.xml$/.test(n); }) };
+}
+function odt(z) {
+  if (z.names.indexOf('META-INF/manifest.xml') >= 0 && /encryption-data/.test(z.get('META-INF/manifest.xml'))) throw E('El documento tiene contraseña. Guárdalo sin contraseña y prueba de nuevo.', 'clave');
+  var b = find1(xml(z.get('content.xml')), 'text'), L = [];
+  function tx(n) { var s = ''; Array.prototype.forEach.call(n.childNodes, function (c) { if (c.nodeType === 3) { s += c.nodeValue; return; } if (c.nodeType !== 1) return; var k = c.localName; if (k === 's') s += new Array((+at(c, 'c') || 1) + 1).join(' '); else if (k === 'tab') s += ' '; else if (k === 'line-break') s += '\n'; else if (k === 'placeholder') s += '____'; else if (k === 'annotation' || k === 'note' || k === 'tracked-changes') return; else s += tx(c); }); return s; }
+  function blq(n, L) { kids(n).forEach(function (c) { var k = c.localName; if (k === 'p' || k === 'h') L.push(tx(c)); else if (k === 'table-row') { L.push(fila(kids(c, 'table-cell').map(function (d) { var o = []; blq(d, o); return o.join('\n'); }))); } else if (k !== 'tracked-changes' && k !== 'sequence-decls') blq(c, L); }); }
+  if (b) blq(b, L); return { tipo: 'OpenOffice', texto: L.join('\n') };
+}
+
+// ---------- Word 97-2003 (.doc): contenedor OLE + tabla de piezas ----------
+function doc97(u) {
+  var ss = 1 << u16(u, 30), ms = 1 << u16(u, 32), cut = u32(u, 56), nF = u32(u, 44), dif = [], i, s;
+  function off(k) { return (k + 1) * ss; }
+  for (i = 0; i < 109; i++) { s = u32(u, 76 + i * 4); if (s < 0xfffffffa) dif.push(s); }
+  var dx = u32(u, 68), g = 0; while (dx < 0xfffffffa && g++ < 5000 && off(dx) + ss <= u.length) { for (i = 0; i < ss / 4 - 1; i++) { s = u32(u, off(dx) + i * 4); if (s < 0xfffffffa) dif.push(s); } dx = u32(u, off(dx) + ss - 4); }
+  var fat = []; dif.slice(0, nF).forEach(function (f) { for (var j = 0; j < ss / 4; j++) fat.push(u32(u, off(f) + j * 4)); });
+  function chain(st) { var a = [], k = st, h = 0; while (k < 0xfffffffa && h++ < fat.length + 1) { a.push(u.subarray(off(k), off(k) + ss)); k = fat[k]; if (k == null) break; } return cat(a); }
+  function cat(a) { var n = 0, o; a.forEach(function (x) { n += x.length; }); o = new Uint8Array(n); n = 0; a.forEach(function (x) { o.set(x, n); n += x.length; }); return o; }
+  var dir = chain(u32(u, 48)), D = {}, root = null;
+  for (i = 0; i + 128 <= dir.length; i += 128) { var nl = u16(dir, i + 64); if (!nl) continue; var nm = ''; for (var j = 0; j < nl - 2; j += 2) nm += String.fromCharCode(u16(dir, i + j)); var en = { t: dir[i + 66], s: u32(dir, i + 116), z: u32(dir, i + 120) }; if (en.t === 5) root = en; else if (!D[nm]) D[nm] = en; }
+  if (D.EncryptedPackage || D.EncryptionInfo) throw E('El documento tiene contraseña. Guárdalo sin contraseña y prueba de nuevo.', 'clave');
+  if (!D.WordDocument) throw E('Es un archivo antiguo de Office, pero no de Word. Pasa el texto a Word y prueba de nuevo.');
+  var mini = null, mf = null;
+  function stream(e) {
+    if (!e) return null; if (e.z >= cut) return chain(e.s).subarray(0, e.z);
+    if (!mini) { mini = chain(root.s); var m = chain(u32(u, 60)); mf = []; for (var q = 0; q < m.length; q += 4) mf.push(u32(m, q)); }
+    var a = [], k = e.s, h = 0; while (k < 0xfffffffa && h++ < mf.length + 1) { a.push(mini.subarray(k * ms, k * ms + ms)); k = mf[k]; if (k == null) break; } return cat(a).subarray(0, e.z);
+  }
+  var w = stream(D.WordDocument), fl = u16(w, 10);
+  if (u16(w, 0) !== 0xa5ec || u16(w, 2) < 0xc0) throw E('Es un Word muy antiguo (anterior a 1997). Ábrelo en Word y guárdalo como .docx.');
+  if (fl & 0x100) throw E('El documento tiene contraseña. Guárdalo sin contraseña y prueba de nuevo.', 'clave');
+  var tb = stream(D[fl & 0x200 ? '1Table' : '0Table']), p = u32(w, 0x1a2), end = p + u32(w, 0x1a6), ccp = u32(w, 0x4c), t = '';
+  if (!tb) throw E('El archivo está incompleto. Ábrelo en Word y guárdalo como .docx.', 'roto');
+  while (p < end && tb[p] === 1) p += 3 + u16(tb, p + 1);
+  if (tb[p] !== 2) throw E('No pude leer este .doc. Ábrelo en Word y guárdalo como .docx.', 'roto');
+  var n = (u32(tb, p + 1) - 4) / 12, cp = p + 5, pcd = cp + (n + 1) * 4;
+  for (i = 0; i < n && t.length < ccp; i++) {
+    var c0 = u32(tb, cp + i * 4), c1 = u32(tb, cp + i * 4 + 4), fc = u32(tb, pcd + i * 8 + 2), k; if (c1 <= c0) continue;
+    if (fc & 0x40000000) { var o = (fc & 0x3fffffff) >>> 1; for (k = 0; k < c1 - c0; k++) t += ch1252(w[o + k]); }
+    else for (k = 0; k < c1 - c0; k++) t += String.fromCharCode(u16(w, fc + k * 2));
+  }
+  t = t.slice(0, ccp);
+  // campos: \x13 instrucción \x14 resultado \x15 · tablas: \x07 cierra celda y fila
+  var out = '', fs = []; for (i = 0; i < t.length; i++) { var c = t.charAt(i); if (c === '\x13') fs.push({ ins: '', res: '', on: true }); else if (c === '\x14') { if (fs.length) fs[fs.length - 1].on = false; } else if (c === '\x15') { var f = fs.pop(); if (f) { var r = /FORMTEXT/.test(f.ins) && !f.res.replace(/[\s\u2002\u00a0]/g, '') ? '____' : /FORMDROPDOWN/.test(f.ins) ? '____' : f.res; if (fs.length) fs[fs.length - 1].res += r; else out += r; } } else if (fs.length) { var h2 = fs[fs.length - 1]; if (h2.on) h2.ins += c; else h2.res += c; } else out += c; }
+  // cada fila termina con dos marcas seguidas; dentro de la celda los párrafos son \r
+  var res = [], buf = '', cel = [];
+  for (i = 0; i < out.length; i++) { c = out.charAt(i); if (c !== '\x07') { buf += c; continue; } var ln = buf; if (!cel.length) { var q2 = null; void q2; } cel.push(ln); buf = ''; if (out.charAt(i + 1) === '\x07') { i++; var pre = cel[0].split('\r'); if (pre.length > 1) { res.push(pre.slice(0, -1).join('\n')); cel[0] = pre[pre.length - 1]; } res.push(fila(cel.map(function (x) { return x.replace(/\r/g, '\n'); }))); cel = []; } }
+  res.push(buf);
+  t = res.join('\n').replace(/[\r\x0b\x0c]/g, '\n').replace(/\x1e/g, '-').replace(/[\x00-\x08\x0e-\x1f]/g, '');
+  return { tipo: 'Word 97-2003', texto: t };
+}
+
+// ---------- RTF ----------
+function rtf(u) {
+  var s = bin(u), i = 0, st = { skip: false, uc: 1 }, stack = [], out = '', sk = 0;
+  var DEST = /^(fonttbl|colortbl|stylesheet|info|pict|header[lrf]?|footer[lrf]?|footnote|object|themedata|colorschememapping|datastore|latentstyles|listtable|listoverridetable|rsidtbl|generator|xmlnstbl|fldinst|bkmkstart|bkmkend|pntext|listtext|filetbl|revtbl|deleted)$/;
+  var CH = { par: '\n', line: '\n', sect: '\n', page: '\n', row: '\n', cell: '\t', tab: ' ', emdash: '—', endash: '–', bullet: '•', lquote: '‘', rquote: '’', ldblquote: '“', rdblquote: '”', enspace: ' ', emspace: ' ' };
+  var add = function (c) { if (sk > 0) { sk--; return; } if (!st.skip) out += c; };
+  while (i < s.length) {
+    var c = s.charAt(i);
+    if (c === '{') { stack.push({ skip: st.skip, uc: st.uc }); i++; sk = 0; }
+    else if (c === '}') { st = stack.pop() || st; i++; sk = 0; }
+    else if (c === '\\') {
+      var m = /^\\([a-zA-Z]+)(-?\d+)? ?/.exec(s.substr(i, 60));
+      if (m) {
+        i += m[0].length; var w = m[1], v = m[2];
+        if (DEST.test(w)) st.skip = true; else if (w === 'uc') st.uc = +v; else if (w === 'u') { sk = 0; var cu = +v; add(String.fromCharCode(cu < 0 ? cu + 65536 : cu)); sk = st.uc; } else if (w === 'bin') i += +v || 0; else if (CH[w]) { if (!st.skip) out += CH[w]; }
+      } else {
+        var d = s.charAt(i + 1);
+        if (d === "'") { add(ch1252(parseInt(s.substr(i + 2, 2), 16) || 32)); i += 4; }
+        else if (d === '*') { st.skip = true; i += 2; } else { if (d === '~') add(' '); else if (d === '_') add('-'); else if (d === '\n' || d === '\r') out += st.skip ? '' : '\n'; else if (/[\\{}]/.test(d)) add(d); i += 2; }
+      }
+    } else { if (c !== '\r' && c !== '\n') add(ch1252(s.charCodeAt(i))); i++; }
+  }
+  return { tipo: 'RTF', texto: out.split('\n').map(function (l) { return l.indexOf('\t') >= 0 ? fila(l.split('\t')) : l; }).join('\n') };
+}
+
+// ---------- HTML y texto ----------
+function decod(u) {
+  if (u[0] === 0xff && u[1] === 0xfe) return new TextDecoder('utf-16le').decode(u); if (u[0] === 0xfe && u[1] === 0xff) return new TextDecoder('utf-16be').decode(u);
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(u); } catch (e) { return new TextDecoder('windows-1252').decode(u); }
+}
+function html(t) {
+  var d = new DOMParser().parseFromString(t, 'text/html'), BL = /^(P|DIV|LI|UL|OL|H[1-6]|TABLE|TBODY|THEAD|SECTION|ARTICLE|BLOCKQUOTE|PRE)$/;
+  function w(n) { var s = ''; Array.prototype.forEach.call(n.childNodes, function (c) { if (c.nodeType === 3) s += c.nodeValue.replace(/\s+/g, ' '); else if (c.nodeType === 1) { var k = c.tagName; if (/^(SCRIPT|STYLE|HEAD|TITLE|TEMPLATE)$/.test(k)) return; if (k === 'BR') s += '\n'; else if (k === 'TR') s += '\n' + fila(Array.prototype.map.call(c.children, function (x) { return w(x); })) + '\n'; else s += BL.test(k) ? '\n' + w(c) + '\n' : w(c); } }); return s; }
+  return { tipo: 'HTML', texto: w(d.body).replace(/[ \t]*\n[ \t]*/g, '\n').replace(/\n{3,}/g, '\n\n') };
+}
+
+var COMO = 'En un Mac, ábrelo en Vista Previa, selecciona el texto y pégalo aquí. En Windows 11, usa Recortes › Acciones de texto.';
+function leer(f) {
+  var nombre = f.name || '';
+  var P = f.bytes instanceof Uint8Array ? Promise.resolve(f.bytes) : f.size > MAX ? Promise.reject(E('El archivo pesa más de 25 MB. Guarda solo la plantilla, sin fotos.', 'grande')) : new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(new Uint8Array(r.result)); }; r.onerror = function () { no(E('No se pudo abrir el archivo. Si está en la nube, descárgalo primero.', 'abrir')); }; r.readAsArrayBuffer(f); });
+  return P.then(function (u) {
+    if (!u.length) throw E('El archivo está vacío.', 'vacio');
+    var a = bin(u, 0, Math.min(1100, u.length)), R;
+    try {
+      if (a.slice(0, 2) === 'PK') R = docx(u);
+      else if (a.indexOf('%PDF-') >= 0) R = window.EndoPDF.leer(u);
+      else if (u32(u, 0) === 0xe011cfd0) R = doc97(u);
+      else if (/^\s*\{\\rtf/.test(a)) R = rtf(u);
+      else if (/^(\xff\xd8\xff|\x89PNG|GIF8|II\*|MM\0\*|BM)/.test(a) || /^.{4}ftyp(hei|mif|avif)/.test(a)) throw E('Es una foto: no trae texto que se pueda leer. ' + COMO, 'imagen');
+      else {
+        var t = decod(u); if (/\x00/.test(t.slice(0, 4000))) throw E('No reconozco este archivo. Usa Word, PDF, OpenOffice, RTF o texto.');
+        R = /<(html|body|p|div|table|span)[\s>]/i.test(t.slice(0, 5000)) ? html(t) : { tipo: 'Texto', texto: t };
+      }
+    } catch (e) { if (e.claro) throw e; console.error('leerdoc', e); throw E('No pude leer este archivo. Ábrelo en Word y guárdalo como .docx, o copia el texto y pégalo aquí.', 'roto'); }
+    R.texto = String(R.texto || '').replace(/\r\n?/g, '\n').replace(/[\u00a0\u2002\u2003\u2009\t]/g, ' ').replace(/[\u200b-\u200f\ufeff\u00ad]/g, '').normalize('NFC');
+    if (!R.texto.trim()) throw E('El documento no trae texto.', 'vacio');
+    R.nombre = nombre; return R;
+  });
+}
+window.EndoLeer = { leer: leer, inflate: inflate, E: E, COMO: COMO, W1252: W1252, bin: bin };
+
+})();}catch(e){console.error("Feature leerdoc.js",e);}
+;
+/* ===== feature leerpdf.js ===== */
+try{(function(){
+/* ===== leerpdf.js — Texto de un PDF, dentro de la app y sin bibliotecas =====
+   EndoPDF.leer(Uint8Array) → { tipo:'PDF', texto, avisos }
+   No usa la tabla xref: recorre los objetos del archivo (sirve también si el PDF está algo dañado), abre los flujos de
+   objetos, sigue el árbol de páginas y reconstruye las líneas por la posición de cada trozo de texto.
+   Solo saca texto. PDF escaneado, con contraseña o con letras sin tabla de caracteres → error que dice qué hacer. */
+'use strict';
+var LE = window.EndoLeer; if (!LE) return;
+var E = LE.E;
+function Name(n) { this.n = n; } function Ref(n) { this.r = n; } function Cmd(c) { this.c = c; }
+function Str(s) { this.s = s; } // bytes (latin1)
+var WS = /[\x00\t\n\f\r ]/, DEL = /[\x00\t\n\f\r ()<>\[\]{}\/%]/;
+
+// ---------- lector de objetos ----------
+function Lex(s, p) { this.s = s; this.p = p || 0; }
+Lex.prototype.ws = function () { var s = this.s; for (;;) { var c = s.charAt(this.p); if (c && WS.test(c)) this.p++; else if (c === '%') { while (this.p < s.length && !/[\r\n]/.test(s.charAt(this.p))) this.p++; } else return; } };
+Lex.prototype.next = function (cont) { // cont: flujo de contenido (sin referencias «n g R»)
+  this.ws(); var s = this.s, p = this.p, c = s.charAt(p); if (!c) return undefined;
+  if (c === '/') { var e = p + 1; while (e < s.length && !DEL.test(s.charAt(e))) e++; this.p = e; return new Name(s.slice(p + 1, e).replace(/#([0-9a-fA-F]{2})/g, function (m, x) { return String.fromCharCode(parseInt(x, 16)); })); }
+  if (c === '(') return this.str();
+  if (c === '<' && s.charAt(p + 1) === '<') { this.p += 2; var d = {}; for (;;) { this.ws(); if (this.p >= s.length) return d; if (s.substr(this.p, 2) === '>>') { this.p += 2; return d; } var k = this.next(cont); if (!(k instanceof Name)) { if (k === undefined) return d; continue; } this.ws(); if (s.substr(this.p, 2) === '>>') continue; d['/' + k.n] = this.next(cont); } }
+  if (c === '<') { var q = s.indexOf('>', p); if (q < 0) q = s.length; var hx = s.slice(p + 1, q).replace(/[^0-9a-fA-F]/g, ''); if (hx.length % 2) hx += '0'; var o = ''; for (var i = 0; i < hx.length; i += 2) o += String.fromCharCode(parseInt(hx.substr(i, 2), 16)); this.p = q + 1; return new Str(o); }
+  if (c === '[') { this.p++; var a = []; for (;;) { this.ws(); if (this.p >= s.length) return a; if (s.charAt(this.p) === ']') { this.p++; return a; } var v = this.next(cont); if (v instanceof Cmd && v.c === '') this.p++; else a.push(v); } }
+  if (/[0-9+\-.]/.test(c)) {
+    var m = /^[+\-]*\d*\.?\d*(?:-\d*)?/.exec(s.substr(p, 40)); if (!m[0].length) m = [c];
+    if (!cont && /^\d+$/.test(m[0])) { var r = /^(\d+)[\x00\t\n\f\r ]+(\d+)[\x00\t\n\f\r ]+R(?![A-Za-z])/.exec(s.substr(p, 40)); if (r) { this.p += r[0].length; return new Ref(+r[1]); } }
+    this.p += m[0].length; return parseFloat(m[0].replace(/^[+\-]*-/, '-')) || 0;
+  }
+  if (/[\])}>{]/.test(c)) { this.p++; return new Cmd(c); }
+  var z = p; while (z < s.length && !DEL.test(s.charAt(z))) z++; if (z === p) z++; this.p = z; var w = s.slice(p, z);
+  return w === 'true' ? true : w === 'false' ? false : w === 'null' ? null : new Cmd(w);
+};
+Lex.prototype.str = function () {
+  var s = this.s, p = this.p + 1, d = 1, o = '', ES = { n: '\n', r: '\r', t: '\t', b: '\b', f: '\f' };
+  while (p < s.length) {
+    var c = s.charAt(p);
+    if (c === '\\') { var m = /^[0-7]{1,3}/.exec(s.substr(p + 1, 3)); if (m) { o += String.fromCharCode(parseInt(m[0], 8) & 255); p += 1 + m[0].length; continue; } var n = s.charAt(p + 1); if (n === '\r') { p += s.charAt(p + 2) === '\n' ? 3 : 2; continue; } if (n === '\n') { p += 2; continue; } o += ES[n] || n; p += 2; continue; }
+    if (c === '(') d++; else if (c === ')' && --d === 0) { p++; break; }
+    o += c; p++;
+  }
+  this.p = p; return new Str(o);
+};
+
+// ---------- archivo: objetos y flujos ----------
+function toU8(s) { var u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+function abrir(u) {
+  var s = LE.bin(u), O = {}, re = /(\d+)[\x00\t\n\f\r ]+(\d+)[\x00\t\n\f\r ]+obj/g, m, D = { O: O };
+  function R(x) { var h = 0; while (x instanceof Ref && h++ < 20) x = O[x.r]; return x instanceof Ref ? null : x; }
+  D.R = R;
+  while ((m = re.exec(s))) {
+    var lx = new Lex(s, m.index + m[0].length), v; try { v = lx.next(); } catch (e) { continue; }
+    var ob = v; lx.ws();
+    if (v && typeof v === 'object' && !(v instanceof Array) && s.substr(lx.p, 6) === 'stream') {
+      var q = lx.p + 6; if (s.charAt(q) === '\r') q++; if (s.charAt(q) === '\n') q++;
+      var L = v['/Length'], e2 = -1; if (typeof L === 'number' && /^[\r\n \t]*endstream/.test(s.substr(q + L, 24))) e2 = q + L; if (e2 < 0) { e2 = s.indexOf('endstream', q); if (e2 < 0) e2 = s.length; }
+      ob = { d: v, a: q, b: e2 }; lx.p = e2;
+    }
+    O[+m[1]] = ob; re.lastIndex = Math.max(lx.p, m.index + m[0].length);
+  }
+  function filtros(st) { var f = R(st.d['/Filter']), p = R(st.d['/DecodeParms']); f = f == null ? [] : f instanceof Array ? f.map(R) : [f]; p = p == null ? [] : p instanceof Array ? p.map(R) : [p]; return { f: f, p: p }; }
+  D.data = function (st) {
+    if (st.x) return st.x; var F = filtros(st), d = st.u8 || u.subarray(st.a, st.b);
+    F.f.forEach(function (f, i) {
+      var n = f && f.n;
+      if (n === 'FlateDecode' || n === 'Fl') { d = LE.inflate(d, 2); var p = F.p[i]; if (p && R(p['/Predictor']) >= 10) d = png(d, (R(p['/Columns']) || 1) * (R(p['/Colors']) || 1)); }
+      else if (n === 'ASCII85Decode' || n === 'A85') d = a85(LE.bin(d)); else if (n === 'ASCIIHexDecode' || n === 'AHx') d = toU8(new Lex('<' + LE.bin(d).replace(/>[^]*$/, '') + '>').next().s);
+      else if (n === 'LZWDecode' || n === 'LZW') d = lzw(d); else throw new Error('filtro ' + n);
+    });
+    return (st.x = d);
+  };
+  function png(d, col) { var o = [], pr = new Uint8Array(col); for (var i = 0; i + 1 <= d.length; i += col + 1) { var t = d[i], r = d.slice(i + 1, i + 1 + col); for (var j = 0; j < r.length; j++) { var a = j ? r[j - 1] : 0, b = pr[j], c = j ? pr[j - 1] : 0, pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - 2 * c); r[j] = r[j] + (t === 1 ? a : t === 2 ? b : t === 3 ? (a + b) >> 1 : t === 4 ? (pa <= pb && pa <= pc ? a : pb <= pc ? b : c) : 0); } o.push(r); pr = r; } var u8 = new Uint8Array(o.length * col); o.forEach(function (r, k) { u8.set(r, k * col); }); return u8; }
+  function a85(t) { t = t.replace(/\s/g, '').replace(/^<~/, '').replace(/~>?[^]*$/, ''); var o = []; for (var i = 0; i < t.length;) { if (t.charAt(i) === 'z') { o.push(0, 0, 0, 0); i++; continue; } var g = t.substr(i, 5), n = g.length, v = 0; i += 5; while (g.length < 5) g += 'u'; for (var j = 0; j < 5; j++) v = v * 85 + (g.charCodeAt(j) - 33); var b = [(v / 16777216) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255]; for (j = 0; j < n - 1; j++) o.push(b[j]); } return new Uint8Array(o); }
+  function lzw(d) { var o = [], T, w = 9, bb = 0, bn = 0, prev = null; function rs() { T = []; for (var i = 0; i < 256; i++) T.push([i]); T.push(0, 0); w = 9; prev = null; } rs(); for (var i = 0; i < d.length;) { while (bn < w && i < d.length) { bb = ((bb << 8) | d[i++]) & 0xffffff; bn += 8; } if (bn < w) break; var c = (bb >> (bn - w)) & ((1 << w) - 1); bn -= w; if (c === 256) { rs(); continue; } if (c === 257) break; var e = T[c] || (prev ? prev.concat(prev[0]) : null); if (!e) break; for (var k = 0; k < e.length; k++) o.push(e[k]); if (prev) T.push(prev.concat(e[0])); prev = e; w = T.length >= 2047 ? 12 : T.length >= 1023 ? 11 : T.length >= 511 ? 10 : 9; } return new Uint8Array(o); }
+  // cifrado (también el «sin permiso para copiar»): el texto está codificado
+  if (/\/Encrypt[\x00\t\n\f\r ]+(\d+[\x00\t\n\f\r ]+\d+[\x00\t\n\f\r ]+R|<<)/.test(s)) throw E('El PDF está protegido. Ábrelo, elige Imprimir › Guardar como PDF y trae esa copia, o copia el texto y pégalo aquí.', 'clave');
+  // flujos de objetos
+  Object.keys(O).forEach(function (k) { var st = O[k]; if (!st || !st.d) return; var ty = R(st.d['/Type']); if (!ty || ty.n !== 'ObjStm') return; try { var t = LE.bin(D.data(st)), n = R(st.d['/N']), f = R(st.d['/First']), lx = new Lex(t), ix = [], i; for (i = 0; i < n; i++) ix.push([lx.next(true), lx.next(true)]); ix.forEach(function (x) { if (O[x[0]] === undefined || O[x[0]]._os) { var v = new Lex(t, f + x[1]).next(); O[x[0]] = v; if (v && typeof v === 'object') try { Object.defineProperty(v, '_os', { value: 1 }); } catch (e) { } } }); } catch (e) { console.warn('ObjStm', e); } });
+  return D;
+}
+
+// ---------- letras ----------
+var MAC = 'ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü†°¢£§•¶ß®©™´¨≠ÆØ∞±≤≥¥µ∂∑∏π∫ªºΩæø¿¡¬√ƒ≈∆«»… ÀÃÕŒœ–—“”‘’÷◊ÿŸ⁄€‹›ﬁﬂ‡·‚„‰ÂÊÁËÈÍÎÏÌÓÔÒÚÛÙıˆ˜¯˘˙˚¸˝˛ˇ';
+var GL = { space: ' ', exclam: '!', quotedbl: '"', numbersign: '#', dollar: '$', percent: '%', ampersand: '&', quotesingle: "'", quoteright: '’', quoteleft: '‘', parenleft: '(', parenright: ')', asterisk: '*', plus: '+', comma: ',', hyphen: '-', minus: '−', period: '.', slash: '/', zero: '0', one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', colon: ':', semicolon: ';', less: '<', equal: '=', greater: '>', question: '?', at: '@', bracketleft: '[', backslash: '\\', bracketright: ']', underscore: '_', braceleft: '{', bar: '|', braceright: '}', degree: '°', ordmasculine: 'º', ordfeminine: 'ª', questiondown: '¿', exclamdown: '¡', bullet: '•', endash: '–', emdash: '—', quotedblleft: '“', quotedblright: '”', guillemotleft: '«', guillemotright: '»', ellipsis: '…', mu: 'µ', plusminus: '±', lessequal: '≤', greaterequal: '≥', fi: 'fi', fl: 'fl', ff: 'ff', ffi: 'ffi', ffl: 'ffl', dotlessi: 'ı', nbspace: ' ', periodcentered: '·', germandbls: 'ß' };
+var AC = { acute: '\u0301', grave: '\u0300', dieresis: '\u0308', tilde: '\u0303', circumflex: '\u0302', cedilla: '\u0327' };
+function glifo(n) { if (GL[n] != null) return GL[n]; if (/^[A-Za-z]$/.test(n)) return n; var m = /^([A-Za-z])(acute|grave|dieresis|tilde|circumflex|cedilla)$/.exec(n); if (m) return (m[1] + AC[m[2]]).normalize('NFC'); m = /^(?:uni|u)([0-9A-Fa-f]{4,6})$/.exec(n); return m ? String.fromCodePoint(parseInt(m[1], 16)) : n.indexOf('.') > 0 ? glifo(n.split('.')[0]) : ''; }
+function be(s) { var o = ''; for (var i = 0; i + 1 < s.length; i += 2) o += String.fromCharCode((s.charCodeAt(i) << 8) | s.charCodeAt(i + 1)); return o; }
+function num(s) { var v = 0; for (var i = 0; i < s.length; i++) v = v * 256 + s.charCodeAt(i); return v; }
+function cmap(t) {
+  var lx = new Lex(t), M = { m: {}, len: {} }, pila = [], x, n = 0;
+  while ((x = lx.next(true)) !== undefined && n++ < 400000) {
+    if (!(x instanceof Cmd)) { pila.push(x); continue; }
+    var i;
+    if (x.c === 'endcodespacerange') pila.forEach(function (y) { if (y instanceof Str) M.len[y.s.length] = 1; });
+    else if (x.c === 'endbfchar') { for (i = 0; i + 1 < pila.length; i += 2) if (pila[i] instanceof Str && pila[i + 1] instanceof Str) M.m[pila[i].s.length + ':' + num(pila[i].s)] = be(pila[i + 1].s); }
+    else if (x.c === 'endbfrange') for (i = 0; i + 2 < pila.length; i += 3) { var a = pila[i], b = pila[i + 1], d = pila[i + 2]; if (!(a instanceof Str && b instanceof Str)) continue; var a0 = num(a.s), b0 = Math.min(num(b.s), a0 + 65535); for (var k = a0; k <= b0; k++) { var v; if (d instanceof Array) v = d[k - a0] instanceof Str ? be(d[k - a0].s) : ''; else { var z = be(d.s); v = z.slice(0, -1) + String.fromCharCode(z.charCodeAt(z.length - 1) + k - a0); } M.m[a.s.length + ':' + k] = v; } }
+    pila = [];
+  }
+  return M;
+}
+function fuente(D, f) {
+  if (!f) return null; if (f._f) return f._f; var R = D.R, F = { cid: false, w: {}, dw: 0.5, map: null, enc: [] }, st = R(f['/Subtype']), tu = R(f['/ToUnicode']), i;
+  if (tu && tu.d) try { F.map = cmap(LE.bin(D.data(tu))); } catch (e) { }
+  if (st && st.n === 'Type0') {
+    F.cid = true; var de = R((R(f['/DescendantFonts']) || [])[0]) || {}, W = R(de['/W']) || []; F.dw = (R(de['/DW']) == null ? 1000 : R(de['/DW'])) / 1000;
+    for (i = 0; i < W.length;) { var a = R(W[i]), b = R(W[i + 1]); if (b instanceof Array) { b.forEach(function (x, j) { F.w[a + j] = R(x) / 1000; }); i += 2; } else { var c = R(W[i + 2]); for (var k = a; k <= b && k < a + 70000; k++) F.w[k] = c / 1000; i += 3; } }
+    var en = R(f['/Encoding']); F.uni = en && en.n && /UCS2|UTF16/.test(en.n);
+  } else {
+    var fc = R(f['/FirstChar']) || 0, ws = R(f['/Widths']) || [], sc = 0.001; if (st && st.n === 'Type3') { var fm = R(f['/FontMatrix']); if (fm) sc = Math.abs(R(fm[0])) || sc; } ws.forEach(function (x, j) { F.w[fc + j] = R(x) * sc; });
+    var ec = R(f['/Encoding']), base = ec && ec.n ? ec.n : ec && R(ec['/BaseEncoding']) ? R(ec['/BaseEncoding']).n : '';
+    for (i = 0; i < 256; i++) F.enc[i] = i < 32 ? '' : i < 128 ? String.fromCharCode(i) : base === 'MacRomanEncoding' ? MAC.charAt(i - 128) : (LE.W1252[i] || String.fromCharCode(i));
+    var df = ec && !ec.n && R(ec['/Differences']); if (df) { var p = 0; df.forEach(function (x) { x = R(x); if (typeof x === 'number') p = x; else if (x instanceof Name) F.enc[p++] = glifo(x.n); }); }
+  }
+  try { Object.defineProperty(f, '_f', { value: F }); } catch (e) { } return F;
+}
+function mul(a, b) { return [a[0] * b[0] + a[1] * b[2], a[0] * b[1] + a[1] * b[3], a[2] * b[0] + a[3] * b[2], a[2] * b[1] + a[3] * b[3], a[4] * b[0] + a[5] * b[2] + b[4], a[4] * b[1] + a[5] * b[3] + b[5]]; }
+
+// ---------- contenido de una página → trozos con posición ----------
+function correr(D, data, res, ctm, out, S, prof) {
+  var R = D.R, lx = new Lex(data), st = [], G = { m: ctm, f: null, fs: 1, tc: 0, tw: 0, tz: 1, tl: 0, ts: 0 }, pila = [], tm = [1, 0, 0, 1, 0, 0], lm = tm, x;
+  function mostrar(s) {
+    var F = G.f || { enc: [], w: {}, dw: 0.5 }, i = 0, t = '', w = 0, m0 = mul([G.fs * G.tz, 0, 0, G.fs, 0, G.ts], mul(tm, G.m)), L = F.cid ? (F.map && F.map.len[1] && !F.map.len[2] ? 1 : 2) : 1;
+    while (i < s.length) {
+      var c = num(s.substr(i, L)), u = F.map ? F.map.m[L + ':' + c] : undefined; if (u === undefined && F.map && !F.cid) u = F.map.m['2:' + c];
+      if (u === undefined || u === '\0') u = F.cid ? (F.uni ? String.fromCharCode(c) : '') : F.enc[c] || '';
+      S.n++; if (!u) S.mal++; t += u;
+      w += (F.w[c] == null ? F.dw : F.w[c]) * G.fs + G.tc + (L === 1 && c === 32 ? G.tw : 0); i += L;
+    }
+    w *= G.tz; tm = mul([1, 0, 0, 1, w, 0], tm); var m1 = mul(tm, G.m), h = Math.sqrt(m0[2] * m0[2] + m0[3] * m0[3]) || 1;
+    if (t) out.push({ x: m0[4], x2: m1[4], y: m0[5], h: h, t: t, rot: Math.abs(m0[1]) > Math.abs(m0[0]) });
+  }
+  function td(a, b) { lm = mul([1, 0, 0, 1, a, b], lm); tm = lm; }
+  while ((x = lx.next(true)) !== undefined) {
+    if (!(x instanceof Cmd)) { pila.push(x); if (pila.length > 500) pila.shift(); continue; }
+    var a = pila, n = a.length; pila = [];
+    switch (x.c) {
+      case 'q': st.push(Object.assign({}, G)); break;
+      case 'Q': if (st.length) G = st.pop(); break;
+      case 'cm': if (n >= 6) G.m = mul(a.slice(n - 6), G.m); break;
+      case 'BT': tm = lm = [1, 0, 0, 1, 0, 0]; break;
+      case 'Tf': if (n >= 2 && a[n - 2] instanceof Name) { var fs = R(res['/Font']) || {}; G.f = fuente(D, R(fs['/' + a[n - 2].n])); G.fs = a[n - 1]; } break;
+      case 'Tc': G.tc = a[0] || 0; break; case 'Tw': G.tw = a[0] || 0; break; case 'Tz': G.tz = (a[0] || 100) / 100; break; case 'TL': G.tl = a[0] || 0; break; case 'Ts': G.ts = a[0] || 0; break;
+      case 'Td': td(a[0] || 0, a[1] || 0); break; case 'TD': G.tl = -(a[1] || 0); td(a[0] || 0, a[1] || 0); break;
+      case 'Tm': if (n >= 6) tm = lm = a.slice(n - 6); break; case 'T*': td(0, -G.tl); break;
+      case 'Tj': if (a[0] instanceof Str) mostrar(a[0].s); break;
+      case "'": td(0, -G.tl); if (a[0] instanceof Str) mostrar(a[0].s); break;
+      case '"': G.tw = a[0] || 0; G.tc = a[1] || 0; td(0, -G.tl); if (a[2] instanceof Str) mostrar(a[2].s); break;
+      case 'TJ': (a[0] instanceof Array ? a[0] : []).forEach(function (y) { if (y instanceof Str) mostrar(y.s); else if (typeof y === 'number') tm = mul([1, 0, 0, 1, -y / 1000 * G.fs * G.tz, 0], tm); }); break;
+      case 'Do': if (a[0] instanceof Name) { var o = R((R(res['/XObject']) || {})['/' + a[0].n]); if (o && o.d) { var ty = R(o.d['/Subtype']); if (ty && ty.n === 'Image') S.img++; else if (ty && ty.n === 'Form' && prof < 8) { var mt = (R(o.d['/Matrix']) || [1, 0, 0, 1, 0, 0]).map(R); try { correr(D, LE.bin(D.data(o)), R(o.d['/Resources']) || res, mul(mt, G.m), out, S, prof + 1); } catch (e) { console.warn(e); } } } } break;
+      case 'BI': var q = lx.s.slice(lx.p).search(/[\s]EI(?=[\s]|$)/); lx.p = q < 0 ? lx.s.length : lx.p + q + 3; S.img++; break;
+    }
+  }
+}
+// ---------- trozos → líneas → párrafos ----------
+function lineas(it) {
+  it = it.filter(function (a) { return !a.rot; }); var L = [];
+  it.slice().sort(function (a, b) { return b.y - a.y || a.x - b.x; }).forEach(function (a) { var l = null; for (var i = L.length - 1; i >= 0 && i > L.length - 4; i--) if (Math.abs(L[i].y - a.y) <= Math.min(L[i].h, a.h) * 0.45) { l = L[i]; break; } if (!l) { l = { y: a.y, h: a.h, it: [] }; L.push(l); } l.it.push(a); });
+  return L.map(function (l) {
+    l.it.sort(function (a, b) { return a.x - b.x; }); var t = '', e = null, col = [];
+    l.it.forEach(function (a) { if (!a.t.trim() && e != null && a.x < e) return; // espacio dibujado encima
+      if (e != null) { var g = a.x - e; if (g > a.h * 2.2 && t.trim()) { col.push(t.trim()); t = ''; } else if (g > a.h * 0.17 && !/\s$/.test(t) && !/^\s/.test(a.t)) t += ' '; } t += a.t; e = Math.max(e == null ? -1e9 : e, a.x2); });
+    col.push(t.trim()); col = col.filter(Boolean);
+    var x = l.it.filter(function (a) { return a.t.trim(); });
+    return { y: l.y, h: l.h, x: x.length ? x[0].x : 0, x2: e || 0, t: col.length % 2 === 0 && col.every(function (c, i) { return i % 2 || (c.length <= 45 && !/[.:;]$/.test(c)); }) ? col.map(function (c, i) { return i % 2 ? c : (i ? '\n' : '') + c + ': '; }).join('') : col.join(' '), c: col.length };
+  }).filter(function (l) { return l.t; });
+}
+function parrafos(L, W) { // W: ancho de la hoja; con puras líneas cortas el margen no se puede deducir de ellas
+  var der = (W || 0) * 0.8, out = []; L.forEach(function (l) { der = Math.max(der, l.x2); });
+  L.forEach(function (l, i) {
+    var p = L[i - 1], T = window.EndoPegar && EndoPegar.empiezaTitulo;
+    // sigue el mismo párrafo: la línea anterior llegó al margen (no cabía la primera palabra de esta) o esta parte en minúscula
+    var w1 = (l.x2 - l.x) / Math.max(1, l.t.length) * (l.t.split(' ')[0].length + 1);
+    var sig = p && p.y - l.y > 0 && p.y - l.y < Math.max(p.h, l.h) * 2.1 && Math.abs(p.h - l.h) < p.h * 0.25 && !/^([-•*·▪]|\d{1,2}[.)]\s)/.test(l.t) && !(T && T(l.t)) && ((p.x2 + w1 > der - p.h * 0.6 && !(/[.:]$/.test(p.t) && p.x2 < der * 0.8)) || (/^[a-záéíóúñ(]/.test(l.t) && !/[.:;]$/.test(p.t)));
+    if (sig) { var k = out.length - 1; out[k] = /[a-záéíóúñ]-$/.test(out[k]) && /^[a-záéíóúñ]/.test(l.t) ? out[k].slice(0, -1) + l.t : out[k] + ' ' + l.t; } else { if (p && p.y - l.y > p.h * 2.1) out.push(''); out.push(l.t); }
+  });
+  return out;
+}
+function leer(u) {
+  var D = abrir(u), R = D.R, O = D.O, pg = [], ks = Object.keys(O), S = { n: 0, mal: 0, img: 0 }, vis = [];
+  function tipo(o, t) { var y = o && !o.d && R(o['/Type']); return !!y && y.n === t; }
+  function baja(o, res, h) { o = R(o); if (!o || h > 40 || vis.indexOf(o) >= 0) return; vis.push(o); var r = R(o['/Resources']) || res; if (o['/Kids']) (R(o['/Kids']) || []).forEach(function (k) { baja(k, r, h + 1); }); else pg.push([o, r || {}]); }
+  var cat = ks.map(function (k) { return O[k]; }).filter(function (o) { return tipo(o, 'Catalog'); }).pop(); if (cat) baja(cat['/Pages'], null, 0);
+  if (!pg.length) ks.forEach(function (k) { if (tipo(O[k], 'Page')) pg.push([O[k], R(O[k]['/Resources']) || {}]); });
+  if (!pg.length) throw E('No pude abrir este PDF. Ábrelo, elige Imprimir › Guardar como PDF y prueba con esa copia.', 'roto');
+  var P = pg.slice(0, 60).map(function (p) {
+    var c = R(p[0]['/Contents']), t = (c instanceof Array ? c.map(R) : [c]).map(function (x) { try { return x && x.d ? LE.bin(D.data(x)) : ''; } catch (e) { console.warn(e); return ''; } }).join('\n'), it = [];
+    correr(D, t, p[1], [1, 0, 0, 1, 0, 0], it, S, 0);
+    // formularios PDF: lo escrito en cada casilla; vacía = espacio por llenar
+    (R(p[0]['/Annots']) || []).forEach(function (a) { a = R(a); if (!a) return; var ft = R(a['/FT']) || R((R(a['/Parent']) || {})['/FT']), r = (R(a['/Rect']) || []).map(R), v = R(a['/V']); if (!ft || ft.n !== 'Tx' || r.length < 4) return; var h = Math.min(12, Math.abs(r[3] - r[1]) * 0.7), tx = v instanceof Str ? (/^\xfe\xff/.test(v.s) ? be(v.s.slice(2)) : v.s) : ''; it.push({ x: r[0], x2: r[2], y: Math.min(r[1], r[3]) + h * 0.35, h: h, t: tx.trim() ? tx : '____' }); });
+    var LI = lineas(it), mb = (R(p[0]['/MediaBox']) || []).map(R); LI.W = mb.length === 4 ? Math.abs(mb[2] - mb[0]) : 595; return LI;
+  });
+  var tot = 0; P.forEach(function (L) { L.forEach(function (l) { tot += l.t.replace(/\W/g, '').length; }); });
+  if (tot < 20) throw S.mal > 20 ? E('Este PDF usa letras que no se pueden traducir a texto. Ábrelo en Word, guárdalo como .docx y tráelo.', 'letras') : E('El PDF es una foto o un escaneo: no trae texto adentro. ' + LE.COMO, 'imagen');
+  // encabezado y pie que se repiten en todas las páginas
+  // (misma línea y misma altura en la hoja: «Mucosa normal.» repetido en otra parte no es un encabezado)
+  if (P.length > 1) {
+    var clave = function (l) { return l.t.replace(/\d+/g, '#') + '|' + Math.round(l.y / 4); }, C = {};
+    P.forEach(function (L) { var v = {}; L.slice(0, 5).concat(L.slice(-4)).forEach(function (l) { v[clave(l)] = 1; }); Object.keys(v).forEach(function (k) { C[k] = (C[k] || 0) + 1; }); });
+    var rep = function (l) { return C[clave(l)] >= Math.max(2, P.length * 0.6) && !(window.EndoPegar && EndoPegar.empiezaTitulo(l.t)); };
+    P = P.map(function (L) { var i = 0, j = L.length; while (i < j && rep(L[i])) i++; while (j > i && rep(L[j - 1])) j--; var L2 = L.slice(i, j); L2.W = L.W; return L2; }); // solo desde el borde hacia adentro
+  }
+  var av = []; if (S.mal > S.n * 0.05) av.push('Algunas letras del PDF no se pudieron leer: revisa bien el texto.'); if (pg.length > 60) av.push('Leí solo las primeras 60 páginas.');
+  return { tipo: 'PDF', texto: P.map(function (L) { return parrafos(L, L.W).join('\n'); }).reduce(function (a, b) { return a + (/[a-záéíóúñ,]\s*$/.test(a) && /^[a-záéíóúñ]/.test(b) ? ' ' : '\n\n') + b; }, '').replace(/^P[áa]gina \d+( de \d+)?$/gim, ''), avisos: av };
+}
+window.EndoPDF = { leer: leer };
+
+})();}catch(e){console.error("Feature leerpdf.js",e);}
+;
 /* ===== feature licencias-datos.js ===== */
 try{(function(){
 // GENERADO por tools/licencias.js desde `cargo metadata` (no editar a mano): bibliotecas de Rust dentro de la app
@@ -29198,13 +29737,16 @@ place();
 ;
 /* ===== feature pegar.js ===== */
 try{(function(){
-/* ===== pegar.js — "Pegar mi plantilla": el médico pega su informe normal de Word por secciones =====
-   Reconoce títulos como ESÓFAGO:, ESTÓMAGO:, PÍLORO:, DUODENO:, ÍLEON:, COLON:, RECTO:, SEDACIÓN:, PREPARACIÓN:,
-   CONCLUSIÓN: y RECOMENDACIONES:, y arma una plantilla propia:
-   - cada sección anatómica guarda su "texto normal" (se escribe tal cual mientras no haya hallazgos);
-   - sedación y preparación marcan los fármacos/productos reconocidos (las dosis se completan en cada paciente);
-   - la conclusión pasa a ser la conclusión normal; las recomendaciones, las indicaciones al alta.
-   Identificación del paciente e indicación se ignoran (son de cada paciente) y los RUT se eliminan. */
+/* ===== pegar.js — «Crear plantilla desde mi Word o PDF» =====
+   El médico trae su plantilla (o un informe suyo) en Word, PDF, OpenOffice, RTF o texto, o la pega, y la app arma una
+   plantilla propia editable. La lectura del archivo está en leerdoc.js y leerpdf.js; todo ocurre en el computador.
+   1) limpiar: fuera nombre, RUT, ficha, fechas y correos (sirve también si el documento es un informe real);
+   2) bloques: un documento puede traer varias plantillas seguidas;
+   3) parse: reconoce los títulos (ESÓFAGO:, «Estómago» solo en una línea, tablas…) y reparte el texto por sección;
+   4) medidas: los números de un paciente (38 cm, Boston 9) quedan como espacio «____» que la app pide en cada informe;
+   5) hallazgos: si el texto describe algo que la app conoce, lo PROPONE. Nunca queda marcado solo;
+   6) revisión en pantalla antes de guardar.
+   Solo se guarda lo que quedó bajo una sección reconocida y se muestra en la revisión: el resto se descarta. */
 var U = window.EndoUI; if (!U) return;
 var KEY = 'endoinforme.v1.templates';
 function mk(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -29214,24 +29756,26 @@ function uid() { return Math.random().toString(36).slice(2, 10); }
 
 // título → destino. sub: subsegmento que se conserva como "Bulbo: …" dentro de su sección
 var RULES = [
-  [/^(identificacion|datos (del )?paciente|paciente|nombre|rut|edad|fecha|ficha|prevision|procedencia|medico|endoscopista|tratante|solicitante|n° examen|numero de examen)\b/, 'skip', 'datos del paciente'],
+  [/^(hallazgos|descripcion|informe|examen|resultado(s)?)( endoscopicos?| del examen)?$/, 'gen'],
+  [/^(identificacion|datos (del )?paciente|paciente|nombre|rut|r\.u\.t|run|dni|cedula|sexo|telefono|domicilio|direccion|servicio|sala|hora|edad|fecha|ficha|prevision|procedencia|medico|endoscopista|tratante|solicitante|n° examen|numero de examen)\b/, 'skip', 'datos del paciente'],
   [/^(recomendaciones|indicaciones( al alta| post| de alta)?|sugerencias|plan|control)\b/, 'alta'],
   [/^(indicacion|motivo( del examen)?|antecedentes|diagnostico de ingreso)\b/, 'skip', 'indicación'],
   [/^(premedicacion|sedacion|sedoanalgesia|anestesia|medicamentos|farmacos)\b/, 'sed'],
   [/^(preparacion|limpieza|boston)\b/, 'prep'],
   [/^(conclusion(es)?|diagnostico(s)?( endoscopico)?|impresion( diagnostica)?)\b/, 'concl'],
-  [/^(esofago|union escamocolumnar|linea z|hiato|cardias)\b/, 'esofago', null, /^esofago/],
-  [/^(estomago|camara gastrica|fondo|cuerpo|antro|angulo\b(?!\s+(?:hepatico|esplenico))|incisura|retrovision gastrica|reservorio gastrico)\b/, 'estomago', null, /^estomago/],
+  [/^(laringe|hipofaringe|faringe|orofaringe|faringolaringe)\b/, 'laringe', null, /^(laringe|hipofaringe|faringe)/],
+  [/^(esofago|mucosa esofagica|union escamocolumnar|union (gastroesofagica|esofagogastrica)|tercio (superior|medio|inferior|proximal|distal)|linea z|hiato|cardias)\b/, 'esofago', null, /^esofago/],
+  [/^(estomago|mucosa gastrica|camara gastrica|fondo|cuerpo|antro|angulo\b(?!\s+(?:hepatico|esplenico))|incisura|retrovision gastrica|reservorio gastrico)\b/, 'estomago', null, /^estomago/],
   [/^(piloro)\b/, 'piloro', null, /^piloro/],
-  [/^(duodeno|bulbo( duodenal)?|segunda porcion( duodenal)?|papila)\b/, 'duodeno', null, /^duodeno/],
+  [/^(duodeno|mucosa duodenal|bulbo( duodenal)?|segunda porcion( duodenal)?|papila)\b/, 'duodeno', null, /^duodeno/],
   [/^(ileon( terminal)?|neoileon|valvula ileocecal)\b/, 'ileon', null, /^ileon/],
   [/^retrovision$/, 'retro'],
   [/^(recto|canal anal|ano|region perianal|retrovision rectal|tacto rectal|inspeccion anal|muñon rectal|munon rectal)\b/, 'recto', null, /^recto/],
-  [/^(colon|ciego|ascendente|transverso|descendente|sigmoides|angulo (hepatico|esplenico)|marco colonico)\b/, 'colon', null, /^colon$/],
-  [/^(procedimientos?|terapeutica|biopsias?|test de ureasa|tecnica|equipo|instrumento|complicaciones|tolerancia)\b/, 'skip', 'procedimientos / biopsias (cambian en cada paciente)']
+  [/^(colon|mucosa colonica|ciego|ascendente|transverso|descendente|sigmoides|angulo (hepatico|esplenico)|marco colonico)\b/, 'colon', null, /^colon$/],
+  [/^(procedimientos?|terapeutica|biopsias?|test de ureasa|tecnica|equipo|instrumento|complicaciones|tolerancia|consentimiento|asistente|arsenalera|enfermer[ao]|tens)\b/, 'skip', 'procedimientos y biopsias (cambian en cada paciente)']
 ];
-var EXAM_OF = { esofago: 'eda', estomago: 'eda', piloro: 'eda', duodeno: 'eda', ileon: 'colono', colon: 'colono', recto: 'colono', prep: 'colono' };
-var TITLE = { esofago: 'Esófago', estomago: 'Estómago', piloro: 'Píloro', duodeno: 'Duodeno', ileon: 'Íleon', colon: 'Colon', recto: 'Recto y canal anal', sed: 'Sedación', prep: 'Preparación', concl: 'Conclusión', alta: 'Recomendaciones' };
+var EXAM_OF = { laringe: 'eda', esofago: 'eda', estomago: 'eda', piloro: 'eda', duodeno: 'eda', ileon: 'colono', colon: 'colono', recto: 'colono', prep: 'colono' };
+var TITLE = { laringe: 'Laringe', esofago: 'Esófago', estomago: 'Estómago', piloro: 'Píloro', duodeno: 'Duodeno', ileon: 'Íleon', colon: 'Colon', recto: 'Recto y canal anal', sed: 'Sedación', prep: 'Preparación', concl: 'Conclusión', alta: 'Recomendaciones' };
 // RUT con o sin puntos, con espacios o sin guion ("12.345.678-5", "12 345 678-5", "123456785"), incluida la palabra "RUT:" que lo antecede
 var RUT = /(?:\b(?:R\.?\s?U\.?\s?[TN]\.?)\s*:?\s*)?\b\d{1,2}[.\s]?\d{3}[.\s]?\d{3}\s*-?\s*[\dkK]\b/gi;
 // firma, despedida y fecha al final del informe: no son parte de la plantilla
@@ -29239,23 +29783,116 @@ var FIRMA = /^(atentamente|saluda atentamente|cordialmente|firma|firmado|dr\.?|d
 // posible nombre de paciente dentro del texto
 var NOMBRE = /(?:^|[\s,.;(])((?:[Pp]aciente|[Ss]r\.?|[Ss]ra\.?|[Ss]rta\.?|[Ss]eñor|[Ss]eñora|[Dd]on|[Dd]oña)\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)?)/;
 
+var KT = 'endoinforme.v1.titulos'; // títulos que este computador aprendió: { "mucosa": "estomago" }
+function aprendidos() { try { var o = JSON.parse(localStorage.getItem(KT) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+function aprende(h, to) { var o = aprendidos(); o[nrm(h)] = to; try { localStorage.setItem(KT, JSON.stringify(o)); } catch (e) { } }
+function limpiaT(head) { return nrm(head).replace(/^\d{1,2}\s*[.)-]+\s*/, '').replace(/[.:\s]+$/, ''); }
 function rule(head) {
-  var t = nrm(head).replace(/[.:]+$/, '');
-  for (var i = 0; i < RULES.length; i++) if (RULES[i][0].test(t)) return { to: RULES[i][1], why: RULES[i][2], sub: RULES[i][3] ? !RULES[i][3].test(t) : false };
+  var t = limpiaT(head), ap = aprendidos();
+  if (Object.prototype.hasOwnProperty.call(ap, t) && TITLE[ap[t]]) return { to: ap[t], sub: false, full: true };
+  for (var i = 0; i < RULES.length; i++) { var m = t.match(RULES[i][0]); if (m) return { to: RULES[i][1], why: RULES[i][2], sub: RULES[i][3] ? !RULES[i][3].test(t) : false, full: m[0] === t }; }
+  return null;
+}
+// ¿la frase completa es un título conocido? («Esófago», «CÁMARA GÁSTRICA»): sirve cuando no trae dos puntos
+function esTitulo(s) { s = String(s || '').trim(); if (!s || s.length > 45) return false; var r = rule(s); return !!(r && r.full); }
+function empiezaTitulo(l) { var m = String(l || '').match(/^([^:]{2,46}):/); return m ? !!rule(m[1]) : esTitulo(l) || !!sinPuntos(l); }
+// «ESÓFAGO Mucosa…», «ESÓFAGO - Mucosa…», «ESÓFAGO. Mucosa…» → [título, resto]
+function sinPuntos(l) {
+  var m = String(l || '').match(/^((?:\d{1,2}[.)-]\s*)?[A-ZÁÉÍÓÚÜÑ]{3,}(?:\s+(?:Y\s+|DEL?\s+|LA\s+)?[A-ZÁÉÍÓÚÜÑ]{2,}){0,4})\s*(?:[-–—.|]\s*|\s)(?=[A-ZÁÉÍÓÚÜÑ¿(\[_]?[a-záéíóúñ_ \[(])(\S.*)$/);
+  if (m && esTitulo(m[1])) return [m[1], m[2]];
+  // «Recto Mucosa normal» (título en negrita que perdió el formato): título conocido y luego otra palabra con mayúscula
+  m = /^[^:]{2,46}:/.test(l) ? null : String(l || '').match(/^((?:\S+\s+){1,4}?)([A-ZÁÉÍÓÚÜÑ][a-záéíóúñ]\S*.*)$/); var w = m ? m[1].trim() : '';
+  for (; m; ) { var t = esTitulo(w) && rule(w); if (t && (EXAM_OF[t.to] || /^(sed|concl)$/.test(t.to)) && /^[A-ZÁÉÍÓÚ]/.test(w)) return [w, m[2]]; var n = m[2].match(/^(\S+)\s+([A-ZÁÉÍÓÚÜÑ][a-záéíóúñ].*)$/); if (!n || w.split(' ').length > 3) break; w += ' ' + n[1]; m = [0, 0, n[2]]; }
   return null;
 }
 function capHead(s) { s = String(s).trim(); if (s === s.toUpperCase()) s = s.toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); }
 
+// ---------- 1) datos del paciente: fuera ----------
+var FICHA = /\b(?:n[°º.]?\s*(?:de\s+)?)?(?:ficha|historia cl[ií]nica|HC)\s*(?:n[°º.]?)?\s*:?\s*\d[\d.\-]*/gi;
+var MESES = 'enero|febrero|marzo|abril|mayo|junio|julio|agosto|sep?tiembre|octubre|noviembre|diciembre';
+var FECHA = new RegExp('\\b\\d{1,2}\\s?[\\/.-]\\s?\\d{1,2}\\s?[\\/.-]\\s?(?:19|20)?\\d{2}\\b|\\b(?:19|20)\\d{2}-\\d{2}-\\d{2}\\b|\\b\\d{1,2}\\s+de\\s+(?:' + MESES + ')(?:\\s+(?:de|del)\\s+\\d{4})?', 'gi');
+var CORREO = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+var LET = 'A-Za-zÁÉÍÓÚÜÑáéíóúüñ';
+// palabras con mayúscula que no son personas (epónimos, clasificaciones) y vocabulario del informe
+var NOPERS = /^(tercios?|superior|inferior|medi[ao]|proximal|distal|anterior|posterior|derech[ao]|izquierd[ao]|ascendente|descendente|transverso|sigmoides|mayor|menor|los|las|la|el|de|del|y|e|en|con|sin|se|a|angeles|kimura|takemoto|helicobacter|pylori|barrett|forrest|paris|boston|praga|prague|hill|roux|billroth|treitz|vater|winslow|schatzki|zenker|mallory|weiss|dieulafoy|crohn|sydney|toronto|borrmann|siewert|brunner|lugol|olympus|fuji|fujifilm|pentax|chicago|spigelman|kudo|sano|haggitt|zargar|sarin|cameron|meckel|bauhin|houston|morgagni|kaposi|whipple|nissen|heller|hartmann|mayo|rutgeerts|goligher|peg|eggim|operative|olga|olgim|usmstf|esge|maps|servicio|urgencias?|endoscopi[ao]s?|colonoscopi[ao]s?|digestiva|alta|unidad|clinica|hospital|centro|instituto|universidad|medico|tratante|control|regimen|liviano|dieta|biopsias?|ureasa|test|nbi|bli|lci|evis|exera|normal|gastroenterolog[ia]a?|policlinico|informe|conclusion|indicaciones|recomendaciones|esofago|estomago|duodeno|piloro|bulbo|antro|cuerpo|fondo|incisura|angulo|colon|ciego|recto|ileon|sigmoides|ascendente|descendente|transverso|mucosa|hernia|hiatal|reposo|relativo|ayuno|horas)$/;
+function palabras(s) { return String(s || '').match(new RegExp('[' + LET + ']+', 'g')) || []; }
+function mayus(w) { return /^[A-ZÁÉÍÓÚÜÑ]/.test(w); }
+function quitaRut(t, Q) { return t.replace(RUT, function (m, off) { // 9 dígitos después de «fono» o «llamar al» son un teléfono, no un RUT
+  if (!/[-.kK]|R\.?\s?U/.test(m) && /(fono|tel[eé]fono|tel\.?|celular|llam\w*|whatsapp|contacto|mesa central)[^\n]{0,25}$/i.test(t.slice(0, off))) return m;
+  if (Q) Q.ruts++; return ''; }); }
+function limpiar(t) {
+  var Q = { ruts: 0, fichas: 0, nombres: 0, fechas: 0, correos: 0 }, N = {};
+  t = String(t || '').replace(/\r/g, '').replace(/\u00a0/g, ' ');
+  // nombre escrito en el encabezado: se busca y se borra en todo el documento
+  t.replace(/(?:^|[\n\t ;|])(?:nombres?(?: y apellidos?)?(?: del? paciente)?(?: completo)?|apellidos?(?: y nombres?)?|paciente)\s*:\s*([^\n:]{3,80})/gi, function (m, v) {
+    v = v.replace(/\s+(?:r\.?u\.?[tn]\.?|edad|fecha|ficha|sexo|previsi[oó]n|c[eé]dula|dni|n[°º])\b[^]*$/i, '').replace(/\d[^]*$/, '');
+    var w = palabras(v); if (w.length < 1 || w.length > 7 || !w.every(function (x) { return mayus(x) || /^(de|del|la|las|los|y)$/.test(x); })) return m;
+    w.forEach(function (x) { var k = nrm(x); if (k.length > 2 && !/^(del|las|los|xxx+)$/.test(k)) N[k] = 1; }); return m; });
+  // lo mismo sin dos puntos («Nombre Juana Pérez RUT 11…»): al menos dos palabras con mayúscula
+  (t.match(new RegExp('^[ \\t]*(?:[Nn]ombre|NOMBRE|[Pp]aciente|PACIENTE)(?: del paciente| completo)?[ \\t]+(?:[A-ZÁÉÍÓÚÜÑ][' + LET + ']+[ \\t]*){2,6}', 'gm')) || []).forEach(function (m) { palabras(m).slice(1).some(function (x) { var k = nrm(x); if (/^(rut|run|edad|fecha|ficha|sexo|prevision|cedula|dni)$/.test(k)) return true; if (k.length > 2 && mayus(x) && !NOPERS.test(k)) N[k] = 1; return false; }); });
+  if (Object.keys(N).length) {
+    t = t.split('\n').map(function (l) {
+      if (/^\s*(nombres?|apellidos?|paciente)\b[^:]*:/i.test(l)) return l; // el encabezado se descarta entero más abajo
+      return l.replace(new RegExp('[' + LET + ']+(?:\\s+[' + LET + ']+)*', 'g'), function (run, off) {
+        var ps = run.split(/(\s+)/), hit = ps.map(function (w) { return mayus(w) && N[nrm(w)] ? 1 : 0; }), tot = hit.reduce(function (a, b) { return a + b; }, 0); if (!tot) return run;
+        var o = '', n = 0; ps.forEach(function (w, i) {
+          var solo = !(hit[i - 2] || hit[i + 2]), pre = nrm(ps[i - 2] || '');
+          var medio = (i > 0 || (off > 0 && !/[.:;]\s*$/.test(l.slice(0, off)))) && l !== l.toUpperCase();
+          if (hit[i] && (!solo || /^(sr|sra|srta|don|dona|senor|senora|paciente)$/.test(pre) || (medio && !NOPERS.test(nrm(w))))) { n++; o = o.replace(/\s+$/, '').replace(/(^|\s)(sr|sra|srta|don|doña|señora?|paciente)$/i, function (m, e, h) { return e + (h.charAt(0) === h.charAt(0).toUpperCase() ? 'Paciente' : 'paciente'); }); } else o += w;
+        });
+        if (n) Q.nombres++; return o; });
+    }).join('\n');
+  }
+  Q.real = Object.keys(N).length > 0;
+  t = quitaRut(t, Q); if (Q.ruts) Q.real = true;
+  t = t.replace(FICHA, function () { Q.fichas++; Q.real = true; return ''; });
+  t = t.replace(CORREO, function () { Q.correos++; return ''; });
+  t = t.split('\n').map(function (l) { return FIRMA.test(l.trim()) || /^\s*fecha\b/i.test(l) ? l : l.replace(FECHA, function () { Q.fechas++; return '____'; }); }).join('\n');
+  t = t.replace(/(paciente[^.\n]{0,30}?)\b\d{1,3}(\s+años)/gi, '$1____$2');
+  return { texto: t, q: Q };
+}
+// nombres que pudieron quedar: dos o más palabras seguidas con mayúscula dentro de una frase
+function sospechas(t) {
+  var out = [];
+  String(t || '').split(/\n/).forEach(function (l) { if (l === l.toUpperCase()) return;
+    var re = new RegExp('(^|[.:;]\\s*)?((?:Dr|Dra)\\.?\\s+)?([A-ZÁÉÍÓÚÜÑ][' + LET + ']+(?:\\s+(?:de |del |la )*[A-ZÁÉÍÓÚÜÑ][a-záéíóúüñ]+)+)', 'g'), m;
+    while ((m = re.exec(l))) { var w = palabras(m[3]).filter(function (x) { return mayus(x) && !(x.length > 1 && x === x.toUpperCase()); }); if (m[1] != null && !m[2]) w = w.length > 2 ? w : w.slice(1); w = w.filter(function (x) { return !NOPERS.test(nrm(x)); }); if ((w.length >= 2 || (w.length && m[2])) && out.indexOf(m[3]) < 0) out.push(m[3]); }
+    var n = l.match(NOMBRE); if (n && out.indexOf(n[1]) < 0 && !out.some(function (o) { return n[1].indexOf(o) >= 0; })) out.push(n[1]);
+  });
+  return out;
+}
+
+// ---------- 2) espacios por llenar y medidas ----------
+function espacios(t) { // cada quien los marca a su modo: ___, ......, XX, [ ], (   ), {campo}, <campo>, ☐ sí ☐ no
+  return String(t || '').replace(/\{\{?\s*([^{}\n]{0,40}?)\s*\}?\}/g, function (m, a) { return a ? '[' + a + ']' : '____'; }).replace(/<\s*([^<>\n\d]{1,40}?)\s*>/g, '[$1]')
+    .replace(/_(?:\s?_)+/g, '____').replace(/\.{4,}|…{2,}|\*{3,}|#{2,}/g, '____').replace(/\[[\s_.xX]*\]|\([\s_]+\)/g, '____').replace(/(^|[^A-Za-z])[Xx]{2,}(?![A-Za-z])/g, '$1____')
+    .replace(/[☐□]\s*([^☐□\n]{1,25}?)\s*[☐□]\s*([^☐□\n.,;]{1,25})/g, function (m, a, b) { return '[' + a.trim() + '/' + b.trim() + ']'; }).replace(/[☐□☒☑]\s*/g, '')
+    .replace(/(?:____\s*){2,}/g, '____ ').replace(/ +([.,;])/g, '$1');
+}
+var UNI = '(?:cms?|mms?|cc|ml|mg|mcg|µg|μg|ug|min(?:utos?)?|cent[ií]metros?|mil[ií]metros?)', NU = '\\d+(?:[.,]\\d+)?';
+var MED = new RegExp('(^|[^\\d.,_])(' + NU + '(?:\\s*(?:cms?|mms?)?\\s*(?:x|×|por|-|–|a|y)\\s*' + NU + ')*)(\\s*' + UNI + ')(?![A-Za-z])', 'gi');
+var PUNT = new RegExp('\\b((?:(?:escala|puntaje|score|total|indice)\\s+(?:de\\s+)?)?(?:boston|bbps|toronto|eggim|praga|prague)(?:\\s+(?:total|bowel|score|de))*)\\s*[:=(]?\\s*(?:C\\s?\\d+\\s?M\\s?\\d+|\\d+(?:\\s*[+\\/\\-]\\s*\\d+)*(?:\\s*[=(]\\s*\\d+(?:\\s*\\/\\s*\\d+)?\\)?)?)(?:\\s*(?:puntos|pts))?', 'gi');
+function medidas(t) { // devuelve { t, n }: «a 38 cm» → «a ____ cm». Los límites («pólipos mayores de 5 mm») y los intervalos de control se respetan
+  var n = 0;
+  t = String(t || '').replace(PUNT, function (m, a) { n++; return a + ' ____'; }).replace(MED, function (m, a, b, c, off, all) { if (/(mayor(es)?|menor(es)?|superior(es)?|inferior(es)?|hasta|m[aá]s|menos)\s+(de|a|que)?\s*(los\s+)?$|[<>≥≤]\s*$|cada\s*$/i.test(all.slice(0, off) + a)) return m; n++; return a + '____' + (/^\s/.test(c) ? c : ' ' + c); });
+  return { t: t, n: n };
+}
+
+// ---------- 3) títulos → secciones ----------
+var MIT = null;
+function preparar(t) { // títulos en medio de la línea («… normal. ESTÓMAGO: …») y títulos sin dos puntos
+  if (!MIT) MIT = /([^\n])[ \t]+((?:[A-ZÁÉÍÓÚÜÑ]{4,}(?:[ \t]+(?:Y[ \t]+|DE[ \t]+)?[A-ZÁÉÍÓÚÜÑ]{2,}){0,3}))[ \t]*:/g;
+  t = String(t || '').replace(MIT, function (m, a, h, off, all) { if (esTitulo(h)) return a + '\n' + h + ':'; var w = h.split(/[ \t]+/); for (var i = 1; i < w.length; i++) { var q = w.slice(i).join(' '); if (esTitulo(q) && !rule(q).sub) return a + ' ' + w.slice(0, i).join(' ') + '\n' + q + ':'; } return m; });
+  return t.split('\n').map(function (l) { var s = sinPuntos(l.trim()); return s ? s[0] + ': ' + s[1] : l; }).join('\n');
+}
 function parse(txt) {
-  var out = { secs: {}, order: [], skipped: [], ruts: 0, pre: [], concl: { eda: [], colono: [] }, alta: [], sed: '', prep: '', names: [] };
-  txt = String(txt || '').replace(/\r/g, '').replace(/ /g, ' ');
-  var nR = (txt.match(RUT) || []).length; out.ruts = nR; txt = txt.replace(RUT, '');
-  // números de ficha / historia clínica
-  var FICHA = /\b(?:n[°º.]?\s*(?:de\s+)?)?(?:ficha|historia cl[ií]nica|HC)\s*(?:n[°º.]?)?\s*:?\s*\d[\d.\-]*/gi;
+  var out = { secs: {}, order: [], skipped: [], ruts: 0, pre: [], concl: { eda: [], colono: [] }, alta: [], sed: '', prep: '', names: [], sueltos: [] };
+  txt = String(txt || '').replace(/\r/g, '').replace(/\u00a0/g, ' ');
+  txt = quitaRut(txt, out);
   out.fichas = (txt.match(FICHA) || []).length; txt = txt.replace(FICHA, '');
   // restos de conectores tras borrar ("… y  y .", ", ,")
-  txt = txt.split('\n').map(function (l) { return l.replace(/(?:\s*(?:\by\b|,|;))+\s*(?=[.]|$)/g, '').replace(/\.\s*\./g, '.').replace(/\s{2,}/g, ' ').replace(/\s+([.,;])/g, '$1'); }).join('\n');
-  var cur = null, lastEx = null;
+  txt = preparar(txt).split('\n').map(function (l) { return l.replace(/(?:\s*(?:\by\b|,|;))+\s*(?=[.]|$)/g, '').replace(/\.\s*\.(?!\.)/g, '.').replace(/\s{2,}/g, ' ').replace(/\s+([.,;])/g, '$1'); }).join('\n');
+  var cur = null, lastEx = null, suel = null;
   var put = function (to, line) {
     if (!line) return;
     if (to === 'concl') { (out.concl[lastEx || 'eda']).push(line); return; }
@@ -29265,25 +29902,34 @@ function parse(txt) {
     out.secs[to].push(line);
   };
   txt.split('\n').forEach(function (raw) {
-    var line = raw.replace(/^\s*[-•*·]\s*/, '').trim(); if (!line) return;
+    var line = raw.replace(/^\s*[-•*·▪➢]\s*/, '').trim(); if (!line) return;
     line = line.replace(/^[,;:\s]+|[,;\s]+$/g, '').replace(/\s*,\s*,/g, ','); if (!line) return;
     if (FIRMA.test(line)) { cur = { to: 'skip' }; if (out.skipped.indexOf('firma y fecha') < 0) out.skipped.push('firma y fecha'); return; }
     var nm0 = line.match(NOMBRE); if (nm0 && out.names.indexOf(nm0[1]) < 0) out.names.push(nm0[1]);
-    var m = line.match(/^([A-Za-zÁÉÍÓÚÜÑáéíóúüñ°][A-Za-zÁÉÍÓÚÜÑáéíóúüñ° .\/()-]{1,45}?)\s*:\s*(.*)$/);
-    var head = m ? m[1] : (line.length <= 45 && line === line.toUpperCase() && /[A-ZÁÉÍÓÚÑ]{3}/.test(line) ? line : null);
+    var m = line.match(/^([A-Za-zÁÉÍÓÚÜÑáéíóúüñ°\d][A-Za-zÁÉÍÓÚÜÑáéíóúüñ° .\/()-]{1,45}?)\s*:\s*(.*)$/);
+    var caps = line.length <= 45 && line === line.toUpperCase() && /[A-ZÁÉÍÓÚÑ]{3}/.test(line);
+    var head = m ? m[1] : caps || esTitulo(line) ? line : null;
     var r = head ? rule(head) : null;
+    // línea en mayúsculas dentro de la conclusión («ESOFAGITIS LOS ÁNGELES A», «CONTROL…»): es conclusión, no un título
+    if (r && !m && !r.full && cur && cur.to !== 'skip') r = null;
     if (r) {
-      var body = m ? m[2].trim() : '';
+      var body = m ? m[2].trim() : ''; suel = null;
+      if (r.to === 'gen') { cur = null; if (body) out.pre.push(body); return; }
       if (r.to === 'skip') { cur = { to: 'skip' }; if (out.skipped.indexOf(r.why) < 0) out.skipped.push(r.why); return; }
       if (r.to === 'retro') { r.to = lastEx === 'colono' ? 'recto' : 'estomago'; r.sub = true; } // "Retrovisión:" va con el examen en curso
       if (EXAM_OF[r.to]) lastEx = EXAM_OF[r.to];
       cur = { to: r.to };
-      if (r.sub) put(r.to, capHead(head) + ': ' + (body || ''));
+      if (r.sub) put(r.to, capHead(head.replace(/^\d{1,2}\s*[.)-]+\s*/, '')) + ': ' + (body || ''));
       else put(r.to, body);
       return;
     }
+    // título en mayúsculas que no conozco, después de alguna sección: se muestra aparte y el médico dice dónde va
+    if (m && m[1] === m[1].toUpperCase() && /[A-ZÁÉÍÓÚÑ]{3}/.test(m[1]) && out.order.length && cur && cur.to !== 'skip') { suel = { head: m[1], txt: m[2] }; out.sueltos.push(suel); return; }
+    if (suel) { suel.txt += (suel.txt ? ' ' : '') + line; return; }
     if (!cur) { out.pre.push(line); return; }
     if (cur.to === 'skip') return;
+    // nombre solo en una línea al final (firma sin «Dr.»)
+    if ((cur.to === 'alta' || cur.to === 'concl') && !m && pareceNombre(line)) { cur = { to: 'skip' }; if (out.skipped.indexOf('firma y fecha') < 0) out.skipped.push('firma y fecha'); return; }
     put(cur.to, line);
   });
   var exs = {}; out.order.forEach(function (k) { exs[EXAM_OF[k]] = 1; }); if (out.prep && (!exs.eda || prepVal(out.prep) || /boston|colon/.test(nrm(out.prep)))) exs.colono = 1; // "Preparación: ayuno de 8 horas" en una EDA no la vuelve colonoscopia
@@ -29291,6 +29937,133 @@ function parse(txt) {
   if (out.exam === 'colono' && out.concl.eda.length) { out.concl.colono = out.concl.eda.concat(out.concl.colono); out.concl.eda = []; }
   return out;
 }
+function pareceNombre(l) { var w = l.trim().split(/\s+/); return w.length >= 2 && w.length <= 4 && w.every(function (x) { return /^[A-ZÁÉÍÓÚÜÑ][a-záéíóúüñ]{2,}$/.test(x) || /^(de|del|la)$/.test(x); }) && w.filter(function (x) { return !NOPERS.test(nrm(x)); }).length >= 2 && !vocab(w[0]); }
+
+// ---------- varias plantillas en un mismo documento ----------
+var TEX = /^(?:informe (?:de )?)?(?:video ?)?(endoscopia digestiva alta|endoscopia alta|eda|gastroscopia|esofagogastroduodenoscopia|colonoscopia|ileocolonoscopia)(?: (?:total|completa|larga))?$/;
+function bloques(txt, separar) {
+  var L = preparar(txt).split('\n'), cur = {}, first = null, concl = false, ex = null, todo = {}, cortes = [], rep = false;
+  L.forEach(function (l, i) {
+    var s = l.replace(/^\s*[-•*·]\s*/, '').trim(), m = s.match(/^([^:]{2,46}):/), h = m ? m[1] : esTitulo(s) ? s : null, r = h ? rule(h) : null; if (!r) return;
+    if (r.to === 'concl') { if (first) concl = true; return; } if (!EXAM_OF[r.to] || r.sub || r.to === 'prep') return;
+    var otro = ex && EXAM_OF[r.to] !== ex, ya = cur[r.to];
+    if ((ya && (concl || r.to === first)) || (otro && concl)) {
+      var j = i, tit = false; // el nombre de la plantilla y su encabezado vienen justo antes
+      while (j > 0 && i - j < 14) { var p = L[j - 1].trim(), pm = p.match(/^([^:]{2,46}):/), pr = pm && rule(pm[1]); if (!p) { j--; continue; } if (pr && /^(skip|sed|prep|gen)$/.test(pr.to) || TEX.test(nrm(p))) { j--; continue; } if (!tit && !pm && p.length <= 70 && !/[.;,]$/.test(p) && !/^[-•*]/.test(p) && (/^(plantilla\b|\d+\s*[.)-])/i.test(p) || !(L[j - 2] || '').trim())) { tit = true; j--; continue; } break; }
+      cortes.push(j); if (todo[r.to]) rep = true; cur = {}; first = null; concl = false; ex = null;
+    }
+    cur[r.to] = 1; todo[r.to] = 1; if (!first) first = r.to; ex = EXAM_OF[r.to];
+  });
+  var sep = cortes.length > 0 && !rep; if (sep && !separar) cortes = [];
+  var B = [], a = 0; cortes.concat([L.length]).forEach(function (c) { var t = L.slice(a, c); a = c; if (t.join('').trim()) B.push(t.join('\n')); });
+  return { lista: B, separable: sep };
+}
+
+// ---------- nombre de la plantilla ----------
+var VOC = null;
+function vocab(w) { // palabra del vocabulario de la app (nombres de hallazgos y plantillas): sirve para no guardar nombres de personas
+  if (!VOC) { VOC = {}; 'normal normales eda colonoscopia endoscopia alta digestiva colono gastritis duodenitis plantilla mi mis control tamizaje screening informe con sin de del la el en y a por para post pre tipo sano sana completa ileoscopia sedacion biopsia biopsias ureasa'.split(' ').forEach(function (x) { VOC[x] = 1; });
+    try { EndoApp._R.findings.concat(EndoApp._R.presets).forEach(function (f) { nrm([f.label, f.keywords, f.kw, f.group].join(' ')).split(/[^a-zñ]+/).forEach(function (x) { if (x.length > 2) VOC[x] = 1; }); }); } catch (e) { } }
+  return !!VOC[nrm(w).replace(/[^a-zñ]/g, '')];
+}
+var EXN = { eda: 'EDA', colono: 'colonoscopia', ambos: 'EDA + colonoscopia' };
+function nombreDe(P, blq, archivo, varias) {
+  var pre = blq.split('\n').map(function (l) { return l.trim(); }).filter(Boolean), cand = '';
+  for (var i = 0; i < pre.length && i < 14; i++) { var l = pre[i], m = l.match(/^([^:]{2,46}):/); if (m && /^plantilla$/i.test(m[1].trim())) { cand = l.slice(m[0].length).trim(); break; } if (m && rule(m[1]) && !/^(skip|gen)$/.test(rule(m[1]).to) || esTitulo(l)) break; if (!m && l.length <= 70 && !TEX.test(nrm(l))) cand = cand || l; }
+  var ok = function (s) { var w = palabras(s); return w.length && w.some(function (x) { return x.length > 3; }) && w.every(vocab); };
+  cand = cand.replace(/^(plantilla\s*)?(n[°º]?\s*)?\d*\s*[.):-]*\s*/i, '').replace(/[.:]+$/, '').trim();
+  if (ok(cand)) return (cand === cand.toUpperCase() ? capHead(cand) : cand).replace(/\beda\b/gi, 'EDA');
+  var a = String(archivo || '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/[_\-.]+/g, ' ').replace(/\d+|\([^)]*\)/g, ' ').replace(/(^|\s)[A-Za-z](?=\s)/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!varias && ok(a)) return capHead(a).replace(/\beda\b/gi, 'EDA');
+  return 'Mi ' + EXN[P.exam];
+}
+
+// ---------- 4) hallazgos que la app reconoce en el texto (propuestos, nunca marcados) ----------
+var ANOR = /\b(eritem|erosi|ulcer|polip|diverticul|hemorroid|esofagitis|gastritis|duodenitis|colitis|ileitis|proctitis|atrofi|metaplasi|varic|estenosi|hernia|barrett|lesion|tumor|neoplas|masa\b|angiodisplas|angiectasi|nodul|sangr|hemorrag|edema|friab|fisura|congesti|hiperemi|plicoma|fistul|anillo|membrana|candid|exudad|pseudopolip|petequi|xantoma|lipoma|melanosis|cicatri|retraccion|deformad|incontinente|incompetente|dehiscen|aftas?\b|aftoid|gastropati|mosaico|coagul|fibrina)/g;
+var NEGA = /\b(sin|no|ni|ausencia|libre de|descarta\w*|niega)\b/, FINNEG = /\b(se (observa|aprecia|identifica|evidencia|visualiza|describe)n?|con|pero|aunque|presenta|excepto|salvo|destaca|impresiona)\b/;
+function anormal(t) { // frases que afirman algo anormal («sin úlceras ni pólipos» no cuenta)
+  return String(t || '').replace(/____/g, ' ').replace(/\[[^\]]*\]/g, ' ').split(/[.;\n]+/).filter(function (f) {
+    var n = nrm(f), m; ANOR.lastIndex = 0;
+    while ((m = ANOR.exec(n))) { var a = n.slice(0, m.index), i = a.search(NEGA); while (i >= 0) { var resto = a.slice(i).replace(/^no se \w+/, 'no'), q = resto.search(FINNEG); if (q < 0) break; var c = a.length - resto.length + q + 1, j = a.slice(c).search(NEGA); i = j < 0 ? -1 : c + j; } if (i < 0) return true; }
+    return false;
+  });
+}
+function frase(txt, src) { // la frase original del documento de donde salió la propuesta
+  var w = nrm(src).split(/[^a-z0-9ñ]+/).filter(function (x) { return x.length > 3; }), best = '', b = -1;
+  anormal(txt).forEach(function (f) { var n = nrm(f), k = w.filter(function (x) { return n.indexOf(x) >= 0; }).length; if (k > b) { b = k; best = f; } }); return (best || src).trim();
+}
+function hallazgos(exam, sec, txt) {
+  if (!U.dictexamen || !U.probar || !txt) return [];
+  var out = [];
+  try {
+    U.probar(exam, function () {
+      var t = anormal(txt).map(function (f) { return f.trim(); }).join('. '); if (!t) return;
+      if (sec === 'estomago') t = t.replace(/(mucosa|zonas?|parches?)( de mucosa)? (eritematosa|congestiva|erosiva)s?/gi, 'gastropatía $3');
+      (U.dictexamen.parse(TITLE[sec] + ': ' + t).items || []).forEach(function (it) {
+        if (it.kind !== 'find' || (it.low && it.named !== 'kw') || !it.named || !it.r || !it.r.it.f || it.r.it.s.id !== sec) return;
+        if (!anormal(it.src).length || (/autoinmune/i.test(it.r.it.f.label) && !/autoinmune/i.test(txt))) return;
+        var f = it.r.it.f, vals = JSON.parse(JSON.stringify((it.r.pv && it.r.pv.vals) || {})); if (out.some(function (o) { return o.fid === f.id; })) return;
+        out.push({ fid: f.id, label: f.label, vals: vals, src: frase(txt, it.src), on: false });
+      });
+    });
+  } catch (e) { console.error('plantilla: hallazgos', e); }
+  return out;
+}
+function hallazgoFi(sec, H, conMed) { // hallazgo de plantilla: lo dicho en el texto; tamaño, número y sitio que no estaban se piden
+  var f = window.EndoApp._R.findings.filter(function (x) { return x.id === H.fid; })[0], v = U.ctx.initVals(sec, H.fid), ask = [];
+  Object.keys(H.vals).forEach(function (k) { v[k] = H.vals[k]; });
+  (f.fields || []).forEach(function (c) { var dicho = Object.prototype.hasOwnProperty.call(H.vals, c.id);
+    if (c.type === 'size' || (c.type === 'num' && dicho)) { if (!dicho || !conMed) v[c.id] = ''; ask.push(c.id); }
+    else if ((c.type === 'loc' || c.type === 'locs') && !dicho) { v[c.id] = c.type === 'locs' ? [] : ''; ask.push(c.id); }
+    else if (c.type === 'chips' && dicho) ask.push(c.id); });
+  return { fid: H.fid, v: v, ask: ask };
+}
+
+// ---------- documento → plantillas por revisar ----------
+function analizar(txt, archivo, o) {
+  o = o || {}; var C = limpiar(txt), B = bloques(espacios(C.texto), o.separar), T = [];
+  B.lista.forEach(function (b) {
+    var P = parse(b); if (!P.order.length) return;
+    var t = { P: P, exam: P.exam, on: true, medOn: true, name: nombreDe(P, b, archivo, B.lista.length > 1), secs: [], concl: {}, nMed: 0, fuera: P.skipped, sueltos: P.sueltos.map(function (s) { return { head: s.head, txt: s.txt, to: '' }; }), sed: P.sed, prep: P.prep, alta: '' };
+    P.order.forEach(function (k) { var tx = joinSent(P.secs[k]); if (!tx) return; var M = medidas(tx); t.nMed += M.n; t.secs.push({ id: k, orig: tx, med: M.t, n: M.n, txt: M.t, anor: anormal(tx).length > 0, hall: hallazgos(P.exam, k, tx) }); });
+    ['eda', 'colono'].forEach(function (ex) { if (!P.concl[ex].length) return; var tx = P.concl[ex].join('\n'), M = medidas(tx); t.nMed += M.n; t.concl[ex] = { orig: tx, med: M.t, n: M.n, txt: M.t }; });
+    t.alta = P.alta.length ? joinSent(P.alta.map(function (l) { return l.replace(/^\s*\d+\s*[.)-]+\s*/, ''); })) : '';
+    if (t.secs.length) T.push(t);
+  });
+  var vis = {}; T.forEach(function (t) { var n = t.name, i = 2; while (vis[nrm(t.name)]) t.name = n + ' (' + i++ + ')'; vis[nrm(t.name)] = 1; });
+  return { lista: T, q: C.q, separable: B.separable };
+}
+function toState(P) { // informe pegado tal cual, sin revisión (compatibilidad)
+  var t = { exam: P.exam, secs: P.order.map(function (k) { return { id: k, txt: joinSent(P.secs[k]), hall: [] }; }), concl: {}, sed: P.sed, prep: P.prep, alta: P.alta.length ? joinSent(P.alta.map(function (l) { return l.replace(/^\s*\d+\s*[.)-]+\s*/, ''); })) : '' };
+  ['eda', 'colono'].forEach(function (ex) { if (P.concl[ex].length) t.concl[ex] = { txt: P.concl[ex].join('\n') }; });
+  return aEstado(t);
+}
+function marcado(T, ex) { return T.secs.some(function (s) { return EXAM_OF[s.id] === ex && s.hall.some(function (h) { return h.on; }); }); }
+function aEstado(T) {
+  var st = { exam: T.exam, sections: {}, frascos: [], conclNormOv: {} };
+  T.secs.forEach(function (s) {
+    var on = s.hall.filter(function (h) { return h.on; }), tx = s.txt.trim();
+    if (on.length) st.sections[s.id] = { findings: on.map(function (h) { return hallazgoFi(s.id, h, !T.medOn); }) };
+    else if (tx) { st.sections[s.id] = { ovNormal: tx, findings: [] }; if (anormal(tx).length) st.sections[s.id].ovHall = true; }
+  });
+  if (T.sed) {
+    var hx = T.exam === 'colono' ? 'col_datos' : 'eda_datos', fid = hx === 'col_datos' ? 'premed' : 'sedacion', sv = sedVals(T.sed, hx === 'col_datos' ? 'colono' : 'eda');
+    if (sv.length) { st.sections[hx] = { v: {} }; st.sections[hx].v[fid] = sv; }
+  }
+  if (T.prep && T.exam !== 'eda') { var pv = prepVal(T.prep); if (pv) { st.sections.col_datos = st.sections.col_datos || { v: {} }; st.sections.col_datos.v.prep = pv; } }
+  ['eda', 'colono'].forEach(function (ex) { var c = T.concl[ex]; if (c && c.txt.trim() && !marcado(T, ex)) st.conclNormOv[ex] = c.txt.trim(); }); // con hallazgos marcados, la conclusión la arma la app: la del documento nombraría hallazgos que después se pueden quitar
+  var al = String(T.alta || '').trim();
+  // conserva el intervalo de control sugerido por guías salvo que su texto ya indique un control
+  if (al) st.sections.alta = { on: true, v: { otra: al, ind: /control|nuevo examen|repetir|vigilancia/i.test(al) ? [] : ['control'] } };
+  return st;
+}
+function leeTpl() { var T; try { T = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { T = []; } return Array.isArray(T) ? T : []; }
+function saveTpl(name, st) {
+  var T = leeTpl(), n = name, i = 2; while (T.some(function (t) { return t && nrm(t.name) === nrm(name); })) name = n + ' (' + i++ + ')';
+  T.unshift({ id: uid() + uid(), name: name, exam: st.exam, date: new Date().toISOString().slice(0, 10), state: st, pegada: true });
+  try { localStorage.setItem(KEY, JSON.stringify(T)); return name; } catch (e) { toast('No se pudo guardar la plantilla (¿almacenamiento lleno?)'); return ''; }
+}
+
 function joinSent(lines) { return lines.map(function (l) { l = l.trim(); l = l.charAt(0).toUpperCase() + l.slice(1); return /[.:;]$/.test(l) ? l : l + '.'; }).join(' ').replace(/:\s*\./g, ':').replace(/\s+/g, ' ').trim(); }
 
 function sedVals(t, ex) {
@@ -29307,95 +30080,152 @@ function sedVals(t, ex) {
 }
 function prepVal(t) { var n = nrm(t); return /polietilen|\bpeg\b|nulytely|golytely|barex/.test(n) ? 'polietilenglicol (PEG)' : /picosulf/.test(n) ? 'picosulfato de sodio con citrato de magnesio' : /fosfato/.test(n) ? 'fosfato de sodio' : /sulfato/.test(n) ? 'sulfato de sodio, potasio y magnesio' : ''; }
 
-function toState(P) {
-  var st = { exam: P.exam, sections: {}, frascos: [], conclNormOv: {} };
-  P.order.forEach(function (k) { var t = joinSent(P.secs[k]); if (t) st.sections[k] = { ovNormal: t, findings: [] }; });
-  if (P.sed) {
-    var hx = P.exam === 'colono' ? 'col_datos' : 'eda_datos', fid = hx === 'col_datos' ? 'premed' : 'sedacion', sv = sedVals(P.sed, hx === 'col_datos' ? 'colono' : 'eda');
-    if (sv.length) { st.sections[hx] = st.sections[hx] || { v: {} }; st.sections[hx].v = st.sections[hx].v || {}; st.sections[hx].v[fid] = sv; }
-  }
-  if (P.prep && P.exam !== 'eda') { var pv = prepVal(P.prep); if (pv) { st.sections.col_datos = st.sections.col_datos || { v: {} }; st.sections.col_datos.v = st.sections.col_datos.v || {}; st.sections.col_datos.v.prep = pv; } }
-  ['eda', 'colono'].forEach(function (ex) { if (P.concl[ex].length) st.conclNormOv[ex] = P.concl[ex].join('\n'); });
-  if (P.alta.length) {
-    var tx = joinSent(P.alta.map(function (l) { return l.replace(/^\s*\d+\s*[.)-]+\s*/, ''); }));
-    // conserva el intervalo de control sugerido por guías salvo que su texto ya indique un control
-    st.sections.alta = { on: true, v: { otra: tx, ind: /control|nuevo examen|repetir|vigilancia/i.test(tx) ? [] : ['control'] } };
-  }
-  return st;
-}
-function saveTpl(name, st) {
-  var T; try { T = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { T = []; } if (!Array.isArray(T)) T = [];
-  T.unshift({ id: uid() + uid(), name: name, exam: st.exam, date: new Date().toISOString().slice(0, 10), state: st, pegada: true });
-  try { localStorage.setItem(KEY, JSON.stringify(T)); return true; } catch (e) { toast('No se pudo guardar la plantilla (¿almacenamiento lleno?)'); return false; }
-}
+var EJEMPLO = 'SEDACIÓN: lidocaína en spray y midazolam EV\n\nESÓFAGO: Mucosa de aspecto normal en toda su extensión. Unión escamocolumnar regular a ____ cm de la arcada dentaria.\n\nESTÓMAGO: Lago gástrico claro. Mucosa de fondo, cuerpo y antro sin lesiones. Retrovisión sin hallazgos.\n\nPÍLORO: Permeable.\n\nDUODENO: Bulbo y segunda porción de aspecto normal.\n\nCONCLUSIÓN: Endoscopia digestiva alta normal.\n\nRECOMENDACIONES: Régimen liviano hoy. No conducir por 12 horas.';
+var ACEPTA = '.docx,.doc,.docm,.dotx,.dot,.pdf,.odt,.rtf,.txt,.htm,.html';
+var IC = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>';
+var ICB = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>';
+var CUERPO = { eda: ['esofago', 'estomago', 'piloro', 'duodeno'], colono: ['ileon', 'colon', 'recto'] };
+function pl(n, a, b) { return n + ' ' + (n === 1 ? a : b); }
+function b_(cls, txt, fn) { var b = mk('button', 'btn' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; b.onclick = fn; return b; }
+function crece(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(320, ta.scrollHeight + 2) + 'px'; }
 
-var EJEMPLO = 'SEDACIÓN: lidocaína en spray y midazolam EV\n\nESÓFAGO: Mucosa de aspecto normal en toda su extensión. Unión escamocolumnar regular a 38 cm de la arcada dentaria.\n\nESTÓMAGO: Lago gástrico claro. Mucosa de fondo, cuerpo y antro sin lesiones. Retrovisión sin hallazgos.\n\nPÍLORO: Permeable.\n\nDUODENO: Bulbo y segunda porción de aspecto normal.\n\nCONCLUSIÓN: Endoscopia digestiva alta normal.\n\nRECOMENDACIONES: Régimen liviano hoy. No conducir por 12 horas.';
-
-function open() {
+function open(files) {
   Array.prototype.forEach.call(document.querySelectorAll('.ov.pgov'), function (x) { x.remove(); });
-  var ov = mk('div', 'ov pgov'), box = mk('div', 'modal pgbox');
-  var close = function () { ov.remove(); };
-  ov.onclick = function (e) { if (e.target === ov) close(); };
-  box.appendChild(mk('h2', null, 'Pegar mi plantilla'));
-  box.appendChild(mk('div', 'sub', 'Pega tu informe normal tal como lo tienes en Word, con sus títulos (ESÓFAGO:, ESTÓMAGO:, PÍLORO:, DUODENO: o ÍLEON:, COLON:, RECTO:, más SEDACIÓN:, CONCLUSIÓN: y RECOMENDACIONES:). La app lo ordena por secciones y lo guarda como plantilla tuya.'));
-  var ta = mk('textarea', 'pgta'); ta.rows = 10; ta.placeholder = EJEMPLO; ta.setAttribute('aria-label', 'Texto de tu plantilla');
-  var ej = mk('button', 'btn ghost sm', 'Ver un ejemplo'); ej.type = 'button'; ej.onclick = function () { ta.value = EJEMPLO; upd(); };
-  var pv = mk('div', 'pgpv');
-  var name = mk('input'); name.type = 'text'; name.placeholder = 'Nombre de la plantilla (ej: Mi EDA normal)';
-  var bSave = mk('button', 'btn', 'Guardar'), bUse = mk('button', 'btn primary', 'Guardar y usar'); bSave.type = bUse.type = 'button';
-  var cancel = mk('button', 'btn ghost', 'Cancelar'); cancel.type = 'button'; cancel.onclick = close;
-  box.appendChild(ta); box.appendChild(ej); box.appendChild(pv);
-  var row = mk('div', 'row pgrow'); row.appendChild(name); row.appendChild(cancel); row.appendChild(bSave); row.appendChild(bUse); box.appendChild(row);
-  var P = null, t0 = 0;
-  function upd() {
-    P = parse(ta.value); pv.innerHTML = '';
-    var n = P.order.length + (P.sed ? 1 : 0) + (P.prep ? 1 : 0) + (P.concl.eda.length || P.concl.colono.length ? 1 : 0) + (P.alta.length ? 1 : 0);
-    bSave.disabled = bUse.disabled = !P.order.length;
-    if (!ta.value.trim()) { pv.appendChild(mk('div', 'muted', 'Aquí verás cómo queda repartido tu texto.')); return; }
-    if (!P.order.length) { pv.appendChild(mk('div', 'pgwarn', 'No encontré títulos de secciones. Escribe cada parte con su título y dos puntos, por ejemplo "ESÓFAGO: …".')); return; }
-    if (!name.value || name.dataset.auto) { name.value = 'Mi ' + ({ eda: 'EDA', colono: 'colonoscopia', ambos: 'EDA + colonoscopia' })[P.exam] + ' normal'; name.dataset.auto = '1'; }
-    pv.appendChild(mk('div', 'pgsum', ({ eda: 'EDA', colono: 'Colonoscopia', ambos: 'EDA + colonoscopia' })[P.exam] + ' · ' + n + ' parte' + (n === 1 ? '' : 's') + ' reconocida' + (n === 1 ? '' : 's')));
-    var add = function (k, t, note) { var d = mk('div', 'pgit'); d.appendChild(mk('b', null, k)); d.appendChild(mk('span', null, t)); if (note) d.appendChild(mk('small', null, note)); pv.appendChild(d); };
-    P.order.forEach(function (k) { add(TITLE[k], joinSent(P.secs[k])); });
-    if (P.sed) { var sv = sedVals(P.sed, P.exam === 'colono' ? 'colono' : 'eda'); var SL = { lidocaina: 'lidocaína', midazolam: 'midazolam', fentanilo: 'fentanilo', propofol: 'propofol', anestesista: 'anestesista', simeticona: 'simeticona', sin: 'sin sedación' }; add('Sedación', P.sed, sv.length ? 'Marca: ' + sv.map(function (x) { return SL[x] || x.toLowerCase(); }).join(', ') + '. Las dosis se completan en cada paciente.' : 'No reconocí fármacos: márcalos en Datos del examen.'); }
-    if (P.prep) { var pp = prepVal(P.prep); add('Preparación', P.prep, pp ? 'Marca: ' + pp + '. Boston se completa en cada paciente.' : 'No reconocí el producto: márcalo en Datos del examen.'); }
-    ['eda', 'colono'].forEach(function (ex) { if (P.concl[ex].length) add('Conclusión' + (P.exam === 'ambos' ? (ex === 'eda' ? ' EDA' : ' colonoscopia') : ''), P.concl[ex].join(' / '), 'Se usa cuando el examen no tiene hallazgos.'); });
-    if (P.alta.length) add('Recomendaciones', P.alta.join(' '), 'Reemplazan a las automáticas (se mantiene el control sugerido por guías si tu texto no indica uno).');
-    var w = [];
-    if (P.skipped.length) w.push('No se guarda: ' + P.skipped.join(', ') + '.');
-    if (P.ruts) w.push('Eliminé ' + P.ruts + ' RUT del texto.');
-    if (P.fichas) w.push('Eliminé ' + P.fichas + ' número' + (P.fichas > 1 ? 's' : '') + ' de ficha del texto.');
-    if (P.names.length) w.push('⚠ Puede haber nombres de pacientes en el texto: ' + P.names.slice(0, 3).map(function (x) { return '«' + x + '»'; }).join(', ') + '. Bórralos antes de guardar.');
-    if (P.pre.length) w.push('Texto antes del primer título (no se usa): "' + P.pre.join(' ').slice(0, 80) + (P.pre.join(' ').length > 80 ? '…' : '') + '"');
-    w.forEach(function (x) { pv.appendChild(mk('div', 'pgwarn', x)); });
-    pv.appendChild(mk('div', 'muted pgnote', 'Revisa que no queden nombres de pacientes. Con hallazgos, la app redacta esa sección; tu texto vuelve cuando la sección está normal.'));
-  }
-  ta.oninput = function () { clearTimeout(t0); t0 = setTimeout(upd, 120); };
-  name.oninput = function () { delete name.dataset.auto; };
-  function go(use) {
-    upd(); if (!P || !P.order.length) return;
-    var nm = name.value.trim() || 'Mi plantilla'; var st = toState(P);
-    if (!saveTpl(nm, st)) return;
-    close(); Array.prototype.forEach.call(document.querySelectorAll('.ov'), function (x) { if (x.querySelector('.modal h2') && /Plantillas/.test(x.querySelector('.modal h2').textContent)) x.remove(); });
-    if (use) { try { U.hideHome(); } catch (e) { } if (U.rapido && U.rapido.resetPatient) U.rapido.resetPatient(); /* plantilla = informe nuevo: sin el paciente anterior */ U.loadState(JSON.parse(JSON.stringify(st)), nm); }
-    toast('Plantilla guardada: ' + nm + '. Queda en Plantillas y en el Inicio', 3800);
-  }
-  bSave.onclick = function () { go(false); }; bUse.onclick = function () { go(true); };
-  upd(); ov.appendChild(box); document.body.appendChild(ov); setTimeout(function () { ta.focus(); }, 30);
-}
-window.EndoPegar = { open: open, parse: parse, toState: toState };
+  var ov = mk('div', 'ov pgov'), box = mk('div', 'modal pgbox'), D = null, sel = 0, viva = true;
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Crear plantilla desde un documento');
+  var close = function () { viva = false; ov.remove(); };
+  ov.onclick = function (e) { if (e.target === ov && !D) close(); }; // en la revisión, un clic afuera no bota el trabajo
+  ov.addEventListener('dragover', function (e) { e.preventDefault(); }); ov.addEventListener('drop', function (e) { e.preventDefault(); if (!D && e.dataTransfer.files.length) traer(e.dataTransfer.files); });
+  ov.appendChild(box); document.body.appendChild(ov);
 
-// botón en la ventana de Plantillas
+  // ---------- paso 1: traer el documento ----------
+  function paso1(err, texto) {
+    D = null; box.innerHTML = '';
+    box.appendChild(mk('h2', null, 'Crear plantilla desde mi Word o PDF'));
+    box.appendChild(mk('div', 'sub', 'Trae la plantilla que ya usas, o un informe tuyo. La app reconoce las secciones, quita los datos del paciente y te la muestra antes de guardarla.'));
+    var inp = mk('input'); inp.type = 'file'; inp.accept = ACEPTA; inp.multiple = true; inp.style.display = 'none'; inp.onchange = function () { if (inp.files.length) traer(inp.files); };
+    var dz = mk('button', 'pgdz'); dz.type = 'button'; dz.innerHTML = IC + '<b>Elegir documento</b><span>o arrástralo aquí · puedes traer varios</span><small>Word (.docx y .doc), PDF, OpenOffice, RTF o texto</small>';
+    dz.onclick = function () { inp.click(); }; dz.addEventListener('dragover', function () { dz.classList.add('on'); }); dz.addEventListener('dragleave', function () { dz.classList.remove('on'); });
+    box.appendChild(dz); box.appendChild(inp);
+    if (err) { var er = mk('div', 'pgwarn'); er.setAttribute('role', 'alert'); err.forEach(function (x) { er.appendChild(mk('div', null, x)); }); box.appendChild(er); }
+    box.appendChild(mk('div', 'pgpriv', 'El archivo se lee en este computador. No se sube a internet ni se guarda.'));
+    var de = mk('details', 'pgpaste'), su = mk('summary', null, 'O pega el texto'); de.appendChild(su); if (texto != null || err) de.open = true;
+    var ta = mk('textarea', 'pgta'); ta.rows = 9; ta.placeholder = EJEMPLO; ta.value = texto || ''; ta.setAttribute('aria-label', 'Texto de tu plantilla'); de.appendChild(ta);
+    var r2 = mk('div', 'row pgrow'); r2.appendChild(b_('ghost sm', 'Ver un ejemplo', function () { ta.value = EJEMPLO; ir.disabled = false; ta.focus(); })); r2.appendChild(mk('span', 'sp'));
+    var ir = b_('primary', 'Revisar', function () { listo([{ texto: ta.value, nombre: '' }], [], ta.value); }); ir.disabled = !ta.value.trim(); ta.oninput = function () { ir.disabled = !ta.value.trim(); }; r2.appendChild(ir); de.appendChild(r2); box.appendChild(de);
+    var row = mk('div', 'row pgpie'); row.appendChild(mk('span', 'sp')); row.appendChild(b_('ghost', 'Cancelar', close)); box.appendChild(row);
+    setTimeout(function () { if (viva) (texto != null ? ta : dz).focus(); }, 30);
+  }
+  function traer(fl) {
+    fl = Array.prototype.slice.call(fl, 0, 40); box.innerHTML = ''; box.appendChild(mk('h2', null, 'Leyendo…')); var p = mk('div', 'sub', ''); p.setAttribute('role', 'status'); box.appendChild(p);
+    var ok = [], mal = [], i = 0;
+    (function sig() {
+      if (!viva) return; if (i >= fl.length) { if (ok.length) listo(ok, mal); else paso1(mal); return; }
+      var f = fl[i++]; p.textContent = f.name + (fl.length > 1 ? ' (' + i + ' de ' + fl.length + ')' : '');
+      setTimeout(function () { window.EndoLeer.leer(f).then(function (r) { ok.push(r); }, function (e) { mal.push((fl.length > 1 ? f.name + ': ' : '') + (e && e.claro ? e.message : 'No pude leer este archivo.')); }).then(sig); }, 20);
+    })();
+  }
+  function listo(docs, mal, pegado) {
+    var T = [], avisos = mal.slice(), sinT = [];
+    docs.forEach(function (d) { var A = analizar(d.texto, d.nombre, { separar: d.separar }); (d.avisos || []).forEach(function (a) { avisos.push(a); }); if (!A.lista.length) { sinT.push(d); return; } A.lista.forEach(function (t) { t.doc = d; t.q = A.q; t.separable = A.separable; T.push(t); }); });
+    if (!T.length) { paso1(avisos.concat(['Leí el texto, pero no encontré títulos de secciones (Esófago, Estómago, Colon…). Agrega el título de cada parte y presiona «Revisar».']), pegado != null ? pegado : limpiar(docs[0].texto).texto.trim()); return; }
+    sinT.forEach(function (d) { avisos.push((d.nombre || 'Un texto') + ': no encontré títulos de secciones, así que no entró.'); });
+    var vis = {}; T.forEach(function (t) { var n = t.name, i = 2; while (vis[nrm(t.name)]) t.name = n + ' (' + i++ + ')'; vis[nrm(t.name)] = 1; });
+    D = { T: T, docs: docs, avisos: avisos, pegado: pegado }; sel = 0; paso2();
+  }
+
+  // ---------- paso 2: revisar ----------
+  function textos(t) { return t.secs.filter(function (s) { return !s.hall.some(function (h) { return h.on; }); }).map(function (s) { return s.txt; }).concat(Object.keys(t.concl).filter(function (k) { return !marcado(t, k); }).map(function (k) { return t.concl[k].txt; }), [t.alta]); }
+  function duda(t) { return sospechas(textos(t).join('\n')); }
+  function paso2() {
+    var T = D.T, t = T[sel], varias = T.length > 1; box.innerHTML = '';
+    box.appendChild(mk('h2', null, varias ? pl(T.length, 'plantilla encontrada', 'plantillas encontradas') : 'Revisa tu plantilla'));
+    D.avisos.forEach(function (a) { box.appendChild(mk('div', 'pgwarn', a)); });
+    if (varias) {
+      var tabs = mk('div', 'pgtabs'); T.forEach(function (x, i) { var w = mk('div', 'pgtab' + (i === sel ? ' on' : '') + (x.on ? '' : ' off')), c = mk('input'); c.type = 'checkbox'; c.checked = x.on; c.setAttribute('aria-label', 'Guardar ' + x.name); c.onchange = function () { x.on = c.checked; w.classList.toggle('off', !x.on); pie(); }; var b = mk('button', null, x.name); b.type = 'button'; b.setAttribute('aria-pressed', i === sel ? 'true' : 'false'); b.onclick = function () { sel = i; paso2(); }; w.appendChild(c); w.appendChild(b); x._tab = b; tabs.appendChild(w); }); box.appendChild(tabs);
+    }
+    var top = mk('div', 'pgtop'), lb = mk('label', null, 'Nombre'), nm = mk('input'); nm.type = 'text'; nm.className = 'pgname'; nm.value = t.name; nm.oninput = function () { t.name = nm.value; if (t._tab) t._tab.textContent = nm.value; }; lb.appendChild(nm); top.appendChild(lb); top.appendChild(mk('span', 'badge', EXN[t.exam].replace(/^c/, 'C'))); box.appendChild(top);
+    // qué se hizo
+    var res = mk('ul', 'pgres'), li = function (x, c) { res.appendChild(mk('li', c || null, x)); }, Q = t.q;
+    var qt = []; if (Q.real && Q.nombres + Q.ruts + Q.fichas + Q.fechas + Q.correos === 0) qt.push('nombre del paciente'); if (Q.nombres) qt.push('nombre del paciente'); if (Q.ruts) qt.push('RUT'); if (Q.fichas) qt.push('número de ficha'); if (Q.fechas) qt.push(pl(Q.fechas, 'fecha', 'fechas')); if (Q.correos) qt.push('correo');
+    if (qt.length) li('Quité del documento: ' + qt.join(', ') + '.');
+    if (t.fuera.length) li('No entra en la plantilla: ' + t.fuera.join(', ') + '.');
+    var falta = (t.exam === 'ambos' ? ['eda', 'colono'] : [t.exam]).reduce(function (a, e) { return a.concat(CUERPO[e]); }, []).filter(function (k) { return !t.secs.some(function (s) { return s.id === k; }); });
+    if (falta.length) li('Tu documento no trae ' + falta.map(function (k) { return TITLE[k].toLowerCase(); }).join(', ').replace(/, ([^,]*)$/, ' ni $1') + '. Ahí la app escribirá su descripción normal.', 'at');
+    if (res.childNodes.length) box.appendChild(res);
+    if (t.nMed) { var lm = mk('label', 'pgmed'), cm = mk('input'); cm.type = 'checkbox'; cm.checked = t.medOn; cm.onchange = function () { t.medOn = cm.checked; t.secs.concat(Object.keys(t.concl).map(function (k) { return t.concl[k]; })).forEach(function (s) { if (!s.n) return; if (s.txt === (t.medOn ? s.orig : s.med)) s.txt = t.medOn ? s.med : s.orig; else s.tocado = true; }); paso2(); }; lm.appendChild(cm); var lt = mk('span'); lt.appendChild(mk('b', null, pl(t.nMed, 'medida queda', 'medidas quedan') + ' en blanco')); lt.appendChild(document.createTextNode(' para llenar en cada paciente (cm, mm, Boston…)')); lm.appendChild(lt); box.appendChild(lm); }
+    if (t.separable && !t.doc.separar) { var sp = mk('div', 'pgsep'); sp.appendChild(mk('span', null, 'El documento trae EDA y colonoscopia. Quedan juntas en una plantilla.')); sp.appendChild(b_('sm', 'Separar en dos', function () { t.doc.separar = true; listo(D.docs, [], D.pegado); })); box.appendChild(sp); }
+
+    var cont = mk('div', 'pgsecs'), tas = [];
+    var area = function (host, val, set, lab) { var ta = mk('textarea', 'pgtx'); ta.rows = 2; ta.value = val; ta.setAttribute('aria-label', lab); ta.oninput = function () { set(ta.value); crece(ta); cuenta(); pie(); }; host.appendChild(ta); tas.push(ta); var c = mk('small', 'pghue'); var cuenta = function () { var n = U.huecos(ta.value).length; c.textContent = n && !ta.disabled ? pl(n, 'espacio por llenar', 'espacios por llenar') + ': la app te lo pide en cada informe' : ''; }; cuenta(); ta._n = cuenta; host.appendChild(c); return ta; };
+    var ord = ['laringe'].concat(CUERPO.eda, CUERPO.colono);
+    t.secs.sort(function (a, b) { return ord.indexOf(a.id) - ord.indexOf(b.id); }).forEach(function (s) {
+      var d = mk('div', 'pgit'), der = mk('div'); d.appendChild(mk('b', null, TITLE[s.id])); d.appendChild(der);
+      var ta = area(der, s.txt, function (v) { s.txt = v; }, 'Texto de ' + TITLE[s.id]);
+      var est; if (s.hall.length) {
+        var hb = mk('div', 'pghall'); hb.appendChild(mk('div', 'pght', '¿Lo marco como hallazgo?'));
+        s.hall.forEach(function (h) { var l = mk('label'), c = mk('input'); c.type = 'checkbox'; c.checked = h.on; c.onchange = function () { h.on = c.checked; est(); conclu(); pie(); }; l.appendChild(c); var x = mk('span'); x.appendChild(mk('b', null, h.label)); x.appendChild(mk('span', 'muted', ' · leí «' + (h.src.length > 90 ? h.src.slice(0, 88) + '…' : h.src) + '»')); l.appendChild(x); hb.appendChild(l); });
+        var nt = mk('small', null, ''); hb.appendChild(nt); der.appendChild(hb);
+        est = function () { var on = s.hall.some(function (h) { return h.on; }); ta.disabled = on; ta._n(); d.classList.toggle('hon', on); nt.textContent = on ? 'La app redacta esta sección, la pone en el mapa y te pide lo que falte. Tu texto no se usa' + (s.hall.some(function (h) { return !h.on; }) ? ': lo que no marques aquí no saldrá en el informe.' : '.') : 'Sin marcar, queda tu texto tal cual, pero no aparece en el mapa ni en tus indicadores.'; }; est();
+      }
+      else if (s.anor) der.appendChild(mk('small', 'pgat', 'Este texto parece describir un hallazgo. Queda tal cual, y la app te lo recordará en cada informe para que lo confirmes.'));
+      cont.appendChild(d);
+    });
+    var cons = [], conclu = function () { cons.forEach(function (f) { f(); }); };
+    ['eda', 'colono'].forEach(function (ex) { var c = t.concl[ex]; if (!c) return; var d = mk('div', 'pgit'), der = mk('div'); d.appendChild(mk('b', null, 'Conclusión' + (t.exam === 'ambos' ? (ex === 'eda' ? ' EDA' : ' colonoscopia') : ''))); d.appendChild(der); var tc = area(der, c.txt, function (v) { c.txt = v; }, 'Conclusión'), nc = mk('small'); der.appendChild(nc); cons.push(function () { var on = marcado(t, ex); tc.disabled = on; tc._n(); d.classList.toggle('hon', on); var solo = t.secs.filter(function (s) { return EXAM_OF[s.id] === ex && s.anor && !s.hall.some(function (h) { return h.on; }); }).map(function (s) { return TITLE[s.id]; }); nc.className = on && solo.length ? 'pgat' : ''; nc.textContent = on ? 'La app escribe la conclusión con los hallazgos marcados.' + (solo.length ? ' No nombrará lo que quedó solo como texto: ' + solo.join(', ') + '. Márcalo también, o agrega esa línea en el informe.' : '') : 'Se usa mientras el informe no tenga hallazgos marcados.'; }); cont.appendChild(d); });
+    conclu();
+    if (t.alta) { var da = mk('div', 'pgit'), de = mk('div'); da.appendChild(mk('b', null, 'Indicaciones al alta')); da.appendChild(de); area(de, t.alta, function (v) { t.alta = v; }, 'Indicaciones al alta'); cont.appendChild(da); }
+    var datos = [];
+    if (t.sed) { var SL = { lidocaina: 'lidocaína', simeticona: 'simeticona', sin: 'sin sedación' }, sv = sedVals(t.sed, t.exam === 'colono' ? 'colono' : 'eda'); datos.push(['Sedación', sv.length ? sv.map(function (x) { return SL[x] || x.toLowerCase(); }).join(', ') + '. Las dosis se completan en cada paciente.' : 'No reconocí fármacos: márcalos en Datos del examen.']); }
+    if (t.prep && t.exam !== 'eda') { var pp = prepVal(t.prep); datos.push(['Preparación', pp ? pp + '. Boston se completa en cada paciente.' : 'No reconocí el producto: márcalo en Datos del examen.']); }
+    datos.forEach(function (x) { var d = mk('div', 'pgit'); d.appendChild(mk('b', null, x[0])); d.appendChild(mk('span', null, x[1])); cont.appendChild(d); });
+    box.appendChild(cont);
+    // títulos que no conozco
+    var su = t.sueltos.filter(function (s) { return !s.ok && s.txt; });
+    if (su.length) {
+      var sb = mk('div', 'pgsu'); sb.appendChild(mk('b', null, 'No sé dónde van estas partes')); sb.appendChild(mk('div', 'muted', 'Si eliges una sección, la próxima vez ese título irá directo ahí. Si no, no se guardan.'));
+      su.forEach(function (s) { var r = mk('div', 'pgsur'); r.appendChild(mk('span', null, capHead(s.head) + ': ' + (s.txt.length > 110 ? s.txt.slice(0, 108) + '…' : s.txt))); var se = mk('select'); se.setAttribute('aria-label', 'Sección para ' + s.head); [['', 'No guardar']].concat((t.exam === 'ambos' ? CUERPO.eda.concat(CUERPO.colono) : CUERPO[t.exam]).map(function (k) { return [k, TITLE[k]]; })).forEach(function (o) { var q = mk('option', null, o[1]); q.value = o[0]; se.appendChild(q); });
+        se.onchange = function () { if (!se.value) return; s.ok = true; aprende(s.head, se.value); var M = medidas(capHead(s.head) + ': ' + joinSent([s.txt])), ss = t.secs.filter(function (x) { return x.id === se.value; })[0], tx = M.t.charAt(0).toUpperCase() + M.t.slice(1), or = capHead(s.head) + ': ' + joinSent([s.txt]); t.nMed += M.n; if (!t.medOn) tx = or; if (ss) { ss.orig += ' ' + or; ss.med += ' ' + M.t; ss.n += M.n; ss.txt = (ss.txt + ' ' + tx).trim(); ss.hall = ss.hall.concat(hallazgos(t.exam, ss.id, or).filter(function (h) { return !ss.hall.some(function (y) { return y.fid === h.fid; }); })); } else t.secs.push({ id: se.value, orig: or, med: M.t, n: M.n, txt: tx, hall: hallazgos(t.exam, se.value, or) }); paso2(); }; r.appendChild(se); sb.appendChild(r); });
+      box.appendChild(sb);
+    }
+    var pieB = mk('div', 'pgfin'); box.appendChild(pieB);
+    function pie() {
+      pieB.innerHTML = ''; var van = T.filter(function (x) { return x.on; }), du = [], dt = null;
+      van.forEach(function (x) { var y = duda(x); if (y.length && !x.visto) { du = du.concat(y); dt = dt || x; } });
+      if (du.length) { var w = mk('div', 'pgwarn'); w.appendChild(mk('div', null, 'Puede haber un nombre de persona en el texto: ' + du.slice(0, 4).map(function (x) { return '«' + x + '»'; }).join(', ') + '. Bórralo, o confirma que no lo es.')); var l = mk('label'), c = mk('input'); c.type = 'checkbox'; c.onchange = function () { van.forEach(function (x) { if (duda(x).length) x.visto = true; }); pie(); }; l.appendChild(c); l.appendChild(document.createTextNode(' No son nombres de personas')); w.appendChild(l); pieB.appendChild(w); }
+      var row = mk('div', 'row pgpie'); row.appendChild(b_('ghost', '‹ Otro documento', function () { paso1(null, D.pegado); })); row.appendChild(mk('span', 'sp')); row.appendChild(b_('ghost', 'Cancelar', close));
+      var g = b_(varias ? 'primary' : '', varias ? 'Guardar ' + pl(van.length, 'plantilla', 'plantillas') : 'Guardar', function () { guardar(false); }); g.disabled = !van.length || du.length > 0; row.appendChild(g);
+      if (!varias) { var us = b_('primary', 'Guardar y usar', function () { guardar(true); }); us.disabled = g.disabled; row.appendChild(us); }
+      pieB.appendChild(row);
+    }
+    pie(); tas.forEach(crece); box.scrollTop = 0; ov.scrollTop = 0;
+  }
+  function guardar(use) {
+    var van = D.T.filter(function (x) { return x.on; }), ult = null, n = 0;
+    van.slice().reverse().forEach(function (t) { var st = aEstado(t), nm = saveTpl(String(t.name).trim() || 'Mi plantilla', st); if (nm) { n++; ult = [nm, st]; } });
+    if (!n) return; close();
+    Array.prototype.forEach.call(document.querySelectorAll('.ov'), function (x) { var h = x.querySelector('.modal h2'); if (h && h.textContent === 'Plantillas') x.remove(); });
+    if (use) { try { U.hideHome(); } catch (e) { } if (U.rapido && U.rapido.resetPatient) U.rapido.resetPatient(); /* plantilla = informe nuevo: sin el paciente anterior */ U.loadState(JSON.parse(JSON.stringify(ult[1])), ult[0]); }
+    else if (document.querySelector('#home:not(.out)')) U.showHome();
+    toast((n === 1 ? 'Plantilla guardada: ' + ult[0] : n + ' plantillas guardadas') + '. ' + (n === 1 ? 'Queda' : 'Quedan') + ' en Plantillas y en el Inicio', 3800);
+  }
+  if (files && files.length) traer(files); else paso1(null, null);
+}
+window.EndoPegar = { open: open, anormal: anormal, parse: parse, toState: toState, analizar: analizar, aEstado: aEstado, limpiar: limpiar, medidas: medidas, espacios: espacios, sospechas: sospechas, esTitulo: esTitulo, empiezaTitulo: empiezaTitulo };
+
+// ---------- botones: en la ventana de Plantillas y en el Inicio ----------
+function boton(cls, txt) { var b = mk('button', cls); b.type = 'button'; b.innerHTML = ICB; b.appendChild(mk('span', null, txt)); b.title = 'Trae tu plantilla o un informe tuyo en Word, PDF u otro formato y queda como plantilla tuya'; b.onclick = function (e) { e.stopPropagation(); open(); }; b.addEventListener('keydown', function (e) { e.stopPropagation(); }); return b; }
 function hook() {
   Array.prototype.forEach.call(document.querySelectorAll('.ov .modal'), function (m) {
     var h2 = m.querySelector('h2'); if (!h2 || h2.textContent !== 'Plantillas' || m.querySelector('.pgbtn')) return;
-    var b = mk('button', 'btn pgbtn'); b.type = 'button'; b.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>Pegar mi plantilla de Word';
-    b.title = 'Pega tu informe normal con sus títulos (ESÓFAGO:, ESTÓMAGO:…) y queda como plantilla tuya';
-    b.onclick = open;
-    var sub = m.querySelector('.sub'); if (sub && sub.nextSibling) m.insertBefore(b, sub.nextSibling); else m.appendChild(b);
+    var b = boton('btn pgbtn', 'Crear desde mi Word o PDF'), sub = m.querySelector('.sub'); if (sub && sub.nextSibling) m.insertBefore(b, sub.nextSibling); else m.appendChild(b);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#home .hcard .hq'), function (q) {
+    if (q.querySelector('.pghome')) return; var c = q.closest('.hcard'); if (c && c.getAttribute('data-home') === 'ambos') return;
+    q.appendChild(boton('pghome', 'Crear desde mi Word o PDF'));
   });
 }
-var tm = 0; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; hook(); }, 40); }).observe(document.body, { childList: true, subtree: true });
+var tm = 0; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; hook(); }, 40); }).observe(document.body, { childList: true, subtree: true }); hook();
 
 })();}catch(e){console.error("Feature pegar.js",e);}
 ;
@@ -32461,7 +33291,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612231546";window.ENDO_APPVER="1.2.68";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202612231658";window.ENDO_APPVER="1.2.68";window.ENDO_WEB_URL="";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */
