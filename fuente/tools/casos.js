@@ -85,6 +85,18 @@ async function makeCtx(browser, opts) {
   // CSP (v1.2.48): toda violación de la Content-Security-Policy cuenta como error del caso
   page.on('console', function (m) { if (/Content Security Policy/i.test(m.text())) errors.push('CSP: ' + m.text().slice(0, 300)); });
   if (!opts.locked) await page.addInitScript(function () { sessionStorage.setItem('endoinforme.v1.desbloqueo', '1'); localStorage.setItem('endoinforme.v1.bienvenida', '1'); });
+  // Recargar: con el equipo cargado, Chromium puede mostrarle a la página nueva el localStorage de un momento antes y el caso falla sin que la app
+  // tenga nada malo (100, 191, 231). Lo que hay al recargar se lleva en window.name y se repone antes de que la app parta.
+  await page.addInitScript(function () {
+    if (window.top !== window || window.name.indexOf('ls:') !== 0) return;
+    var x = JSON.parse(window.name.slice(3)); window.name = ''; localStorage.clear(); Object.keys(x).forEach(function (k) { localStorage.setItem(k, x[k]); });
+  });
+  var recarga = page.reload.bind(page);
+  page.reload = async function (o) {
+    await page.waitForTimeout(300); // lo que la app guarda con retraso (250 ms)
+    await page.evaluate(function () { var x = {}; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); x[k] = localStorage.getItem(k); } window.name = 'ls:' + JSON.stringify(x); });
+    return recarga(o);
+  };
   await page.goto(URL);
   await page.waitForTimeout(500);
   var t = {
