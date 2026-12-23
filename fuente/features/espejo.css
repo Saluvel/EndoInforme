@@ -1,0 +1,48 @@
+/* ===== espejo.css — ventana común y Espejo diagnóstico ===== */
+.vtdemo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;border-radius:12px;background:var(--qy);border:1px dashed var(--qyLine);color:var(--qyInk);font-size:13.5px}
+.vtgate .btn{flex:none}
+.esov .calbox{width:min(920px,100%)}
+.esln{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;margin-top:8px;padding:8px 11px;border-radius:10px;font-size:13.5px;background:var(--panel3);color:var(--ink2);animation:calUp .3s var(--ease) both}
+.esln svg{flex:none;color:var(--ink3)}
+.esln.ok b{color:var(--ok)}.esln.no b{color:var(--warn)}
+.esvac{padding:30px 22px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.esvac b{font-size:16px}.esvac p{max-width:56ch;margin:6px auto 14px;color:var(--ink2);font-size:14px;line-height:1.5}
+.estop{display:grid;grid-template-columns:minmax(170px,.8fr) 2fr;gap:14px;align-items:stretch}
+.eshero{display:flex;flex-direction:column;justify-content:center;gap:2px;font-size:13.5px;color:var(--ink2)}
+.eshero strong{font-size:44px;line-height:1.05;letter-spacing:-.03em;color:var(--ink);font-weight:750}
+.eshero small{font-size:13px;color:var(--ink3)}
+.estop>.eshero,.esmat,.essec,.essc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.esmat{overflow-x:auto}
+.esmat table{width:100%;border-collapse:separate;border-spacing:3px;font-size:13px;table-layout:fixed;min-width:430px}
+.esmat caption{text-align:left;color:var(--ink3);font-size:12.5px;padding-bottom:4px}
+.esmat th{font-weight:600;color:var(--ink2);font-size:12px;line-height:1.2;padding:3px}
+.esmat th[scope=row]{text-align:right;padding-right:7px}
+.esmat td{height:36px;text-align:center;border-radius:7px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.esmat td.dg{box-shadow:inset 0 0 0 2px var(--accent)}
+.esmat td.hi{color:var(--onAccent)}
+.esmat td.z{color:var(--ink3);background:var(--panel3);font-weight:400}
+.esmat tr:first-of-type td{background:none}
+.essec h3{margin:0 0 8px;font-size:15px}
+.essec summary{cursor:pointer;font-weight:650;font-size:14px}
+.essec .bttw{margin-top:10px;max-height:320px;overflow:auto}
+.esfa{display:flex;gap:12px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.45}
+.esfa b{flex:none;min-width:58px;font-variant-numeric:tabular-nums}
+.essoda{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.essc{display:flex;flex-direction:column;gap:4px}
+.essec .essc{background:var(--panel2)}
+.essc>small{color:var(--ink3);font-size:12.5px}
+.essc>.eshero{margin:6px 0}
+.esm{margin-top:8px}
+.esmh{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 8px;font-size:13.5px}
+.esmh strong{font-size:17px;font-variant-numeric:tabular-nums}.esmh small,.esu{color:var(--ink3);font-size:12px}
+.esmh i{margin-left:auto;font-style:normal;font-weight:650;font-size:12.5px;color:var(--ink3)}
+.esmh i.j-ok{color:var(--ok)}.esmh i.j-bad{color:var(--bad)}
+.esbar{position:relative;height:12px;margin:5px 0 2px;border-radius:4px;background:var(--panel3)}
+.esbar em{position:absolute;left:0;top:3px;bottom:3px;border-radius:0 4px 4px 0;background:var(--accent)}
+.esbar u{position:absolute;top:0;bottom:0;border-radius:4px;background:color-mix(in srgb,var(--accent) 24%,transparent)}
+.esbar s{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink)}
+.estb{width:100%;border-collapse:collapse;font-size:13px}
+.estb th,.estb td{padding:7px 11px;text-align:left;border-top:1px solid var(--line);vertical-align:top}
+.estb tr:first-child th{border-top:0;color:var(--ink3);font-size:12px}
+.home .eshome svg{color:var(--accent)}
+@media (max-width:700px){.estop{grid-template-columns:1fr}}

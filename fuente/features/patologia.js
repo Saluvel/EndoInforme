@@ -284,7 +284,7 @@ var refT = 0;
 function changed(prev) {
   var c = CTX; clearTimeout(refT);
   if (c) { try { c.save(); } catch (e) { } } else { try { if (window.EndoPend) EndoPend.sync(cur().rid, cur().fr); } catch (e) { } }
-  refT = setTimeout(function () { withCtx(c, function () { if (!c) try { H.refresh(); } catch (e) { } try { adenoReg(); } catch (e) { } if (prev) prev(); }); live(function () { place(true); }); }, 120);
+  refT = setTimeout(function () { withCtx(c, function () { if (!c) try { H.refresh(); } catch (e) { } try { adenoReg(); } catch (e) { } if (prev) prev(); try { document.dispatchEvent(new CustomEvent('endo:histologia', { detail: { rid: cur().rid } })); } catch (e) { } }); live(function () { place(true); }); }, 120);
 }
 // ADR con histología (v1.2.53): el resultado AP de los frascos de colon marca el procedimiento en el registro anónimo de
 // calidad (mismo id que el informe, state._rid). Adenoma = adenoma convencional (tubular, túbulo-velloso, velloso, con
@@ -366,6 +366,7 @@ function openResultado() {
       var tx = mk('textarea', 'aptxt'); tx.rows = 2; tx.placeholder = 'Texto libre del informe de patología (opcional)'; tx.value = r.txt;
       tx.oninput = function () { r.txt = tx.value; card.classList.toggle('done', resFilled(r)); changed(drawPrev); };
       body.appendChild(tx);
+      try { var es = window.EndoEspejo && EndoEspejo.linea(cur().rid, itemOf(f)); if (es) body.appendChild(es); } catch (e) { console.error('espejo', e); }
       card.classList.toggle('done', resFilled(r));
     }
     sel.onchange = function () { r.org = sel.value; r.dx = []; drawBody(); changed(drawPrev); };
@@ -499,13 +500,20 @@ function place(force) {
   if (plus) hd.insertBefore(w, plus); else hd.appendChild(w);
 }
 
+// Un frasco con su hallazgo de origen y su histología (espejo.js)
+function itemOf(f) {
+  var r = cur().fr[f.uid] || { dx: [], eos: '', les: '', txt: '' }, s = srcFinding(f), o = orgOf(f), it = o === 'col' ? colItem(f, r) : null;
+  return { org: o, src: f.src ? String(f.src).split('#')[0] : '', fid: s ? s.fid : '', sec: s ? s.sec : '', v: s ? s.v : {}, n: lesN(f, r), cls: it ? it.cls : '', desc: it ? it.desc : '', dx: r.dx.slice(), filled: resFilled(r) };
+}
+// Resultado, pasos y controles en palabras simples del informe en pantalla (pelicula.js)
+function plain() { return live(function () { var F = frascos(); return { n: F.length, res: nRes(), txt: plainResults(), next: nextSteps(), ctl: controls() }; }); }
 // Resultado de un examen guardado (pendientes.js)
 function openSaved(c) { closeUi(); CTX = c; openResultado(); }
 function peek(c, fn) { return withCtx(c, fn); }
 window.EndoPAT = {
   openSaved: openSaved, shut: function () { if (CTX) { try { CTX.save(); } catch (e) { } CTX.back = null; closeAll(); } }, // al bloquear la app: guarda y no vuelve a la lista
   savedCtl: function (c) { return peek(c, function () { var L = ctlLines(); return [].concat(L.eda || [], L.col ? [L.col] : []); }); },
-  filled: resFilled, frascosOf: function (c) { return peek(c, frascos); }, dropLive: function (rid) { if (P && P.rid === rid) P = null; },
+  filled: resFilled, frascosOf: function (c) { return peek(c, frascos); }, items: function (c) { return peek(c, function () { return frascos().map(itemOf); }); }, plain: plain, dropLive: function (rid) { if (P && P.rid === rid) P = null; },
   summary: function () { return inCtl ? summary() : live(summary); }, solicitud: openSolicitud, resultado: openResultado, carta: openCarta, close: closeAll, _printPrep: printPrep, _printDone: printDone, _mem: function () { return live(cur); } };
 
 var tmr = 0;

@@ -77,6 +77,7 @@ function purgeOld() {
   var cut = new Date(Date.now() - KEEP_DAYS * 864e5), c = cut.getFullYear() + '-' + ('0' + (cut.getMonth() + 1)).slice(-2) + '-' + ('0' + cut.getDate()).slice(-2), ch = false;
   Object.keys(M.data.pts).forEach(function (k) { var p = M.data.pts[k], n = arr(p.e).length; p.e = arr(p.e).filter(function (x) { return String(x.f || '') >= c; }); if (p.e.length !== n) ch = true; if (!p.e.length) delete M.data.pts[k]; });
   try { if (window.EndoPend && EndoPend._purge(M.data)) ch = true; } catch (e) { }
+  if (M.data.esp) Object.keys(M.data.esp).forEach(function (k) { if (String(M.data.esp[k].f || '') < c) { delete M.data.esp[k]; ch = true; } }); // espejo.js
   if (ch) persist();
 }
 // llamado por acceso.js al validar la clave (al entrar, al cambiar de usuario, antes de cambiar la clave)
@@ -87,7 +88,7 @@ function _rekey(id, pin) {
   if (!(M && M.id === id)) { toast('El historial quedó con tu clave anterior: ingrésala una vez en «Examen anterior» para pasarlo a la nueva', 7000); return; }
   wrapWith(pin, M.raw).then(function (w) { o.s = w.s; o.it = w.it; o.w = w.w; writeStore(id, o); });
 }
-function disable(id) { OLDK = false; try { localStorage.removeItem(KPRE + id); } catch (e) { } if (M && M.id === id) M = null; draw(true); }
+function disable(id) { OLDK = false; if (window.EndoLinea) EndoLinea.borrarFotos(id); try { localStorage.removeItem(KPRE + id); } catch (e) { } if (M && M.id === id) M = null; draw(true); }
 
 // ---------- qué se guarda de un examen ----------
 function finds() { var s = st(), L = []; Object.keys(s.sections || {}).forEach(function (k) { arr(s.sections[k].findings).forEach(function (f) { L.push({ sec: k, f: f }); }); }); return L; }
@@ -133,10 +134,12 @@ function saveCurrent() {
   P = pts[rk] || (pts[rk] = { n: '', r: '', e: [] });
   if (has(p.nombre)) P.n = String(p.nombre).trim(); P.r = String(p.rut).trim();
   var e = { id: s._rid, f: isoToday(), x: s.exam, c: conclusions(), m: measures() };
+  if (window.EndoLinea) try { e.h = EndoLinea.compacto(); } catch (x) { console.error('linea', x); } // hallazgos para el mapa a través de los años
   var i = -1; P.e.forEach(function (x, j) { if (x.id === e.id) i = j; });
-  if (i >= 0) { e.f = P.e[i].f || e.f; P.e[i] = e; } else P.e.push(e);
+  if (i >= 0) { e.f = P.e[i].f || e.f; if (P.e[i].fo) e.fo = P.e[i].fo; P.e[i] = e; } else P.e.push(e);
   if (P.e.length > 40) P.e = P.e.slice(-40);
   persist();
+  if (window.EndoLinea) EndoLinea.guardarFotos(e);
 }
 document.addEventListener('endo:registrado', function () { try { saveCurrent(); } catch (e) { console.error('previo', e); } });
 
@@ -332,6 +335,7 @@ function draw(force) {
   });
   if (rk && open && !L.length) body.appendChild(mk('div', 'xpnone', 'Sin exámenes anteriores de este RUT en este equipo.'));
   var foot = mk('div', 'xpft');
+  if (L.length && window.EndoLinea) foot.appendChild(btn('xplv', 'Línea de vida', 'Recorre los exámenes de este paciente en el mapa, año por año', function () { EndoLinea.open(); }));
   foot.appendChild(btn('ghost', '📋 Pegar informe anterior', 'De este u otro centro: la app lee las medidas y propone la comparación (no se guarda)', openPaste));
   if (!on && id) foot.appendChild(btn('ghost', 'Recordar exámenes en este equipo…', 'Activa el historial cifrado con tu clave (Ajustes)', function () { try { U.openSettings(); setTimeout(function () { var s = document.querySelector('.xpset'); if (s) s.scrollIntoView({ block: 'center' }); }, 200); } catch (e) { } }));
   bar.appendChild(foot);
@@ -359,7 +363,7 @@ function fillSet(s) {
   var n = 0; if (isOpen()) Object.keys(M.data.pts).forEach(function (k) { n += arr(M.data.pts[k].e).length; });
   tx.appendChild(mk('small', null, !SUB ? 'Requiere abrir EndoInforme desde la app de escritorio o la web (https).'
     : on ? (isOpen() ? n + ' examen' + (n === 1 ? '' : 'es') + ' guardado' + (n === 1 ? '' : 's') + ' · ' : 'Cerrado hasta que ingreses tu clave · ') + 'cifrado con tu clave, solo en este equipo, se borra a los 5 años'
-    : 'Al copiar o imprimir un informe con RUT se guardan la fecha, la conclusión y las medidas (Praga, Kimura, pólipos…), cifradas con tu clave. Si hay frascos, también el examen, hasta que cierres sus biopsias. Si olvidas la clave, no se pueden recuperar.'));
+    : 'Al copiar o imprimir un informe con RUT se guardan la fecha, la conclusión, los hallazgos y las medidas (Praga, Kimura, pólipos…), cifradas con tu clave. Si hay frascos, también el examen, hasta que cierres sus biopsias. Si olvidas la clave, no se pueden recuperar.'));
   s.appendChild(tx);
   if (!SUB) return;
   if (!id || !Ac || !Ac.hasPin || !Ac.hasPin(id)) { s.appendChild(mk('span', 'xpneed', 'Primero crea tu clave personal (Mi clave).')); return; }
@@ -378,4 +382,5 @@ function fillSet(s) {
 }
 try { new MutationObserver(settingsSec).observe(document.body, { childList: true }); } catch (e) { }
 
-window.EndoPrevio = { _pin: _pin, _rekey: _rekey, isOn: isOn, isOpen: isOpen, enable: enable, open: openWith, disable: disable, measures: measures, parse: parse, compare: compare, saveCurrent: saveCurrent, pastePanel: openPaste, unlock: unlock, data: function () { return isOpen() ? M.data : null; }, persist: persist, lock: function () { try { if (window.EndoPend) EndoPend.close(); } catch (e) { } M = null; OLDK = false; PASTED = null; try { draw(true); } catch (e) { } } };
+window.EndoPrevio = { _pin: _pin, _rekey: _rekey, isOn: isOn, isOpen: isOpen, enable: enable, open: openWith, disable: disable, measures: measures, parse: parse, compare: compare, saveCurrent: saveCurrent, pastePanel: openPaste, unlock: unlock, data: function () { return isOpen() ? M.data : null; }, prevList: prevList, measTxt: measTxt,
+  cifrar: function (u8) { return isOpen() ? enc(M.key, u8) : Promise.reject(new Error('cerrado')); }, descifrar: function (o) { return isOpen() ? dec(M.key, o) : Promise.reject(new Error('cerrado')); }, persist: persist, lock: function () { try { if (window.EndoPend) EndoPend.close(); } catch (e) { } try { if (U.ventana) U.ventana.cerrarTodo(); } catch (e) { } M = null; OLDK = false; PASTED = null; try { draw(true); } catch (e) { } } };

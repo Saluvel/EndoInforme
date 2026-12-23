@@ -725,7 +725,7 @@ async function main() {
       if (!c.locked && t.texts.length === 0) await t.text();
     } catch (e) { ex = e; }
     var fails = t ? t.fails.slice() : [];
-    if (ex) fails.push('excepción: ' + String(ex.message || ex).split('\n')[0]);
+    if (ex) fails.push('excepción: ' + String(ex.message || ex).split('\n').slice(0, 5).map(function (l) { return l.trim(); }).join(' | ').slice(0, 600));
     if (t) {
       t.texts.forEach(function (x) { globalChecks(x.txt, x).forEach(function (m) { if (fails.indexOf(m) < 0) fails.push(m); }); });
       t.errors.forEach(function (m) { fails.push('pageerror: ' + m); });
