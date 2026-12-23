@@ -33,6 +33,18 @@ function cur() {
 }
 document.addEventListener('endo:newreport', function () { P = null; if (!CTX) closeAll(); });
 function frRes(f) { var p = cur(); return p.fr[f.uid] || (p.fr[f.uid] = { org: '', dx: [], eos: '', les: '', txt: '' }); }
+// Texto libre que nombra un cáncer, displasia de alto grado o su sospecha. Ante la duda avisa: un aviso de más es
+// inofensivo, uno de menos no. La negación («sin», «negativo para»…) vale solo si va antes y en la misma frase.
+var MALO = /carcinom|cancer|malign|linfoma|sarcoma|melanoma|metasta|neoplasia(?! (intraepitelial )?de bajo grado)|tumor|\bgist\b|\btne\b|\bnet\b|alto grado|anillo de sello|atipi(?!a (reactiva|regenerativa))|adenoca\b/;
+var NIEGA = /\b(sin|ni|^ ?negativ[oa]s?|negativ[oa]s? (para|a|de|en)|ausencia de|ausentes?|libres? de|se descarta|no (se )?(observ|identific|evidenci|reconoc|hay|muestr|present|encuentr|detect|demuestr|apreci|contien|corresponde)\w*)\b/;
+function alarma(t) {
+  return norm(t).replace(/(helicobacter )?pylori|helicobacter/g, '.').split(/[.;:,\n]| con | pero | aunque /).some(function (s) {
+    var m = MALO.exec(s); if (!m) return false;
+    if (/\bno (\w+ ){0,3}descart/.test(s)) return true; // «no se puede descartar carcinoma»
+    return !NIEGA.test(s.slice(0, m.index));
+  });
+}
+function importante(r) { return !!r && ((r.dx || []).some(function (x) { return x === 'ca' || x === 'dag' || x === 'b_dag'; }) || alarma(r.txt)); }
 function resFilled(r) { return !!r && (r.dx.length > 0 || has(r.eos) || has(r.txt)); }
 
 // ---------- frascos ----------
@@ -244,7 +256,7 @@ function colItem(f, r) {
   if (!t) return null;
   var n = lesN(f, r), cls = /^a/.test(t) ? 'adeno' : /^ssl/.test(t) ? 'ssl' : t === 'hp' ? 'hp' : t === 'ca' ? 'ca' : 'normal';
   var desc = t === 'nl' ? 'sin neoplasia' : (n > 1 && t !== 'ca' ? n + ' ' + COLD[t][1] : COLD[t][0]) + (cls === 'adeno' && (dag || dbg) ? ' con displasia de ' + (dag ? 'alto' : 'bajo') + ' grado' : '');
-  return { cls: cls, n: n, size: lesSize(f), vill: t === 'atv' || t === 'av', dag: dag, ssld: t === 'ssl1', desc: desc };
+  return { cls: cls, n: n, size: lesSize(f), vill: t === 'atv' || t === 'av', dag: dag, ssld: t === 'ssl1', desc: desc, insitu: !!srcFinding(f) && !resecado(f) };
 }
 var MORD = ['m0', 'm1', 'm2', 'm3a', 'm3b', 'm3c'];
 // Resumen que lee modules/terapeutica.js (intervalo definitivo) y la carta
@@ -384,8 +396,9 @@ function plainResults() {
     if (cls('ca').length) out.push('La biopsia del colon mostró un cáncer (adenocarcinoma). Sabemos que es una noticia difícil. Lo importante es que ya está diagnosticado y que hay un equipo especialista que lo evaluará pronto para indicarle el mejor tratamiento.');
     var A = cls('adeno'), Sx = cls('ssl'), Hp = cls('hp');
     var nA = A.reduce(function (a, x) { return a + x.n; }, 0), nS = Sx.reduce(function (a, x) { return a + x.n; }, 0);
-    if (nA) out.push((nA > 1 ? 'Los ' + nA + ' pólipos que le sacamos eran adenomas' : 'El pólipo que le sacamos era un adenoma') + ': un tipo de pólipo benigno (no es cáncer), pero que con los años podría transformarse en uno. Por eso fue muy bueno retirarlo' + (nA > 1 ? 's' : '') + '.' + (A.some(function (x) { return x.dag || x.vill; }) ? ' Tenía' + (nA > 1 ? 'n' : '') + ' algunas características de mayor riesgo, por lo que es importante no faltar a su próximo control.' : ''));
-    if (nS) out.push((nS > 1 ? 'Además, ' + nS + ' pólipos eran' : (nA ? 'Además, un pólipo era' : 'El pólipo era')) + ' de tipo "serrado": también benigno, pero conviene vigilarlo con controles.');
+    var quedo = A.some(function (x) { return x.insitu; }); // solo se tomó biopsia: no se dice que se sacó
+    if (nA) out.push((nA > 1 ? 'Los ' + nA + ' pólipos que le ' + (quedo ? 'estudiamos' : 'sacamos') + ' eran adenomas' : 'El pólipo que le ' + (quedo ? 'estudiamos' : 'sacamos') + ' era un adenoma') + ': un tipo de pólipo benigno (no es cáncer), pero que con los años podría transformarse en uno.' + (quedo ? '' : ' Por eso fue muy bueno retirarlo' + (nA > 1 ? 's' : '') + '.') + (A.some(function (x) { return x.dag || x.vill; }) ? ' Tenía' + (nA > 1 ? 'n' : '') + ' algunas características de mayor riesgo, por lo que es importante no faltar a su próximo control.' : ''));
+    if (nS) out.push((nS > 1 ? (nA ? 'Además, ' + nS + ' pólipos eran' : 'Los ' + nS + ' pólipos eran') : (nA ? 'Además, un pólipo era' : 'El pólipo era')) + ' de tipo "serrado": también benigno, pero conviene vigilarlo con controles.');
     var nH = Hp.reduce(function (a, x) { return a + x.n; }, 0);
     if (nH && !nA && !nS) out.push((nH > 1 ? 'Los ' + nH + ' pólipos eran hiperplásicos: pólipos benignos' : 'El pólipo era hiperplásico: un pólipo benigno') + ', sin riesgo relevante de transformarse en cáncer.');
     else if (nH) out.push('Además, ' + (nH > 1 ? nH + ' pólipos eran hiperplásicos' : 'un pólipo era hiperplásico') + ': benigno' + (nH > 1 ? 's' : '') + ', sin riesgo relevante de transformarse en cáncer.');
@@ -506,14 +519,20 @@ function itemOf(f) {
   return { org: o, src: f.src ? String(f.src).split('#')[0] : '', fid: s ? s.fid : '', sec: s ? s.sec : '', v: s ? s.v : {}, n: lesN(f, r), cls: it ? it.cls : '', desc: it ? it.desc : '', dx: r.dx.slice(), filled: resFilled(r) };
 }
 // Resultado, pasos y controles en palabras simples del informe en pantalla (pelicula.js)
-function plain() { return live(function () { var F = frascos(); return { n: F.length, res: nRes(), txt: plainResults(), next: nextSteps(), ctl: controls() }; }); }
+// malo: algún frasco con cáncer o displasia de alto grado escrito a mano
+function plain() {
+  return live(function () {
+    var F = frascos(), fr = cur().fr, R = F.map(function (f) { return fr[f.uid]; }).filter(function (r) { return r && has(r.txt); });
+    return { n: F.length, res: nRes(), txt: plainResults(), next: nextSteps(), ctl: controls(), malo: R.some(function (r) { return alarma(r.txt); }) };
+  });
+}
 // Resultado de un examen guardado (pendientes.js)
 function openSaved(c) { closeUi(); CTX = c; openResultado(); }
 function peek(c, fn) { return withCtx(c, fn); }
 window.EndoPAT = {
   openSaved: openSaved, shut: function () { if (CTX) { try { CTX.save(); } catch (e) { } CTX.back = null; closeAll(); } }, // al bloquear la app: guarda y no vuelve a la lista
   savedCtl: function (c) { return peek(c, function () { var L = ctlLines(); return [].concat(L.eda || [], L.col ? [L.col] : []); }); },
-  filled: resFilled, frascosOf: function (c) { return peek(c, frascos); }, items: function (c) { return peek(c, function () { return frascos().map(itemOf); }); }, plain: plain, dropLive: function (rid) { if (P && P.rid === rid) P = null; },
+  importante: importante, alarma: alarma, filled: resFilled, frascosOf: function (c) { return peek(c, frascos); }, items: function (c) { return peek(c, function () { return frascos().map(itemOf); }); }, plain: plain, dropLive: function (rid) { if (P && P.rid === rid) P = null; },
   summary: function () { return inCtl ? summary() : live(summary); }, solicitud: openSolicitud, resultado: openResultado, carta: openCarta, close: closeAll, _printPrep: printPrep, _printDone: printDone, _mem: function () { return live(cur); } };
 
 var tmr = 0;

@@ -671,6 +671,7 @@
     var bx = bostExpl(v, scope(v, ctx));
     return !bx || !bx.length || bx.some(function (p) { return p[0] === id; });
   }
+  if (typeof window !== 'undefined') window.EndoAlcance = Object.assign(window.EndoAlcance || {}, { colono: scope, boston: bostonLow }); // pelicula.js
   function bostExpl(v, sc) {
     var S3 = [['bost_d', 'colon derecho'], ['bost_t', 'colon transverso'], ['bost_i', 'colon izquierdo']];
     if (sc.alcance === 'anastomosis' && (sc.anast || v.anast_tipo) === 'ileorrectal') return [S3[2]];

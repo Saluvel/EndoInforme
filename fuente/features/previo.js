@@ -50,18 +50,72 @@ var busy = null;
 function isOn(id) { return !!readStore(id || uid()); }
 function isOpen() { return !!(M && M.id === uid()); }
 function wrapWith(pin, raw) { var salt = rnd(16); return kek(pin, salt, ITER).then(function (k) { return enc(k, raw); }).then(function (w) { return { s: b64(salt), it: ITER, w: w }; }); }
+// Guardar: de a uno (dos cifrados a la vez podían terminar al revés y dejar lo antiguo) y sin pisar lo que guardó otra
+// ventana de EndoInforme: si el historial cambió desde la última lectura, primero se junta con lo de esta ventana.
+var COLA = Promise.resolve();
+function enCola(id, fn) {
+  var p = COLA.then(function () {
+    var L = navigator.locks, ya = false; if (!L || !L.request) return fn();
+    return L.request('endoinforme-previo-' + id, function () { ya = true; return fn(); }).catch(function (e) { if (ya) throw e; return fn(); }); // sin permiso para usar candados: igual se guarda
+  });
+  COLA = p.catch(function () { }); return p;
+}
+function plano(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+function conId(L) { return Array.isArray(L) && L.every(function (x) { return plano(x) && x.id; }); }
+function igual(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+// b: lo último leído; mio: lo de esta ventana (se modifica en su lugar); suyo: lo guardado por la otra
+function juntar(b, mio, suyo) {
+  b = plano(b) ? b : {};
+  Object.keys(suyo).concat(Object.keys(b)).forEach(function (k, i, T) {
+    if (T.indexOf(k) !== i || k === '__proto__') return;
+    var B = b[k], A = mio[k], S = suyo[k];
+    if (igual(B, S)) return; // la otra ventana no lo tocó
+    if (plano(A) && plano(S)) return juntar(B, A, S); // en su lugar: puede haber una hoja abierta escribiendo en él
+    if (conId(A) && conId(S) && A.length + S.length) {
+      var ix = function (L) { var o = {}; arr(L).forEach(function (x) { o[x.id] = x; }); return o; }, oa = ix(A); juntar(ix(B), oa, ix(S));
+      var ord = A.concat(S).map(function (x) { return x.id; }).filter(function (x, j, L) { return oa[x] && L.indexOf(x) === j; });
+      A.length = 0; ord.forEach(function (x) { A.push(oa[x]); });
+    } else if (A === undefined || igual(A, B)) { if (S === undefined) delete mio[k]; else mio[k] = S; }
+  });
+  return mio;
+}
+// trae a M lo que guardó otra ventana; false = ya no se puede leer con esta llave (se borró o se activó de nuevo)
+function alDia(m) {
+  var o = readStore(m.id); if (!o || !o.d) return Promise.resolve(false);
+  if (o.d.ct === m.ct) return Promise.resolve(true);
+  return dec(m.key, o.d).then(function (p) {
+    var t = TD.decode(p), s = JSON.parse(t); if (!plano(s) || !plano(s.pts)) return false;
+    juntar(JSON.parse(m.base), m.data, s); m.base = t; m.ct = o.d.ct; return true;
+  }, function () { return false; });
+}
+function cerrarViejo(m) { if (M === m) { M = null; draw(true); } }
 function persist() {
   if (!M) return Promise.resolve(false);
-  var m = M, o = readStore(m.id); if (!o) return Promise.resolve(false);
-  return enc(m.key, TE.encode(JSON.stringify(m.data))).then(function (d) { o.d = d; return writeStore(m.id, o); });
+  var m = M;
+  return enCola(m.id, function () {
+    if (!readStore(m.id)) return false;
+    return alDia(m).then(function (ok) {
+      if (!ok) { cerrarViejo(m); if (readStore(m.id)) toast('El historial cambió en otra ventana: ingresa tu clave de nuevo en «Examen anterior»', 7000); return false; }
+      var t = JSON.stringify(m.data);
+      return enc(m.key, TE.encode(t)).then(function (d) {
+        var o = readStore(m.id); if (!o) return false; // se borró mientras se cifraba
+        o.d = d; if (!writeStore(m.id, o)) return false; m.base = t; m.ct = d.ct; return true;
+      });
+    });
+  });
 }
+window.addEventListener('storage', function (e) {
+  if (!M || (e.key !== null && e.key !== KPRE + M.id)) return; var m = M;
+  if (!readStore(m.id)) return cerrarViejo(m); // se desactivó en otra ventana
+  enCola(m.id, function () { return alDia(m); }).then(function (ok) { if (M !== m) return; if (!ok) return cerrarViejo(m); later(); try { document.dispatchEvent(new CustomEvent('endo:historial')); } catch (x) { } });
+});
 function enable(id, pin) {
   if (!SUB) return Promise.reject(new Error('nosub'));
   var raw = rnd(32);
   return Promise.all([wrapWith(pin, raw), dekKey(raw)]).then(function (r) {
     var o = { v: 1, s: r[0].s, it: r[0].it, w: r[0].w, d: null };
-    M = { id: id, raw: raw, key: r[1], data: { pts: {} } };
-    return enc(M.key, TE.encode(JSON.stringify(M.data))).then(function (d) { o.d = d; return writeStore(id, o); });
+    var m = M = { id: id, raw: raw, key: r[1], data: { pts: {} }, base: '{"pts":{}}', ct: '' };
+    return enc(m.key, TE.encode(m.base)).then(function (d) { o.d = d; m.ct = d.ct; return writeStore(id, o); });
   });
 }
 function openWith(id, pin) {
@@ -69,7 +123,7 @@ function openWith(id, pin) {
   if (M && M.id === id) return Promise.resolve(true);
   if (busy) return busy;
   busy = kek(pin, unb64(o.s), o.it).then(function (k) { return dec(k, o.w); }).then(function (raw) {
-    return dekKey(raw).then(function (key) { return dec(key, o.d).then(function (p) { M = { id: id, raw: raw, key: key, data: JSON.parse(TD.decode(p)) }; if (!M.data || typeof M.data.pts !== 'object') M.data = { pts: {} }; purgeOld(); return true; }); });
+    return dekKey(raw).then(function (key) { return dec(key, o.d).then(function (p) { var t = TD.decode(p); M = { id: id, raw: raw, key: key, data: JSON.parse(t), base: t, ct: o.d.ct }; if (!M.data || typeof M.data.pts !== 'object') M.data = { pts: {} }; purgeOld(); return true; }); });
   }, function () { return false; }).then(function (ok) { busy = null; draw(true); if (ok) try { document.dispatchEvent(new CustomEvent('endo:historial')); } catch (e) { } return ok; }, function () { busy = null; return false; });
   return busy;
 }
@@ -86,7 +140,7 @@ function _pin(id, pin) { if (M && M.id !== id) M = null; if (readStore(id)) open
 function _rekey(id, pin) {
   var o = readStore(id); if (!o) return;
   if (!(M && M.id === id)) { toast('El historial quedó con tu clave anterior: ingrésala una vez en «Examen anterior» para pasarlo a la nueva', 7000); return; }
-  wrapWith(pin, M.raw).then(function (w) { o.s = w.s; o.it = w.it; o.w = w.w; writeStore(id, o); });
+  var raw = M.raw; enCola(id, function () { return wrapWith(pin, raw).then(function (w) { var n = readStore(id); if (!n) return; n.s = w.s; n.it = w.it; n.w = w.w; writeStore(id, n); }); }); // se relee: puede haber cambiado mientras se calculaba
 }
 function disable(id) { OLDK = false; if (window.EndoLinea) EndoLinea.borrarFotos(id); try { localStorage.removeItem(KPRE + id); } catch (e) { } if (M && M.id === id) M = null; draw(true); }
 
@@ -133,10 +187,11 @@ function saveCurrent() {
   if (s._rid) Object.keys(pts).forEach(function (k) { if (k === rk) return; pts[k].e = arr(pts[k].e).filter(function (x) { return x.id !== s._rid; }); if (!pts[k].e.length) delete pts[k]; });
   P = pts[rk] || (pts[rk] = { n: '', r: '', e: [] });
   if (has(p.nombre)) P.n = String(p.nombre).trim(); P.r = String(p.rut).trim();
-  var e = { id: s._rid, f: isoToday(), x: s.exam, c: conclusions(), m: measures() };
+  var fEx = window.EndoPend && EndoPend.isoOf ? EndoPend.isoOf(p.fecha) : ''; // la fecha del examen, no la del día en que se copia
+  var e = { id: s._rid, f: fEx || isoToday(), x: s.exam, c: conclusions(), m: measures() };
   if (window.EndoLinea) try { e.h = EndoLinea.compacto(); } catch (x) { console.error('linea', x); } // hallazgos para el mapa a través de los años
   var i = -1; P.e.forEach(function (x, j) { if (x.id === e.id) i = j; });
-  if (i >= 0) { e.f = P.e[i].f || e.f; if (P.e[i].fo) e.fo = P.e[i].fo; P.e[i] = e; } else P.e.push(e);
+  if (i >= 0) { e.f = fEx || P.e[i].f || e.f; if (P.e[i].fo) e.fo = P.e[i].fo; P.e[i] = e; } else P.e.push(e);
   if (P.e.length > 40) P.e = P.e.slice(-40);
   persist();
   if (window.EndoLinea) EndoLinea.guardarFotos(e);

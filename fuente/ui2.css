@@ -278,3 +278,7 @@ table.sest tr.sne th{color:var(--ink3);font-size:12px}
 .modal .tplq{font:inherit;font-size:13px;width:100%;box-sizing:border-box;padding:8px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);color:var(--ink);margin-bottom:8px}
 .modal .tplg{font-size:12px;font-weight:700;color:var(--ink2);margin:12px 0 6px}
 @media (pointer:coarse){.home .hqq{min-height:44px;font-size:16px}}
+/* notebooks (1181 a 1800 px): el buscador se lee completo y ningún botón queda cortado; nombre y rótulos quedan en el globo de cada botón */
+@media (max-width:1800px) and (min-width:1181px){.top .brand>span:not(.logo),.top .tb .tbexit span,.top .usrchip:not(.usrhome) span{display:none}}
+@media (max-width:1380px) and (min-width:1181px){.top{gap:8px}.top .homebtn{font-size:0;gap:0}}
+@media (max-width:1270px) and (min-width:1181px){.top .tb .tbl{display:none}}
