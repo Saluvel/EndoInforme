@@ -285,3 +285,11 @@ table.sest tr.sne th{color:var(--ink3);font-size:12px}
 @media (max-width:1400px) and (min-width:1181px){.top .tb .tbl{display:none}}
 @media (max-width:1300px) and (min-width:1181px){.top .seg button{padding-left:8px;padding-right:8px}}
 @media (max-width:1000px) and (min-width:821px){.top .tb .tbl{display:none}.pvbar .btn{white-space:normal;height:auto;min-width:0;max-width:100%}}
+/* Safari anterior a 16.2 no conoce color-mix: la barra, el fondo de las ventanas y la pantalla de bloqueo quedaban
+   transparentes (con la clave puesta se veía el informe detrás). Color fijo; !important porque los estilos de cada módulo van después */
+@supports not (color:color-mix(in srgb,red,blue)){
+  .top{background:var(--panel)!important}
+  .ov,.fotov,.rspov,.calov,.repov,.usrov{background:rgba(10,22,34,.46)!important}
+  .acclock,.sadone{background:var(--bg,#f4f7f9)!important}
+  .fodz{background:rgba(10,22,34,.3)!important}
+}
