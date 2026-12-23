@@ -15,7 +15,7 @@ module.exports = [
     var p = await t.st(function () { var b = document.querySelector('#home .updpill.web'); return b ? b.textContent : ''; });
     t.ok(p === 'Abrir la 9.9.9', 'aviso del inicio: «' + p + '»');
     var a = await ajustes(t);
-    t.ok(/9\.9\.9/.test(a.txt) && /no se actualiza solo/.test(a.txt), 'texto de Ajustes: ' + a.txt);
+    t.ok(/9\.9\.9/.test(a.txt) && /no se actualiza sola/.test(a.txt), 'texto de Ajustes: ' + a.txt);
     t.ok(/saluvel\.github\.io\/EndoInforme\/$/.test(a.href), 'enlace a la web: ' + a.href);
     t.ok(!a.act, 'ofrece «Actualizar ahora» en un archivo suelto');
   } },
@@ -28,5 +28,18 @@ module.exports = [
     await conSitio(t, null);
     a = await t.st(function () { var s = document.querySelector('.ov .modal .verweb'), l = s.querySelector('[data-verweb]'); return { txt: s.textContent, href: l.style.display !== 'none' ? l.href : '' }; });
     t.ok(/No se pudo revisar/.test(a.txt) && a.href, 'sin revisar: ' + a.txt);
+  } },
+  { n: 202, nombre: 'Copia alojada en otra dirección (ícono del teléfono): pregunta a la web oficial, ofrece abrirla y no se instala desde ahí', run: async function (t) {
+    var html = require('fs').readFileSync(decodeURIComponent(t.page.url().replace(/^file:\/\/|[?#].*$/g, '')), 'utf8');
+    await t.page.route(/^https:\/\/copia\.example\//, function (r) {
+      return /copia\.html/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html }) : r.fulfill({ status: 404, body: '' });
+    });
+    await t.page.goto('https://copia.example/copia.html'); await t.page.waitForTimeout(800);
+    await conSitio(t, '999912312359', '9.9.9');
+    var a = await ajustes(t);
+    t.ok(/9\.9\.9/.test(a.txt) && /copia suelta/.test(a.txt), 'texto de Ajustes: ' + a.txt);
+    t.ok(/saluvel\.github\.io\/EndoInforme\/$/.test(a.href) && !a.act, 'enlace a la web: ' + a.href);
+    var i = await t.st(function () { var b = document.querySelector('.ov .modal .instbtn'); b.click(); var m = document.querySelector('.instm'); return m ? m.textContent : ''; });
+    t.ok(/abre la versión web/.test(i), 'instalar: ' + i);
   } }
 ];

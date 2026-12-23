@@ -8,6 +8,7 @@
 if (window.__TAURI_INTERNALS__ || window.ENDO_DESKTOP) return;
 var copia = !!window.ENDO_ARTIFACT || location.protocol.indexOf('http') !== 0;
 function web() { return window.ENDO_WEB_URL || 'https://saluvel.github.io/EndoInforme/'; }
+function oficial() { return location.href.toLowerCase().indexOf(web().toLowerCase()) === 0; }
 // ENDO_VERSION/ENDO_APPVER se definen al final del script (después de los features): leerlos siempre al momento
 function mia() { return window.ENDO_VERSION || ''; }
 var nueva = null; // { version, build } cuando el sitio tiene una versión más nueva que la abierta
@@ -29,7 +30,13 @@ function revisar() {
     if (j && j.build && mia() && String(j.build) > String(mia())) { nueva = { version: j.version || '', build: String(j.build) }; estado = 'new'; }
     else { nueva = null; estado = 'ok'; }
     pintar();
-  }).catch(function () { clearTimeout(to); estado = navigator.onLine === false ? 'off' : 'err'; pintar(); });
+  }).catch(function () {
+    clearTimeout(to);
+    // Copia alojada en otra dirección (p. ej. un ícono del teléfono creado desde un enlace de prueba): ahí no hay
+    // version.json y nunca se actualizaría. Se trata como copia suelta y se pregunta a la web oficial (PR 60).
+    if (!copia && !oficial() && navigator.onLine !== false) { copia = true; return revisar(); }
+    estado = navigator.onLine === false ? 'off' : 'err'; pintar();
+  });
 }
 // Recarga con la versión nueva: pide el index fresco (el service worker lo guarda) y vuelve a abrir la app.
 // Lo que estás escribiendo se guarda solo; los datos del paciente (nombre, RUT…) viven solo en memoria: se avisa antes.
@@ -73,13 +80,14 @@ function pintarCopia(sec, st, mi) {
   st.innerHTML = (estado === 'new' ? '<b>Hay una versión nueva' + (nv ? ' (' + esc(nv) + ')' : '') + '</b>' + (mi ? ' · esta copia es la ' + esc(mi) : '') + '. '
     : estado === 'ok' ? 'Esta copia está al día' + (mi ? ' (' + esc(mi) + ')' : '') + '. '
     : estado === 'off' ? 'Sin conexión: no se pudo revisar ahora. ' : estado === 'err' ? 'No se pudo revisar ahora. ' : 'Revisando… ') +
-    'Es un archivo suelto y no se actualiza solo: usa la versión web (' + esc(web().replace(/^https?:\/\/|\/$/g, '')) + '), que siempre es la última. Tus plantillas de esta copia se pasan con «Respaldo y traspaso», aquí en Ajustes.';
+    'Es una copia fuera de la web oficial y no se actualiza sola: usa la versión web (' + esc(web().replace(/^https?:\/\/|\/$/g, '')) + '), que siempre es la última. Tus plantillas de esta copia se pasan con «Respaldo y traspaso», aquí en Ajustes.';
   var a = sec.querySelector('[data-verweb]');
   if (!a) {
     a = h('a', 'btn sm primary', 'Abrir la última versión'); a.setAttribute('data-verweb', '');
     a.href = web(); a.target = '_blank'; a.rel = 'noopener'; a.style.textDecoration = 'none';
     sec.querySelector('.accbtns').appendChild(a);
   }
+  sec.querySelector('.updver').textContent = 'EndoInforme' + (mi ? ' ' + mi : '') + ' · copia suelta';
   a.style.display = estado === 'ok' ? 'none' : '';
 }
 // Aviso pequeño en el inicio solo cuando hay una versión nueva (el mismo de la app de escritorio)
