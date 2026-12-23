@@ -139,9 +139,9 @@ function grab() {
     try { f = new File([b], name, { type: 'image/jpeg', lastModified: Date.now() }); } catch (e) { f = b; f.name = name; }
     var F = U.fotos; if (!F) return;
     if (F.setOn) try { F.setOn(true); } catch (e) { }
-    F.importFiles([f], { open: false, quiet: !!lab, site: lab && lab.site, txt: lab && lab.txt });
+    var th = addThumb(c, lab && lab.short);
+    F.importFiles([f], { open: false, quiet: !!lab, site: lab && lab.site, txt: lab && lab.txt }).then(function (L) { if (th && L && L[0]) linkThumb(th, L[0].id); });
     if (T) T.n.textContent = String(n);
-    addThumb(c, lab && lab.short);
     try { document.dispatchEvent(new CustomEvent('endo:torrefoto')); } catch (e) { }
   }, 'image/jpeg', 0.92);
 }
@@ -155,13 +155,23 @@ function addThumb(c, cap) {
   var fg = mk('figure'); fg.appendChild(t); if (cap) fg.appendChild(mk('figcaption', null, cap));
   T.thumbs.insertBefore(fg, T.thumbs.firstChild);
   while (T.thumbs.children.length > 6) T.thumbs.removeChild(T.thumbs.lastChild);
+  return fg;
 }
+// cada miniatura abre la foto en el editor (sin cortar el video) y se actualiza con lo editado
+function linkThumb(fg, id) {
+  if (!U.fotoed) return; fg.setAttribute('data-id', id); fg.tabIndex = 0; fg.setAttribute('role', 'button'); fg.title = 'Editar esta foto'; fg.setAttribute('aria-label', 'Editar esta foto');
+  var go = function () { U.fotoed.open(id); }; fg.addEventListener('click', go); fg.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); go(); } });
+}
+document.addEventListener('endo:fotolista', function (e) {
+  var p = e.detail, fg = T && p && T.thumbs.querySelector('figure[data-id="' + p.id + '"]'); if (!fg || !p.turl) return;
+  var im = new Image(); im.onload = function () { var c = fg.querySelector('canvas'), k = 200 / Math.max(im.width, im.height); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); }; im.src = p.turl;
+});
 
 // ---------- tecla / pedal ----------
 function keyName(e) { return e.code || e.key; }
 function onKey(e) {
   if (!T) return;
-  if (T.learn) {
+  if (T.learn && !(U.fotoed && U.fotoed.isOpen())) {
     if (e.key === 'Escape') { T.learn = false; drawKey(); e.preventDefault(); e.stopPropagation(); return; }
     if (/^(Shift|Control|Alt|Meta)/.test(e.key)) return;
     e.preventDefault(); e.stopPropagation();
@@ -294,4 +304,4 @@ function inject() {
 }
 try { new MutationObserver(inject).observe(document.body, { childList: true, subtree: false }); } catch (e) { }
 document.addEventListener('click', function () { setTimeout(inject, 0); }, true);
-var API = window.EndoUI.torre = { label: null, known: function () { return !!(PREF.dev || (PREF.win && canWin())); }, openWindow: function () { if (T) return startWin(); }, open: open, close: close, capture: grab, isOpen: function () { return !!T; } };
+var API = window.EndoUI.torre = { label: null, known: function () { return !!(PREF.dev || (PREF.win && canWin())); }, openWindow: function () { if (T) return startWin(); }, open: open, close: close, capture: grab, isOpen: function () { return !!T; }, isKey: function (e) { return !!T && !T.learn && (keyName(e) === PREF.key || e.key === PREF.key); } };
