@@ -748,8 +748,10 @@ details.params.fixed>summary{cursor:default}details.params.fixed>summary:hover{c
 #home .hexit{height:36px;border-radius:999px;padding:0 12px;font-size:13px}
 #home .hexit .ico{width:16px;height:16px}
 /* táctil: iOS no hace zoom al enfocar (≥16px); ⓘ y el interruptor de Biopsias tocables */
+@media screen and (pointer:coarse){
+  input:not([type=checkbox]):not([type=radio]),select,textarea,[contenteditable=true]:focus{font-size:16px!important}
+}
 @media (pointer:coarse){
-  input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}
   a.scl{display:inline-block;padding:10px 4px;margin:-10px -4px}
   a.scl.info{padding:10px 10px;margin:-10px -6px -10px -1px}
   .bxsw{min-height:44px}

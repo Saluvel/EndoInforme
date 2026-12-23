@@ -35,13 +35,15 @@ document.addEventListener('endo:newreport', function () { P = null; if (!CTX) cl
 function frRes(f) { var p = cur(); return p.fr[f.uid] || (p.fr[f.uid] = { org: '', dx: [], eos: '', les: '', txt: '' }); }
 // Texto libre que nombra un cáncer, displasia de alto grado o su sospecha. Ante la duda avisa: un aviso de más es
 // inofensivo, uno de menos no. La negación («sin», «negativo para»…) vale solo si va antes y en la misma frase.
-var MALO = /carcinom|cancer|malign|linfoma|sarcoma|melanoma|metasta|neoplasia(?! (intraepitelial )?de bajo grado)|tumor|\bgist\b|\btne\b|\bnet\b|alto grado|anillo de sello|atipi(?!a (reactiva|regenerativa))|adenoca\b/;
+var MALO = /carcinom|cancer|malign|linfoma|sarcoma|melanoma|metasta|neoplasia(?! (intraepitelial )?(de )?bajo grado)|neoplasic|tumor|displasia (severa|grave|intensa|acentuada)|celulas (atipicas|discohesivas)|neuroendocrin|\bgist\b|\btne\b|\bnet\b|alto grado|anillo de sello|atipi(?!a (reactiva|regenerativa))|adenoca\b/;
 var NIEGA = /\b(sin|ni|^ ?negativ[oa]s?|negativ[oa]s? (para|a|de|en)|ausencia de|ausentes?|libres? de|se descarta|no (se )?(observ|identific|evidenci|reconoc|hay|muestr|present|encuentr|detect|demuestr|apreci|contien|corresponde)\w*)\b/;
 function alarma(t) {
-  return norm(t).replace(/(helicobacter )?pylori|helicobacter/g, '.').split(/[.;:,\n]| con | pero | aunque /).some(function (s) {
+  return norm(t).replace(/(helicobacter )?pylori|helicobacter/g, '.').replace(/\bno neoplasic\w*|(celulas|hiperplasia|marcadores) neuroendocrin\w*/g, '').split(/[.;:,\n]| con | pero | aunque /).some(function (s) {
     var m = MALO.exec(s); if (!m) return false;
     if (/\bno (\w+ ){0,3}descart/.test(s)) return true; // «no se puede descartar carcinoma»
-    return !NIEGA.test(s.slice(0, m.index));
+    var pre = s.slice(0, m.index).replace(/\S*$/, '');
+    // «no hay invasión en el adenocarcinoma»: niega la invasión, no el cáncer
+    return /\b(en|del|el|la|dich[oa]|est[ea])( un| una)? $/.test(pre) || !NIEGA.test(pre);
   });
 }
 function importante(r) { return !!r && ((r.dx || []).some(function (x) { return x === 'ca' || x === 'dag' || x === 'b_dag'; }) || alarma(r.txt)); }
@@ -417,9 +419,11 @@ function plainResults() {
     else if (e.gastritis) out.push('El estómago presenta una gastritis crónica (inflamación de su mucosa).');
     if (e.marsh) out.push(/^3/.test(e.marsh) ? 'Las biopsias del duodeno muestran daño de las vellosidades del intestino, compatible con enfermedad celíaca (intolerancia al gluten), lo que se confirma junto con su examen de sangre.' : e.marsh === '0' ? 'Las biopsias del duodeno fueron normales.' : 'Las biopsias del duodeno muestran cambios leves e inespecíficos, que debemos interpretar junto con sus exámenes de sangre.');
   }
-  var p = cur(); frascos().forEach(function (f) { var r = p.fr[f.uid]; if (r && has(r.txt) && (!r.dx.length && !has(r.eos))) out.push('Frasco ' + frIndex(f) + ' (' + f.sitio + '): ' + r.txt.trim().replace(/\.?$/, '.')); });
+  var p = cur(); frascos().forEach(function (f) { var r = p.fr[f.uid]; if (r && alarma(r.txt) && !r.dx.some(function (d) { return d === 'ca' || d === 'dag' || d === 'b_dag'; })) out.push(EN_PERSONA(frIndex(f), f.sitio)); else if (r && has(r.txt) && (!r.dx.length && !has(r.eos))) out.push('Frasco ' + frIndex(f) + ' (' + f.sitio + '): ' + r.txt.trim().replace(/\.?$/, '.')); });
   return out;
 }
+// Un cáncer o su sospecha escritos a mano no van tal cual en una carta que el paciente puede leer solo
+function EN_PERSONA(n, sitio) { return 'Frasco ' + n + ' (' + sitio + '): este resultado necesita conversarse en persona. Le pedimos agendar pronto una consulta con su médico.'; }
 function nextSteps() {
   var S = summary() || {}, e = S.eda, out = [];
   if (e && e.eos != null && e.eos >= 15) out.push('Iniciaremos tratamiento y repetiremos la endoscopia con biopsias en 8 a 12 semanas para ver cómo responde.');
@@ -457,6 +461,7 @@ function cartaText() {
   if (N.length) { L.push(''); L.push('Qué haremos ahora:'); N.forEach(function (x) { L.push('• ' + x); }); }
   L.push('');
   L.push('Próximo control:');
+  if (frascos().some(function (f) { var r = cur().fr[f.uid]; return r && alarma(r.txt); })) C = ['Su médico coordinará con usted los próximos pasos en esa consulta.']; // un control «en 8 a 12 semanas» le restaría urgencia
   (C.length ? C : ['Su médico tratante le indicará cuándo debe controlarse.']).forEach(function (x) { L.push('• ' + x.replace(/\.?$/, '.')); });
   L.push('');
   L.push('Si presenta síntomas nuevos antes de esa fecha, consulte antes, sin esperar el control. Ante cualquier duda, con gusto la conversamos.');
@@ -467,7 +472,7 @@ function cartaText() {
   return L.join('\n');
 }
 function openCarta() {
-  if (!summaryAll()) { toast('Primero ingresa el resultado de al menos un frasco'); openResultado(); return; }
+  if (!nRes()) { toast('Primero ingresa el resultado de al menos un frasco'); openResultado(); return; }
   var p = cur(), o = openOv('apcarta', 'Carta al paciente');
   var box = mk('div', 'apbox');
   var body;
@@ -475,6 +480,11 @@ function openCarta() {
   var cp = btn('btn sm', '⧉ Copiar', 'Copiar la carta como texto', function () { copyTxt(bodyTxt()); });
   box.appendChild(bar('Carta al paciente', [btn('btn sm', '🔬 Resultado', 'Volver al resultado', openResultado), regen, cp, btn('btn primary sm', '🖨 Imprimir', 'Imprime solo la carta', printIt)]));
   box.appendChild(mk('p', 'aptip', 'Lenguaje simple para el paciente. Puedes editar el texto directamente antes de copiar o imprimir.'));
+  var fr = frascos(), av = [], quien = function (L) { return L.map(function (f) { return frIndex(f); }).join(', '); };
+  var malos = fr.filter(function (f) { var r = p.fr[f.uid]; return r && alarma(r.txt); }), fuera = fr.filter(function (f) { var r = p.fr[f.uid]; return r && has(r.txt) && !alarma(r.txt) && (r.dx.length || has(r.eos)); });
+  if (malos.length) av.push('Revisa el frasco ' + quien(malos) + ': lo escrito a mano puede nombrar un cáncer o su sospecha. La carta no lo repite y le pide al paciente conversarlo en persona. Edítala si ya se lo contaste.');
+  if (fuera.length) av.push('Lo que escribiste a mano en el frasco ' + quien(fuera) + ' no aparece en la carta. Agrégalo si el paciente debe saberlo.');
+  av.forEach(function (t) { box.appendChild(mk('p', 'aptip apwarn', t)); });
   if (CTX) box.insertBefore(ctxHead(), box.children[1]);
   var sh = mk('div', 'apsheet apletter'); box.appendChild(sh); o.appendChild(box);
   function bodyTxt() { var x = sh.querySelector('.apctx'); var t = x ? x.innerText.replace(/ /g, ' ').replace(/\n{3,}/g, '\n\n').trim() : ''; var d = doctor(); return t + '\n\n' + [d.nombre, d.esp, d.reg ? (/^(rut|reg|n°|nº|rnpi|sis)/i.test(d.reg) ? d.reg : 'RUT / Reg. ' + d.reg) : ''].filter(has).join('\n'); }
