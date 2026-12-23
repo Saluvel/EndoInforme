@@ -101,8 +101,8 @@ function ejemplo() { // casos inventados, solo para mostrar el panel
 }
 function lista() { if (DEMO) return DEMO; var S = store(); return S ? Object.keys(S).map(function (k) { return S[k]; }) : []; }
 function pc(x) { return Math.round(x * 100) + ' %'; }
-function abrir() {
-  DEMO = null;
+function abrir(o) {
+  DEMO = o && o.demo ? ejemplo() : null;
   U.ventana({
     cls: 'esov', titulo: 'Espejo diagnóstico', sub: 'Lo que creíste ver, comparado con la histología. Solo tú lo ves.', ico: ICO,
     historial: 'Guarda tu impresión (NICE, JNET, atrofia, metaplasia) y la compara con la biopsia cuando llega el resultado.', ejemplo: function () { DEMO = ejemplo(); }, libre: function () { return !!DEMO; }, alCerrar: function () { DEMO = null; }, cuerpo: cuerpo
@@ -167,8 +167,8 @@ function estomago(bx, R) {
 
 // ---------- entrada en el inicio ----------
 function home(force) {
-  var hin = document.querySelector('#home .hin'); if (!hin) return; var old = hin.querySelector('.eshome'); if (old && !force) return; if (old) old.remove(); if (!on()) return;
-  var S = store(), n = S ? Object.keys(S).filter(function (k) { return S[k].h; }).length : 0, b = mk('button', 'calhome eshome'); b.type = 'button'; b.innerHTML = ICO; b.appendChild(mk('span', null, 'Espejo diagnóstico')); b.appendChild(mk('small', null, !S ? '🔒 abrir con tu clave' : n ? pl(n, 'caso', 'casos') : 'impresión y biopsia')); b.onclick = abrir;
+  var hin = document.querySelector('#home .hin'); if (!hin) return; var old = hin.querySelector('.eshome'); if (old && !force) return; if (old) old.remove(); var si = on();
+  var S = store(), n = S ? Object.keys(S).filter(function (k) { return S[k].h; }).length : 0, b = mk('button', 'calhome eshome'); b.type = 'button'; b.innerHTML = ICO; b.appendChild(mk('span', null, 'Espejo diagnóstico')); b.appendChild(mk('small', null, !si ? 'ver un ejemplo' : !S ? '🔒 abrir con tu clave' : n ? pl(n, 'caso', 'casos') : 'impresión y biopsia')); b.onclick = function () { abrir({ demo: !si }); };
   var bp = hin.querySelector('.bphome:not(.top)'); hin.insertBefore(b, bp ? bp.nextSibling : hin.querySelector('.calhome:not(.bphome)') || hin.querySelector('.hfoot') || null);
 }
 var tm = 0; new MutationObserver(function () { if (!tm) tm = setTimeout(function () { tm = 0; home(); }, 60); }).observe(document.body, { childList: true, subtree: true });

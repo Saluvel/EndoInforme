@@ -10,7 +10,7 @@ async function usuario(t) { // usuario con clave 4821 e historial cifrado abiert
 }
 async function copia(t) {
   var p = t.page; await p.locator('button:has-text("Copiar informe"):visible').first().click(); await p.waitForTimeout(200);
-  var R = await p.locator('.dcov .dcrow').all(); for (var i = 0; i < R.length; i++) await R[i].locator('.chip').filter({ hasText: /^Sí \(|^No$|No realizado/ }).first().click();
+  var R = await p.locator('.dcov .dcrow').all(); for (var i = 0; i < R.length; i++) await R[i].locator('.chip').filter({ hasText: /^Sí \(|^No$|No realizado/ }).first().click({ timeout: 3000 }).catch(function () { }); // puede cerrarse solo
   await p.waitForTimeout(450); var g = p.locator('.ov .btn.primary').last(); if (await g.count()) await g.click({ timeout: 3000 }).catch(function () { }); await p.waitForTimeout(450); // el doble chequeo puede cerrarse solo justo antes
 }
 async function paciente(t, n, r, f) {
@@ -88,5 +88,8 @@ module.exports = [
     var p = t.page; await t.normal('eda'); await paciente(t, 'Ejemplito Prueba', '11.111.111-1', hoy(0)); await t.st(function () { EndoPelicula.open(); }); await p.waitForFunction('EndoPelicula.act() && EndoPelicula.act().st.listo'); t.ok(!/Ejemplito/.test(await p.locator('.plesc input.pltit').first().inputValue()), 'nombre sin permiso');
     await p.check('.plnom input'); t.ok(/^Ejemplito, su endoscopia/.test(await p.locator('.plesc input.pltit').first().inputValue()), 'nombre'); var C = p.locator('.plesc > input'), n = await C.count(); for (var i = 1; i < n; i++) await C.nth(i).uncheck();
     var d = p.waitForEvent('download', { timeout: 40000 }); await p.click('.plsave'); var f = await d; t.ok(/^Mi examen\.(mp4|webm)$/.test(f.suggestedFilename()), f.suggestedFilename()); var r = await t.st(function () { return EndoPelicula._ult; }); t.ok(r.bytes > 20000, 'video vacío: ' + JSON.stringify(r));
+  } },
+  { n: 230, nombre: 'Inicio: Espejo y Línea de vida se encuentran sin usuario y abren un ejemplo inventado', run: async function (t) {
+    var p = t.page; for (var a of [['.eshome', '.esov'], ['.lvhome', '.lvov']]) { await p.waitForSelector('#home ' + a[0]); t.ok(await p.locator('#home ' + a[0]).count() === 1 && /ver un ejemplo/.test(await p.locator(a[0]).textContent()), 'botón ' + a[0]); await p.click('#home ' + a[0]); await p.waitForSelector(a[1]); t.ok(/inventado/.test(await p.locator(a[1]).textContent()), 'ejemplo ' + a[1]); await p.keyboard.press('Escape'); await p.waitForTimeout(200); t.ok(await p.locator(a[1]).count() === 0, 'Esc ' + a[1]); }
   } }
 ];

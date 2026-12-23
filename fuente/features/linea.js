@@ -219,4 +219,13 @@ function simulada(seed, z) { // dibujo, no una foto: solo para el ejemplo
   g.fillStyle = 'rgba(0,0,0,.62)'; g.fillRect(0, 262, 300, 38); g.fillStyle = '#fff'; g.font = '600 17px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('Imagen simulada', 150, 287); return c.toDataURL('image/jpeg', .8);
 }
 
+// entrada en el inicio, junto al Espejo: sin historial activado muestra el ejemplo
+function home() {
+  var es = document.querySelector('#home .hin .eshome'); if (!es || es.parentNode.querySelector('.lvhome')) return;
+  var b = mk('button', 'calhome lvhome'), si = !!(window.EndoEspejo && EndoEspejo.on()); b.type = 'button'; b.innerHTML = ICO; b.appendChild(mk('span', null, 'Línea de vida')); b.appendChild(mk('small', null, si ? 'los exámenes de un paciente, año por año' : 'ver un ejemplo'));
+  b.onclick = function () { abrir({ demo: !(window.EndoEspejo && EndoEspejo.on()) }); }; es.parentNode.insertBefore(b, es.nextSibling);
+}
+var htm = 0; new MutationObserver(function () { if (!htm) htm = setTimeout(function () { htm = 0; home(); }, 60); }).observe(document.body, { childList: true, subtree: true });
+['endo:historial', 'endo:desbloqueo'].forEach(function (n) { document.addEventListener(n, function () { setTimeout(function () { var b = document.querySelector('#home .lvhome'); if (b) b.remove(); home(); }, 90); }); });
+
 window.EndoLinea = { open: abrir, compacto: compacto, guardarFotos: guardarFotos, borrarFotos: borrarFotos, fotosOn: fotosOn, setFotos: setFotos, difs: difs, foto: foto, ir: function (i) { parar(); ir(i); } };

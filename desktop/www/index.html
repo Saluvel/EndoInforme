@@ -1681,6 +1681,55 @@ span.dx-ck.i:not(:empty){background:var(--panel3);color:var(--ink3)}
 @media (prefers-reduced-motion:reduce){.dx-prmic.on,.dx-prr li.fresh{animation:none}}
 .dx-mo.dx-rec small{color:var(--accent)}.dx-mo.dx-rec b::after{content:" ★";color:var(--accent)}
 
+/* ===== espejo.css — ventana común y Espejo diagnóstico ===== */
+.vtdemo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;border-radius:12px;background:var(--qy);border:1px dashed var(--qyLine);color:var(--qyInk);font-size:13.5px}
+.vtgate .btn{flex:none}
+.esov .calbox{width:min(920px,100%)}
+.esln{display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;margin-top:8px;padding:8px 11px;border-radius:10px;font-size:13.5px;background:var(--panel3);color:var(--ink2);animation:calUp .3s var(--ease) both}
+.esln svg{flex:none;color:var(--ink3)}
+.esln.ok b{color:var(--ok)}.esln.no b{color:var(--warn)}
+.esvac{padding:30px 22px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.esvac b{font-size:16px}.esvac p{max-width:56ch;margin:6px auto 14px;color:var(--ink2);font-size:14px;line-height:1.5}
+.estop{display:grid;grid-template-columns:minmax(170px,.8fr) 2fr;gap:14px;align-items:stretch}
+.eshero{display:flex;flex-direction:column;justify-content:center;gap:2px;font-size:13.5px;color:var(--ink2)}
+.eshero strong{font-size:44px;line-height:1.05;letter-spacing:-.03em;color:var(--ink);font-weight:750}
+.eshero small{font-size:13px;color:var(--ink3)}
+.estop>.eshero,.esmat,.essec,.essc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.esmat{overflow-x:auto}
+.esmat table{width:100%;border-collapse:separate;border-spacing:3px;font-size:13px;table-layout:fixed;min-width:430px}
+.esmat caption{text-align:left;color:var(--ink3);font-size:12.5px;padding-bottom:4px}
+.esmat th{font-weight:600;color:var(--ink2);font-size:12px;line-height:1.2;padding:3px}
+.esmat th[scope=row]{text-align:right;padding-right:7px}
+.esmat td{height:36px;text-align:center;border-radius:7px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.esmat td.dg{box-shadow:inset 0 0 0 2px var(--accent)}
+.esmat td.hi{color:var(--onAccent)}
+.esmat td.z{color:var(--ink3);background:var(--panel3);font-weight:400}
+.esmat tr:first-of-type td{background:none}
+.essec h3{margin:0 0 8px;font-size:15px}
+.essec summary{cursor:pointer;font-weight:650;font-size:14px}
+.essec .bttw{margin-top:10px;max-height:320px;overflow:auto}
+.esfa{display:flex;gap:12px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.45}
+.esfa b{flex:none;min-width:58px;font-variant-numeric:tabular-nums}
+.essoda{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.essc{display:flex;flex-direction:column;gap:4px}
+.essec .essc{background:var(--panel2)}
+.essc>small{color:var(--ink3);font-size:12.5px}
+.essc>.eshero{margin:6px 0}
+.esm{margin-top:8px}
+.esmh{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 8px;font-size:13.5px}
+.esmh strong{font-size:17px;font-variant-numeric:tabular-nums}.esmh small,.esu{color:var(--ink3);font-size:12px}
+.esmh i{margin-left:auto;font-style:normal;font-weight:650;font-size:12.5px;color:var(--ink3)}
+.esmh i.j-ok{color:var(--ok)}.esmh i.j-bad{color:var(--bad)}
+.esbar{position:relative;height:12px;margin:5px 0 2px;border-radius:4px;background:var(--panel3)}
+.esbar em{position:absolute;left:0;top:3px;bottom:3px;border-radius:0 4px 4px 0;background:var(--accent)}
+.esbar u{position:absolute;top:0;bottom:0;border-radius:4px;background:color-mix(in srgb,var(--accent) 24%,transparent)}
+.esbar s{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink)}
+.estb{width:100%;border-collapse:collapse;font-size:13px}
+.estb th,.estb td{padding:7px 11px;text-align:left;border-top:1px solid var(--line);vertical-align:top}
+.estb tr:first-child th{border-top:0;color:var(--ink3);font-size:12px}
+.home .eshome svg{color:var(--accent)}
+@media (max-width:700px){.estop{grid-template-columns:1fr}}
+
 /* ===== fotoeditor.css — Editor de fotos: siempre oscuro (la foto manda), mismos acentos que el tema oscuro de la app ===== */
 .fed{--bg:#0a0f14;--panel:#131a21;--panel2:#10161c;--panel3:#1c252e;--ink:#e6edf2;--ink2:#a9b7c4;--ink3:#8c9dad;--line:#222c36;--line2:#364452;--accent:#4fb8c1;--accent2:#6fcad2;--accentSoft:#12303a;--accentSoft2:#174049;--accentInk:#a3e0e5;--onAccent:#04252a;--ring:rgba(79,184,193,.45);--warn:#e9ae62;--bad:#f08593;--badSoft:#3a1820;
   position:fixed;inset:0;z-index:9650;display:grid;grid-template:"t t t" 58px "l s p" minmax(0,1fr) "l f p" auto / 78px minmax(0,1fr) 316px;background:var(--bg);color:var(--ink);font:14px/1.45 var(--font);color-scheme:dark;outline:0;animation:fotFade .16s ease}
@@ -2476,6 +2525,55 @@ html.acc-locked body>#intro{filter:none;pointer-events:auto}
 .vnrec small{font-size:11.5px;color:var(--ink3);line-height:1.4}
 .vnrec .vnok{color:var(--accent,#0d7480);font-weight:600}
 
+/* ===== linea.css — Línea de vida ===== */
+.lvov .calbox{width:min(1040px,100%)}
+.lvt{display:flex;align-items:flex-start;gap:16px;padding:12px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.lvplay{flex:none;min-width:116px;justify-content:center}
+.lvax{flex:1;min-width:0}
+.lvax input{width:100%;margin:6px 0 2px;accent-color:var(--accent)}
+.lvf{display:flex;justify-content:space-between;gap:4px;overflow-x:auto}
+.lvf button{border:0;background:none;color:var(--ink3);font-size:12.5px;font-weight:600;padding:4px 6px;border-radius:7px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lvf button:hover{color:var(--ink)}
+.lvf button.on{color:var(--accentInk);background:var(--accentSoft)}
+.lvg{display:grid;grid-template-columns:minmax(300px,1.05fr) 1fr;gap:14px}
+.lvm,.lvd,.lvfo:not(:empty){background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.lvm .mmap{max-width:460px;touch-action:auto;animation:calFade .35s ease}
+.lvm .mmap .mreg,.lvm .mmap .mmk{cursor:default}
+.lvm .mmap .mreg:not(.f)>g{opacity:0!important}
+.lvleg{margin:4px 0 0;text-align:center;font-size:12.5px;color:var(--ink3)}
+.lvb path{fill:none;stroke:#c22f2f;stroke-linecap:butt;opacity:.82}
+.lvk path{fill:#6a4bb0;opacity:.36}
+.lvk path.b{fill:none;stroke:#6a4bb0;stroke-linecap:round}
+.lvd h3,.lvfo h3{margin:0 0 6px;font-size:16px}
+.lvmt{margin:0 0 8px;color:var(--ink2);font-size:14px;font-weight:600}
+.lvn{margin:6px 0;color:var(--ink3);font-size:13.5px;line-height:1.45}
+.lvh{margin:0 0 10px;padding-left:22px;font-size:14px;line-height:1.5}
+.lvh li{padding:2px 0}
+.lvh em{font-style:normal;font-size:11.5px;font-weight:700;margin-left:7px;padding:1px 7px;border-radius:99px;color:var(--accentInk);background:var(--accentSoft)}
+.lvno{display:flex;flex-direction:column;gap:3px;padding:9px 12px;border-radius:10px;background:var(--panel3);font-size:13.5px;color:var(--ink2);line-height:1.4}
+.lvno b{font-size:12.5px;color:var(--ink3)}
+.lvd details{margin-top:10px;font-size:13.5px}.lvd summary{cursor:pointer;font-weight:600;color:var(--ink2)}
+.lvcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.lvcs:empty,.lvfo:empty{display:none}
+.lvc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px 6px;font-size:13px}
+.lvc svg{display:block;width:100%;max-width:290px;height:auto;overflow:visible}
+.lvc .gl{stroke:var(--line2);stroke-width:1}.lvc .ln{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+.lvc .pt{cursor:pointer}.lvc circle{fill:var(--panel);stroke:var(--accent);stroke-width:2}.lvc .pt.on circle{fill:var(--accent)}
+.lvc text{font:650 12px var(--font,system-ui),sans-serif;fill:var(--ink)}
+.lvsi{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.lvrow{display:flex;gap:12px;overflow-x:auto;padding:3px}
+.lvrow figure{flex:0 0 200px;margin:0;border-radius:11px;padding:5px;cursor:pointer;border:2px solid transparent}
+.lvrow figure.on{border-color:var(--accent);background:var(--accentSoft)}
+.lvrow img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#111}
+.lvrow figure.no span{display:grid;place-items:center;aspect-ratio:1;text-align:center;font-size:12.5px;color:var(--ink3);background:var(--panel3);border-radius:8px;padding:10px}
+.lvrow figcaption{font-size:12.5px;color:var(--ink2);padding:5px 3px 1px}
+.lvop{display:flex;gap:11px;align-items:flex-start;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);cursor:pointer}
+.lvop input{margin-top:3px;width:17px;height:17px;accent-color:var(--accent)}
+.lvop span{display:flex;flex-direction:column;gap:2px;font-size:14px}.lvop small{font-size:12.5px;color:var(--ink3);line-height:1.45}
+.xpft .xplv{border-color:var(--accent);color:var(--accentInk)}
+@media (max-width:760px){.lvg{grid-template-columns:1fr}.lvt{flex-direction:column;gap:8px}.lvax{width:100%}}
+@media (prefers-reduced-motion:reduce){.lvm .mmap{animation:none}}
+
 /* ===== Mapa anatómico interactivo + clic en frase de la hoja ===== */
 .amapbox.mapa{flex-direction:column;align-items:stretch;gap:2px;padding:6px 6px 4px}
 .amapbox.mapa .mmaps{display:flex;gap:4px;justify-content:center}
@@ -2798,6 +2896,32 @@ button.ubtn:hover{color:var(--accent);border-color:var(--accent)}
 .pgrow{gap:8px;flex-wrap:wrap}
 .pgrow input{flex:1;min-width:200px}
 @media (max-width:600px){.pgit{grid-template-columns:1fr}.pgit small{grid-column:1}}
+
+/* ===== pelicula.css — La película del paciente ===== */
+.plov .calbox{width:min(1000px,100%)}
+.plg{display:grid;grid-template-columns:minmax(260px,350px) 1fr;gap:18px;align-items:start}
+.plv{position:sticky;top:0;display:flex;flex-direction:column;gap:9px}
+.plcv{display:block;width:100%;height:auto;max-height:66vh;object-fit:contain;border-radius:18px;border:1px solid var(--line);background:#e9f3f5;cursor:pointer}
+.plcv:fullscreen{max-height:none;width:100vw;height:100vh;border:0;border-radius:0;background:#0b2a30}
+.plbt{display:flex;flex-wrap:wrap;gap:7px}
+.plnom{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer}
+.plnom input,.plesc>input{width:17px;height:17px;accent-color:var(--accent);flex:none}
+.pll{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pll h3{margin:0;font-size:16px}.pll .bpnote{margin:0 0 2px}
+.plesc{display:flex;gap:11px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);transition:border-color .2s}
+.plesc>input{margin-top:8px}
+.plesc>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.plesc.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.plesc.off>div{opacity:.5}.plesc.grave{border-style:dashed;border-color:var(--warn)}
+.plesc input.pltit,.plesc textarea{width:100%;border:1px solid transparent;background:none;border-radius:7px;padding:4px 7px;color:var(--ink);font:inherit}
+.plesc input.pltit{font-weight:700;font-size:14.5px}
+.plesc textarea{font-size:13.5px;line-height:1.45;color:var(--ink2);resize:vertical;field-sizing:content;min-height:44px}
+.plesc input.pltit:hover,.plesc textarea:hover{border-color:var(--line2)}
+.plav{display:flex;flex-wrap:wrap;gap:3px 9px;padding:11px 14px;border-radius:12px;background:var(--warnSoft);font-size:14px;line-height:1.45}
+.plav b{color:var(--warn)}
+.plbtn svg{flex:none}
+.grab .pll{opacity:.55;pointer-events:none}
+@media (max-width:760px){.plg{grid-template-columns:1fr}.plv{position:static}}
 
 /* ===== pendientes.css — Biopsias pendientes (usa el marco .calov/.calbox de calidad.css) ===== */
 .bpbox{width:min(940px,100%)}
@@ -5058,6 +5182,8 @@ try{(function(){
       { id: 'pediculo', label: 'Pedículo', type: 'chips', options: ['corto', 'largo', 'grueso', 'fino'], default: '', show: function (v) { return v.paris === '0-Ip' || v.paris === '0-Isp'; } },
       { id: 'nice', key: true, label: 'NICE', type: 'chips', options: NICE, default: '' },
       { id: 'jnet', key: true, label: 'JNET', type: 'chips', options: JNET, default: '' },
+      // seguridad con que se clasificó: solo para el Espejo diagnóstico, no va al informe
+      { id: 'conf', label: 'Seguridad (espejo)', type: 'chips', options: [{ v: 'alta', label: 'Alta', hint: 'Alta confianza. No aparece en el informe: la usa el Espejo diagnóstico (norma SODA de la ESGE)' }, { v: 'baja', label: 'Baja', hint: 'Baja confianza. No aparece en el informe' }], default: '', show: function (v) { return (has(v.nice) || has(v.jnet)) && typeof window !== 'undefined' && !!window.EndoEspejo && window.EndoEspejo.on(); } },
       { id: 'kudo', label: 'Kudo (pit pattern)', type: 'chips', options: KUDO, default: '' },
       { id: 'ssl', label: 'Sugerente de SSL', type: 'bool', default: false, hint: 'Lesión serrada sésil: ≥ 2 de 4 signos WASP' },
       { id: 'wasp', label: 'Signos WASP / SSL', type: 'multi', options: WASP, default: ['superficie nubosa (cloud-like)', 'bordes indistintos', 'capuchón mucoso (mucus cap)'], show: function (v) { return !!v.ssl; } },
@@ -20476,6 +20602,69 @@ var API = window.EndoUI.carpeta = { ok: OK, label: null, start: start, stop: sto
 
 })();}catch(e){console.error("Feature carpeta.js",e);}
 ;
+/* ===== feature comun-ventana.js ===== */
+try{(function(){
+/* ===== comun-ventana.js — Ventana grande común de Espejo, Línea de vida y Película =====
+   Mismo aspecto que el Panel de calidad (.calov/.calbox). Atrapa el foco, cierra con Esc y pide la clave del
+   historial cifrado cuando hace falta. EndoUI.ventana(o) → { box, close, draw } */
+var U = window.EndoUI; if (!U || !U.rapido) return;
+function mk(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function btn(cls, txt, title, fn) { var b = mk('button', 'btn sm' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; if (title) b.title = title; if (fn) b.addEventListener('click', fn); return b; }
+function toast(m, ms) { try { U.rapido.toast(m, ms); } catch (e) { } }
+var pila = [];
+function cerrar(ov) { if (pila.indexOf(ov) >= 0) ov._close(); }
+// o: { cls, titulo, sub, ico, cuerpo(box, win), alCerrar, historial: texto que explica para qué se activa (si necesita el historial cifrado) }
+function ventana(o) {
+  var antes = document.activeElement, ov = mk('div', 'calov vtov ' + (o.cls || '')), bx = mk('div', 'calbox'), win = { box: bx, ov: ov };
+  bx.setAttribute('role', 'dialog'); bx.setAttribute('aria-modal', 'true'); bx.setAttribute('aria-label', o.titulo); ov.appendChild(bx);
+  win.close = ov._close = function () {
+    if (!ov.isConnected) return; pila = pila.filter(function (x) { return x !== ov; }); window.removeEventListener('keydown', key, true); ov.remove();
+    if (o.alCerrar) o.alCerrar(); try { if (antes && antes.isConnected) antes.focus({ preventScroll: true }); } catch (e) { }
+  };
+  function key(e) {
+    if (pila[pila.length - 1] !== ov) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); win.close(); return; }
+    if (e.key === 'Tab') {
+      var f = Array.prototype.filter.call(bx.querySelectorAll('button,select,input,textarea,[tabindex="0"]'), function (x) { return !x.disabled && x.getClientRects().length; }), i = f.indexOf(document.activeElement);
+      if (f.length && (e.shiftKey ? i <= 0 : i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+    }
+    if (!bx.contains(e.target) || e.ctrlKey || e.metaKey) e.stopPropagation(); // los atajos del editor no actúan detrás
+  }
+  bx.addEventListener('keydown', function (e) { e.stopPropagation(); });
+  ov.addEventListener('mousedown', function (e) { if (e.target === ov) win.close(); });
+  win.draw = function () {
+    if (!ov.isConnected) return; bx.innerHTML = '';
+    var hd = mk('div', 'calhd'), ic = mk('div', 'calic'); ic.innerHTML = o.ico.replace(/"16"/g, '"22"'); hd.appendChild(ic);
+    var t = mk('div', 'calht'); t.appendChild(mk('h2', null, o.titulo)); t.appendChild(mk('p', null, typeof o.sub === 'function' ? o.sub() : o.sub)); hd.appendChild(t);
+    var x = btn('ghost calx', '✕', 'Cerrar (Esc)', win.close); x.className = 'btn ghost calx'; x.setAttribute('aria-label', 'Cerrar'); hd.appendChild(x); bx.appendChild(hd);
+    if (o.historial && !(o.libre && o.libre()) && !puerta(bx, o, win)) return;
+    o.cuerpo(bx, win);
+  };
+  window.addEventListener('keydown', key, true); pila.push(ov); document.body.appendChild(ov); win.draw();
+  setTimeout(function () { var f = bx.querySelector('.vtfoco') || bx.querySelector('.xppin') || bx.querySelector('button'); if (f && ov.isConnected) try { f.focus({ preventScroll: true }); } catch (e) { } }, 40);
+  return win;
+}
+// historial cifrado: true si está abierto; si no, dibuja lo que falta (crear clave, activar o abrir)
+function puerta(bx, o, win) {
+  var A = window.EndoAcceso, P = window.EndoPrevio, id = ''; try { id = (A && A.activeId()) || ''; } catch (e) { }
+  var g = mk('div', 'bpgate vtgate'), ej = o.ejemplo ? btn('ghost', 'Ver un ejemplo', 'Con datos inventados', function () { o.ejemplo(); win.draw(); }) : null;
+  var pin = function (txt, lab, fn) {
+    var f = mk('form', 'bpgate vtgate'), i = mk('input', 'xppin'), b = btn('primary', lab); f.appendChild(mk('p', null, txt)); i.type = 'password'; i.inputMode = 'numeric'; i.autocomplete = 'off'; i.maxLength = 8; i.placeholder = 'tu clave'; i.setAttribute('aria-label', 'Tu clave');
+    b.type = 'submit'; f.appendChild(i); f.appendChild(b); if (ej) f.appendChild(ej); f.addEventListener('submit', function (e) { e.preventDefault(); var v = i.value; i.value = ''; fn(v); }); bx.appendChild(f);
+  };
+  if (!P || !window.crypto || !window.crypto.subtle) { g.appendChild(mk('p', null, 'Requiere abrir EndoInforme desde la app de escritorio o la web (https).')); if (ej) g.appendChild(ej); bx.appendChild(g); return false; }
+  if (!id || !A.hasPin(id)) { g.appendChild(mk('p', null, o.historial + ' Se cifra con tu clave personal: créala primero en Ajustes › Mi clave de acceso.')); g.appendChild(btn('primary', 'Abrir Ajustes', '', function () { win.close(); U.openSettings(); })); if (ej) g.appendChild(ej); bx.appendChild(g); return false; }
+  if (!P.isOn(id)) {
+    pin(o.historial + ' Usa el historial cifrado con tu clave, solo en este equipo. Si olvidas la clave, no se puede recuperar.', 'Activar', function (v) { if (!A.checkUser(id, v)) { toast('Clave incorrecta'); return; } P.enable(id, v).then(function () { win.draw(); }, function () { toast('No se pudo activar en este navegador'); }); });
+    return false;
+  }
+  if (!P.data()) { pin('🔒 Historial cifrado: ingresa tu clave para abrirlo.', 'Abrir', function (v) { P.unlock(id, v).then(function (ok) { if (ok) win.draw(); }); }); return false; }
+  return true;
+}
+U.ventana = ventana; U.ventana.mk = mk; U.ventana.btn = btn; U.ventana.cerrarTodo = function () { pila.slice().forEach(cerrar); };
+
+})();}catch(e){console.error("Feature comun-ventana.js",e);}
+;
 /* ===== feature contexto.js ===== */
 try{(function(){
 // Plantilla según la indicación / modos de examen (v1.2.18): lee la indicación (chips + texto libre) y ofrece, con un clic,
@@ -24930,6 +25119,188 @@ window.EndoDisco = { save: save };
 
 })();}catch(e){console.error("Feature disco.js",e);}
 ;
+/* ===== feature espejo.js ===== */
+try{(function(){
+/* ===== espejo.js — Espejo diagnóstico =====
+   Compara lo que el médico CREYÓ ver (NICE, JNET, sospecha de serrada; atrofia y metaplasia en el estómago) con la
+   histología. Se alimenta solo: cuando se marca el resultado de un frasco en «Biopsias pendientes», la impresión se toma
+   del examen tal como se copió antes de la biopsia y queda congelada con el primer resultado (corregirla después no la cambia).
+   Solo mide al médico; no sugiere diagnósticos ni conductas y nada va al informe.
+   Datos: EndoPrevio.data().esp (cifrado, sin nombre ni RUT):
+     'rid|uid' : { f, t:'pol', o:'hp|ssl|ad|ca', b:'NICE 2 · JNET 2A', h:'hp|ssl|ad|ca', d:'adenoma tubular', mm, rs:1 si recto-sigma, c:'alta|baja|' }
+     'rid|at' / 'rid|mi' : { f, t, o:'si|no', b:'Kimura-Takemoto C1', h:'si|no' }
+   No cuentan los frascos con varias lesiones: no se sabe a cuál corresponde cada diagnóstico.
+   Norma SODA (ESGE 2022, doi 10.1055/a-1689-5130): pólipos de 1 a 5mm, alta confianza, neoplasia sí/no. */
+var U = window.EndoUI; if (!U || !U.rapido || !U.ventana) return;
+var V = U.ventana, mk = V.mk, btn = V.btn;
+var ICO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="9" rx="6.5" ry="7"/><path d="M12 16v5M8 21h8M9.4 7.2 12 4.6M9.6 11.4l5-5"/></svg>';
+var CL = { hp: 'Hiperplásico o normal', ssl: 'Serrada sésil', ad: 'Adenoma', ca: 'Carcinoma' }, ORD = ['hp', 'ssl', 'ad', 'ca'];
+function has(x) { return String(x == null ? '' : x).trim() !== ''; }
+function PV() { return window.EndoPrevio; }
+function on() { try { var A = window.EndoAcceso, id = A && A.activeId(); return !!(id && PV() && PV().isOn(id)); } catch (e) { return false; } }
+function store() { var d = PV() && PV().data(); if (!d) return null; if (!d.esp || typeof d.esp !== 'object') d.esp = {}; return d.esp; }
+function pl(n, a, b) { return n + ' ' + (n === 1 ? a : b); }
+function dmy(f) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(f || ''); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; }
+function neo(c) { return c !== 'hp'; } // adenoma, serrada sésil y carcinoma cuentan como neoplasia
+
+// ---------- impresión óptica ----------
+function optica(fid, v) {
+  if (['col_polipo', 'col_polipos_mult', 'col_lst'].indexOf(fid) < 0 || !v) return null;
+  var n = String(v.nice || ''), j = String(v.jnet || ''), b = []; if (n) b.push('NICE ' + n); if (j) b.push('JNET ' + j); if (v.ssl) b.push('sugerente de serrada sésil');
+  if (!b.length) return null;
+  return { o: n === '3' || j === '3' ? 'ca' : n === '2' || /^2/.test(j) ? 'ad' : v.ssl ? 'ssl' : 'hp', b: b.join(' · ') };
+}
+var HC = { adeno: 'ad', ssl: 'ssl', hp: 'hp', normal: 'hp', ca: 'ca' };
+function deItem(it) { // un frasco de una sola lesión con impresión óptica y resultado
+  if (!it || !it.src || it.n > 1 || !HC[it.cls]) return null;
+  var o = optica(it.fid, it.v); if (!o) return null;
+  return { t: 'pol', o: o.o, b: o.b, h: HC[it.cls], d: it.desc, mm: Number(it.v.size) || Number(it.v.smax) || 0, rs: it.sec === 'recto' || /recto|sigm/i.test(String(it.v.loc || '')) ? 1 : 0, c: it.v.conf || '' };
+}
+function gastrico(s, I) {
+  var E = ((s.sections || {}).estomago || {}), v = E.v || {}, F = E.findings || [], est = I.filter(function (i) { return i.org === 'est'; }), out = {};
+  if (!est.length || est.some(function (i) { return !i.dx.length; })) return out;
+  var dx = [].concat.apply([], est.map(function (i) { return i.dx; })), hay = function (re) { return dx.some(function (x) { return re.test(x); }); };
+  var foco = function (id) { return F.some(function (f) { return f.fid === id; }); };
+  var at = foco('est_atrofia_focal') || (has(v.kimura) && v.kimura !== 'C-0') || F.some(function (f) { return f.fid === 'est_gastropatia' && (f.v || {}).tipo === 'atrofica'; });
+  if (at || has(v.kimura)) out.at = { t: 'at', o: at ? 'si' : 'no', b: has(v.kimura) ? 'Kimura-Takemoto ' + String(v.kimura).replace('-', '') : 'aspecto atrófico', h: hay(/^atrofia$/) ? 'si' : 'no' };
+  var eg = v.eggim_on ? ['eg_ame', 'eg_ama', 'eg_inc', 'eg_cme', 'eg_cma'].reduce(function (a, k) { return a + (parseInt(v[k], 10) || 0); }, 0) : null, mi = foco('est_mi_focal') || eg > 0;
+  if (mi || eg != null) out.mi = { t: 'mi', o: mi ? 'si' : 'no', b: eg != null ? 'EGGIM ' + eg + '/10' : 'aspecto de metaplasia', h: hay(/^(mi|ol[1-4])$/) ? 'si' : 'no' };
+  return out;
+}
+// toma los resultados del examen guardado y los suma al espejo
+function recoger(rid) {
+  var S = store(), d = PV().data(), e = d && d.bx && d.bx[rid]; if (!S || !e || !window.EndoPAT) return;
+  var I = EndoPAT.items({ s: e.s, p: { rid: rid, fr: (e.ap && e.ap.fr) || {}, notas: {} }, pt: e.p }), ch = false, vivos = {};
+  var poner = function (k, r) {
+    vivos[k] = 1; var a = S[k];
+    if (!a) { r.f = e.f; S[k] = r; ch = true; }
+    else if (a.h !== r.h || a.d !== r.d) { a.h = r.h; if (r.d) a.d = r.d; ch = true; } // la impresión no se toca
+  };
+  I.forEach(function (it) { var r = deItem(it); if (r) poner(rid + '|' + it.src, r); });
+  var g = gastrico(e.s, I); Object.keys(g).forEach(function (k) { poner(rid + '|' + k, g[k]); });
+  Object.keys(S).forEach(function (k) { if (k.indexOf(rid + '|') === 0 && !vivos[k] && S[k].h) { S[k].h = ''; ch = true; } }); // se desmarcó el resultado
+  if (ch) PV().persist();
+}
+document.addEventListener('endo:histologia', function (e) { try { if (on()) recoger(e.detail.rid); } catch (x) { console.error('espejo', x); } });
+
+// línea bajo el frasco, en el diálogo «Resultado AP»
+function linea(rid, it) {
+  if (!on()) return null;
+  var r = deItem(it); if (!r) return null; var S = store(), a = S && S[rid + '|' + it.src]; if (a) { r.o = a.o; r.b = a.b; }
+  var ok = r.o === r.h, l = mk('div', 'esln ' + (ok ? 'ok' : 'no')); l.innerHTML = ICO;
+  l.appendChild(mk('span', null, 'Tu impresión: ' + r.b + ' (' + CL[r.o].toLowerCase() + ')')); l.appendChild(mk('b', null, ok ? '✓ Coincide' : '✕ No coincide')); return l;
+}
+
+// ---------- cuentas ----------
+function wilson(k, n) { // intervalo de confianza del 95 % (Wilson)
+  if (!n) return null; var z = 1.96, p = k / n, d = 1 + z * z / n, c = p + z * z / (2 * n), m = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n));
+  return { p: p, lo: Math.max(0, (c - m) / d), hi: Math.min(1, (c + m) / d), k: k, n: n };
+}
+function sensesp(L) {
+  var P = L.filter(function (r) { return neo(r.h); }), N = L.filter(function (r) { return !neo(r.h); });
+  return { se: wilson(P.filter(function (r) { return neo(r.o); }).length, P.length), es: wilson(N.filter(function (r) { return !neo(r.o); }).length, N.length), n: L.length };
+}
+function resumen(L) {
+  var P = L.filter(function (r) { return r.t === 'pol' && r.h; }), M = {}, chicos = P.filter(function (r) { return r.mm >= 1 && r.mm <= 5; }), alta = chicos.filter(function (r) { return r.c === 'alta'; });
+  ORD.forEach(function (o) { M[o] = {}; ORD.forEach(function (h) { M[o][h] = 0; }); }); P.forEach(function (r) { M[r.o][r.h]++; });
+  var fallas = {}; P.forEach(function (r) { if (r.o === r.h) return; var k = r.o + '>' + r.h, x = fallas[k] || (fallas[k] = { o: r.o, h: r.h, n: 0, de: 0, mm: [], rs: 0 }); x.n++; x.mm.push(r.mm); x.rs += r.rs; });
+  Object.keys(fallas).forEach(function (k) { var x = fallas[k]; x.de = P.filter(function (r) { return r.o === x.o; }).length; });
+  var est = function (t) { var G = L.filter(function (r) { return r.t === t && r.h; }); return { n: G.length, vp: G.filter(function (r) { return r.o === 'si' && r.h === 'si'; }).length, fp: G.filter(function (r) { return r.o === 'si' && r.h === 'no'; }).length, fn: G.filter(function (r) { return r.o === 'no' && r.h === 'si'; }).length, vn: G.filter(function (r) { return r.o === 'no' && r.h === 'no'; }).length }; };
+  return { P: P, M: M, ok: P.filter(function (r) { return r.o === r.h; }).length, sinConf: chicos.filter(function (r) { return !r.c; }).length, chicos: chicos.length,
+    rd: sensesp(alta), rs: sensesp(alta.filter(function (r) { return r.rs; })), fallas: Object.keys(fallas).map(function (k) { return fallas[k]; }).sort(function (a, b) { return b.n - a.n; }), at: est('at'), mi: est('mi') };
+}
+// cumple solo si todo el intervalo queda sobre el umbral; no llega si queda entero debajo; si lo cruza, aún no se sabe
+function juicio(w, u) { return !w ? ['na', 'Sin casos'] : w.lo >= u ? ['ok', 'Sobre el umbral'] : w.hi < u ? ['bad', 'Bajo el umbral'] : ['na', 'Aún no se puede saber']; }
+
+// ---------- panel ----------
+var DEMO = null, tab = 'pol';
+function ejemplo() { // casos inventados, solo para mostrar el panel
+  var L = [], add = function (n, o, b, h, d, mm, rs, c) { for (var i = 0; i < n; i++) L.push({ f: '2026-' + ('0' + (1 + (L.length * 5) % 11)).slice(-2) + '-' + ('0' + (1 + (L.length * 7) % 27)).slice(-2), t: 'pol', o: o, b: b, h: h, d: d, mm: mm + i % 3, rs: rs, c: c }); };
+  add(24, 'ad', 'NICE 2 · JNET 2A', 'ad', 'adenoma tubular con displasia de bajo grado', 3, 0, 'alta'); add(17, 'ad', 'NICE 2', 'ad', 'adenoma tubular', 3, 1, 'alta'); add(9, 'ad', 'NICE 2 · JNET 2A', 'ad', 'adenoma túbulo-velloso', 9, 0, ''); add(3, 'ad', 'NICE 2', 'hp', 'pólipo hiperplásico', 3, 1, 'alta');
+  add(19, 'hp', 'NICE 1', 'hp', 'pólipo hiperplásico', 2, 1, 'alta'); add(3, 'hp', 'NICE 1', 'ad', 'adenoma tubular', 2, 1, 'alta'); add(5, 'hp', 'NICE 1', 'ssl', 'lesión serrada sésil sin displasia', 7, 0, 'baja'); add(4, 'ssl', 'NICE 1 · sugerente de serrada sésil', 'ssl', 'lesión serrada sésil sin displasia', 10, 0, ''); add(1, 'ca', 'NICE 3 · JNET 3', 'ca', 'adenocarcinoma', 22, 1, 'alta');
+  var g = function (n, t, o, b, h) { for (var i = 0; i < n; i++) L.push({ f: '2026-05-10', t: t, o: o, b: b, h: h }); };
+  g(14, 'at', 'si', 'Kimura-Takemoto C2', 'si'); g(5, 'at', 'si', 'Kimura-Takemoto C1', 'no'); g(6, 'at', 'no', 'Kimura-Takemoto C0', 'si'); g(21, 'at', 'no', 'Kimura-Takemoto C0', 'no'); g(9, 'mi', 'si', 'EGGIM 4/10', 'si'); g(3, 'mi', 'si', 'EGGIM 1/10', 'no'); g(4, 'mi', 'no', 'EGGIM 0/10', 'si'); g(16, 'mi', 'no', 'EGGIM 0/10', 'no');
+  return L;
+}
+function lista() { if (DEMO) return DEMO; var S = store(); return S ? Object.keys(S).map(function (k) { return S[k]; }) : []; }
+function pc(x) { return Math.round(x * 100) + ' %'; }
+function abrir(o) {
+  DEMO = o && o.demo ? ejemplo() : null;
+  U.ventana({
+    cls: 'esov', titulo: 'Espejo diagnóstico', sub: 'Lo que creíste ver, comparado con la histología. Solo tú lo ves.', ico: ICO,
+    historial: 'Guarda tu impresión (NICE, JNET, atrofia, metaplasia) y la compara con la biopsia cuando llega el resultado.', ejemplo: function () { DEMO = ejemplo(); }, libre: function () { return !!DEMO; }, alCerrar: function () { DEMO = null; }, cuerpo: cuerpo
+  });
+}
+function cuerpo(bx, win) {
+  var L = lista(), R = resumen(L);
+  if (DEMO) { var d = mk('div', 'vtdemo'); d.appendChild(mk('b', null, 'Ejemplo con datos inventados')); d.appendChild(btn('', 'Salir del ejemplo', '', function () { DEMO = null; win.draw(); })); bx.appendChild(d); }
+  var fb = mk('div', 'calfb'), sg = mk('div', 'calseg'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', 'Órgano');
+  [['pol', 'Pólipos · ' + R.P.length], ['est', 'Estómago · ' + Math.max(R.at.n, R.mi.n)]].forEach(function (t) { var b = mk('button', tab === t[0] ? 'on' : '', t[1]); b.type = 'button'; b.setAttribute('aria-pressed', tab === t[0] ? 'true' : 'false'); b.onclick = function () { tab = t[0]; win.draw(); }; sg.appendChild(b); });
+  fb.appendChild(sg); bx.appendChild(fb);
+  var vacio = tab === 'pol' ? !R.P.length : !R.at.n && !R.mi.n;
+  if (vacio) {
+    var v = mk('div', 'esvac'); v.appendChild(mk('b', null, 'Todavía no hay casos')); v.appendChild(mk('p', null, tab === 'pol' ? 'Marca NICE o JNET en el pólipo, copia el informe y, cuando llegue la biopsia, ingresa el resultado en «Biopsias pendientes». El espejo se llena solo.' : 'Registra Kimura-Takemoto o EGGIM, copia el informe y, cuando llegue la biopsia, marca el resultado del frasco en «Biopsias pendientes».'));
+    if (!DEMO) v.appendChild(btn('primary', 'Ver un ejemplo', 'Con datos inventados', function () { DEMO = ejemplo(); win.draw(); })); bx.appendChild(v); return;
+  }
+  if (tab === 'pol') polipos(bx, R); else estomago(bx, R);
+}
+function polipos(bx, R) {
+  var top = mk('div', 'estop'), hero = mk('div', 'eshero'); hero.appendChild(mk('span', null, 'Coincidiste con la histología en')); hero.appendChild(mk('strong', null, pc(R.ok / R.P.length))); hero.appendChild(mk('small', null, R.ok + ' de ' + pl(R.P.length, 'pólipo', 'pólipos')));
+  top.appendChild(hero); top.appendChild(matriz(R)); bx.appendChild(top);
+  if (R.fallas.length) {
+    var w = mk('section', 'essec'); w.appendChild(mk('h3', null, 'Dónde más se aleja de la histología'));
+    R.fallas.slice(0, 3).forEach(function (x) { var mm = x.mm.filter(Boolean).sort(function (a, b) { return a - b; }), r = mk('div', 'esfa'); r.appendChild(mk('b', null, x.n + ' de ' + x.de)); r.appendChild(mk('span', null, 'Creíste ' + CL[x.o].toLowerCase() + ' y fue ' + CL[x.h].toLowerCase() + '. ' + [mm.length ? (mm[0] === mm[mm.length - 1] ? mm[0] : mm[0] + ' a ' + mm[mm.length - 1]) + 'mm' : '', x.rs ? x.rs + ' en recto-sigmoides' : 'ninguno en recto-sigmoides'].filter(Boolean).join(', ') + '.')); w.appendChild(r); });
+    bx.appendChild(w);
+  }
+  var s = mk('section', 'essec'); s.appendChild(mk('h3', null, 'Norma SODA de la ESGE: pólipos de 1 a 5mm con alta confianza'));
+  var g = mk('div', 'essoda'); g.appendChild(soda('Resecar y descartar', R.rd, .8, .8)); g.appendChild(soda('Dejar in situ (recto-sigmoides)', R.rs, .9, .8)); s.appendChild(g);
+  s.appendChild(mk('p', 'bpnote', 'La barra es tu resultado, la zona clara su intervalo de confianza del 95 % y la raya el umbral. Cuentan como neoplasia el adenoma, la lesión serrada sésil y el carcinoma.' + (R.sinConf ? ' ' + pl(R.sinConf, 'pólipo pequeño no entra', 'pólipos pequeños no entran') + ' porque falta marcar «Seguridad».' : '') + ' Es una medición tuya, no una acreditación ni una conducta. ESGE 2022, doi 10.1055/a-1689-5130.'));
+  bx.appendChild(s);
+  var d = mk('details', 'essec'), T = R.P.slice().sort(function (a, b) { return String(b.f).localeCompare(String(a.f)); }).slice(0, 60); d.appendChild(mk('summary', null, 'Ver los casos'));
+  var tw = mk('div', 'bttw'), tb = mk('table', 'estb'), hr = mk('tr'); ['Fecha', 'Tamaño', 'Tu impresión', 'Histología', ''].forEach(function (x) { hr.appendChild(mk('th', null, x)); }); tb.appendChild(hr);
+  T.forEach(function (r) { var tr = mk('tr'); [dmy(r.f), r.mm ? r.mm + 'mm' : '—', r.b, r.d || CL[r.h], r.o === r.h ? '✓ coincide' : '✕ no coincide'].forEach(function (x) { tr.appendChild(mk('td', null, x)); }); tb.appendChild(tr); });
+  tw.appendChild(tb); d.appendChild(tw); bx.appendChild(d);
+}
+function matriz(R) {
+  var w = mk('div', 'esmat'), mx = 1, t = mk('table'); ORD.forEach(function (o) { ORD.forEach(function (h) { mx = Math.max(mx, R.M[o][h]); }); });
+  t.appendChild(mk('caption', null, 'Filas: lo que creíste. Columnas: lo que fue.')); var hr = mk('tr'); hr.appendChild(mk('td')); ORD.forEach(function (h) { var x = mk('th', null, CL[h]); x.scope = 'col'; hr.appendChild(x); }); t.appendChild(hr);
+  ORD.forEach(function (o) {
+    var tr = mk('tr'), x = mk('th', null, CL[o]); x.scope = 'row'; tr.appendChild(x);
+    ORD.forEach(function (h) { var n = R.M[o][h], c = mk('td', (o === h ? 'dg' : '') + (n ? '' : ' z'), n ? String(n) : '·'), k = Math.round(12 + 76 * n / mx); if (n) { c.style.background = 'color-mix(in srgb,var(--accent) ' + k + '%,var(--panel))'; if (k > 50) c.classList.add('hi'); } c.title = 'Creíste ' + CL[o].toLowerCase() + ', fue ' + CL[h].toLowerCase() + ': ' + n; tr.appendChild(c); }); t.appendChild(tr);
+  });
+  w.appendChild(t); return w;
+}
+function soda(tit, S, us, ue) {
+  var c = mk('div', 'essc'); c.appendChild(mk('b', null, tit)); c.appendChild(mk('small', null, pl(S.n, 'pólipo', 'pólipos')));
+  [['Sensibilidad', S.se, us], ['Especificidad', S.es, ue]].forEach(function (x) {
+    var j = juicio(x[1], x[2]), r = mk('div', 'esm'), h = mk('div', 'esmh'); h.appendChild(mk('span', null, x[0])); h.appendChild(mk('strong', null, x[1] ? pc(x[1].p) : '—')); if (x[1]) h.appendChild(mk('small', null, x[1].k + ' de ' + x[1].n)); h.appendChild(mk('i', 'j-' + j[0], (j[0] === 'ok' ? '✓ ' : j[0] === 'bad' ? '✕ ' : '') + j[1])); r.appendChild(h);
+    var b = mk('div', 'esbar'); if (x[1]) { var ci = mk('u'); ci.style.left = x[1].lo * 100 + '%'; ci.style.width = (x[1].hi - x[1].lo) * 100 + '%'; var f = mk('em'); f.style.width = x[1].p * 100 + '%'; b.appendChild(f); b.appendChild(ci); b.title = x[0] + ' ' + pc(x[1].p) + ' (IC 95 %: ' + pc(x[1].lo) + ' a ' + pc(x[1].hi) + ')'; }
+    var u = mk('s'); u.style.left = x[2] * 100 + '%'; b.appendChild(u); r.appendChild(b); r.appendChild(mk('small', 'esu', 'Umbral ' + pc(x[2]))); c.appendChild(r);
+  }); return c;
+}
+function estomago(bx, R) {
+  var g = mk('div', 'essoda');
+  [['Atrofia', R.at], ['Metaplasia intestinal', R.mi]].forEach(function (x) {
+    var S = x[1], c = mk('div', 'essc'); c.appendChild(mk('b', null, x[0])); if (!S.n) { c.appendChild(mk('small', null, 'Sin casos')); g.appendChild(c); return; }
+    var h = mk('div', 'eshero'); h.appendChild(mk('span', null, 'Coincidiste en')); h.appendChild(mk('strong', null, pc((S.vp + S.vn) / S.n))); h.appendChild(mk('small', null, (S.vp + S.vn) + ' de ' + pl(S.n, 'examen', 'exámenes'))); c.appendChild(h);
+    [['La viste y estaba', S.vp, 1], ['La viste y la biopsia no la informó', S.fp], ['No la viste y estaba', S.fn], ['No la viste y no estaba', S.vn, 1]].forEach(function (q) { var r = mk('div', 'esfa'); r.appendChild(mk('b', null, String(q[1]))); r.appendChild(mk('span', null, q[0])); c.appendChild(r); }); g.appendChild(c);
+  });
+  bx.appendChild(g); bx.appendChild(mk('p', 'bpnote', 'Lo que no se marca en el resultado cuenta como no informado. Una biopsia puede no alcanzar la zona que viste, así que una diferencia no siempre es un error tuyo.'));
+}
+
+// ---------- entrada en el inicio ----------
+function home(force) {
+  var hin = document.querySelector('#home .hin'); if (!hin) return; var old = hin.querySelector('.eshome'); if (old && !force) return; if (old) old.remove(); var si = on();
+  var S = store(), n = S ? Object.keys(S).filter(function (k) { return S[k].h; }).length : 0, b = mk('button', 'calhome eshome'); b.type = 'button'; b.innerHTML = ICO; b.appendChild(mk('span', null, 'Espejo diagnóstico')); b.appendChild(mk('small', null, !si ? 'ver un ejemplo' : !S ? '🔒 abrir con tu clave' : n ? pl(n, 'caso', 'casos') : 'impresión y biopsia')); b.onclick = function () { abrir({ demo: !si }); };
+  var bp = hin.querySelector('.bphome:not(.top)'); hin.insertBefore(b, bp ? bp.nextSibling : hin.querySelector('.calhome:not(.bphome)') || hin.querySelector('.hfoot') || null);
+}
+var tm = 0; new MutationObserver(function () { if (!tm) tm = setTimeout(function () { tm = 0; home(); }, 60); }).observe(document.body, { childList: true, subtree: true });
+['endo:historial', 'endo:desbloqueo', 'endo:histologia'].forEach(function (n) { document.addEventListener(n, function () { setTimeout(function () { home(true); }, 60); }); });
+
+window.EndoEspejo = { on: on, open: abrir, linea: linea, recoger: recoger, resumen: resumen, juicio: juicio, wilson: wilson, optica: optica, lista: lista, _ejemplo: ejemplo };
+
+})();}catch(e){console.error("Feature espejo.js",e);}
+;
 /* ===== feature fotoeditor.js ===== */
 try{(function(){
 /* ===== fotoeditor.js — Editor de fotos (v1.2.65) =====
@@ -27245,6 +27616,242 @@ UI.licencias = { open: open, piezas: PIEZAS };
 
 })();}catch(e){console.error("Feature licencias.js",e);}
 ;
+/* ===== feature linea.js ===== */
+try{(function(){
+/* ===== linea.js — Línea de vida del paciente =====
+   Recorre los exámenes de un paciente en el mapa, año por año: Barrett, Kimura-Takemoto, EGGIM, Mayo y pólipos, con las
+   fotos del mismo sitio lado a lado. Usa el historial cifrado de previo.js (mismo RUT, misma clave).
+   Cada examen guarda ahora «h»: sus hallazgos resumidos, [{ s: sección, d: hallazgo, r: región, p: [x, y] exacto, t: texto }].
+   Fotos: APAGADO por defecto. Hasta ahora ninguna foto se guardaba; si el médico lo activa aquí, al copiar o imprimir se
+   guarda una versión reducida de las fotos del informe, cifrada con la misma llave, en IndexedDB de este equipo. Nunca se
+   guarda una foto con un recuadro de datos pendiente de aplicar (p.wait). Se borran con el examen, o al apagarlo.
+   Describe lo registrado: «no descrito» no significa «desapareció», y nada va al informe. */
+var U = window.EndoUI; if (!U || !U.rapido || !U.ventana) return;
+var V = U.ventana, mk = V.mk, btn = V.btn, FMAX = 12, FPX = 560;
+var ICO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18"/><circle cx="6" cy="12" r="2.4"/><circle cx="13" cy="12" r="2.4"/><circle cx="20" cy="12" r="1.6"/><path d="M6 9.6V5M13 9.6V4"/></svg>';
+var TIT = { eda: 'EDA', colono: 'Colonoscopia', ambos: 'EDA + colonoscopia' }, KN = { eda: 'EDA', colono: 'Colonoscopia' };
+var KIM = ['C-0', 'C-1', 'C-2', 'C-3', 'O-1', 'O-2', 'O-3'];
+function has(x) { return String(x == null ? '' : x).trim() !== ''; }
+function arr(x) { return Array.isArray(x) ? x : []; }
+function PV() { return window.EndoPrevio; }
+function data() { return PV() && PV().data(); }
+function toast(m, ms) { U.rapido.toast(m, ms); }
+function dmy(f) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(f || ''); return m ? m[3] + '-' + m[2] + '-' + m[1] : 'sin fecha'; }
+function hoyIso() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function ts(f) { var t = Date.parse((f || '') + 'T12:00:00'); return isNaN(t) ? Date.now() : t; }
+
+// ---------- qué se guarda de cada examen ----------
+function compacto() {
+  return U.mapaFeature.finds().slice(0, 60).map(function (x) {
+    var r = U.mapaFeature.regionOf(x.sec, x.fi) || {}, o = { s: x.sec, d: x.fi.fid, r: r.id || '', t: String(U.mapaFeature.sum(x) || '').slice(0, 220) };
+    if (x.fi.mp && x.fi.mp.r === r.id) o.p = [Math.round(x.fi.mp.x * 10) / 10, Math.round(x.fi.mp.y * 10) / 10];
+    return o;
+  });
+}
+function exKinds(x) { return x === 'ambos' ? ['eda', 'colono'] : [x]; }
+
+// ---------- fotos cifradas ----------
+var DBN = 'endoinforme-linea', dbP = null;
+function db() {
+  if (!dbP) { dbP = new Promise(function (ok, no) { var r = indexedDB.open(DBN, 1); r.onupgradeneeded = function () { r.result.createObjectStore('f'); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; }); dbP.catch(function () { dbP = null; }); }
+  return dbP;
+}
+function tx(modo, fn) { return db().then(function (d) { return new Promise(function (ok, no) { var t = d.transaction('f', modo), q = fn(t.objectStore('f')); t.oncomplete = function () { ok(q && q.result); }; t.onerror = t.onabort = function () { no(t.error); }; }); }); }
+function usr() { try { return EndoAcceso.activeId() || ''; } catch (e) { return ''; } }
+function rango(pre) { return IDBKeyRange.bound(pre, pre + '\uffff'); }
+function borrarFotos(id) { if (!window.indexedDB || !id) return Promise.resolve(); return tx('readwrite', function (s) { s.delete(rango(id + '|')); }).catch(function () { }); }
+function fotosOn() { var d = data(); return !!(d && d.cfg && d.cfg.fotos); }
+function setFotos(v) {
+  var d = data(); if (!d) return Promise.resolve(); d.cfg = d.cfg || {}; d.cfg.fotos = !!v;
+  if (!v) Object.keys(d.pts).forEach(function (k) { arr(d.pts[k].e).forEach(function (e) { delete e.fo; }); });
+  return Promise.all([PV().persist(), v ? null : borrarFotos(usr())]);
+}
+// la imagen final (con recortes y datos ya tapados) es p.url
+function leer(u) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { no(new Error('img')); }; i.src = u; }); }
+function guardarFotos(e) {
+  if (!fotosOn() || !U.fotos || !U.fotos.ed) return Promise.resolve(0);
+  var id = usr(), L = U.fotos.ed.list().filter(function (p) { return p.inf && !p.wait && p.url; }).slice(0, FMAX), out = [], pre = id + '|' + e.id + '|';
+  if (!L.length) return Promise.resolve(0);
+  return L.reduce(function (q, p, n) {
+    return q.then(function () { return leer(p.url); }).then(function (im) {
+      var k = Math.min(1, FPX / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      var g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height);
+      return new Promise(function (ok, no) { c.toBlob(function (b) { if (b) ok(b.arrayBuffer()); else no(new Error('foto')); }, 'image/jpeg', .74); });
+    }).then(function (b) { return PV().cifrar(new Uint8Array(b)); }).then(function (c) { out.push({ k: pre + n, c: c, m: { n: n, s: p.site || '', t: String(U.fotos.ed.caption(p) || '').slice(0, 120) } }); });
+  }, Promise.resolve()).then(function () {
+    return tx('readwrite', function (s) { s.delete(rango(pre)); out.forEach(function (o) { s.put(o.c, o.k); }); });
+  }).then(function () { e.fo = out.map(function (o) { return o.m; }); PV().persist(); return out.length; }, function (x) { console.error('fotos de la línea de vida', x); toast('No se pudieron guardar las fotos cifradas en este equipo', 6000); return 0; });
+}
+function foto(rid, n) { return tx('readonly', function (s) { return s.get(usr() + '|' + rid + '|' + n); }).then(function (o) { if (!o) throw new Error('sin foto'); return PV().descifrar(o); }).then(function (u8) { return new Blob([u8], { type: 'image/jpeg' }); }); }
+// fotos de exámenes que ya no están en el historial (borrados, vencidos)
+function limpiar() {
+  var d = data(), id = usr(); if (!d || !window.indexedDB || !fotosOn()) return; var viv = {};
+  Object.keys(d.pts).forEach(function (k) { arr(d.pts[k].e).forEach(function (e) { viv[e.id] = 1; }); });
+  tx('readonly', function (s) { return s.getAllKeys(rango(id + '|')); }).then(function (K) { var x = arr(K).filter(function (k) { return !viv[String(k).split('|')[1]]; }); if (x.length) return tx('readwrite', function (s) { x.forEach(function (k) { s.delete(k); }); }); }).catch(function () { });
+}
+document.addEventListener('endo:historial', limpiar);
+
+// ---------- esquema sobre el órgano ----------
+// Barrett: tramo desde la UEG hacia arriba (C circunferencial, M lengüetas), ~2,3 unidades por cm.
+// Kimura-Takemoto: antro y banda sobre la curvatura menor que avanza y se ensancha. Son esquemas, no una medición del área.
+var KW = { 'C-1': [18, 4], 'C-2': [36, 8], 'C-3': [54, 11], 'O-1': [66, 16], 'O-2': [70, 23], 'O-3': [70, 33] };
+function capa(m) {
+  return function (u) {
+    var G = U.mapaFeature.geo, h = '';
+    if (m.kimura && KW[m.kimura]) {
+      var k = KW[m.kimura];
+      h += '<g class="lvk" clip-path="url(#cs' + u + ')"><g clip-path="url(#zantro' + u + ')"><path d="' + G.sto.d + '"/></g><path class="b" d="M99 95.6 C90 99 78 103.5 68 103 C60 102.5 58 96 59 88 C60 79 61.5 71 61 63" stroke-width="' + k[1] * 2 + '" stroke-dasharray="' + (k[0] + 14) + ' 200"/></g>';
+    }
+    if (m.barrett && m.barrett.m > 0) {
+      var y = 59.5, a = Math.max(3, y - m.barrett.m * 2.3), c = Math.max(3, y - (m.barrett.c || 0) * 2.3), id = 'lvb' + u;
+      h += '<clipPath id="' + id + 'c"><rect x="30" y="' + c + '" width="50" height="' + (y - c) + '"/></clipPath><clipPath id="' + id + 'm"><rect x="30" y="' + a + '" width="50" height="' + (y - a) + '"/></clipPath>' +
+        '<g class="lvb"><path clip-path="url(#' + id + 'm)" d="' + G.eso.d + '" stroke-width="4"/><path clip-path="url(#' + id + 'c)" d="' + G.eso.d + '" stroke-width="' + (G.eso.w - .6) + '"/></g>';
+    }
+    return h;
+  };
+}
+
+// ---------- exámenes en pantalla ----------
+var DEMO = null, S = null; // S: { kind, i, play, sitio }
+function actual() { var s = U.state(); return { id: s._rid, f: hoyIso(), x: s.exam, h: compacto(), m: PV() ? PV().measures() : {}, c: [], live: true }; }
+function todos() { if (DEMO) return DEMO.e; var L = PV().prevList().slice().reverse(); return L.length || U.mapaFeature.finds().length ? L.concat([actual()]) : L; }
+function pacienteTxt() { if (DEMO) return 'Paciente de ejemplo'; var p = U.patient ? U.patient() : {}; return [p.nombre, p.rut].filter(has).join(' · ') || 'Paciente sin RUT'; }
+function difs(a, b) { // hallazgos nuevos y no descritos respecto del examen anterior del mismo tipo
+  var k = function (h) { return h.d + '@' + h.r; }, C = {}, nue = {}, no = [];
+  a.forEach(function (h) { C[k(h)] = (C[k(h)] || 0) + 1; }); b.forEach(function (h, i) { if (C[k(h)]) C[k(h)]--; else nue[i] = 1; });
+  a.slice().reverse().forEach(function (h) { if (C[k(h)] > 0) { C[k(h)]--; no.unshift(h); } }); return { nue: nue, no: no };
+}
+function de(e, kind) { var SEC = U.mapa.SEC; return arr(e.h).filter(function (h) { return SEC[h.s] && SEC[h.s].exam === kind; }); }
+// con Barrett dibujado, los números van al costado para no taparlo
+function lado(h, m) { if (!m || !m.barrett || !m.barrett.m) return null; return h.d === 'eso_barrett' ? { r: h.r, x: 65, y: 49 } : h.r === 'ueg' ? { r: h.r, x: 45, y: 66 } : null; }
+function mapa(e, kind, D) {
+  var L = de(e, kind).map(function (h, i) { return { uid: 'lv' + i, sec: h.s, fid: h.d, reg: h.r, v: {}, n: i + 1, fresh: D && D.nue[i], label: h.t, mp: h.p ? { r: h.r, x: h.p[0], y: h.p[1] } : lado(h, e.m) }; });
+  return U.mapaFeature.preview(kind, L, {}, { all: true, capa: kind === 'eda' ? capa(e.m || {}) : null });
+}
+var MED = [
+  { k: 'eda', t: 'Barrett (M, cm)', g: function (m) { return m.barrett ? m.barrett.m : null; }, f: function (v, m) { return 'C' + m.barrett.c + 'M' + m.barrett.m; } },
+  { k: 'eda', t: 'Kimura-Takemoto', g: function (m) { var i = KIM.indexOf(m.kimura); return i < 0 ? null : i; }, f: function (v) { return KIM[v].replace('-', ''); }, max: 6 },
+  { k: 'eda', t: 'EGGIM', g: function (m) { return m.eggim == null ? null : m.eggim; }, f: function (v) { return v + '/10'; }, max: 10 },
+  { k: 'colono', t: 'Mayo endoscópico', g: function (m) { return m.mayo == null ? null : +m.mayo; }, f: String, max: 3 },
+  { k: 'colono', t: 'Pólipos', g: function (m) { return m.pol ? m.pol.n : 0; }, f: String },
+  { k: 'colono', t: 'Pólipo mayor (mm)', g: function (m) { return m.pol && m.pol.max ? m.pol.max : null; }, f: function (v) { return v + 'mm'; } }
+];
+function curva(M, L, i) {
+  var P = []; L.forEach(function (e, j) { var v = M.g(e.m || {}); if (v != null) P.push({ j: j, v: v, x: ts(e.f), t: M.f(v, e.m || {}), f: e.f }); });
+  if (P.length < 2 || P.every(function (p) { return !p.v; })) return null;
+  var x0 = ts(L[0].f), x1 = ts(L[L.length - 1].f), mx = M.max || Math.max.apply(null, P.map(function (p) { return p.v; })) || 1, X = function (t) { return x1 === x0 ? 110 : 14 + 192 * (t - x0) / (x1 - x0); }, Y = function (v) { return 60 - 38 * v / mx; };
+  var w = mk('div', 'lvc'), s = ''; w.appendChild(mk('b', null, M.t));
+  s += '<svg viewBox="0 0 220 72" role="img" aria-label="' + M.t + ': ' + P.map(function (p) { return dmy(p.f) + ' ' + p.t; }).join(', ') + '"><path class="gl" d="M8 60H212"/><path class="ln" d="M' + P.map(function (p) { return X(p.x).toFixed(1) + ' ' + Y(p.v).toFixed(1); }).join('L') + '"/>';
+  P.forEach(function (p, n) { var cur = p.j === i; s += '<g class="pt' + (cur ? ' on' : '') + '" data-j="' + p.j + '"><title>' + dmy(p.f) + ': ' + p.t + '</title><rect x="' + (X(p.x) - 12).toFixed(1) + '" y="0" width="24" height="72" fill="transparent"/><circle cx="' + X(p.x).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="' + (cur ? 5.5 : 4) + '"/>' + (cur || n === 0 || n === P.length - 1 ? '<text x="' + X(p.x).toFixed(1) + '" y="' + (Y(p.v) - 9).toFixed(1) + '" text-anchor="' + (X(p.x) < 25 ? 'start' : X(p.x) > 195 ? 'end' : 'middle') + '">' + p.t + '</text>' : '') + '</g>'; });
+  w.insertAdjacentHTML('beforeend', s + '</svg>'); w.querySelector('svg').addEventListener('click', function (e) { var g = e.target.closest('.pt'); if (g) ir(+g.getAttribute('data-j')); }); return w;
+}
+
+// ---------- ventana ----------
+var W = null, urls = [];
+function soltar() { urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; }
+function parar() { if (S && S.play) { clearInterval(S.play); S.play = 0; } }
+function serie() { return todos().filter(function (e) { return exKinds(e.x).indexOf(S.kind) >= 0; }); }
+function ir(i) { var n = serie().length; S.i = Math.max(0, Math.min(n - 1, i)); pinta(); }
+function abrir(o) {
+  o = o || {}; DEMO = o.demo ? demo() : null; S = { kind: '', i: -1, play: 0, sitio: '' };
+  W = U.ventana({ cls: 'lvov', titulo: 'Línea de vida', sub: function () { return pacienteTxt(); }, ico: ICO, historial: 'Guarda cada examen de tus pacientes para recorrerlos en el mapa, año por año.', ejemplo: function () { DEMO = demo(); S.kind = ''; S.i = -1; }, libre: function () { return !!DEMO; },
+    alCerrar: function () { parar(); soltar(); DEMO = null; S = null; W = null; }, cuerpo: cuerpo });
+  return W;
+}
+function cuerpo(bx, win) {
+  W = win; parar(); var T = todos(), ks = ['eda', 'colono'].filter(function (k) { return T.some(function (e) { return exKinds(e.x).indexOf(k) >= 0; }); });
+  if (DEMO) { var d = mk('div', 'vtdemo'); d.appendChild(mk('b', null, 'Ejemplo con un paciente inventado y fotos simuladas')); d.appendChild(btn('', 'Salir del ejemplo', '', function () { DEMO = null; S.kind = ''; S.i = -1; win.draw(); })); bx.appendChild(d); }
+  if (!T.length || (T.length === 1 && T[0].live)) {
+    var v = mk('div', 'esvac'); v.appendChild(mk('b', null, 'Aún no hay exámenes anteriores de este paciente')); v.appendChild(mk('p', null, 'Escribe su RUT en el informe. Cada examen que copies o imprimas queda guardado y cifrado, y aquí podrás recorrerlos.')); v.appendChild(btn('primary', 'Ver un ejemplo', 'Con un paciente inventado', function () { DEMO = demo(); S.kind = ''; S.i = -1; win.draw(); })); bx.appendChild(v); if (!DEMO) opcion(bx); return;
+  }
+  if (ks.indexOf(S.kind) < 0) S.kind = ks.sort(function (a, b) { var n = function (k) { return T.filter(function (e) { return exKinds(e.x).indexOf(k) >= 0; }).length; }; return n(b) - n(a); })[0];
+  if (ks.length > 1) { var fb = mk('div', 'calfb'), sg = mk('div', 'calseg'); ['eda', 'colono'].forEach(function (k) { var b = mk('button', S.kind === k ? 'on' : '', KN[k]); b.type = 'button'; b.setAttribute('aria-pressed', S.kind === k ? 'true' : 'false'); b.onclick = function () { S.kind = k; S.i = -1; S.sitio = ''; win.draw(); }; sg.appendChild(b); }); fb.appendChild(sg); bx.appendChild(fb); }
+  var L = serie(); if (S.i < 0) S.i = L.length - 1;
+  var tl = mk('div', 'lvt'), pb = btn('primary lvplay', '▶ Reproducir', 'Recorre los exámenes en orden', function () {
+    if (S.play) { parar(); pinta(); return; } if (S.i >= L.length - 1) S.i = -1; var paso = function () { if (!S) return; if (S.i >= serie().length - 1) { parar(); pinta(); return; } ir(S.i + 1); }; S.play = setInterval(paso, 1900); paso();
+  });
+  tl.appendChild(pb);
+  var ej = mk('div', 'lvax'), r = mk('input'); r.type = 'range'; r.min = 0; r.max = L.length - 1; r.step = 1; r.value = S.i; r.setAttribute('aria-label', 'Examen'); r.disabled = L.length < 2; r.oninput = function () { parar(); ir(+r.value); }; ej.appendChild(r);
+  var fe = mk('div', 'lvf'); L.forEach(function (e, j) { var b = mk('button', '', e.live ? 'Hoy' : dmy(e.f).slice(3)); b.type = 'button'; b.title = (TIT[e.x] || 'Examen') + ' · ' + dmy(e.f); b.onclick = function () { parar(); ir(j); }; fe.appendChild(b); }); ej.appendChild(fe); tl.appendChild(ej); bx.appendChild(tl);
+  var g = mk('div', 'lvg'); g.appendChild(mk('div', 'lvm')); g.appendChild(mk('div', 'lvd')); bx.appendChild(g); bx.appendChild(mk('div', 'lvcs')); bx.appendChild(mk('div', 'lvfo'));
+  if (!DEMO) opcion(bx); pinta();
+}
+function pinta() {
+  if (!W || !S) return; var bx = W.box, L = serie(), i = S.i, e = L[i], q = function (s) { return bx.querySelector(s); }; if (!e || !q('.lvm')) return;
+  q('.lvt input').value = i; q('.lvt input').setAttribute('aria-valuetext', dmy(e.f)); q('.lvplay').textContent = S.play ? '❚❚ Pausa' : '▶ Reproducir';
+  Array.prototype.forEach.call(bx.querySelectorAll('.lvf button'), function (b, j) { b.classList.toggle('on', j === i); b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+  var prev = i ? L[i - 1] : null, sinMapa = !arr(e.h).length && !e.h, D = prev && prev.h && e.h ? difs(de(prev, S.kind), de(e, S.kind)) : null, H = de(e, S.kind);
+  var m = q('.lvm'), d = q('.lvd'); m.innerHTML = '<div class="mfig">' + mapa(e, S.kind, D) + '</div>'; Array.prototype.forEach.call(m.querySelectorAll('[tabindex]'), function (x) { x.removeAttribute('tabindex'); x.removeAttribute('role'); }); Array.prototype.forEach.call(m.querySelectorAll('.mreg>title'), function (x) { x.remove(); });
+  Array.prototype.forEach.call(m.querySelectorAll('.mmk title'), function (x) { x.textContent = x.textContent.replace(' · clic: ir a la tarjeta', ''); });
+  if (S.kind === 'eda' && e.m && ((e.m.barrett && e.m.barrett.m > 0) || KW[e.m.kimura])) m.appendChild(mk('p', 'lvleg', [e.m.barrett && e.m.barrett.m > 0 ? 'Rojo: Barrett' : '', KW[e.m.kimura] ? 'Violeta: atrofia según Kimura-Takemoto' : ''].filter(Boolean).join(' · ') + '. Esquema, no mide el área.'));
+  d.innerHTML = ''; d.appendChild(mk('h3', null, (TIT[e.x] || 'Examen') + ' · ' + (e.live ? 'examen de hoy, en curso' : dmy(e.f))));
+  var mt = PV() && PV().measTxt ? PV().measTxt(e.m) : ''; if (mt) d.appendChild(mk('p', 'lvmt', mt));
+  if (sinMapa) d.appendChild(mk('p', 'lvn', 'Este examen se guardó antes de existir la Línea de vida: solo tiene medidas y conclusión.'));
+  else if (!H.length) d.appendChild(mk('p', 'lvn', 'Sin hallazgos registrados.'));
+  if (H.length) { var ol = mk('ol', 'lvh'); H.forEach(function (h, n) { var li = mk('li'); li.appendChild(mk('span', null, h.t)); if (D && D.nue[n]) li.appendChild(mk('em', null, 'nuevo')); ol.appendChild(li); }); d.appendChild(ol); }
+  if (D && D.no.length) { var x = mk('div', 'lvno'); x.appendChild(mk('b', null, 'Estaba el ' + dmy(prev.f) + ' y no se describe en este')); D.no.forEach(function (h) { x.appendChild(mk('span', null, h.t)); }); d.appendChild(x); }
+  if (arr(e.c).length) { var de1 = mk('details'); de1.appendChild(mk('summary', null, 'Ver la conclusión')); var ul = mk('ul'); e.c.forEach(function (c) { ul.appendChild(mk('li', null, c)); }); de1.appendChild(ul); d.appendChild(de1); }
+  var c = q('.lvcs'); c.innerHTML = ''; MED.forEach(function (M) { if (M.k !== S.kind) return; var g = curva(M, L, i); if (g) c.appendChild(g); });
+  fotos(q('.lvfo'), L, i);
+}
+// fotos del mismo sitio, una columna por examen
+function fotos(w, L, i) {
+  var sitios = {}, ST = nomSitios(S.kind); L.forEach(function (e) { arr(e.fo).forEach(function (f) { if (ST[f.s]) sitios[f.s] = (sitios[f.s] || 0) + 1; }); }); var K = Object.keys(ST).filter(function (k) { return sitios[k]; });
+  if (!K.length) { w.innerHTML = ''; w._sig = ''; return; }
+  if (K.indexOf(S.sitio) < 0) S.sitio = K.sort(function (a, b) { return sitios[b] - sitios[a]; })[0];
+  var sig = S.kind + S.sitio + L.length; if (w._sig === sig) { Array.prototype.forEach.call(w.querySelectorAll('figure'), function (f) { f.classList.toggle('on', +f.getAttribute('data-j') === i); }); return; }
+  w._sig = sig; soltar(); w.innerHTML = ''; w.appendChild(mk('h3', null, 'El mismo sitio, lado a lado'));
+  var sg = mk('div', 'lvsi'); Object.keys(ST).forEach(function (k) { if (!sitios[k]) return; var b = mk('button', 'apchip' + (k === S.sitio ? ' on' : ''), ST[k]); b.type = 'button'; b.setAttribute('aria-pressed', k === S.sitio ? 'true' : 'false'); b.onclick = function () { S.sitio = k; pinta(); }; sg.appendChild(b); }); w.appendChild(sg);
+  var row = mk('div', 'lvrow'); w.appendChild(row);
+  L.forEach(function (e, j) {
+    arr(e.fo).filter(function (f) { return f.s === S.sitio; }).slice(0, 2).forEach(function (f) {
+      var fg = mk('figure', j === i ? 'on' : ''), im = mk('img'); fg.setAttribute('data-j', j); im.alt = (f.t || ST[f.s]) + ', ' + dmy(e.f); fg.appendChild(im); fg.appendChild(mk('figcaption', null, dmy(e.f) + (f.t && f.t !== ST[f.s] ? ' · ' + f.t : ''))); row.appendChild(fg); fg.onclick = function () { parar(); ir(j); };
+      (e._f ? Promise.resolve(e._f(f)) : foto(e.id, f.n).then(function (b) { var u = URL.createObjectURL(b); urls.push(u); return u; })).then(function (u) { im.src = u; }, function () { fg.classList.add('no'); im.remove(); fg.insertBefore(mk('span', null, 'Foto no disponible en este equipo'), fg.firstChild); });
+    });
+  });
+}
+function nomSitios(k) { return k === 'eda' ? { esofago: 'Esófago', ueg: 'UEG', fondo: 'Fondo', cuerpo: 'Cuerpo', angulo: 'Ángulo', antro: 'Antro', piloro: 'Píloro', bulbo: 'Bulbo', d2: 'D2' } : { ileon: 'Íleon', ciego: 'Ciego', asc: 'Ascendente', transv: 'Transverso', desc: 'Descendente', sigma: 'Sigmoides', recto: 'Recto', retro: 'Retroflexión rectal' }; }
+function opcion(bx) {
+  if (!data() || !window.indexedDB) return;
+  var l = mk('label', 'lvop'), c = mk('input'), t = mk('span'); c.type = 'checkbox'; c.checked = fotosOn(); t.appendChild(mk('b', null, 'Guardar también las fotos del informe')); t.appendChild(mk('small', null, 'Hoy las fotos no se guardan. Si lo activas, desde ahora queda una copia reducida, cifrada con tu clave y solo en este equipo. Al apagarlo se borran todas.')); l.appendChild(c); l.appendChild(t);
+  c.onchange = function () { var v = c.checked; if (!v && !c._ok && conFotos()) { c.checked = true; c._ok = 1; t.lastChild.textContent = 'Vuelve a tocar para confirmar: se borran todas las fotos guardadas de tus pacientes.'; return; } setFotos(v).then(function () { toast(v ? 'Se guardarán las fotos, cifradas' : 'Fotos guardadas borradas'); if (W) W.draw(); }); };
+  bx.appendChild(l);
+}
+function conFotos() { var d = data(); return Object.keys(d.pts).some(function (k) { return arr(d.pts[k].e).some(function (e) { return arr(e.fo).length; }); }); }
+
+// ---------- ejemplo inventado ----------
+function demo() {
+  var h = function (s, d, r, t, p) { return { s: s, d: d, r: r, t: t, p: p }; }, sim = function (seed, mancha) { return function () { return simulada(seed, mancha); }; };
+  var A = function (f, m, H, c, fo, z) { return { id: 'demo' + f, f: f, x: m.pol || m.boston ? 'colono' : 'eda', m: m, h: H, c: c, fo: fo.map(function (s, n) { return { n: n, s: s, t: '' }; }), _f: sim(f, z) }; };
+  var her = h('esofago', 'eso_hernia_hiatal', 'ueg', 'Hernia hiatal de 3cm');
+  return { e: [
+    A('2022-03-14', { barrett: { c: 1, m: 2 }, kimura: 'C-1', eggim: 1 }, [her, h('esofago', 'eso_barrett', 'eso_inf', 'Esófago de Barrett Praga C1M2')], ['Esófago de Barrett Praga C1M2.', 'Gastropatía crónica de aspecto endoscópico atrófico. Kimura-Takemoto C1.'], ['ueg', 'antro'], .2),
+    A('2022-06-02', { pol: { n: 3, max: 12, res: 3 }, boston: 7 }, [h('colon', 'col_polipo', 'sigma', 'Pólipo de 12mm en colon sigmoides, resecado con asa fría', [88, 104]), h('colon', 'col_polipo', 'transv', 'Pólipo de 5mm en colon transverso, resecado', [66, 38]), h('colon', 'col_polipo', 'asc', 'Pólipo de 4mm en colon ascendente, resecado', [29, 76])], ['Pólipos de colon (3), resecados.'], ['sigma'], .7),
+    A('2023-09-20', { barrett: { c: 1, m: 3 }, kimura: 'C-3', eggim: 3 }, [her, h('esofago', 'eso_barrett', 'eso_inf', 'Esófago de Barrett Praga C1M3'), h('estomago', 'est_mi_focal', 'antro', 'Áreas de aspecto de metaplasia intestinal en antro')], ['Esófago de Barrett Praga C1M3.', 'Gastropatía crónica de aspecto endoscópico atrófico. Kimura-Takemoto C3.'], ['ueg', 'antro'], .5),
+    A('2025-05-12', { pol: { n: 1, max: 4, res: 1 }, boston: 9 }, [h('colon', 'col_polipo', 'hep', 'Pólipo de 4mm en ángulo hepático, resecado', [33, 32]), h('colon', 'cb_diverticulos', 'sigma', 'Divertículos escasos en colon sigmoides')], ['Pólipo de colon, resecado.', 'Enfermedad diverticular de colon sigmoides.'], ['sigma'], .1),
+    A('2025-10-08', { barrett: { c: 2, m: 4 }, kimura: 'O-2', eggim: 5 }, [her, h('esofago', 'eso_barrett', 'eso_inf', 'Esófago de Barrett Praga C2M4'), h('estomago', 'est_mi_focal', 'antro', 'Áreas de aspecto de metaplasia intestinal en antro'), h('estomago', 'est_mi_focal', 'angulo', 'Áreas de aspecto de metaplasia intestinal en ángulo')], ['Esófago de Barrett Praga C2M4.', 'Gastropatía crónica de aspecto endoscópico atrófico. Kimura-Takemoto O2.'], ['ueg', 'antro'], .9)
+  ] };
+}
+function simulada(seed, z) { // dibujo, no una foto: solo para el ejemplo
+  var c = document.createElement('canvas'), g = c.getContext('2d'), s = 0; c.width = c.height = 300; for (var i = 0; i < seed.length; i++) s = (s * 31 + seed.charCodeAt(i)) % 9973; var R = function () { s = (s * 7919 + 13) % 9973; return s / 9973; };
+  var a = g.createRadialGradient(150, 150, 12, 150, 150, 165); a.addColorStop(0, '#5a1f1b'); a.addColorStop(.25, '#b65a4a'); a.addColorStop(.7, '#e79a83'); a.addColorStop(1, '#8c3f35'); g.fillStyle = a; g.fillRect(0, 0, 300, 300); g.lineWidth = 7; g.strokeStyle = 'rgba(255,214,196,.28)';
+  for (i = 0; i < 6; i++) { g.beginPath(); g.arc(150 + R() * 10 - 5, 150 + R() * 10 - 5, 42 + i * 21, 0, 6.3); g.stroke(); } g.fillStyle = 'rgba(150,36,34,.55)'; for (i = 0; i < 4 + z * 14; i++) { var t = R() * 6.3, r = 60 + R() * 75; g.beginPath(); g.ellipse(150 + Math.cos(t) * r, 150 + Math.sin(t) * r, 9 + z * 12, 5 + z * 6, t, 0, 6.3); g.fill(); }
+  g.fillStyle = 'rgba(0,0,0,.62)'; g.fillRect(0, 262, 300, 38); g.fillStyle = '#fff'; g.font = '600 17px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('Imagen simulada', 150, 287); return c.toDataURL('image/jpeg', .8);
+}
+
+// entrada en el inicio, junto al Espejo: sin historial activado muestra el ejemplo
+function home() {
+  var es = document.querySelector('#home .hin .eshome'); if (!es || es.parentNode.querySelector('.lvhome')) return;
+  var b = mk('button', 'calhome lvhome'), si = !!(window.EndoEspejo && EndoEspejo.on()); b.type = 'button'; b.innerHTML = ICO; b.appendChild(mk('span', null, 'Línea de vida')); b.appendChild(mk('small', null, si ? 'los exámenes de un paciente, año por año' : 'ver un ejemplo'));
+  b.onclick = function () { abrir({ demo: !(window.EndoEspejo && EndoEspejo.on()) }); }; es.parentNode.insertBefore(b, es.nextSibling);
+}
+var htm = 0; new MutationObserver(function () { if (!htm) htm = setTimeout(function () { htm = 0; home(); }, 60); }).observe(document.body, { childList: true, subtree: true });
+['endo:historial', 'endo:desbloqueo'].forEach(function (n) { document.addEventListener(n, function () { setTimeout(function () { var b = document.querySelector('#home .lvhome'); if (b) b.remove(); home(); }, 90); }); });
+
+window.EndoLinea = { open: abrir, compacto: compacto, guardarFotos: guardarFotos, borrarFotos: borrarFotos, fotosOn: fotosOn, setFotos: setFotos, difs: difs, foto: foto, ir: function (i) { parar(); ir(i); } };
+
+})();}catch(e){console.error("Feature linea.js",e);}
+;
 /* ===== feature mapa.js ===== */
 try{(function(){
 // Mapa anatómico interactivo (barra lateral) + clic en una frase de la hoja → abre su hallazgo
@@ -27341,7 +27948,7 @@ function markers(regs) {
       var r = regionFor(sid, fi); if (!r || per[r.id] === undefined) return;
       var k = per[r.id]++, def = M.FIND[fi.fid] || {}, o = OFF[k % OFF.length];
       var n = /\d+/.exec(fi._tag || ''); n = n ? n[0] : '';
-      var mp = !SRC && fi.mp && fi.mp.r === r.id ? fi.mp : null; if (mp) per[r.id]--; // punto exacto que tocó el médico (si no cambió la ubicación)
+      var mp = fi.mp && fi.mp.r === r.id ? fi.mp : null; if (mp) per[r.id]--; // punto exacto que tocó el médico (si no cambió la ubicación)
       out.push({ uid: fi.uid, fresh: fi._fresh, x: mp ? mp.x : r.m[0] + o[0], y: mp ? mp.y : r.m[1] + o[1] + Math.floor(k / OFF.length) * 4, n: n, label: fi.label || (def.label || '') + (locOf(def, fi) ? ' · ' + locOf(def, fi) : '') });
     });
   });
@@ -27533,8 +28140,9 @@ function svgFor(kind, big, fig) {
   var FL = kind === 'eda', fx = function (x) { return FL ? +(130 - x).toFixed(2) : x; }, fa = function (a) { return !FL ? a : a === 'start' ? 'end' : a === 'end' ? 'start' : a; };
   var TF = FL ? ' transform="matrix(-1 0 0 1 130 0)"' : '';
   p.push('<g class="o-3d" filter="url(#v' + u + ')"><g class="o-base" aria-hidden="true"' + TF + '>' + anatomy(kind, u) + '</g></g>');
+  if (SRC && SRC.capa) p.push('<g class="mcapa" aria-hidden="true"' + TF + '>' + SRC.capa(u) + '</g>'); // esquema extra (linea.js)
   regs.forEach(function (r) {
-    if (!M.SEC[r.sec] || !st().sections[r.sec]) return;
+    if (!M.SEC[r.sec] || (!(SRC && SRC.all) && !st().sections[r.sec])) return;
     var k = count(r.id), nm = esc(r.name) + (k ? ', ' + k + (k === 1 ? ' hallazgo' : ' hallazgos') : '');
     if (fig) { p.push('<g class="mreg' + (k ? ' f' : '') + '"><g' + TF + '><g' + (r.z ? ' clip-path="url(#z' + r.id + u + ')"' : '') + '>' + overlay(r, u) + '</g></g><text class="mlab" x="' + fx(r.l[0]) + '" y="' + r.l[1] + '" text-anchor="' + fa(r.l[2]) + '">' + esc(r.s) + '</text></g>'); return; }
     p.push('<g class="mreg' + (k ? ' f' : '') + (SRC && SRC.nrm && SRC.nrm[r.sec] && !k ? ' nrm' : '') + '" data-reg="' + r.id + '" tabindex="0" role="button" aria-label="' + nm + '">' +
@@ -27952,12 +28560,21 @@ function startPaper() {
 startPaper();
 // vista previa para «Dictar examen»: el mapa se ilumina con lo dictado antes de aplicarlo.
 // list: [{ uid, sec, fid, v, n, fresh }] · nrm: { secId: 1 } secciones dictadas como normales
-function preview(kind, list, nrm) {
-  var by = {}; (list || []).forEach(function (x) { (by[x.sec] = by[x.sec] || []).push({ uid: x.uid, fid: x.fid, v: x.v || {}, _tag: x.n ? '(#' + x.n + ')' : '', _fresh: x.fresh, reg: x.reg, label: x.label }); });
-  SRC = function (sid) { return by[sid]; }; SRC.nrm = nrm || {};
-  try { return svgFor(kind, true); } finally { SRC = null; }
+// o: { all: dibuja también las secciones que no están en el informe en pantalla · capa(u): SVG extra sobre el órgano · fig: rótulos fijos }
+function preview(kind, list, nrm, o) {
+  o = o || {};
+  var by = {}; (list || []).forEach(function (x) { (by[x.sec] = by[x.sec] || []).push({ uid: x.uid, fid: x.fid, v: x.v || {}, _tag: x.n ? '(#' + x.n + ')' : '', _fresh: x.fresh, reg: x.reg, label: x.label, mp: x.mp }); });
+  SRC = function (sid) { return by[sid]; }; SRC.nrm = nrm || {}; SRC.all = o.all; SRC.capa = o.capa;
+  try { return svgFor(kind, true, o.fig); } finally { SRC = null; }
 }
-UI.mapaFeature = { workspace: workspace, finds: mapFinds, sum: sumOf, miss: missOf, addAt: addAt, sinSitio: sinSitio, regionOf: regionFor, regions: ALL, openBig: openBig, segments: segments, preview: preview };
+// recorrido del endoscopio (pelicula.js): puntos en coordenadas del mapa ya reflejadas, desde la entrada
+var RUTA = { eda: GEO.eso.d + ' C58 74 40 78 37 92 C35 112 62 121 82 109 C90 104 95 101 100 100 C106 93 115 95 116 106 C117 119 116 129 108 138' };
+function ruta(kind) {
+  var P = samp(kind === 'eda' ? RUTA.eda : GEO.col.d + ' ', 1), out = P.map(function (p) { return { x: kind === 'eda' ? 130 - p.x : p.x, y: p.y }; });
+  return kind === 'eda' ? out : out.reverse();
+}
+function lugar(regId) { var r = BYID[regId], e = EDA.indexOf(r) >= 0; return r ? { x: e ? 130 - r.m[0] : r.m[0], y: r.m[1], kind: e ? 'eda' : 'colono', name: r.name } : null; }
+UI.mapaFeature = { ruta: ruta, lugar: lugar, geo: GEO, workspace: workspace, finds: mapFinds, sum: sumOf, miss: missOf, addAt: addAt, sinSitio: sinSitio, regionOf: regionFor, regions: ALL, openBig: openBig, segments: segments, preview: preview };
 
 })();}catch(e){console.error("Feature mapa.js",e);}
 ;
@@ -28249,7 +28866,7 @@ var refT = 0;
 function changed(prev) {
   var c = CTX; clearTimeout(refT);
   if (c) { try { c.save(); } catch (e) { } } else { try { if (window.EndoPend) EndoPend.sync(cur().rid, cur().fr); } catch (e) { } }
-  refT = setTimeout(function () { withCtx(c, function () { if (!c) try { H.refresh(); } catch (e) { } try { adenoReg(); } catch (e) { } if (prev) prev(); }); live(function () { place(true); }); }, 120);
+  refT = setTimeout(function () { withCtx(c, function () { if (!c) try { H.refresh(); } catch (e) { } try { adenoReg(); } catch (e) { } if (prev) prev(); try { document.dispatchEvent(new CustomEvent('endo:histologia', { detail: { rid: cur().rid } })); } catch (e) { } }); live(function () { place(true); }); }, 120);
 }
 // ADR con histología (v1.2.53): el resultado AP de los frascos de colon marca el procedimiento en el registro anónimo de
 // calidad (mismo id que el informe, state._rid). Adenoma = adenoma convencional (tubular, túbulo-velloso, velloso, con
@@ -28331,6 +28948,7 @@ function openResultado() {
       var tx = mk('textarea', 'aptxt'); tx.rows = 2; tx.placeholder = 'Texto libre del informe de patología (opcional)'; tx.value = r.txt;
       tx.oninput = function () { r.txt = tx.value; card.classList.toggle('done', resFilled(r)); changed(drawPrev); };
       body.appendChild(tx);
+      try { var es = window.EndoEspejo && EndoEspejo.linea(cur().rid, itemOf(f)); if (es) body.appendChild(es); } catch (e) { console.error('espejo', e); }
       card.classList.toggle('done', resFilled(r));
     }
     sel.onchange = function () { r.org = sel.value; r.dx = []; drawBody(); changed(drawPrev); };
@@ -28464,13 +29082,20 @@ function place(force) {
   if (plus) hd.insertBefore(w, plus); else hd.appendChild(w);
 }
 
+// Un frasco con su hallazgo de origen y su histología (espejo.js)
+function itemOf(f) {
+  var r = cur().fr[f.uid] || { dx: [], eos: '', les: '', txt: '' }, s = srcFinding(f), o = orgOf(f), it = o === 'col' ? colItem(f, r) : null;
+  return { org: o, src: f.src ? String(f.src).split('#')[0] : '', fid: s ? s.fid : '', sec: s ? s.sec : '', v: s ? s.v : {}, n: lesN(f, r), cls: it ? it.cls : '', desc: it ? it.desc : '', dx: r.dx.slice(), filled: resFilled(r) };
+}
+// Resultado, pasos y controles en palabras simples del informe en pantalla (pelicula.js)
+function plain() { return live(function () { var F = frascos(); return { n: F.length, res: nRes(), txt: plainResults(), next: nextSteps(), ctl: controls() }; }); }
 // Resultado de un examen guardado (pendientes.js)
 function openSaved(c) { closeUi(); CTX = c; openResultado(); }
 function peek(c, fn) { return withCtx(c, fn); }
 window.EndoPAT = {
   openSaved: openSaved, shut: function () { if (CTX) { try { CTX.save(); } catch (e) { } CTX.back = null; closeAll(); } }, // al bloquear la app: guarda y no vuelve a la lista
   savedCtl: function (c) { return peek(c, function () { var L = ctlLines(); return [].concat(L.eda || [], L.col ? [L.col] : []); }); },
-  filled: resFilled, frascosOf: function (c) { return peek(c, frascos); }, dropLive: function (rid) { if (P && P.rid === rid) P = null; },
+  filled: resFilled, frascosOf: function (c) { return peek(c, frascos); }, items: function (c) { return peek(c, function () { return frascos().map(itemOf); }); }, plain: plain, dropLive: function (rid) { if (P && P.rid === rid) P = null; },
   summary: function () { return inCtl ? summary() : live(summary); }, solicitud: openSolicitud, resultado: openResultado, carta: openCarta, close: closeAll, _printPrep: printPrep, _printDone: printDone, _mem: function () { return live(cur); } };
 
 var tmr = 0;
@@ -28682,6 +29307,218 @@ function hook() {
 var tm = 0; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; hook(); }, 40); }).observe(document.body, { childList: true, subtree: true });
 
 })();}catch(e){console.error("Feature pegar.js",e);}
+;
+/* ===== feature pelicula.js ===== */
+try{(function(){
+/* ===== pelicula.js — La película del paciente =====
+   Recorrido animado del examen en pantalla, en palabras simples: por dónde se pasó, qué se vio, qué se hizo y cuándo
+   volver. Se arma sola con lo informado; el médico revisa, corrige o apaga cada escena antes de mostrarla.
+   Se ve en la consulta o se guarda como video (MediaRecorder, sin subir nada). El video es un dato de salud: la app no
+   lo envía ni lo guarda. El nombre del paciente no aparece salvo que el médico lo marque.
+   Nunca anuncia por sí sola un cáncer o su sospecha: esas escenas quedan apagadas y se avisa al médico (GRAVE). */
+var U = window.EndoUI; if (!U || !U.rapido || !U.ventana || !U.mapaFeature) return;
+var V = U.ventana, mk = V.mk, btn = V.btn, MF = U.mapaFeature, CW = 720, CH = 1280, MW = 700;
+var ICO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>';
+var MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+function has(x) { return String(x == null ? '' : x).trim() !== ''; }
+function arr(x) { return Array.isArray(x) ? x : has(x) ? [x] : []; }
+function toast(m, ms) { U.rapido.toast(m, ms); }
+function reducido() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+// ---------- palabras simples ----------
+var GRAVE = /^(col_neoplasia|les_neo_|les_linfoma|les_tne|les_sup_|eii_displasia|les_adenoma_duodenal|les_spigelman|col_poliposis|proc_complicacion)/;
+function grave(x) { var v = x.fi.v || {}; return GRAVE.test(x.fi.fid) || String(v.nice) === '3' || /^(2B|3)$/.test(String(v.jnet || '')) || (x.fi.fid === 'hem_ulcera' && /irregular|sobreelev/.test(String(v.bordes || ''))) || (x.fi.fid === 'les_polipo_gastrico' && v.tipo === 'ne'); }
+function donde(x) { var r = MF.regionOf(x.sec, x.fi), N = { eso_sup: 'la parte alta del esófago', eso_med: 'la parte media del esófago', eso_inf: 'la parte baja del esófago', ueg: 'la unión del esófago con el estómago', fondo: 'la parte alta del estómago', cuerpo: 'el cuerpo del estómago', angulo: 'la zona media del estómago', antro: 'la parte final del estómago', piloro: 'la salida del estómago', bulbo: 'el comienzo del duodeno', d2: 'el duodeno', ileon: 'el final del intestino delgado', ciego: 'el comienzo del colon (ciego)', asc: 'el lado derecho del colon', hep: 'el lado derecho del colon', transv: 'la parte central del colon', espl: 'el lado izquierdo del colon', desc: 'el lado izquierdo del colon', sigma: 'el colon sigmoides', recto: 'el recto' }; return (r && N[r.id]) || 'el tubo digestivo'; }
+function sacado(v) { var t = [v.reseccion, v.manejo, v.tx].filter(function (x) { return typeof x === 'string'; }).join(' '); return /asa|pinza|emr|esd|mucosect|papil|resec|asaf|asac/i.test(t) && !/^(no|bx)$/i.test(t.trim()); }
+function mm(v) { var n = Number(v.size) || Number(v.smax) || 0; return n ? ' de ' + String(n).replace('.', ',') + 'mm' : ''; }
+// [expresión, título, texto(v, x)]
+var P = [
+  [/^col_polipo$/, 'Un pólipo', function (v, x) { var n = Number(v.n) || 1; return (n > 1 ? 'En ' + donde(x) + ' había ' + n + ' pólipos. Son pequeños bultos que crecen en la pared del intestino. ' : 'En ' + donde(x) + ' había un pólipo' + mm(v) + '. Es un pequeño bulto que crece en la pared del intestino. ') + (sacado(v) ? (n > 1 ? 'Se sacaron' : 'Se sacó') + ' durante el mismo examen.' : 'No se sacó en este examen. Su médico le explicará los pasos que siguen.'); }],
+  [/^col_polipos_mult$/, 'Varios pólipos', function (v) { return 'Había ' + (Number(v.n) > 1 ? v.n + ' ' : 'varios ') + 'pólipos: pequeños bultos que crecen en la pared del intestino. ' + (sacado(v) ? 'Se sacaron durante el mismo examen.' : 'No se sacaron en este examen. Su médico le explicará los pasos que siguen.'); }],
+  [/^col_lst$/, 'Un pólipo plano', function (v, x) { return 'En ' + donde(x) + ' había un pólipo plano' + mm(v) + '. ' + (sacado(v) ? 'Se sacó durante el mismo examen.' : 'No se sacó en este examen. Su médico le explicará los pasos que siguen.'); }],
+  [/^les_polipo_gastrico$/, 'Pólipo en el estómago', function (v) { return 'En el estómago había ' + (v.n && String(v.n) !== '1' ? 'pólipos: pequeños bultos' : 'un pólipo: un pequeño bulto') + ' en su pared. ' + (sacado(v) ? 'Se sacó durante el examen.' : 'Su médico le dirá si necesita control.'); }],
+  [/^cb_diverticulos$/, 'Divertículos', function () { return 'Son pequeños sacos que se forman en la pared del colon. Son muy frecuentes con la edad y la mayoría de las personas no tiene molestias.'; }],
+  [/^cb_hemorroides/, 'Hemorroides', function () { return 'Son venas dilatadas al final del recto. Son muy frecuentes y benignas. A veces sangran o molestan.'; }],
+  [/^cb_fisura$/, 'Fisura anal', function () { return 'Es una pequeña herida en el borde del ano. Suele doler al ir al baño y tiene tratamiento.'; }],
+  [/^cb_melanosis$/, 'Color oscuro del colon', function () { return 'La superficie del colon se vio más oscura. Suele pasar con el uso de algunos laxantes y es benigno.'; }],
+  [/^cb_lipoma$/, 'Un lipoma', function (v, x) { return 'En ' + donde(x) + ' había un pequeño bulto de grasa. Es benigno.'; }],
+  [/^eii_/, 'Inflamación del intestino', function (v, x) { var q = x.fi.fid === 'eii_cu' && String(v.mayo) === '0'; return q ? 'La superficie del colon se vio en calma, sin inflamación activa.' : 'Se revisó la inflamación del intestino. Su médico le explicará qué tan activa está y cómo sigue el tratamiento.'; }],
+  [/^(cb_colitis|cb_isquemica|cb_microscopica|x_ileocecal|x_farmacos)$/, 'Zona inflamada', function (v, x) { return 'En ' + donde(x) + ' había una zona irritada. Su médico le explicará la causa probable y el tratamiento.'; }],
+  [/^col_cicatriz$/, 'Cicatriz de un tratamiento previo', function () { return 'Se revisó el lugar donde antes se sacó un pólipo.'; }],
+  [/^eso_esofagitis_la$/, 'Irritación por reflujo', function () { return 'La parte baja del esófago está irritada porque sube ácido desde el estómago. Se llama esofagitis y tiene tratamiento.'; }],
+  [/^(eso_hernia_hiatal|est_hernia_pe)$/, 'Hernia hiatal', function () { return 'Una parte del estómago sube un poco hacia el tórax. Es muy frecuente y puede facilitar el reflujo.'; }],
+  [/^eso_barrett$/, 'Esófago de Barrett', function () { return 'En la parte baja del esófago la superficie cambió de aspecto, por lo general después de años de reflujo. Requiere controles.'; }],
+  [/^eso_eoe$/, 'Aspecto de inflamación alérgica', function () { return 'El esófago mostró cambios que pueden verse en una inflamación de tipo alérgico. Las biopsias ayudan a aclararlo.'; }],
+  [/^eso_candidiasis$/, 'Hongos en el esófago', function () { return 'Había placas blancas que suelen deberse a hongos. Tiene tratamiento.'; }],
+  [/^(eso_estenosis|eso_schatzki|eso_membrana|duo_estenosis|cb_estenosis)$/, 'Una zona estrecha', function (v, x) { return 'En ' + donde(x) + ' había una zona más estrecha de lo habitual. Su médico le explicará los pasos que siguen.'; }],
+  [/^(eso_inlet_patch|eso_glicogenoacantosis|est_xantoma|les_pancreas_ectopico|duo_brunner|duo_hnl|cb_hnl|x_pseudomelanosis|duo_diverticulo|cb_papila|cb_plicomas)$/, 'Un hallazgo benigno', function (v, x) { return 'En ' + donde(x) + ' se vio un detalle benigno, que por lo general no necesita tratamiento.'; }],
+  [/^hem_varices/, 'Várices', function (v) { return 'Había venas dilatadas' + (arr(v.txv).length && arr(v.txv)[0] !== 'no' ? ', que se trataron durante el examen.' : '. Su médico le indicará cómo cuidarlas.'); }],
+  [/^(hem_ulcera|eso_ulcera|est_ulcera_marginal|hem_ulcera_rectal)$/, 'Una úlcera', function (v, x) { return 'En ' + donde(x) + ' había una herida llamada úlcera.' + (arr(v.tx).length ? ' Se trató durante el examen.' : '') + ' Siga el tratamiento que le indicó su médico.'; }],
+  [/^hem_angiectasia$/, 'Vasos dilatados', function (v, x) { return 'En ' + donde(x) + ' había pequeños vasos de sangre dilatados.' + (arr(v.tx).length ? ' Se trataron durante el examen.' : ''); }],
+  [/^(est_gastropatia|est_erosiones|est_aines|est_nodular|est_gph|duo_duodenitis|duo_erosiones|duo_aines)$/, 'Superficie irritada', function (v, x) { return (x.fi.fid === 'est_gastropatia' && v.tipo === 'atrofica') ? 'La superficie del estómago se vio más delgada en algunas zonas. Su médico le dirá si necesita controles.' : 'En ' + donde(x) + ' la superficie se vio irritada. Es un hallazgo frecuente.'; }],
+  [/^(est_atrofia_focal|est_mi_focal|est_autoinmune)$/, 'Cambios en la superficie del estómago', function () { return 'Algunas zonas del estómago cambiaron de aspecto. Su médico le dirá si necesita controles.'; }],
+  [/^(est_bypass|est_manga|est_billroth|est_gastrectomia_total|est_funduplicatura|est_banda|est_balon|est_peg|eso_anastomosis|cb_anastomosis|cb_colostomia|cb_ileostomia|cb_hartmann|cb_pouch|eso_post_miotomia)$/, 'Su operación anterior', function () { return 'Se revisó la zona de su operación o procedimiento anterior.'; }],
+  [/^tx_(dilatacion|dilatacion_col)$/, 'Dilatación', function () { return 'Se amplió con cuidado una zona estrecha para facilitar el paso.'; }],
+  [/^tx_(cromo|cromo_col|tatuaje)/, '', null]
+];
+var REST = { esofago: 'el esófago', estomago: 'el estómago', duodeno: 'el duodeno', ileon: 'el final del intestino delgado', colon: 'el colon', recto: 'el recto' };
+function lista(L) { return L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' y ' + L[L.length - 1]; }
+function fechaEx() { var p = U.patient ? U.patient() : {}, m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/.exec(String(p.fecha || '').trim()); return m ? +m[1] + ' de ' + MES[+m[2] - 1] + ' de ' + m[3] : ''; }
+function kinds() { var e = U.state().exam; return e === 'ambos' ? ['eda', 'colono'] : [e]; }
+function orden(kind, p) { // posición a lo largo del recorrido, para visitar los hallazgos en el orden del examen
+  var R = MF.ruta(kind), b = 0, bd = 1e9; R.forEach(function (q, i) { var d = (q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y); if (d < bd) { bd = d; b = i; } }); return b / (R.length - 1);
+}
+function hasta(kind) { // una colonoscopia incompleta no llega al ciego
+  if (kind !== 'colono') return 1; var v = ((U.state().sections.col_datos || {}).v) || {}; if (v.alcance !== 'incompleto') return 1;
+  var R = { recto: 'recto', 'colon sigmoides': 'sigma', 'colon descendente': 'desc', 'ángulo esplénico': 'espl', 'colon transverso': 'transv', 'ángulo hepático': 'hep', 'colon ascendente': 'asc', ciego: 'ciego' }, p = MF.lugar(R[v.hasta] || 'sigma'); return p ? orden(kind, p) : .5;
+}
+function guion(nombre) {
+  var E = [], s = U.state(), K = kinds(), F = MF.finds(), av = [], pl = window.EndoPAT && EndoPAT.plain ? EndoPAT.plain() : { n: 0, res: 0, txt: [], next: [], ctl: [] };
+  var tit = K.length > 1 ? 'Su endoscopia y su colonoscopia' : K[0] === 'eda' ? 'Su endoscopia digestiva alta' : 'Su colonoscopia', fe = fechaEx();
+  E.push({ t: 'portada', k: K[0], tit: (has(nombre) ? nombre + ', ' + tit.charAt(0).toLowerCase() + tit.slice(1) : tit), txt: (fe ? 'Examen del ' + fe + '. ' : '') + 'Le contamos qué se vio y qué viene ahora.' });
+  K.forEach(function (k) {
+    var h = hasta(k), inc = h < 1;
+    E.push({ t: 'viaje', k: k, a: 0, b: h, tit: 'Por dónde pasamos', txt: k === 'eda' ? 'Una cámara delgada recorrió el esófago, el estómago y el comienzo del intestino delgado.' : inc ? 'Una cámara delgada recorrió el colon desde el recto. Esta vez no se llegó hasta el comienzo del colon. Su médico le explicará por qué.' : 'Una cámara delgada recorrió el colon completo, desde el recto hasta el ciego.' });
+    var M = [], con = {};
+    F.forEach(function (x) {
+      if (U.mapa.SEC[x.sec].exam !== k) return; con[x.sec] = 1; var d = null; P.some(function (p) { if (p[0].test(x.fi.fid)) { d = p; return true; } return false; }); if (d && !d[2]) return;
+      var r = MF.regionOf(x.sec, x.fi), pt = r ? MF.lugar(r.id) : null; if (!pt) return; if (x.fi.mp && x.fi.mp.r === r.id) pt = { x: k === 'eda' ? 130 - x.fi.mp.x : x.fi.mp.x, y: x.fi.mp.y };
+      var g = grave(x), lab = String(x.def.label || '').replace(/\s*[(·:].*$/, '');
+      if (g) av.push(lab);
+      M.push({ t: 'hallazgo', k: k, p: pt, o: orden(k, pt), off: g, grave: g, tit: g ? 'Una zona que hay que estudiar' : d ? d[1] : lab, txt: g ? 'En ' + donde(x) + ' se vio una zona que necesita más estudio. Su médico le explicará los pasos que siguen.' : d ? d[2](x.fi.v || {}, x) : 'Se vio en ' + donde(x) + '. Su médico le explicará qué significa.' });
+    });
+    if (k === 'eda') { var ev = ((s.sections.estomago || {}).v) || {}; if (has(ev.kimura) && ev.kimura !== 'C-0' && !M.some(function (m) { return /estómago (se vio más delgada|cambiaron)/.test(m.txt); })) { con.estomago = 1; var pa = MF.lugar('antro'); M.push({ t: 'hallazgo', k: k, p: pa, o: orden(k, pa), tit: 'Superficie más delgada', txt: 'La superficie del estómago se vio más delgada en algunas zonas. Su médico le dirá si necesita controles.' }); } }
+    M.sort(function (a, b) { return a.o - b.o; }).forEach(function (m) { E.push(m); });
+    var lim = (k === 'eda' ? ['esofago', 'estomago', 'duodeno'] : inc ? [] : ['colon', 'recto']).filter(function (q) { return s.sections[q] && !con[q]; });
+    if (lim.length) E.push({ t: 'bien', k: k, tit: M.some(function (m) { return m.grave; }) ? 'Otras zonas revisadas' : M.length ? 'El resto se vio bien' : 'Todo se vio bien', txt: 'No se vieron alteraciones en ' + lista(lim.map(function (q) { return REST[q]; })) + '.' });
+  });
+  var kf = K[K.length - 1], ca = pl.txt.some(function (t) { return /cáncer \(adenocarcinoma\)|displasia de alto/.test(t); });
+  if (pl.n) E.push({ t: 'hecho', k: kf, tit: 'Se tomaron muestras', txt: pl.res >= pl.n ? 'Las muestras ya se analizaron en el laboratorio.' : 'Son trozos muy pequeños que se analizan en el laboratorio. Tomarlas no duele. El resultado demora algunos días.' });
+  if (ca) { av.push('resultado de la biopsia'); E.push({ t: 'hecho', k: kf, off: true, grave: true, tit: 'El resultado de las muestras', txt: 'El resultado ya está listo. Su médico lo conversará con usted.' }); }
+  else pl.txt.slice(0, 4).forEach(function (t) { E.push({ t: 'hecho', k: kf, tit: 'El resultado de las muestras', txt: t }); });
+  if (!ca) pl.next.slice(0, 2).forEach(function (t) { E.push({ t: 'hecho', k: kf, tit: 'Lo que haremos ahora', txt: t }); });
+  // con una escena apagada, la película avisa que no lo cuenta todo: callarlo daría una falsa tranquilidad
+  if (av.length) E.push({ t: 'hecho', k: kf, tit: 'Converse el resultado con su médico', txt: 'Este video no incluye todo lo que se vio. Su médico le explicará el resto en persona.' });
+  var listo = !pl.n || pl.res >= pl.n; // con muestras pendientes el control todavía puede cambiar
+  E.push({ t: 'control', k: kf, tit: 'Cuándo volver', txt: ca ? 'Su médico coordinará con usted los próximos pasos.' : listo && pl.ctl.length ? pl.ctl.map(function (c) { return c.replace(/\.?$/, '.'); }).join(' ') : pl.n && !listo ? 'La fecha de su próximo control depende del resultado de las muestras. Su médico se la dirá.' : 'Su médico le dirá cuándo es su próximo control.' });
+  E.push({ t: 'alarma', k: kf, tit: 'Vaya a urgencias si tiene', txt: K.indexOf('colono') >= 0 ? 'Dolor abdominal intenso, fiebre, vómitos que no paran, o sangrado abundante por el recto.' : 'Dolor intenso en el pecho o el abdomen, fiebre, dificultad para respirar, vómitos con sangre o deposiciones negras.' });
+  E.push({ t: 'fin', k: kf, tit: 'Guarde su informe', txt: 'Este video resume su examen. No reemplaza el informe ni la conversación con su médico.' });
+  E.forEach(function (e, i) { e.id = i; }); return { E: E, av: av };
+}
+
+// ---------- imagen del mapa ----------
+// El SVG del mapa se dibuja como imagen: lleva dentro sus propios estilos, con las variables del tema claro.
+var IMG = {};
+function estilos() {
+  var out = [':root,svg{--accent:#0d7480;--ink3:#5e6e81;--warn:#9a5413;--ink:#13202c}'];
+  Array.prototype.forEach.call(document.styleSheets, function (ss) { var R; try { R = ss.cssRules; } catch (e) { return; } Array.prototype.forEach.call(R || [], function (r) { if (r.selectorText && /^\.mmap|^\.mmap\.fig/.test(r.selectorText)) out.push(r.cssText); }); });
+  return out.join('\n') + '.mmap{max-width:none}.mmap .mreg>g{opacity:0!important}.mmap .mlab{display:none}';
+}
+function imagen(k) {
+  if (IMG[k]) return IMG[k];
+  var vb = k === 'eda' ? [-35, -2, 170, 154] : [-13, -2, 168, 154], W = MW * 2, H = Math.round(W * vb[3] / vb[2]);
+  var h = MF.preview(k, [], {}, { all: true, fig: { lab: function () { return ''; } } });
+  h = h.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" ').replace('<defs>', '<style>' + estilos().replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</style><defs>');
+  return (IMG[k] = new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok({ i: i, vb: vb, w: MW, h: MW * vb[3] / vb[2] }); }; i.onerror = function () { delete IMG[k]; no(new Error('mapa')); }; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(h); }));
+}
+
+// ---------- dibujo: cada cuadro depende solo del tiempo ----------
+function dur(e) { var w = (e.tit + ' ' + e.txt).split(/\s+/).length; return (e.t === 'viaje' ? 2 : 1.2) + Math.max(2.8, w / 2.3); } // ~140 palabras por minuto
+function tiempos(E) { var t = 0; return E.map(function (e) { var o = { e: e, a: t, d: dur(e) }; t += o.d; return o; }); }
+function total(T) { return T.length ? T[T.length - 1].a + T[T.length - 1].d : 0; }
+function ez(x) { x = Math.max(0, Math.min(1, x)); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+function mix(a, b, k) { return a + (b - a) * k; }
+function redondo(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function renglones(g, t, w) { var L = [], l = ''; String(t).split(/\s+/).forEach(function (p) { var q = l ? l + ' ' + p : p; if (g.measureText(q).width > w && l) { L.push(l); l = p; } else l = q; }); if (l) L.push(l); return L; }
+var FT = 'Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', COL = { hallazgo: '#c2410c', bien: '#1f7a4d', alarma: '#a62b3a', hecho: '#0d7480', control: '#0d7480', portada: '#0d7480', viaje: '#0d7480', fin: '#0d7480' };
+function camara(e, I) { // centro (en unidades del mapa) y aumento de cada escena
+  var c = { x: I.vb[0] + I.vb[2] / 2, y: I.vb[1] + I.vb[3] / 2, z: 1 }; if (e.t !== 'hallazgo') return c;
+  return { x: mix(c.x, e.p.x, .8), y: mix(c.y, e.p.y, .8), z: 1.7 };
+}
+function cuadro(g, T, t, IM) {
+  var n = 0; while (n < T.length - 1 && t >= T[n].a + T[n].d) n++; var S = T[n], e = S.e, pr = n ? T[n - 1].e : null, u = t - S.a, I = IM[e.k], tr = ez(u / 1.1);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+  var bg = g.createLinearGradient(0, 0, 0, CH); bg.addColorStop(0, '#f4fafb'); bg.addColorStop(1, '#dcebee'); g.fillStyle = bg; g.fillRect(0, 0, CW, CH);
+  // mapa con cámara
+  var mismo = pr && pr.k === e.k, c1 = camara(e, I), c0 = mismo ? camara(pr, I) : c1, c = { x: mix(c0.x, c1.x, tr), y: mix(c0.y, c1.y, tr), z: mix(c0.z, c1.z, tr) }, k = I.w / I.vb[2] * c.z, X = function (x) { return CW / 2 + (x - c.x) * k; }, Y = function (y) { return 415 + (y - c.y) * k; };
+  g.save(); g.beginPath(); g.rect(0, 0, CW, 800); g.clip(); g.globalAlpha = (mismo ? 1 : tr) * (e.t === 'portada' || e.t === 'fin' || e.t === 'alarma' ? .5 : 1); g.drawImage(I.i, X(I.vb[0]), Y(I.vb[1]), I.w * c.z, I.h * c.z); g.globalAlpha = 1;
+  // endoscopio: la luz avanza por la ruta y deja la huella
+  var R = MF._r || (MF._r = {}); R = R[e.k] || (R[e.k] = MF.ruta(e.k)); var av = function (x) { return x.t === 'viaje' ? x.b : x.t === 'hallazgo' ? x.o : null; }, f1 = av(e), f0 = e.t === 'viaje' ? 0 : pr && av(pr) != null && mismo ? av(pr) : null;
+  if (f1 != null) {
+    var f = f0 == null ? f1 : mix(f0, f1, ez(u / (e.t === 'viaje' ? S.d - .8 : 1.6))), m = f * (R.length - 1), i0 = Math.floor(m), q = R[i0], q2 = R[Math.min(R.length - 1, i0 + 1)], lx = X(mix(q.x, q2.x, m - i0)), ly = Y(mix(q.y, q2.y, m - i0));
+    g.lineCap = g.lineJoin = 'round'; g.beginPath(); for (var i = 0; i <= i0; i++) g[i ? 'lineTo' : 'moveTo'](X(R[i].x), Y(R[i].y)); g.lineTo(lx, ly); g.strokeStyle = 'rgba(15,50,60,.55)'; g.lineWidth = 8 * Math.sqrt(c.z); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; g.stroke();
+    var gl = g.createRadialGradient(lx, ly, 2, lx, ly, 46 * c.z); gl.addColorStop(0, 'rgba(255,253,225,.95)'); gl.addColorStop(.25, 'rgba(255,244,170,.55)'); gl.addColorStop(1, 'rgba(255,244,170,0)'); g.fillStyle = gl; g.beginPath(); g.arc(lx, ly, 46 * c.z, 0, 6.3); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(lx, ly, 6, 0, 6.3); g.fill();
+  }
+  // hallazgos ya visitados y el actual
+  T.slice(0, n + 1).forEach(function (s, j) {
+    var h = s.e; if (h.t !== 'hallazgo' || h.k !== e.k) return; var act = j === n, a = act ? ez((u - 1.2) / .45) : 1; if (a <= 0) return; var x = X(h.p.x), y = Y(h.p.y);
+    if (act) { var w = ((u - 1.2) % 1.8) / 1.8; g.strokeStyle = 'rgba(194,65,12,' + (1 - w) * .8 + ')'; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 22 + 46 * w, 0, 6.3); g.stroke(); }
+    g.fillStyle = act ? '#c2410c' : 'rgba(194,65,12,.6)'; g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.arc(x, y, (act ? 20 : 11) * a, 0, 6.3); g.fill(); g.stroke();
+  });
+  g.restore();
+  // tarjeta de texto
+  var ap = Math.min(1, u / .5), dy = (1 - ez(u / .6)) * 26, col = COL[e.t] || '#0d7480', cy = 800, chh = 400;
+  g.fillStyle = '#fff'; g.shadowColor = 'rgba(10,50,60,.18)'; g.shadowBlur = 34; g.shadowOffsetY = 8; redondo(g, 36, cy, CW - 72, chh, 34); g.fill(); g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0;
+  g.save(); g.globalAlpha = ap; g.fillStyle = col; redondo(g, 76, cy + 44 + dy, 58, 8, 4); g.fill(); g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  var fs = 44, L; g.font = '750 ' + fs + 'px ' + FT; L = renglones(g, e.tit, CW - 152); if (L.length > 2) { fs = 36; g.font = '750 ' + fs + 'px ' + FT; L = renglones(g, e.tit, CW - 152); }
+  var y0 = cy + 106 + dy; g.fillStyle = '#10232c'; L.slice(0, 3).forEach(function (l) { g.fillText(l, 76, y0); y0 += fs * 1.16; });
+  var b = 33, q3; for (; b > 21; b -= 2) { g.font = '450 ' + b + 'px ' + FT; q3 = renglones(g, e.txt, CW - 152); if (y0 + q3.length * b * 1.36 <= cy + chh - 14) break; } g.fillStyle = '#33474f'; y0 += 8; q3.forEach(function (l) { g.fillText(l, 76, y0); y0 += b * 1.36; }); g.restore();
+  // avance
+  var tt = total(T); g.fillStyle = 'rgba(13,116,128,.2)'; redondo(g, 60, 1234, CW - 120, 8, 4); g.fill(); g.fillStyle = '#0d7480'; redondo(g, 60, 1234, Math.max(8, (CW - 120) * Math.min(1, t / tt)), 8, 4); g.fill();
+  return n;
+}
+
+// ---------- ventana ----------
+function tipoVideo() { return typeof MediaRecorder === 'undefined' ? '' : ['video/mp4;codecs=avc1.42E01F', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].filter(function (t) { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } })[0] || ''; }
+var ACT = null;
+function abrir() {
+  var G = null, IM = {}, st = { t: 0, on: false, raf: 0, last: 0, rec: null, nom: false }, cv = null, g = null;
+  function usadas() { return G.E.filter(function (e) { return !e.off; }); }
+  function rearmar() { st.T = tiempos(usadas()); if (st.t > total(st.T)) st.t = 0; }
+  function pinta() { if (!g || !st.T || !st.T.length) return; var n = cuadro(g, st.T, st.t, IM), id = st.T[n].e.id; if (id !== st.id) { st.id = id; Array.prototype.forEach.call(W.box.querySelectorAll('.plesc'), function (x) { x.classList.toggle('on', +x.getAttribute('data-i') === id); }); } }
+  function tick(now) { if (!st.on) return; var dt = Math.min(.25, (now - st.last) / 1000); st.last = now; st.t += dt; var fin = total(st.T); if (st.t >= fin) { st.t = fin - .01; pinta(); parar(true); return; } pinta(); st.raf = requestAnimationFrame(tick); }
+  function andar() { if (st.on || !st.T.length) return; if (st.t >= total(st.T) - .05) st.t = 0; st.on = true; st.last = performance.now(); st.raf = requestAnimationFrame(tick); ui(); }
+  function parar(fin) { st.on = false; cancelAnimationFrame(st.raf); if (st.rec && fin) setTimeout(function () { if (st.rec) st.rec.stop(); }, 350); ui(); }
+  function ui() { var b = W && W.box.querySelector('.plplay'); if (b) b.textContent = st.on ? '❚❚ Pausa' : '▶ Ver la película'; var s = W && W.box.querySelector('.plsave'); if (s) { s.textContent = st.rec ? 'Grabando… no cambies de pestaña' : 'Guardar video'; s.disabled = !!st.rec; } if (W) W.box.classList.toggle('grab', !!st.rec); }
+  function oculto() { if (!st.rec) return; if (document.hidden) { try { st.rec.pause(); } catch (e) { } st.on = false; cancelAnimationFrame(st.raf); } else { try { st.rec.resume(); } catch (e) { } st.on = true; st.last = performance.now(); st.raf = requestAnimationFrame(tick); } }
+  function grabar() {
+    var ty = tipoVideo(); if (!ty || !cv.captureStream) { toast('Este navegador no puede guardar el video. Se puede ver aquí, en pantalla completa.', 7000); return; }
+    parar(); st.t = 0; pinta(); var ch = [], R; try { R = new MediaRecorder(cv.captureStream(30), { mimeType: ty, videoBitsPerSecond: 3500000 }); } catch (e) { toast('No se pudo grabar el video en este equipo'); return; }
+    var bien = true; R.ondataavailable = function (e) { if (e.data && e.data.size) ch.push(e.data); }; R.onerror = function () { bien = false; };
+    R.onstop = function () {
+      st.rec = null; if (!W) return; ui(); if (!bien || !ch.length || st.cancel) { if (!st.cancel) toast('No se pudo grabar el video en este equipo'); st.cancel = false; return; }
+      var ext = /mp4/.test(ty) ? 'mp4' : 'webm', b = new Blob(ch, { type: ty.split(';')[0] }), a = mk('a'); api._ult = { ext: ext, bytes: b.size, seg: total(st.T) }; a.href = URL.createObjectURL(b); a.download = 'Mi examen.' + ext; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+      toast(ext === 'mp4' ? 'Video guardado. Contiene datos de salud: entrégalo solo al paciente.' : 'Video guardado en formato .webm: puede no abrir en iPhone. Con Chrome o Edge actualizados sale en .mp4.', 9000);
+    };
+    st.rec = R; R.start(1000); andar(); ui();
+  }
+  var W = U.ventana({ cls: 'plov', titulo: 'La película del paciente', sub: 'Su examen, contado en palabras simples', ico: ICO, cuerpo: function (bx, win) {
+    W = win; if (!G) G = guion('');
+    if (G.av.length) { var a = mk('div', 'plav'); a.appendChild(mk('b', null, 'Conversa esto en persona')); a.appendChild(mk('span', null, G.av.join(', ') + '. Esa escena está apagada: la película no lo anuncia por ti.')); bx.appendChild(a); }
+    var gr = mk('div', 'plg'), iz = mk('div', 'plv'), de = mk('div', 'pll'); gr.appendChild(iz); gr.appendChild(de); bx.appendChild(gr);
+    cv = mk('canvas', 'plcv'); cv.width = CW; cv.height = CH; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Película del examen. El texto de cada escena está en la lista.'); cv.onclick = function () { if (st.rec) return; if (st.on) parar(); else andar(); }; g = cv.getContext('2d'); iz.appendChild(cv);
+    var bt = mk('div', 'plbt'); bt.appendChild(btn('primary plplay vtfoco', '▶ Ver la película', 'Reproducir o pausar', function () { if (st.rec) return; if (st.on) parar(); else andar(); })); if (cv.requestFullscreen) bt.appendChild(btn('', 'Pantalla completa', 'Para verla con el paciente', function () { cv.requestFullscreen().then(andar, function () { }); })); bt.appendChild(btn('plsave', 'Guardar video', 'Queda en este equipo. La app no lo envía a nadie.', grabar)); iz.appendChild(bt);
+    var p = U.patient ? U.patient() : {}, n1 = String(p.nombre || '').trim().split(/\s+/)[0]; if (has(n1)) { var l = mk('label', 'plnom'), c = mk('input'); c.type = 'checkbox'; c.checked = st.nom; c.onchange = function () { if (st.rec) { c.checked = st.nom; return; } st.nom = c.checked; var t0 = guion(st.nom ? n1 : '').E[0]; G.E[0].tit = t0.tit; rearmar(); st.t = 0; win.draw(); }; l.appendChild(c); l.appendChild(mk('span', null, 'Mostrar el nombre de pila')); iz.appendChild(l); }
+    iz.appendChild(mk('p', 'bpnote', 'El video contiene datos de salud. La app no lo guarda ni lo envía: entrégalo solo al paciente.'));
+    de.appendChild(mk('h3', null, 'Revisa las escenas')); de.appendChild(mk('p', 'bpnote', 'Puedes corregir el texto o apagar una escena. No cambia el informe.'));
+    G.E.forEach(function (e) {
+      var r = mk('div', 'plesc' + (e.off ? ' off' : '') + (e.grave ? ' grave' : '')); r.setAttribute('data-i', e.id); var ck = mk('input'), tx = mk('div'); ck.type = 'checkbox'; ck.checked = !e.off; ck.setAttribute('aria-label', 'Incluir «' + e.tit + '»'); ck.onchange = function () { if (st.rec) { ck.checked = !e.off; return; } e.off = !ck.checked; r.classList.toggle('off', e.off); parar(); rearmar(); pinta(); };
+      ['tit', 'txt'].forEach(function (k) { var d = mk(k === 'tit' ? 'input' : 'textarea', 'pl' + k); d.value = e[k]; d.setAttribute('aria-label', k === 'tit' ? 'Título' : 'Texto'); if (k === 'txt') d.rows = 2; d.oninput = function () { if (st.rec) { d.value = e[k]; return; } e[k] = d.value; if (st.on) parar(); rearmar(); var s = st.T.filter(function (x) { return x.e === e; })[0]; if (s) st.t = s.a + Math.min(s.d - .1, 2); pinta(); }; d.onfocus = function () { if (st.rec) return; var s = st.T && st.T.filter(function (x) { return x.e === e; })[0]; if (s && !st.on) { st.t = s.a + Math.min(s.d - .1, 2); pinta(); } }; tx.appendChild(d); });
+      r.appendChild(ck); r.appendChild(tx); de.appendChild(r);
+    });
+    rearmar(); Promise.all(kinds().map(function (k) { return imagen(k).then(function (i) { IM[k] = i; }); })).then(function () { st.listo = true; if (!st.on) { if (!st.t) st.t = .9; pinta(); } }, function (e) { console.error('pelicula', e); toast('No se pudo dibujar el mapa para la película'); });
+  }, alCerrar: function () { st.cancel = !!st.rec; var r = st.rec; parar(); document.removeEventListener('visibilitychange', oculto); W = null; ACT = null; if (r) try { r.stop(); } catch (e) { } } });
+  document.addEventListener('visibilitychange', oculto);
+  ACT = { ir: function (t) { parar(); st.t = t; pinta(); }, st: st, grabar: grabar }; return ACT;
+}
+// ---------- entrada: junto a Imprimir y Guardar PDF ----------
+function boton() {
+  var bar = document.getElementById('pvbar'); if (!bar || bar.querySelector('.plbtn')) return; var b = mk('button', 'btn pvact plbtn'); b.type = 'button'; b.innerHTML = ICO + '<span>Película para el paciente</span>'; b.title = 'Recorrido animado de este examen en palabras simples, para verlo en la consulta o guardarlo como video'; b.onclick = abrir; var m = bar.querySelector('.pvmenu'); bar.insertBefore(b, m || null);
+}
+(function espera() { var bar = document.getElementById('pvbar'); if (!bar || !bar.firstChild) return setTimeout(espera, 60); boton(); try { new MutationObserver(boton).observe(bar, { childList: true }); } catch (e) { } })();
+var api = window.EndoPelicula = { open: abrir, guion: guion, tiempos: tiempos, total: total, tipo: tipoVideo, act: function () { return ACT; } };
+
+})();}catch(e){console.error("Feature pelicula.js",e);}
 ;
 /* ===== feature pendientes.js ===== */
 try{(function(){
@@ -29277,6 +30114,7 @@ function purgeOld() {
   var cut = new Date(Date.now() - KEEP_DAYS * 864e5), c = cut.getFullYear() + '-' + ('0' + (cut.getMonth() + 1)).slice(-2) + '-' + ('0' + cut.getDate()).slice(-2), ch = false;
   Object.keys(M.data.pts).forEach(function (k) { var p = M.data.pts[k], n = arr(p.e).length; p.e = arr(p.e).filter(function (x) { return String(x.f || '') >= c; }); if (p.e.length !== n) ch = true; if (!p.e.length) delete M.data.pts[k]; });
   try { if (window.EndoPend && EndoPend._purge(M.data)) ch = true; } catch (e) { }
+  if (M.data.esp) Object.keys(M.data.esp).forEach(function (k) { if (String(M.data.esp[k].f || '') < c) { delete M.data.esp[k]; ch = true; } }); // espejo.js
   if (ch) persist();
 }
 // llamado por acceso.js al validar la clave (al entrar, al cambiar de usuario, antes de cambiar la clave)
@@ -29287,7 +30125,7 @@ function _rekey(id, pin) {
   if (!(M && M.id === id)) { toast('El historial quedó con tu clave anterior: ingrésala una vez en «Examen anterior» para pasarlo a la nueva', 7000); return; }
   wrapWith(pin, M.raw).then(function (w) { o.s = w.s; o.it = w.it; o.w = w.w; writeStore(id, o); });
 }
-function disable(id) { OLDK = false; try { localStorage.removeItem(KPRE + id); } catch (e) { } if (M && M.id === id) M = null; draw(true); }
+function disable(id) { OLDK = false; if (window.EndoLinea) EndoLinea.borrarFotos(id); try { localStorage.removeItem(KPRE + id); } catch (e) { } if (M && M.id === id) M = null; draw(true); }
 
 // ---------- qué se guarda de un examen ----------
 function finds() { var s = st(), L = []; Object.keys(s.sections || {}).forEach(function (k) { arr(s.sections[k].findings).forEach(function (f) { L.push({ sec: k, f: f }); }); }); return L; }
@@ -29333,10 +30171,12 @@ function saveCurrent() {
   P = pts[rk] || (pts[rk] = { n: '', r: '', e: [] });
   if (has(p.nombre)) P.n = String(p.nombre).trim(); P.r = String(p.rut).trim();
   var e = { id: s._rid, f: isoToday(), x: s.exam, c: conclusions(), m: measures() };
+  if (window.EndoLinea) try { e.h = EndoLinea.compacto(); } catch (x) { console.error('linea', x); } // hallazgos para el mapa a través de los años
   var i = -1; P.e.forEach(function (x, j) { if (x.id === e.id) i = j; });
-  if (i >= 0) { e.f = P.e[i].f || e.f; P.e[i] = e; } else P.e.push(e);
+  if (i >= 0) { e.f = P.e[i].f || e.f; if (P.e[i].fo) e.fo = P.e[i].fo; P.e[i] = e; } else P.e.push(e);
   if (P.e.length > 40) P.e = P.e.slice(-40);
   persist();
+  if (window.EndoLinea) EndoLinea.guardarFotos(e);
 }
 document.addEventListener('endo:registrado', function () { try { saveCurrent(); } catch (e) { console.error('previo', e); } });
 
@@ -29532,6 +30372,7 @@ function draw(force) {
   });
   if (rk && open && !L.length) body.appendChild(mk('div', 'xpnone', 'Sin exámenes anteriores de este RUT en este equipo.'));
   var foot = mk('div', 'xpft');
+  if (L.length && window.EndoLinea) foot.appendChild(btn('xplv', 'Línea de vida', 'Recorre los exámenes de este paciente en el mapa, año por año', function () { EndoLinea.open(); }));
   foot.appendChild(btn('ghost', '📋 Pegar informe anterior', 'De este u otro centro: la app lee las medidas y propone la comparación (no se guarda)', openPaste));
   if (!on && id) foot.appendChild(btn('ghost', 'Recordar exámenes en este equipo…', 'Activa el historial cifrado con tu clave (Ajustes)', function () { try { U.openSettings(); setTimeout(function () { var s = document.querySelector('.xpset'); if (s) s.scrollIntoView({ block: 'center' }); }, 200); } catch (e) { } }));
   bar.appendChild(foot);
@@ -29559,7 +30400,7 @@ function fillSet(s) {
   var n = 0; if (isOpen()) Object.keys(M.data.pts).forEach(function (k) { n += arr(M.data.pts[k].e).length; });
   tx.appendChild(mk('small', null, !SUB ? 'Requiere abrir EndoInforme desde la app de escritorio o la web (https).'
     : on ? (isOpen() ? n + ' examen' + (n === 1 ? '' : 'es') + ' guardado' + (n === 1 ? '' : 's') + ' · ' : 'Cerrado hasta que ingreses tu clave · ') + 'cifrado con tu clave, solo en este equipo, se borra a los 5 años'
-    : 'Al copiar o imprimir un informe con RUT se guardan la fecha, la conclusión y las medidas (Praga, Kimura, pólipos…), cifradas con tu clave. Si hay frascos, también el examen, hasta que cierres sus biopsias. Si olvidas la clave, no se pueden recuperar.'));
+    : 'Al copiar o imprimir un informe con RUT se guardan la fecha, la conclusión, los hallazgos y las medidas (Praga, Kimura, pólipos…), cifradas con tu clave. Si hay frascos, también el examen, hasta que cierres sus biopsias. Si olvidas la clave, no se pueden recuperar.'));
   s.appendChild(tx);
   if (!SUB) return;
   if (!id || !Ac || !Ac.hasPin || !Ac.hasPin(id)) { s.appendChild(mk('span', 'xpneed', 'Primero crea tu clave personal (Mi clave).')); return; }
@@ -29578,7 +30419,8 @@ function fillSet(s) {
 }
 try { new MutationObserver(settingsSec).observe(document.body, { childList: true }); } catch (e) { }
 
-window.EndoPrevio = { _pin: _pin, _rekey: _rekey, isOn: isOn, isOpen: isOpen, enable: enable, open: openWith, disable: disable, measures: measures, parse: parse, compare: compare, saveCurrent: saveCurrent, pastePanel: openPaste, unlock: unlock, data: function () { return isOpen() ? M.data : null; }, persist: persist, lock: function () { try { if (window.EndoPend) EndoPend.close(); } catch (e) { } M = null; OLDK = false; PASTED = null; try { draw(true); } catch (e) { } } };
+window.EndoPrevio = { _pin: _pin, _rekey: _rekey, isOn: isOn, isOpen: isOpen, enable: enable, open: openWith, disable: disable, measures: measures, parse: parse, compare: compare, saveCurrent: saveCurrent, pastePanel: openPaste, unlock: unlock, data: function () { return isOpen() ? M.data : null; }, prevList: prevList, measTxt: measTxt,
+  cifrar: function (u8) { return isOpen() ? enc(M.key, u8) : Promise.reject(new Error('cerrado')); }, descifrar: function (o) { return isOpen() ? dec(M.key, o) : Promise.reject(new Error('cerrado')); }, persist: persist, lock: function () { try { if (window.EndoPend) EndoPend.close(); } catch (e) { } try { if (U.ventana) U.ventana.cerrarTodo(); } catch (e) { } M = null; OLDK = false; PASTED = null; try { draw(true); } catch (e) { } } };
 
 })();}catch(e){console.error("Feature previo.js",e);}
 ;
@@ -31433,7 +32275,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612230420";window.ENDO_APPVER="1.2.66";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202612230449";window.ENDO_APPVER="1.2.66";window.ENDO_WEB_URL="";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */
