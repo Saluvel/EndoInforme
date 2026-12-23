@@ -9,7 +9,7 @@ var BR = /Edg\//.test(ua) ? 'edge' : /OPR\//.test(ua) ? 'opera' : /Firefox\//.te
 var OSN = { windows: 'Windows', mac: 'Mac', linux: 'Linux', ios: 'iPhone/iPad', android: 'Android', otro: 'tu computador' }[OS];
 var BRN = { edge: 'Edge', chrome: 'Chrome', safari: 'Safari', firefox: 'Firefox', opera: 'Opera', otro: 'tu navegador' }[BR];
 function standalone() { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } }
-// solo se instala desde la web oficial: un ícono creado desde otra dirección queda pegado en su versión (v1.2.65)
+// solo se instala desde la web oficial: un ícono creado desde otra dirección queda pegado en su versión (v1.2.66)
 function isWeb() { return /^https?:/.test(location.protocol) && !window.ENDO_ARTIFACT && (!web() || location.href.toLowerCase().indexOf(web().toLowerCase()) === 0); } // ENDO_WEB_URL se define al final del script: leerla siempre al momento
 
 window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; refresh(); });
