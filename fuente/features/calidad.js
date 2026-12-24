@@ -261,7 +261,7 @@ function kpiCecal(S) {
 }
 function kpiAdr(S) {
   var v = pct(S.adr), hist = S.adr.hist;
-  return { id: 'adr', t: hist ? 'ADR' : 'ADR estimada', sub: hist ? 'Tasa de detección de adenomas (histología)' : 'Sospecha endoscópica · histología pendiente', v: v, txt: pctTxt(v, 25), lv: light(v, 25, 5), scale: 50, goal: 25,
+  return { id: 'adr', t: hist ? 'ADR' : 'ADR estimada', sub: hist ? 'Tasa de detección de adenomas (histología)' : 'Sospecha endoscópica · histología pendiente', v: v, txt: pctTxt(v, 25), lv: hist && S.adr.pend ? 'na' : light(v, 25, 5), lvTxt: hist && S.adr.pend ? 'Parcial: falta histología' : '', scale: 50, goal: 25,
     goalTxt: 'Meta ≥ 25 %', n: frac(S.adr, 'colonoscopias') + (hist && S.adr.pend ? ' · ' + S.adr.pend + ' con histología pendiente' : ''), src: 'ESGE 2017 · ASGE-ACG 2015', est: !hist };
 }
 function kpiPdr(S) {
@@ -298,7 +298,7 @@ function card(k, i) {
     var w = Math.max(0, Math.min(100, 100 * k.v / k.scale)), gpos = Math.min(100, 100 * k.goal / k.scale);
     bar = '<div class="calbar" aria-hidden="true"><i style="--w:' + w.toFixed(1) + '%"></i><em style="left:' + gpos.toFixed(1) + '%" title="Meta"></em>' + (k.ideal ? '<em class="id" style="left:' + (100 * k.ideal / k.scale).toFixed(1) + '%" title="Ideal"></em>' : '') + '</div>';
   }
-  var pill = k.info ? '' : '<span class="calpill">' + (k.lv === 'na' ? 'Sin datos' : LIGHT_TXT[k.lv]) + '</span>';
+  var pill = k.info ? '' : '<span class="calpill">' + (k.lvTxt || LIGHT_TXT[k.lv]) + '</span>';
   c.innerHTML = '<div class="calk"><span class="caldot"></span><b>' + esc(k.t) + '</b>' + (k.tag ? '<span class="caltag">' + esc(k.tag) + '</span>' : '') + pill + '</div>' +
     (k.sub ? '<div class="calsub">' + esc(k.sub) + '</div>' : '') +
     '<div class="calv' + (k.lv === 'na' ? ' na' : '') + '" data-v="' + esc(k.txt) + '"' + (k.v != null ? ' data-num="' + k.v + '"' : '') + '>' + (k.lv === 'na' ? 'sin datos' : esc(k.txt)) + '</div>' +

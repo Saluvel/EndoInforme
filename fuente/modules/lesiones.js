@@ -208,13 +208,18 @@
     { v: 'menos del 25%', label: '<25%' }, { v: 'entre 25 y 50%', label: '25–50%' },
     { v: 'entre 50 y 75%', label: '50–75%' }, { v: 'más del 75%', label: '>75%' }, { v: 'la totalidad', label: 'Circunferencial' }
   ];
-  function circTxt(v) { return has(v.circ) ? 'que compromete ' + String(v.circ).replace(/^entre (\d+) y (\d+)%/, 'entre el $1 y el $2%').replace(/^(menos|más) del/, '$1 del') + ' de la circunferencia' : ''; }
+  // «Circunferencial» elegido como pared: el compromiso es la totalidad
+  function circP(v) { return v.pared === 'circunferencial' ? Object.assign({}, v, { pared: '', circ: '', _cc: true }) : v; }
+  function circTxt(v) { return v._cc ? 'que compromete la totalidad de la circunferencia' : has(v.circ) ? 'que compromete ' + String(v.circ).replace(/^entre (\d+) y (\d+)%/, 'entre el $1 y el $2%').replace(/^(menos|más) del/, '$1 del') + ' de la circunferencia' : ''; }
   var ESTEN = [
     { v: 'no', label: 'Sin estenosis' },
     { v: 'franqueable', label: 'Pasa el equipo', hint: 'Estenosis que permite el paso del endoscopio estándar' },
     { v: 'infranqueable', label: 'No pasa el equipo', hint: 'Estenosis que impide el paso del endoscopio estándar' }
   ];
-  function estenTxt(v) {
+  // dilatación registrada con paso del endoscopio: la estenosis fue infranqueable solo al inicio
+  function dilPaso(ctx) { return ((ctx && ctx.sections && ctx.sections.eda_proc && ctx.sections.eda_proc.findings) || []).some(function (x) { return x && x.fid === 'tx_dilatacion' && (x.v || {}).resultado === 'paso'; }); }
+  function estenTxt(v, ctx) {
+    if (v.estenosis === 'infranqueable' && dilPaso(ctx)) return 'Determina estenosis del lumen que inicialmente no permite el paso del equipo.';
     if (v.estenosis === 'franqueable') return 'Determina estenosis del lumen que permite el paso del equipo.';
     if (v.estenosis === 'infranqueable') return 'Determina estenosis del lumen que no permite el paso del equipo, impidiendo evaluar los segmentos distales.';
     return '';
@@ -528,6 +533,7 @@
       { id: 'rec', label: 'Sugerencias', type: 'multi', options: REC_ONCO, default: ['etapificación con TC de tórax, abdomen y pelvis', 'presentación en comité oncológico'], wide: true }
     ].concat(txFields(['no', 'bx', 'bxm'], 'bxm')),
     text: function (v, h, ctx) {
+      v = circP(v);
       var e = extG(v);
       var lt = tagIn(v.borrmann && BORR_TXT[v.borrmann] ? BORR_TXT[v.borrmann] : 'lesión tumoral|', h.tag(v));
       var tramo = (v.loc && v.hasta && v.hasta !== v.loc);
@@ -539,10 +545,11 @@
       if (v.piloro === true) comp.push('el píloro');
       if (v.ueg === true) comp.push('la unión esofagogástrica' + (has(v.siewert) ? ' (tumor de la UEG Siewert ' + v.siewert + ')' : ''));
       var s2 = comp.length ? h.sent('compromete', listY(comp)) : '';
-      return h.join(s1, s2, estenTxt(v), txText(h, v), altaCtrl(ctx) ? '' : recOnco(h, v));
+      return h.join(s1, s2, estenTxt(v, ctx), txText(h, v), altaCtrl(ctx) ? '' : recOnco(h, v));
     },
     recPie: function (v, h) { return pieLine('Lesión tumoral gástrica', v, h, recOnco(h, v)); },
     concl: function (v, h) {
+      v = circP(v);
       var e = extG(v);
       var c = [];
       if (v.piloro === true) c.push('compromiso pilórico');
@@ -550,7 +557,7 @@
       var cc = c.length ? 'con ' + listY(c) : '';
       var tr = (v.loc && v.hasta && v.hasta !== v.loc) ? (v.pared ? v.pared + ', de ' : 'de ') + v.loc + ' a ' + v.hasta : locCore({ loc: v.loc, pared: v.pared }, true);
       // sin afirmar histología: "lesión tumoral … de aspecto neoplásico avanzado"
-      return comma('Lesión tumoral gástrica' + (sizeC(v) ? ' ' + sizeC(v) : '') + (tr ? ' en ' + tr : '') + (h.tag(v) ? ' ' + h.tag(v) : ''), 'de aspecto neoplásico avanzado', v.borrmann ? 'Borrmann ' + v.borrmann : '', cc, estenC(v), txConcl(v));
+      return comma('Lesión tumoral gástrica' + (sizeC(v) ? ' ' + sizeC(v) : '') + (v._cc ? ' circunferencial' : '') + (tr ? (/^de /.test(tr) ? ' ' : ' en ') + tr : '') + (h.tag(v) ? ' ' + h.tag(v) : ''), 'de aspecto neoplásico avanzado', v.borrmann ? 'Borrmann ' + v.borrmann : '', cc, estenC(v), txConcl(v));
     },
     biopsy: function (v, h) { return 'Lesión tumoral gástrica' + (v.loc ? ' de ' + v.loc + (v.hasta && v.hasta !== v.loc ? ' a ' + v.hasta : '') : '') + (h.tag(v) ? ' ' + h.tag(v) : '') + nMult(v); }
   });
@@ -601,19 +608,21 @@
       { id: 'rec', label: 'Sugerencias', type: 'multi', options: REC_ONCO, default: ['etapificación con TC de tórax, abdomen y pelvis', 'presentación en comité oncológico'], wide: true }
     ].concat(txFields(['no', 'bx', 'bxm'], 'bxm')),
     text: function (v, h, ctx) {
+      v = circP(v);
       var ft = tagIn(v.forma && FORMA_TXT[v.forma] ? FORMA_TXT[v.forma][0] : 'lesión tumoral|', h.tag(v));
       var where = comma(artL(v.loc), rangoCm(v), artL(v.pared));
       var ext = extCm(v);
       var s1 = h.sent(where ? 'en ' + where + (/,/.test(where) ? ',' : '') : '', /^engros/.test(ft) ? 'se observa un' : 'se observa una', ft + ',', ext ? 'con una ' + ext + ',' : '', circTxt(v) ? circTxt(v) + ',' : '', listY(arr(v.aspecto)));
       var s2 = v.ueg === true ? h.sent('se extiende hasta comprometer la unión esofagogástrica', has(v.siewert) ? '(tumor de la UEG Siewert ' + v.siewert + ')' : '') : '';
-      return h.join(s1, s2, estenTxt(v), txText(h, v), altaCtrl(ctx) ? '' : recOnco(h, v));
+      return h.join(s1, s2, estenTxt(v, ctx), txText(h, v), altaCtrl(ctx) ? '' : recOnco(h, v));
     },
     recPie: function (v, h) { return pieLine('Lesión tumoral esofágica', v, h, recOnco(h, v)); },
     concl: function (v, h) {
+      v = circP(v);
       var f = v.forma && FORMA_TXT[v.forma] ? ' ' + FORMA_TXT[v.forma][1] : '';
       var r = has(v.cmd) && has(v.cmh) ? num(v.cmd) + '-' + num(v.cmh) + ' cm de la arcada dentaria' : (has(v.cmd) ? 'desde ' + num(v.cmd) + ' cm de la arcada dentaria' : '');
       var lc = comma(v.loc, r);
-      return comma('Lesión tumoral' + (/esófago/.test(lc) ? '' : ' esofágica') + f + (lc ? ' en ' + lc : '') + (h.tag(v) ? ' ' + h.tag(v) : ''), 'de aspecto neoplásico avanzado', v.ueg === true ? 'con compromiso de la unión esofagogástrica' + (has(v.siewert) ? ' (Siewert ' + v.siewert + ')' : '') : '', estenC(v), txConcl(v));
+      return comma('Lesión tumoral' + (/esófago/.test(lc) ? '' : ' esofágica') + f + (v._cc ? ' circunferencial' : '') + (lc ? ' en ' + lc : '') + (h.tag(v) ? ' ' + h.tag(v) : ''), 'de aspecto neoplásico avanzado', v.ueg === true ? 'con compromiso de la unión esofagogástrica' + (has(v.siewert) ? ' (Siewert ' + v.siewert + ')' : '') : '', estenC(v), txConcl(v));
     },
     biopsy: function (v, h) {
       // "del tercio medio del esófago" ya dice esofágica: no repetir
@@ -968,14 +977,14 @@
       var s1 = h.sent('en el duodeno se observan', nt ? nt + ' lesiones polipoideas sésiles' : 'múltiples lesiones polipoideas sésiles', h.tag(v) + ',', szt ? szt + ',' : '', 'sugerentes de adenomas duodenales');
       var pap = v.papila === 'aumentada' ? 'Papila mayor aumentada de tamaño, de aspecto adenomatoso.' : v.papila === 'normal' ? (papOtro ? '' : 'Papila mayor de aspecto normal.') : v.papila === 'no evaluada' ? 'Papila mayor no evaluada en detalle (se sugiere evaluación con duodenoscopio).' : '';
       var s = spScore(v), stg = spStage(s), part = spPartial(v);
-      var sp = s > 0 ? (part ? 'Puntaje de Spigelman endoscópico parcial: ' + s + ' puntos (pendiente histología).' : 'Puntaje de Spigelman: ' + s + ' puntos, estadio ' + stg + '.') : '';
+      var sp = s > 0 ? (part ? 'Puntaje de Spigelman endoscópico parcial: ' + s + (s === 1 ? ' punto' : ' puntos') + ' (pendiente histología).' : 'Puntaje de Spigelman: ' + s + ' puntos, estadio ' + stg + '.') : '';
       var ctl = v.ctl === true && s > 0 && !part && !altaCtrl(ctx) ? h.sent('se sugiere', SP_CTL[stg]) : '';
       return h.join(s1, pap, txText(h, v), sp, ctl);
     },
     recPie: function (v, h) { var s = spScore(v); return v.ctl === true && s > 0 && !spPartial(v) ? 'Poliposis duodenal' + (h.tag(v) ? ' ' + h.tag(v) : '') + ' Spigelman ' + spStage(s) + ': se sugiere ' + SP_CTL[spStage(s)] + '.' : ''; },
     concl: function (v, h) {
       var s = spScore(v), part = spPartial(v);
-      var sp = s > 0 ? (part ? 'Spigelman parcial ' + s + ' puntos (pendiente histología)' : 'Spigelman estadio ' + spStage(s) + ' (' + s + ' puntos)') : '';
+      var sp = s > 0 ? (part ? 'Spigelman parcial ' + s + (s === 1 ? ' punto' : ' puntos') + ' (pendiente histología)' : 'Spigelman estadio ' + spStage(s) + ' (' + s + (s === 1 ? ' punto)' : ' puntos)')) : '';
       return comma('Poliposis duodenal' + (h.tag(v) ? ' ' + h.tag(v) : ''), sp, v.papila === 'aumentada' ? 'papila de aspecto adenomatoso' : '', txConcl(v, true));
     },
     biopsy: function (v, h) { return 'Pólipos duodenales' + (h.tag(v) ? ' ' + h.tag(v) : ''); }

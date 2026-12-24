@@ -1146,6 +1146,8 @@ function checkRid() {
   if (curRid === null) { curRid = r; ridSeen[r] = 1; return; }
   if (r === curRid) { if (!document.body.classList.contains('at-home')) homeFlag = false; return; }
   var fresh = !ridSeen[r];
+  // informe ya visto = se volvió a otro paciente con Deshacer: las fotos en pantalla no son suyas (auditoría 1.2.71)
+  if (!fresh && P.length) { var nb = P.length; clearAll(true); setTimeout(function () { toast('Volviste a otro informe: ' + (nb === 1 ? 'se quitó la foto' : 'se quitaron las ' + nb + ' fotos') + ' del examen que dejaste', 6000); }, 0); }
   if (fresh && (!loadFlag || homeFlag) && P.length) clearAll();
   ridSeen[r] = 1; curRid = r; loadFlag = false; homeFlag = document.body.classList.contains('at-home');
 }

@@ -198,7 +198,8 @@
     // (EDA-1) obstáculos gástricos: no se alcanza o no se franquea el píloro / la anastomosis (pre: el píloro no se evalúa)
     F('estomago').some(function (x) {
       var v = x.v || {};
-      if (x.fid === 'les_neo_gastrica_avanzada' && v.estenosis === 'infranqueable') r = { seg: 'estomago', por: 'la lesión tumoral gástrica', loc: '', fid: x.fid, pre: true, pil: v.piloro === true };
+      if (dil && x.fid !== 'x_volvulo_gastrico') r = null; // dilatada con paso
+      else if (x.fid === 'les_neo_gastrica_avanzada' && v.estenosis === 'infranqueable') r = { seg: 'estomago', por: 'la lesión tumoral gástrica', loc: '', fid: x.fid, pre: true, pil: v.piloro === true };
       else if (x.fid === 'x_volvulo_gastrico' && v.manejo !== 'reducido' && !v.piloro) r = { seg: 'estomago', por: 'el vólvulo gástrico', loc: '', fid: x.fid, pre: true, alc: true };
       else if (x.fid === 'est_billroth' && v.tipo === 'I' && v.permeable === false) r = { seg: 'estomago', por: 'la anastomosis gastroduodenal', loc: '', fid: x.fid };
       return !!r;
@@ -210,7 +211,7 @@
       return F(k).some(function (x) {
         var v = x.v || {};
         if (x.fid === 'duo_limitacion' && v.hasta === 'antro') r = { seg: 'estomago', por: 'el píloro', loc: '', fid: x.fid };
-        else if (x.fid === 'duo_estenosis' && v.paso === 'no franqueable') {
+        else if (x.fid === 'duo_estenosis' && v.paso === 'no franqueable' && !dil) {
           var sit = v.sitio || (k === 'piloro' ? 'pilórica' : 'bulbar');
           r = /p[ií]l[oó]r/.test(sit) ? { seg: 'estomago', por: 'la estenosis ' + sit, loc: '', fid: x.fid } : { seg: 'bulbo', por: 'la estenosis ' + sit, loc: '', fid: x.fid };
         }
@@ -296,12 +297,27 @@
     if (/ángulo|incisura/.test(t)) r.push('ángulo');
     if (/antr|prepilór|píloro|pangastritis/.test(t)) r.push('antro');
     // lesión única de curvatura menor que se extiende de cuerpo a antro: pasa por el ángulo (incisura)
-    if (r.indexOf('cuerpo') >= 0 && r.indexOf('antro') >= 0 && r.indexOf('ángulo') < 0 && !(Array.isArray(v.locs) && v.locs.length > 1) && /curvatura menor/.test(t)) r.push('ángulo');
+    if (r.indexOf('cuerpo') >= 0 && r.indexOf('antro') >= 0 && r.indexOf('ángulo') < 0 && !(Array.isArray(v.locs) && v.locs.length > 1) && (v.hasta || /curvatura menor/.test(t))) r.push('ángulo');
+    if (fi.fid === 'hem_ulcera' && v.etiol === 'marginal') return []; // está en la anastomosis
     if (fi.fid === 'est_nodular') r = { antro_ang: ['antro', 'ángulo'], difusa: ['antro', 'cuerpo'] }[v.ext] || ['antro'];
     if (FIX_REG[fi.fid]) r = r.concat(FIX_REG[fi.fid]);
     if (fi.fid === 'est_autoinmune' && v.antro === 'eritema') r.push('antro');
     if (fi.fid === 'x_pliegues_gigantes' && v.distr === 'cuerpo' && r.indexOf('fondo') < 0) r.push('fondo'); // (EDA-2) «en cuerpo y fondo»
     return r;
+  }
+  // tumor gástrico infranqueable: última región gástrica alcanzada (-1 = cardias, nada del estómago); 9 = sin tope
+  function neoTope(ctx) {
+    var st = noAvanzaInfo(ctx);
+    if (!st || st.fid !== 'les_neo_gastrica_avanzada') return 9;
+    var top = 9;
+    ((ctx.sections.estomago || {}).findings || []).forEach(function (fi) {
+      var v = (fi && fi.v) || {};
+      if (!fi || fi.fid !== st.fid || v.estenosis !== 'infranqueable' || !v.loc) return;
+      var i = /cardias|subcardial|unión/.test(v.loc) || v.ueg === true ? -1 : REG.map(function (x) { return v.loc.indexOf(x) >= 0; }).lastIndexOf(true);
+      if (i < 0 && !/cardias|subcardial|unión/.test(v.loc) && v.ueg !== true) return;
+      top = Math.min(top, i);
+    });
+    return top;
   }
   function mucosaConHallazgos(h, ctx, operado, nodular) {
     var fs = (ctx.sections && ctx.sections.estomago && ctx.sections.estomago.findings) || [];
@@ -318,8 +334,10 @@
     muc.forEach(function (fi) { var r = regionsOf(fi); if (!r.length) unknown = true; r.forEach(function (x) { hit[x] = 1; }); });
     if (nodular) hit.antro = 1;
     // ubicación no precisada: la mucosa sana se describe después de los hallazgos (\u0001)
-    if (unknown) return '\u0001Resto de la mucosa gástrica de color y relieve conservados.';
-    var ok = REG.filter(function (x) { return !hit[x]; });
+    if (unknown) return neoTope(ctx) < 9 ? '' : '\u0001Resto de la mucosa gástrica de color y relieve conservados.';
+    // tumor que no deja pasar el equipo: lo distal no se vio (el propio hallazgo lo dice)
+    var tope = neoTope(ctx);
+    var ok = REG.filter(function (x, i) { return !hit[x] && i <= tope; });
     if (!ok.length) return '';
     if (ok.length === 1 && ok[0] === 'antro') return h.sent('Mucosa antral de color y relieve conservados');
     return ok.length === 1 ? h.sent('Mucosa del', ok[0], 'de color y relieve conservados') : h.sent('Mucosa de', h.list(ok), 'de color y relieve conservados');
@@ -458,9 +476,9 @@
       // (EDA-2) un hallazgo que describe los pliegues (gigantes, autoinmune, linfoma, hiperplásica) sustituye «pliegues de aspecto normal»
       var plH = ((ctx && ctx.sections && ctx.sections.estomago && ctx.sections.estomago.findings) || []).some(function (fi) {
         var fv = (fi && fi.v) || {};
-        return fi && (fi.fid === 'x_pliegues_gigantes' || fi.fid === 'est_autoinmune' || (fi.fid === 'les_linfoma' && (fv.patron || []).indexOf('pliegues engrosados') >= 0) || (fi.fid === 'est_gastropatia' && fv.tipo === 'hiperplasica'));
+        return fi && (fi.fid === 'x_pliegues_gigantes' || fi.fid === 'est_autoinmune' || (fi.fid === 'les_linfoma' && (fv.patron || []).indexOf('pliegues engrosados') >= 0) || (fi.fid === 'les_neo_gastrica_avanzada' && fv.borrmann === 'IV') || (fi.fid === 'est_gastropatia' && fv.tipo === 'hiperplasica'));
       });
-      var pl = { normales: plH ? '' : 'pliegues de aspecto normal', engrosados: 'pliegues engrosados que no se aplanan completamente con la insuflación', atenuados: 'pliegues del cuerpo atenuados' }[v.pliegues] || '';
+      var pl = { normales: plH || neoTope(ctx) < 2 ? '' : 'pliegues de aspecto normal', engrosados: 'pliegues engrosados que no se aplanan completamente con la insuflación', atenuados: 'pliegues del cuerpo atenuados' }[v.pliegues] || '';
       if (dis || pl) out.push(h.sent(h.list([dis, pl])));
       // técnica y retrovisión (antes de describir la mucosa, que queda junto a los hallazgos)
       out.push(tecnicaSent(h, tv));
@@ -468,7 +486,7 @@
       var efs = (ctx && ctx.sections && ctx.sections.esofago && ctx.sections.esofago.findings) || [];
       // también hernia mixta/tipo IV (est_hernia_pe) o lesiones de Cameron (implican hernia) en esófago o estómago
       var conHernia = efs.concat((ctx && ctx.sections && ctx.sections.estomago && ctx.sections.estomago.findings) || []).some(function (fi) {
-        return fi && (fi.fid === 'eso_hernia_hiatal' || fi.fid === 'hem_cameron' || (fi.fid === 'est_hernia_pe' && fi.v && (fi.v.tipo === 'III' || fi.v.tipo === 'IV')));
+        return fi && (fi.fid === 'eso_hernia_hiatal' || fi.fid === 'hem_cameron' || fi.fid === 'est_hernia_pe' || fi.fid === 'x_volvulo_gastrico');
       });
       // si un hallazgo gástrico se describe "en retrovisión", el Hill no repite la expresión
       var retroF = fids.some(function (x) { return RETRO_F.indexOf(x) >= 0; })
@@ -476,9 +494,13 @@
       // urgencia / UCI / pabellón: no se escriben por defecto las frases de tamizaje (Hill I, Kimura C-0)
       var urg = ['urgencia', 'UCI', 'pabellón'].indexOf(((ctx && ctx.values && ctx.values.eda_datos) || {}).contexto) >= 0;
       var sinCardias = fids.indexOf('est_funduplicatura') >= 0 || efs.some(function (fi) { return fi && fi.fid === 'eso_anastomosis'; }); // funduplicatura o esofagectomía: Hill no aplica
+      if (neoTope(ctx) < 2) sinCardias = true; // tumor alto infranqueable: no hay retrovisión
+      if (v.hill === 'I' && fids.indexOf('est_manga') >= 0) sinCardias = true; // manga: la retrovisión no se da por hecha
       if (HILL[v.hill] && !sinCardias && !(conHernia && v.hill === 'I') && !(urg && v.hill === 'I')) out.push(retroF ? h.sent(h.cap(HILL[v.hill])) : h.sent('En retrovisión,', HILL[v.hill]));
       // Hill omitido por la hernia hiatal descrita en Esófago: la retrovisión no desaparece del informe
       else if (conHernia && v.hill === 'I' && !retroF && efs.some(function (fi) { return fi && fi.fid === 'eso_hernia_hiatal'; })) out.push('En retrovisión, se aprecia el saco herniario descrito.');
+      // esofagectomía con ascenso gástrico: el estómago es la plastia (sin fondo ni Kimura por defecto)
+      var plastia = efs.some(function (fi) { return fi && fi.fid === 'eso_anastomosis' && fi.v && fi.v.tipo === 'esofagogástrica'; });
       // mucosa / atrofia
       var atro = v.kimura && v.kimura !== 'C-0' && KIMURA[v.kimura];
       if (atro) {
@@ -487,6 +509,8 @@
         if (!ctx.hasFindings && !v.nodular && !limR) out.push('Sin erosiones, úlceras ni lesiones elevadas o deprimidas.');
       } else if (!ctx.hasFindings && limR) {
         out.push('En las áreas visualizadas, mucosa gástrica de color y relieve conservados.');
+      } else if (!ctx.hasFindings && plastia) {
+        out.push('Mucosa de la plastia gástrica de color y relieve conservados, sin erosiones, úlceras ni lesiones elevadas o deprimidas.');
       } else if (!ctx.hasFindings) {
         out.push(v.nodular ? 'Mucosa de fondo, cuerpo y ángulo de color y relieve conservados, sin erosiones, úlceras ni lesiones elevadas o deprimidas.'
           : 'Mucosa de fondo, cuerpo, ángulo y antro de color y relieve conservados, sin erosiones, úlceras ni lesiones elevadas o deprimidas.');
@@ -956,7 +980,7 @@
     ],
     text: function (v, h, ctx) {
       var S = (ctx && ctx.sections) || {}, ids = ((S.estomago && S.estomago.findings) || []).map(function (x) { return x && x.fid; });
-      var ulc = ids.indexOf('est_ulcera_marginal') >= 0 || ((S.estomago && S.estomago.findings) || []).some(function (x) { return x && x.fid === 'hem_ulcera' && x.v && x.v.tipo === 'marginal'; });
+      var ulc = ids.indexOf('est_ulcera_marginal') >= 0 || ((S.estomago && S.estomago.findings) || []).some(function (x) { return x && x.fid === 'hem_ulcera' && x.v && x.v.etiol === 'marginal'; });
       var mu = { normal: 'de mucosa de aspecto normal', eritematosa: 'con mucosa eritematosa', erosionada: 'con erosiones de la mucosa' }[v.mucosa] || '';
       var res = h.sent('Anatomía postquirúrgica de bypass gástrico en Y de Roux. Reservorio gástrico', h.has(v.reservorio) ? 'de aprox. ' + h.cm(v.reservorio) + ' de longitud,' : '', v.res_asp === 'dilatado' ? 'dilatado,' : 'de tamaño habitual,', mu);
       var an = h.sent('Anastomosis gastroyeyunal', v.permeable ? 'permeable' : 'estenótica', h.has(v.anast) ? ', de aprox. ' + h.mm(v.anast) + ' de diámetro' : '', v.permeable ? (ulc ? ', que permite el paso del endoscopio' : ', de bordes regulares, sin úlcera marginal, que permite el paso del endoscopio') : ', que no permite el paso del endoscopio');
@@ -1038,9 +1062,11 @@
         h.sent('Estómago de configuración tubular, compatible con gastrectomía en manga, con línea de grapas en curvatura mayor', g),
         c.length ? h.sent('Se observa', h.list(c)) : 'Sin estenosis ni torsión del tubo gástrico, que permite el paso fácil del endoscopio al píloro.');
     },
-    concl: function (v) {
+    concl: function (v, h) {
       var c = arr(v.compl).map(function (x) { return { estenosis: 'estenosis', torsion: 'torsión', neofondo: 'neofondo dilatado', bilis: 'reflujo biliar' }[x] || x; });
-      return 'Gastrectomía en manga' + (v.grapas === 'fistula' ? ' con fístula de línea de grapas' : '') + (c.length ? ', con ' + c.join(', ') : ' sin complicaciones');
+      if (v.grapas === 'fistula') c.unshift('fístula de la línea de grapas');
+      if (v.grapas === 'erosion') c.unshift('erosiones en la línea de grapas');
+      return 'Gastrectomía en manga' + (c.length ? ' con ' + h.list(c) : ' sin complicaciones');
     },
   });
 

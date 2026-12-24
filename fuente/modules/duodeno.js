@@ -69,7 +69,8 @@
     // (EDA-1) obstáculos gástricos: no se alcanza o no se franquea el píloro / la anastomosis (pre: el píloro no se evalúa)
     F('estomago').some(function (x) {
       var v = x.v || {};
-      if (x.fid === 'les_neo_gastrica_avanzada' && v.estenosis === 'infranqueable') r = { seg: 'estomago', por: 'la lesión tumoral gástrica', loc: '', fid: x.fid, pre: true, pil: v.piloro === true };
+      if (dil && x.fid !== 'x_volvulo_gastrico') r = null; // dilatada con paso
+      else if (x.fid === 'les_neo_gastrica_avanzada' && v.estenosis === 'infranqueable') r = { seg: 'estomago', por: 'la lesión tumoral gástrica', loc: '', fid: x.fid, pre: true, pil: v.piloro === true };
       else if (x.fid === 'x_volvulo_gastrico' && v.manejo !== 'reducido' && !v.piloro) r = { seg: 'estomago', por: 'el vólvulo gástrico', loc: '', fid: x.fid, pre: true, alc: true };
       else if (x.fid === 'est_billroth' && v.tipo === 'I' && v.permeable === false) r = { seg: 'estomago', por: 'la anastomosis gastroduodenal', loc: '', fid: x.fid };
       return !!r;
@@ -81,7 +82,7 @@
       return F(k).some(function (x) {
         var v = x.v || {};
         if (x.fid === 'duo_limitacion' && v.hasta === 'antro') r = { seg: 'estomago', por: 'el píloro', loc: '', fid: x.fid };
-        else if (x.fid === 'duo_estenosis' && v.paso === 'no franqueable') {
+        else if (x.fid === 'duo_estenosis' && v.paso === 'no franqueable' && !dil) {
           var sit = v.sitio || (k === 'piloro' ? 'pilórica' : 'bulbar');
           r = /p[ií]l[oó]r/.test(sit) ? { seg: 'estomago', por: 'la estenosis ' + sit, loc: '', fid: x.fid } : { seg: 'bulbo', por: 'la estenosis ' + sit, loc: '', fid: x.fid };
         }
@@ -90,6 +91,7 @@
     });
     return r;
   }
+  function noAvanzaDil(ctx) { return ((ctx && ctx.sections && ctx.sections.eda_proc && ctx.sections.eda_proc.findings) || []).some(function (x) { return x && x.fid === 'tx_dilatacion' && (x.v || {}).resultado === 'paso'; }); }
   function noAvanza(ctx) { var r = noAvanzaInfo(ctx); return r ? r.seg : ''; }
   function postQx(ctx) {
     var f = (ctx && ctx.sections && ctx.sections.estomago && ctx.sections.estomago.findings) || [];
@@ -175,7 +177,7 @@
     var hit = {}, unknown = false, nmuc = 0;
     fs.forEach(function (fi) {
       var v = fi.v || {}, id = fi.fid;
-      if (/^duo_papila|duo_papilitis/.test(id)) r.papila = true;
+      if (/^duo_papila|duo_papilitis/.test(id) || id === 'les_spigelman') r.papila = true; // Spigelman describe la papila
       if (D_VELL.indexOf(id) >= 0) r.vellos = true;
       if (id === 'duo_limitacion') { r.limit = true; tramos = v.hasta === 'antro' || v.hasta === '' ? [] : ['bulbo']; }
       var t = [];
@@ -439,7 +441,7 @@
         'sin dificultad': 'que permite el paso del equipo sin dificultad',
         'con dificultad': 'que permite el paso del equipo con dificultad',
         'ultrafino': 'que no permite el paso del equipo estándar, logrando franquearse con equipo ultrafino',
-        'no franqueable': 'que no permite el paso del equipo'
+        'no franqueable': (noAvanzaDil(ctx) ? 'que inicialmente no permite el paso del equipo' : 'que no permite el paso del equipo')
       }[v.paso] || '';
       var s2 = lumen ? h.sent(h.cap(lumen), paso ? ', ' + paso : '') : (paso ? h.sent(h.cap(paso.replace(/^que /, ''))) : '');
       return h.join(

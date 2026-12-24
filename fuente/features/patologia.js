@@ -249,8 +249,14 @@ var COLD = {
   ssl0: ['lesión serrada sésil sin displasia', 'lesiones serradas sésiles sin displasia'], ssl1: ['lesión serrada sésil con displasia', 'lesiones serradas sésiles con displasia'],
   hp: ['pólipo hiperplásico', 'pólipos hiperplásicos'], ca: ['adenocarcinoma', 'adenocarcinoma'], nl: ['sin neoplasia', 'sin neoplasia']
 };
-function lesN(f, r) { if (has(r.les)) return Math.max(1, parseInt(r.les, 10) || 1); var fi = srcFinding(f), v = fi && fi.v || {}; return Math.max(1, Number(v.n) || 1); }
-function lesSize(f) { var fi = srcFinding(f), v = fi && fi.v || {}; return Number(v.size) || Number(v.smax) || 0; }
+// hallazgos de un frasco: el de origen más los que se juntaron en él (state._frJoin)
+function srcAll(f) {
+  var s = st(), J = (s && s._frJoin) || {}, out = [srcFinding(f)];
+  Object.keys(J).forEach(function (k) { var r = k, seen = {}; while (J[r] && !seen[r]) { seen[r] = 1; r = J[r]; } if (r === f.src && k !== f.src) out.push(srcFinding({ src: k })); });
+  return out.filter(Boolean).map(function (x) { return x.v || {}; });
+}
+function lesN(f, r) { if (has(r.les)) return Math.max(1, parseInt(r.les, 10) || 1); return Math.max(1, srcAll(f).reduce(function (a, v) { return a + Math.max(1, Number(v.n) || 1); }, 0)); }
+function lesSize(f) { return srcAll(f).reduce(function (a, v) { return Math.max(a, Number(v.size) || Number(v.smax) || 0); }, 0); }
 function colItem(f, r) {
   var d = r.dx, t = ['at', 'atv', 'av', 'ssl0', 'ssl1', 'hp', 'ca', 'nl'].filter(function (k) { return d.indexOf(k) >= 0; })[0];
   var dag = d.indexOf('dag') >= 0, dbg = d.indexOf('dbg') >= 0;
@@ -444,6 +450,8 @@ function controls() {
   var L = ctlLines(), out = [];
   var push = function (ex, l) { var w = whenOf(l); if (!w) return; var k = ex + w.txt; if (out.some(function (x) { return x.k === k; })) return; out.push({ k: k, t: ex + ' de control en ' + w.txt + ' (aproximadamente ' + w.fecha + ')' }); };
   (L.eda || []).forEach(function (l) { if (/^(EDA|Esofagitis eosin|Esófago de Barrett|Barrett|Vigilancia|Intervalo)/.test(l) || /\bEDA\b/.test(l)) push('Endoscopia digestiva alta', l); });
+  if (L.col && /Repetir colonoscopia con preparación/.test(L.col)) out.push({ t: 'Repetir la colonoscopia con mejor preparación' + (whenOf(L.col) ? ' en ' + whenOf(L.col).txt : ', idealmente antes de 1 año') + ': en este examen la limpieza del colon no fue suficiente.' });
+  if (L.col && /lesión no resecada/.test(L.col)) out.push({ t: 'Queda una lesión por extraer: necesita un nuevo procedimiento para resecarla.' });
   if (L.col) { if (/coloproctolog/i.test(L.col)) out.push({ t: 'Evaluación pronta por el equipo de coloproctología (cirugía de colon).' }); else push('Colonoscopia', L.col); }
   return out.map(function (x) { return x.t; });
 }

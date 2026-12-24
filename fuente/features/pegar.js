@@ -206,6 +206,7 @@ function parse(txt) {
     if (!out.secs[to]) { out.secs[to] = []; out.order.push(to); }
     out.secs[to].push(line);
   };
+  var prevL = '';
   txt.split('\n').forEach(function (raw) {
     var line = raw.replace(/^\s*[-•*·▪➢]\s*/, '').trim(); if (!line) return;
     line = line.replace(/^[,;:\s]+|[,;\s]+$/g, '').replace(/\s*,\s*,/g, ','); if (!line) return;
@@ -213,7 +214,9 @@ function parse(txt) {
     var nm0 = line.match(NOMBRE); if (nm0 && out.names.indexOf(nm0[1]) < 0) out.names.push(nm0[1]);
     var m = line.match(/^([A-Za-zÁÉÍÓÚÜÑáéíóúüñ°\d][A-Za-zÁÉÍÓÚÜÑáéíóúüñ° .\/()-]{1,45}?)\s*:\s*(.*)$/);
     var caps = line.length <= 45 && line === line.toUpperCase() && /[A-ZÁÉÍÓÚÑ]{3}/.test(line);
-    var head = m ? m[1] : caps || esTitulo(line) ? line : null;
+    // «…sin otros / hallazgos.»: la línea se cortó a mitad de frase, no es un título
+    var corte = !m && !caps && /^[a-záéíóúñ]/.test(line) && /(?:\b(?:sin|de|del|el|la|los|las|en|y|e|o|u|con|hasta|otros|otras|al|a|ni|por|se observan?)|,)$/i.test(prevL); prevL = line;
+    var head = m ? m[1] : caps || (!corte && esTitulo(line)) ? line : null;
     var r = head ? rule(head) : null;
     // línea en mayúsculas dentro de la conclusión («ESOFAGITIS LOS ÁNGELES A», «CONTROL…»): es conclusión, no un título
     if (r && !m && !r.full && cur && cur.to !== 'skip') r = null;
@@ -372,7 +375,7 @@ function aEstado(T) {
 function leeTpl() { var T; try { T = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { T = []; } return Array.isArray(T) ? T : []; }
 function saveTpl(name, st) {
   var T = leeTpl(), n = name, i = 2; while (T.some(function (t) { return t && nrm(t.name) === nrm(name); })) name = n + ' (' + i++ + ')';
-  T.unshift({ id: uid() + uid(), name: name, exam: st.exam, date: new Date().toISOString().slice(0, 10), state: st, pegada: true });
+  T.unshift({ id: uid() + uid(), name: name, exam: st.exam, date: (function (d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); })(new Date()), state: st, pegada: true });
   try { localStorage.setItem(KEY, JSON.stringify(T)); return name; } catch (e) { toast('No se pudo guardar la plantilla (¿almacenamiento lleno?)'); return ''; }
 }
 

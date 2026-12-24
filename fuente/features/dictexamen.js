@@ -804,6 +804,7 @@ function interpret0(src, ctx) {
     return;
   }
   // ---- escalas (con su valor y su casa) antes de quitar muletillas y negaciones ----
+  q0 = q0.replace(/^(.*?)\s*,?\s*(?:que )?ya no se (?:observan?|ven?|identifican?|aprecian?|visualizan?)$/, 'no se observa $1'); // «úlcera duodenal que ya no se observa»
   var X = DXS.extract(q0);
   // ---- negaciones (antes de las muletillas: "no impresiona úlcera") ----
   var NG = LX.negScan(X.q, negContent), negCards = [];
@@ -813,7 +814,7 @@ function interpret0(src, ctx) {
     if (sf) { var v = {}; v[sf[2]] = true; negCards.push(cardOf(fieldAct(sf[1], v, sf[3]), src, sf[1], t)); return; }
     if (n.words.some(function (w) { return nounWord(w) && !/^(signos|rojos|sangrado|estigmas|restos)$/.test(w); })) negCards.push({ kind: 'neg', src: src, sec: locSec(t, sec), label: 'Negado: «' + t + '» no se agrega', neg: t });
   });
-  var q = stripLead(LX.fillers(NG.q));
+  var q = stripLead(LX.fillers(NG.q)).replace(/\b(?:en|por) (?:varios |multiples )?(?:fragmentos|partes|trozos)\b/g, 'fragmentada').replace(/\bcicatrizad[ao](s?)\b/g, 'cicatriz');
   var flags = { noresec: /\bnoresec\b/.test(q), tat: /\btatuajenuevo\b/.test(q) };
   q = q.replace(/\b(noresec|tatuajenuevo|infranqueable_x)\b/g, ' ').replace(/\s+/g, ' ').trim();
   var nounNow = q.split(' ').some(nounWord) || learned;
@@ -854,6 +855,8 @@ function interpret0(src, ctx) {
     var sf2 = secOptionAct(inSec, rest);
     if (sf2) { items.push({ kind: 'act', r: fieldAct(inSec, sf2.vals, sf2.label), src: src, sec: inSec, q: rest, anch: true, drop: [], alts: [], guess: [], named: 'label' }); return; }
   }
+  // una resección de hoy no es la «Cicatriz de resección previa»: hace falta decir cicatriz, previa, control o recurrencia
+  if (res && !learned && !/cicatri|previ|recurren|residu|control|antigu/.test(rest)) { res.r = res.r.filter(function (x) { return x.it.act || x.it.f.id !== 'col_cicatriz'; }); if (!res.r.length) res = null; }
   if (!res) {
     // "lesión de 30 mm en recto": sin un hallazgo nombrado no se elige uno, pero tampoco se pierde lo dicho
     if ((noun && !normalish) || (!normalish && /\b(lesion|lesiones|masa|tumor|tumoracion|formacion|imagen|neoplasia)\b/.test(rest) && (/\b\d+(?:[.,]\d+)? ?(?:mm|cm)\b/.test(rest) || locSec(rest, '')))) items.push({ kind: 'bad', src: src, sec: sec, q: rest, lk: lk, noteDef: own(LRN.note, lk) });
@@ -918,13 +921,15 @@ function interpret0(src, ctx) {
     if (host) fscales.forEach(function (h) { var nd = own(NEED, h.d.id) ? NEED[h.d.id](top, ctx, rest) : ''; if (nd) guess.push(nd); });
     // la escala sola ("forrest 3") no nombra el hallazgo ni su sitio: se propone, pero queda por confirmar
     if (host && !noun && !locSec(rest, '')) { guess.push('«' + fscales.map(function (h) { return h.raw; }).join(', ') + '» dicho solo: confirma el hallazgo y su sitio'); var hostAlone = fscales; }
+    // «esofagitis no erosiva»: lo negado es parte del nombre del hallazgo propuesto
+    if (NG.negs.some(function (n) { return n.words.some(function (w) { return w.length > 4 && norm(top.it.f.label).indexOf(w.slice(0, 6)) >= 0; }); })) guess.push('Negaste parte del nombre de «' + top.it.f.label + '»: confirma que es ese hallazgo');
     audit(top, res, guess, top.it.s.id);
     // sitio dicho de un órgano y hallazgo de otro («nódulo en antro» → Brunner del bulbo), o un sitio que no se dijo entero
     var orgD = locSec(rest, ''); if (!learned && orgD && orgD !== top.it.s.id && !/ (cardias|hiat\w*|ileocecal|union) /.test(' ' + rest + ' ') && (top.it.f.where || []).indexOf(orgD) < 0) guess.push('Dijiste ' + SECD(orgD).title.toLowerCase() + ' y este hallazgo va en ' + top.it.s.title.toLowerCase());
     if (norm(String(pv.vals.loc || '')) === 'union esofagogastrica' && !/ (union|ueg|cardias|cardial|linea z) /.test(' ' + rest + ' ')) { pv.vals.loc = ''; pv.desc = pv.desc.filter(function (d) { return norm(d) !== 'union esofagogastrica'; }); guess.push('Falta el tercio del esófago'); }
     if (top.it.s.id === 'colon' && / (izquierdo|derecho) /.test(' ' + rest + ' ')) { var lf = F0.filter(function (f) { return f.id === 'loc' || f.id === 'locs'; })[0]; if (lf && isEmpty(pv.vals[lf.id])) guess.push('Colon izquierdo o derecho: elige el segmento'); }
     if (/\b(masa|tumor|tumoracion)\b/.test(norm(src)) && /neo/.test(top.it.f.id) && !/\b(neoplasi\w*|cancer|maligna?)\b/.test(norm(src))) guess.push('Quedaría como lesión de aspecto neoplásico: confirma');
-    if (top.it.f.id === 'hem_ulcera' && / cicatri(z|ces) /.test(' ' + rest + ' ') && isEmpty(pv.vals.sakita)) { pv.vals.sakita = 'S2'; pv.desc.push('cicatriz'); guess.push('Cicatriz de úlcera: ¿roja (S1) o blanca (S2)? Quedaría blanca'); }
+    if (top.it.f.id === 'hem_ulcera' && / cicatri(z|ces|zada|zadas) /.test(' ' + rest + ' ') && isEmpty(pv.vals.sakita)) { pv.vals.sakita = 'S2'; pv.desc.push('cicatriz'); guess.push('Cicatriz de úlcera: ¿roja (S1) o blanca (S2)? Quedaría blanca'); }
     if (res.plur) { var tp = ''; try { tp = norm(resolver(top.it.s.id).preview(top) || ''); } catch (e) { } if (!/\b(se (observan|aprecian|identifican|constatan)|multiples)\b/.test(tp)) guess.push('Dijiste varias, sin el número: elígelo en la tarjeta'); }
     // «resecado» sin decir con qué: el informe no puede inventar la técnica ni callar la resección
     if (!flags.noresec && RESEC_W.test(norm(src))) { var rf0 = F0.filter(function (f) { return f.id === 'reseccion' || f.id === 'manejo' || f.id === 'tx'; })[0]; if (rf0 && isEmpty(pv.vals[rf0.id])) guess.push('Resección dictada sin la técnica: elígela en la tarjeta'); }

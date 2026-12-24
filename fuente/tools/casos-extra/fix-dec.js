@@ -202,7 +202,7 @@ module.exports = [
       await t.text();
       med = await t.med();
       t.must(/Colonoscopia de control en 3 años\./, 'colonoscopia fija con EDA sugerida', med);
-      t.must(/Intervalo provisorio[^\n]*EDA de alta calidad/, 'EDA conserva su intervalo sugerido', med);
+      t.must(/(Intervalo provisorio|sin biopsias en este examen)[^\n]*EDA de alta calidad[^\n]*en 3 años/, 'EDA conserva su intervalo sugerido', med);
       t.mustNot(/Próxima colonoscopia/, 'intervalo sugerido de colonoscopia junto al fijado', med);
       // colonoscopia sola: no aparece el chip
       await t.normal('colono'); t.exam = 'colono';
