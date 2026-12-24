@@ -101,8 +101,8 @@ function pill() {
   b.title = copia ? 'Hay una versión nueva de EndoInforme: esta copia no se actualiza sola, ábrela en la web' : 'Hay una versión nueva de EndoInforme: tócala para actualizar (tus plantillas y ajustes se mantienen)';
   b.onclick = function (e) {
     e.stopPropagation();
-    if (copia) { try { window.EndoUI.openSettings(); } catch (er) { } return; }
-    if (document.querySelector('#memb.filled')) { try { window.EndoUI.openSettings(); } catch (er) { } return; } // con paciente abierto, que lo vea en Ajustes
+    if (copia) { try { window.EndoUI.openSettings('eq'); } catch (er) { } return; }
+    if (document.querySelector('#memb.filled')) { try { window.EndoUI.openSettings('eq'); } catch (er) { } return; } // con paciente abierto, que lo vea en Ajustes
     actualizar(null);
   };
   slot.appendChild(b);

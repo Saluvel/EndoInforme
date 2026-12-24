@@ -121,7 +121,7 @@ function open() {
     if (!cur) return; bx.innerHTML = ''; bx.appendChild(head());
     var id = uid(), A = AC();
     if (!window.crypto || !window.crypto.subtle) { bx.appendChild(mk('div', 'bpgate', 'Requiere abrir EndoInforme desde la app de escritorio o la web (https).')); return; }
-    if (!id || !A.hasPin(id)) { var g = mk('div', 'bpgate'); g.appendChild(mk('p', null, 'Los datos se cifran con tu clave personal. Créala primero en Ajustes › Mi clave de acceso.')); g.appendChild(btn('primary', 'Abrir Ajustes', '', function () { close(); U.openSettings(); })); bx.appendChild(g); return; }
+    if (!id || !A.hasPin(id)) { var g = mk('div', 'bpgate'); g.appendChild(mk('p', null, 'Los datos se cifran con tu clave personal. Créala primero en Ajustes › Mi clave de acceso.')); g.appendChild(btn('primary', 'Abrir Ajustes', '', function () { close(); U.openSettings('usr'); })); bx.appendChild(g); return; }
     if (!isOn()) {
       bx.appendChild(pin('Al copiar o imprimir un informe con frascos, el paciente queda en esta lista hasta que llegue el resultado. Se activa junto con el historial de exámenes anteriores: todo queda cifrado con tu clave, solo en este equipo. Si olvidas la clave, no se puede recuperar.', 'Activar', function (v) {
         if (!A.checkUser(id, v)) { toast('Clave incorrecta'); return; }

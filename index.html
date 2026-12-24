@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-Sx1pFQvP9N4xK+uQbDvir8UYKl1BXMIdIJ2byGdyUwI=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-SWOWrJOpU4rHEcnNUbQC2BmbiID8lWXi0tfHS5IQzzc=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>EndoInforme</title>
 <meta name="description" content="Redacción de informes de endoscopia digestiva alta y colonoscopia en clics.">
 <meta name="theme-color" content="#0d7480">
@@ -646,7 +646,6 @@ a.scl .sci{font-size:.85em;margin-left:3px;text-decoration:none;display:inline-b
 .home .hq.all .hqrow.hqx{display:inline-flex}
 .home .hq .hqmore{font:inherit;font-size:12px;font-weight:700;color:var(--accentInk);background:none;border:1px dashed color-mix(in srgb,var(--accent) 55%,transparent);border-radius:999px;padding:4px 10px;cursor:pointer}
 .home .hq .hqmore:hover{background:var(--accentSoft)}
-.home .hqn{font-size:11px;font-weight:700;letter-spacing:.02em}
 .home .hqin{font:inherit;font-size:12.5px;padding:4px 8px;border:1px solid var(--accent);border-radius:8px;min-width:200px;flex:1;background:var(--panel,#fff);color:var(--ink)}
 .home .hqrow:has(.hqin){display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:0;padding:2px 0}
 
@@ -724,7 +723,7 @@ a.scl .sci{font-size:.85em;margin-left:3px;text-decoration:none;display:inline-b
 }
 @media screen{
   .kbd,.brand small,.rail .cnt,.rail .sep,.rail .tips,.badge,.hintline,.find .fh .tag,.find .fh .grp,details.params>summary,.stat,
-  .pal .g,.pal .it .w,.pal .ft,.home .hql,.home .hqn,.memb .minst small,.memb .mf span,.qual .qring b,.qual .qc,.bss,.btot small,
+  .pal .g,.pal .it .w,.pal .ft,.home .hql,.memb .minst small,.memb .mf span,.qual .qring b,.qual .qc,.bss,.btot small,
   .crow .cl small,.cres span,.fld .calcb,.scpop .scimg figcaption,.find .live .lvb,.find .live .lvh,.find .live .lvl,.find .live .lvwarn,
   .find .fh .stb,.pal .it .xt,.guardm .gsm,.regn,.regt span,.egtot em,.tour .tn,.sestbl tr:first-child th,.btn.sm,.numrow .u{font-size:12px}
 }
@@ -1061,7 +1060,7 @@ table.sest tr.sne th{color:var(--ink3);font-size:12px}
 @media (pointer:coarse){.home .hqq{min-height:44px;font-size:16px}}
 /* el buscador se lee completo y ningún botón queda cortado, con holgura para otras letras del sistema; los rótulos quedan en el globo de cada botón */
 @media (max-width:1900px) and (min-width:821px){.top .brand>span:not(.logo),.top .tb .tbexit span,.top .usrchip:not(.usrhome) span{display:none}}
-@media (max-width:1480px) and (min-width:821px){.top .homebtn{font-size:0;gap:0}}
+@media (max-width:1180px) and (min-width:821px){.top .homebtn{font-size:0;gap:0}}
 @media (max-width:1480px) and (min-width:1181px){.top{gap:8px}}
 @media (max-width:1400px) and (min-width:1181px){.top .tb .tbl{display:none}}
 @media (max-width:1300px) and (min-width:1181px){.top .seg button{padding-left:8px;padding-right:8px}}
@@ -1212,10 +1211,6 @@ html.acc-locked body>*:not(.acclock){filter:blur(14px);pointer-events:none;user-
 .btrm b{font-size:13px}
 .btrm span{font-size:12px;color:var(--ink3)}
 .btr .bttut{flex:0 1 170px}
-.btset{display:flex;align-items:center;gap:12px;margin:14px 0 4px}
-.btset span{flex:1;display:flex;flex-direction:column}
-.btset b{font-size:14px}
-.btset small{font-size:12px;color:var(--ink3)}
 @media (max-width:640px){.btr{flex-wrap:wrap}.btrm{flex:1 1 100%}.bttb th,.bttb td{padding:7px 8px}.btseg button{padding:7px 9px}.bton{flex-wrap:wrap}}
 @media print{.btbar{display:none!important}html.calprint .bton,html.calprint .btrec,html.calprint .btbase{display:none!important}html.calprint .bttw,html.calprint .bttime{border:.75pt solid #ccd;break-inside:avoid}}
 @media (max-width:640px){.bttb{font-size:12.5px}.bttb th,.bttb td{padding:7px 5px}.bttb thead th{font-size:10.5px}}
@@ -2408,6 +2403,12 @@ mark.rvmk.on,mark.rvmk:hover{background:#c5d7ee;box-shadow:0 0 0 2px #c5d7ee,0 0
   html.medprint .paper .medrec{margin:0;padding:0;border:0}
   html.medprint .paper .medrec .mrbar{display:none!important}
 }
+/* hoja para el médico al final del informe, en página aparte (copia temporal; en pantalla no se ve) */
+.mradd{display:none}
+@media print{
+  html:not(.medprint) .sheet>.mradd{display:block;break-before:page;page-break-before:always}
+  html:not(.medprint) .sheet>.mradd .paper .medrec{display:block!important;margin:0;padding:0;border:0}
+}
 
 .instwrap{display:flex;justify-content:center;margin-top:10px}
 .instbtn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;border-radius:999px;padding:9px 16px;border:1px solid var(--accent,#0f766e);background:transparent;color:var(--accent,#0f766e);transition:background-color .12s,color .12s,transform .08s}
@@ -2851,6 +2852,37 @@ button.ubtn:hover{color:var(--accent);border-color:var(--accent)}
 .mestv.cristal{background:#071620}
 @media (max-width:480px){.mestl small{display:none}}
 
+.ajtabs,.nmtabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--bg2,var(--accentSoft));border:1px solid var(--line);overflow-x:auto;flex:none}
+.ajtabs{margin:10px 0 14px;position:sticky;top:0;z-index:3;background:var(--panel)}
+.ajtabs button,.nmtabs button{flex:1 1 0;min-width:max-content;border:0;background:transparent;color:var(--ink2);font:600 13px var(--font);padding:8px 12px;border-radius:9px;cursor:pointer}
+.ajtabs button:hover,.nmtabs button:hover{background:var(--accentSoft)}
+.ajtabs button.on,.nmtabs button.on{background:var(--accent);color:var(--onAccent)}
+.ajtabs button:focus-visible,.nmtabs button:focus-visible{outline:none;box-shadow:0 0 0 3px var(--ring)}
+.nmtabs{align-self:flex-start;max-width:100%}
+.modal.ajg{min-height:min(560px,82vh);display:flex;flex-direction:column}
+.modal.ajg>*{flex:none}
+.modal.ajg>.row:last-child{margin-top:auto!important;padding-top:14px}
+.modal.ajg[data-ver=usr]>[data-g]:not([data-g=usr]),.modal.ajg[data-ver=inf]>[data-g]:not([data-g=inf]),.modal.ajg[data-ver=num]>[data-g]:not([data-g=num]),.modal.ajg[data-ver=eq]>[data-g]:not([data-g=eq]){display:none!important}
+.mvset{display:flex;align-items:center;gap:12px;margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.mvset>div{flex:1;display:flex;flex-direction:column}.mvset small{font-size:12px;color:var(--ink3)}
+.dx-cv{border:0;background:none;color:var(--accentInk);font:600 12px var(--font);text-decoration:underline;cursor:pointer;padding:2px 6px}
+.dx-mot[hidden]{display:none}
+.nmreg .calbox{width:min(720px,100%)}.nmreg .regp{margin-top:0;padding-top:0;border-top:0}
+.home .hqmenu,.hqmenu{position:fixed;z-index:70;display:flex;flex-direction:column;min-width:170px;padding:5px;border-radius:12px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadowPop)}
+.hqmenu button{border:0;background:none;color:var(--ink);font:500 13.5px var(--font);text-align:left;padding:9px 11px;border-radius:8px;cursor:pointer}
+.hqmenu button:hover,.hqmenu button:focus-visible{background:var(--accentSoft);outline:none}
+.home .hqe{font-weight:800;font-size:15px;letter-spacing:.05em}
+.hojack{display:flex;align-items:flex-start;gap:10px;margin:12px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.hojack input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--accent);flex:none}
+.hojack span{display:flex;flex-direction:column}.hojack small{font-size:12px;color:var(--ink3)}
+.dx-cv{white-space:nowrap}
+@media (max-width:480px){
+  .ajtabs button,.nmtabs button{padding:9px 6px;font-size:12px;min-width:0;flex:1 1 auto}
+  #pvbar{flex-wrap:nowrap;gap:6px}
+  #pvbar>.btn.primary{flex:1 1 auto;min-width:0;padding-left:10px;padding-right:10px}
+  #pvbar .pvact{padding-left:9px;padding-right:9px}#pvbar .pvact svg{display:none}#pvbar .pvmore{padding-left:9px;padding-right:9px}
+}
+
 /* ===== patologia.css — solicitud AP, resultado y carta al paciente ===== */
 .apbtns{display:inline-flex;gap:6px;flex-wrap:wrap}
 .apbtns .apb{white-space:nowrap}
@@ -2966,8 +2998,7 @@ button.ubtn:hover{color:var(--accent);border-color:var(--accent)}
 @media print{.apbtns{display:none!important}}
 
 .pgbox{max-width:880px;width:100%}
-.pgbtn{display:inline-flex;align-items:center;gap:7px;margin:0 0 14px}
-.pghome{display:inline-flex;align-items:center;gap:6px;width:100%;background:none;border:0;padding:8px 4px 2px;font:inherit;font-size:12.5px;font-weight:600;color:var(--accentInk);cursor:pointer;text-align:left}
+.pghome{display:flex;align-items:center;gap:7px;margin:14px auto 0;background:none;border:0;padding:6px 10px;font:600 13px var(--font);color:var(--accentInk);cursor:pointer}
 .pghome:hover{text-decoration:underline}
 .pgdz{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:30px 16px;border:1.5px dashed var(--accent);border-radius:14px;background:var(--accentSoft);color:var(--accentInk);cursor:pointer;font:inherit}
 .pgdz b{font-size:16px;margin-top:6px}
@@ -14157,7 +14188,7 @@ try{(function(){
       { id: 'atb_dias', label: 'Reinicio AVK/ACOD', type: 'num', unit: 'días', min: 0, max: 30, default: '', placeholder: 'auto',
         hint: 'Vacío: con terapéutica de alto riesgo hemorrágico, AVK la noche del procedimiento y ACOD a los 2-3 días; si bajo riesgo, AVK sin cambios y ACOD solo omitiendo la dosis de la mañana',
         show: function (v) { var a = arr(v.atb); return a.indexOf('avk') >= 0 || a.indexOf('acod') >= 0; } },
-      { id: 'control', label: 'Control / próximo examen', type: 'chips', options: CONTROL, default: 'auto',
+      { id: 'control', label: 'Plazo del control', type: 'chips', options: CONTROL, default: 'auto',
         show: function (v) { return arr(v.ind).indexOf('control') >= 0; } },
       { id: 'control_txt', label: 'Intervalo editado', type: 'text', wide: true, placeholder: 'ej. Colonoscopia de control en 3 años por antecedente familiar de cáncer colorrectal',
         hint: 'Reemplaza el intervalo sugerido; vacío = se mantiene el sugerido',
@@ -15798,7 +15829,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
   // LS.gus = { 'u:<id>' | '-' (sin perfil): { set: {…}, esq: esquema habitual } } y se ponen los del que entra.
   // Solo presentación y partes opcionales: NUNCA hallazgos, datos del paciente ni valores clínicos (nada debe faltar sin que se note).
   // Institución y logo son del equipo; la firma sigue al perfil (perfil.js).
-  var GUS = ['mapa', 'mapaEstilo', 'altaDefault', 'medDefault', 'conclNum', 'titles', 'rich', 'confirmCopy', 'theme', 'units', 'sydney', 'autoFrasco', 'allOpen', 'fullCards', 'tipsOpen'];
+  var GUS = ['mapa', 'mapaEstilo', 'altaDefault', 'medDefault', 'conclNum', 'titles', 'rich', 'confirmCopy', 'hojaPrint', 'theme', 'units', 'sydney', 'autoFrasco', 'allOpen', 'fullCards', 'tipsOpen'];
   var GUS0 = { altaDefault: true, conclNum: false, titles: true, rich: true, confirmCopy: true, theme: '' };
   function gusUsers() { var m = lsGet('endoinforme.v1.medicos', {}), l = (isObj(m) && Array.isArray(m.list) ? m.list : []).filter(function (p) { return isObj(p) && p.id; }), a = l.filter(function (p) { return p.id === m.active; })[0] || l[0]; return { yo: a ? 'u:' + a.id : '-', all: l.map(function (p) { return 'u:' + p.id; }) }; }
   function gusAll() { var g = lsGet(LS.gus, {}); return isObj(g) ? g : {}; }
@@ -16270,7 +16301,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     var top = el('div', { class: 'mtop' }, [
       settings.logo ? el('img', { class: 'mlogo', src: settings.logo, alt: 'Logo de la institución', title: 'Clic para cambiar el logo', onclick: function () { pickLogo(); } }) : el('button', { class: 'mlogoadd', type: 'button', title: 'Agregar el logo de tu institución (se guarda solo en este computador)', html: '<span>+</span>Logo', onclick: function () { pickLogo(); } }),
       el('div', { class: 'minst' }, [el('b', { text: settings.inst || 'Unidad de Endoscopia' }), settings.inst2 ? el('small', { text: settings.inst2 }) : null]),
-      el('button', { class: 'btn ghost sm mcfg', type: 'button', html: SVG.gear, title: 'Editar institución y logo (Ajustes)', onclick: openSettings })]);
+      el('button', { class: 'btn ghost sm mcfg', type: 'button', html: SVG.gear, title: 'Editar institución y logo (Ajustes)', onclick: function () { openSettings('eq'); } })]);
     m.appendChild(top);
     var cif = false; try { cif = window.EndoPrevio && window.EndoAcceso && EndoPrevio.isOn(EndoAcceso.activeId()); } catch (e) {} // historial y biopsias pendientes activados
     var inp = function (k, lab, ph, w) {
@@ -16937,7 +16968,8 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     }
     var note = el('textarea', { class: 'note', placeholder: isFoot ? 'Indicación adicional (texto libre)…' : 'Texto libre adicional para ' + s.title.toLowerCase() + '…', rows: 1 });
     note.value = ss.note || ''; note.oninput = function () { ss.note = note.value; lazy(refresh); };
-    bd.appendChild(note);
+    // en el cierre ya está «Otra…»: el segundo texto libre solo se muestra si un informe o plantilla anterior lo trae escrito
+    if (!isFoot || h.has(ss.note) || !(s.fields || []).some(function (f) { return f.id === 'otra'; })) bd.appendChild(note);
     secEls[s.id] = { card: card, badge: badge, nrm: card.querySelector('.hd .nrmbtn') };
     return card;
   }
@@ -17792,7 +17824,6 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     return out;
   }
   function qualityPending() { return qualityItems().filter(function (x) { return !x.ok; }); }
-  var qualOpen = false;
   function renderQuality() {
     var q = $('#qual'); if (!q) return;
     var it = qualityItems(); q.innerHTML = '';
@@ -17810,9 +17841,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     var chips = el('div', { class: 'qchips' });
     if (pend.length) {
       chips.appendChild(el('button', { class: 'qc go', type: 'button', text: 'Confirmar ' + pl(pend.length, 'dato', 'datos') + ' ›', title: 'Te lleva a cada dato pendiente, uno por uno', onclick: function () { qwStart(); } }));
-      chips.appendChild(el('button', { class: 'qc lnk', type: 'button', text: qualOpen ? 'Ocultar lista' : 'Ver lista', title: 'Ver todos los datos pendientes (resaltados en azul en el editor)', onclick: function () { qualOpen = !qualOpen; renderQuality(); } }));
       if (nDef) chips.appendChild(el('button', { class: 'qc lnk', type: 'button', text: '✓ Todo correcto', title: 'Confirmar de una vez los valores actuales (los vacíos opcionales quedan vacíos y no se escriben; los que faltan siguen pendientes)', onclick: function () { state._qc = state._qc || {}; it.forEach(function (x) { if (!x.empty) state._qc[qwKey(x)] = 1; }); save(); renderQuality(); } }));
-      if (qualOpen) pend.forEach(function (x) { chips.appendChild(el('button', { class: 'qc' + (x.empty ? ' empty' : ' def'), type: 'button', text: x.label + (x.empty ? ' · por llenar' : x.blank ? ' · vacío' : ''), title: x.empty ? 'Sin dato: completar' : x.blank ? 'Sin dato: no se escribe en el informe. Complétalo o confírmalo vacío' : 'Valor asumido: revisar y confirmar', onclick: function () { goField(x.sec, x.fid, x.uid); } })); });
     }
     body.appendChild(chips); q.appendChild(body);
     markFields(it);
@@ -18084,7 +18113,8 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     r.appendChild(railItem('frascos', 'Biopsias', null, state.frascos.length));
     r.appendChild(railItem('concl', 'Conclusión'));
     footerSecs().forEach(function (s) { r.appendChild(railItem(s.id, s.title, state.sections[s.id])); });
-    r.appendChild(el('div', { class: 'railnorm' }, [el('div', { class: 'sep', text: 'Informe normal' })].concat(['eda', 'colono', 'ambos'].map(function (ex) {
+    // con hallazgos en el informe no se ofrece reemplazarlo por uno normal (está en «Nuevo»)
+    if (!Object.keys(state.sections).some(function (k) { return (state.sections[k].findings || []).length; })) r.appendChild(el('div', { class: 'railnorm' }, [el('div', { class: 'sep', text: 'Informe normal' })].concat(['eda', 'colono', 'ambos'].map(function (ex) {
       return el('button', { class: 'btn sm', type: 'button', 'data-normal': ex, html: '<span class="hnck">✓</span>' + (ex === 'colono' ? 'Colono normal · Boston 9' : ex === 'ambos' ? 'EDA + colono normales' : esc(NORMAL_LABEL[ex])), title: 'Cargar ' + NORMAL_LABEL[ex] + ' (examen completo normal; Ctrl+Z para recuperar)', onclick: function () { loadNormal(ex); } });
     }))));
     // atajos (sobre el mapa, a la vista) plegados por defecto (se recuerda si los dejaste abiertos)
@@ -18092,7 +18122,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     if (settings.tipsOpen) tipsD.open = true;
     tipsD.addEventListener('toggle', function () { if (!!settings.tipsOpen !== tipsD.open) { settings.tipsOpen = tipsD.open; lsSet(LS.set, settings); } });
     r.appendChild(tipsD);
-    tipsD.appendChild(el('div', { class: 'tipsb', html: '<span class="kbd">Ctrl</span> <span class="kbd">K</span> o <span class="kbd">/</span> buscar hallazgo<br><span class="kbd">⇧</span> <span class="kbd">Enter</span> agregar y seguir<br><span class="kbd">Alt</span> <span class="kbd">↑↓</span> cambiar de sección<br><span class="kbd">Esc</span> contraer hallazgo<br><span class="kbd">Ctrl</span> <span class="kbd">Enter</span> copiar informe<br><span class="kbd">Ctrl</span> <span class="kbd">Z</span> deshacer<br><span class="kbd">Alt</span> <span class="kbd">N</span> inicio / nuevo<br><span class="kbd">←→</span> <span class="kbd">1-9</span> elegir opción' }));
+    tipsD.appendChild(el('div', { class: 'tipsb', html: '<span class="kbd">Ctrl</span> <span class="kbd">K</span> o <span class="kbd">/</span> buscar hallazgo<br><span class="kbd">⇧</span> <span class="kbd">Enter</span> agregar y seguir<br><span class="kbd">Alt</span> <span class="kbd">↑↓</span> cambiar de sección<br><span class="kbd">Esc</span> contraer hallazgo<br><span class="kbd">Ctrl</span> <span class="kbd">Enter</span> copiar informe<br><span class="kbd">Ctrl</span> <span class="kbd">Z</span> deshacer<br><span class="kbd">Alt</span> <span class="kbd">N</span> nuevo informe<br><span class="kbd">←→</span> <span class="kbd">1-9</span> elegir opción' }));
     r.appendChild(anatMap(exams));
     if (exams.indexOf('colono') >= 0) r.appendChild(el('button', { class: 'btn sm railcalc', type: 'button', html: SVG_CALC + 'Calculadoras EII', title: 'Mayo, UCEIS, SES-CD y Rutgeerts', onclick: function () { openEII(); } }));
     if (act) { var a = r.querySelector('[data-id="' + act + '"]'); if (a) a.classList.add('act'); }
@@ -18168,10 +18198,9 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
   function copy(part, srcBtn, force) {
     flushRefresh(); var gk = part ? 'part' : 'copy'; // cuerpo / conclusión solos: la indicación y los datos de calidad no van en ese texto
     if (part === 'med') force = true; // hoja para el médico: sin doble chequeo ni guardia
-    if (part !== 'med' && dcPending().length) return openDC(function () { copy(part, srcBtn, force); });
-    if (!force && guardNeeded(gk)) return openGuard(gk, function () { copy(part, srcBtn, true); });
+    if (part !== 'med' && !force && preNeeded(gk)) return openPre(gk, function (r) { copy(part, srcBtn, r.avisos || 'visto'); });
     var m = build(), txt = toText(m, part);
-    var st = force ? [] : staleFinds();
+    var st = force && force !== 'visto' ? [] : staleFinds();
     if (st.length) setTimeout(function () { toast('⚠ Copiado con texto editado desactualizado: ' + staleMsg(st) + '. Revisa antes de pegar.', 6000, { label: 'Revisar', fn: function () { goStale(st); } }); }, 1600);
     // copiar el informe completo da por confirmados los valores asumidos (sin aviso extra)
     var asum = (part ? [] : qualityPending()).filter(function (x) { return !x.empty && !x.blank; });
@@ -18914,11 +18943,8 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     var draw = function () {
       wrap.innerHTML = '';
       var S = regStats();
-      wrap.appendChild(el('div', { class: 'regh' }, [el('b', { text: 'Registro de indicadores' }), el('span', { class: 'muted', text: S.n + ' procedimiento' + (S.n === 1 ? '' : 's') + (S.n ? ' (' + S.nE + ' EDA · ' + S.nC + ' colonoscopia' + (S.nC === 1 ? '' : 's') + ')' : '') })]));
+      wrap.appendChild(el('div', { class: 'regh' }, [el('b', { text: 'Datos guardados' }), el('span', { class: 'muted', text: S.n + ' procedimiento' + (S.n === 1 ? '' : 's') + (S.n ? ' (' + S.nE + ' EDA · ' + S.nC + ' colonoscopia' + (S.nC === 1 ? '' : 's') + ')' : '') })]));
       wrap.appendChild(el('div', { class: 'muted regn', text: 'Anónimo: se guarda en este navegador al copiar o imprimir un informe. No incluye nombre, RUT ni edad del paciente.' }));
-      var tile = function (v, l) { return el('div', { class: 'regt' }, [el('b', { text: v }), el('span', { text: l })]); };
-      wrap.appendChild(el('div', { class: 'regs' }, [tile(String(S.n), 'Procedimientos'), tile(S.cecal, 'Intubación cecal'), tile(S.retiro, 'Retiro promedio'), tile(S.pdr, 'PDR estimada'), tile(S.adr, 'ADR estimada')]));
-      wrap.appendChild(el('div', { class: 'muted regn', text: 'PDR / ADR estimada (sin histología): pólipos registrados y adenoma sospechado (NICE 2, JNET 2A-3 o LST) sobre el total de colonoscopias.' }));
       var del = el('button', { class: 'btn sm danger', type: 'button', text: 'Borrar registro', disabled: S.n ? null : true, onclick: function () {
         if (!del.dataset.sure) { del.dataset.sure = '1'; del.textContent = '¿Borrar ' + S.n + ' registro' + (S.n === 1 ? '' : 's') + '? Clic de nuevo'; setTimeout(function () { if (del.isConnected) { delete del.dataset.sure; del.textContent = 'Borrar registro'; } }, 3000); return; }
         lsSet(LS_REG, []); toast('Registro borrado'); draw();
@@ -18942,8 +18968,10 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     if (A && typeof A.lock === 'function') { A.lock(); return; }
     toast('No hay clave configurada para bloquear');
   }
-  function openSettings() {
+  // grupo: 'usr' | 'inf' | 'num' | 'eq' (pestaña con que se abre; features/ajustes-grupos.js)
+  function openSettings(grupo) {
     var ov = el('div', { class: 'ov' }), box = el('div', { class: 'modal' }), close = function () { ov.remove(); };
+    if (typeof grupo === 'string') box.dataset.abrir = grupo;
     ov.onclick = function (e) { if (e.target === ov) close(); };
     box.appendChild(el('h2', { text: 'Ajustes' }));
     box.appendChild(el('div', { class: 'sub', text: 'Se guardan en este navegador.' }));
@@ -18977,7 +19005,6 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       tgs.push([tg, o[0]]); box.appendChild(tg);
     });
     box.appendChild(gp);
-    box.appendChild(regPanel());
     box.appendChild(el('div', { class: 'row', style: 'margin-top:14px;justify-content:flex-end' }, [el('button', { class: 'btn primary', type: 'button', text: 'Listo', onclick: close })]));
     try { document.dispatchEvent(new CustomEvent('endo:settings', { detail: { box: box } })); } catch (e) { }
     ov.appendChild(box); document.body.appendChild(ov);
@@ -19072,56 +19099,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     if (guardAck.rid !== state._rid) guardAck = { rid: state._rid, keys: {} };
     guardKeys(kind).forEach(function (k) { guardAck.keys[k] = 1; });
   }
-  function openGuard(kind, go) {
-    var o0 = $('.ov.guardov'); if (o0) return;
-    var on = settings.confirmCopy !== false, pq = on && kind !== 'part' ? qualityPending() : [], st = staleFinds();
-    var falt = pq.filter(function (x) { return x.empty; }), def = pq.filter(function (x) { return !x.empty; });
-    var isP = kind === 'print', verb = isP ? 'imprimir' : 'copiar';
-    var ov = el('div', { class: 'ov guardov' });
-    var close = function () { ov.remove(); document.removeEventListener('keydown', onK, true); };
-    var mob = function () { if (window.matchMedia && window.matchMedia('(max-width: 820px)').matches) mview('ed'); };
-    var goQ = function (x) { close(); mob(); goField(x.sec, x.fid); };
-    var review = function () {
-      if (falt[0]) return goQ(falt[0]);
-      if (st.length) { close(); return goStale(st); }
-      if (def[0]) return goQ(def[0]);
-      close();
-    };
-    var run = function () { close(); guardAckNow(kind); if (isP) setTimeout(function () { logReg(); window.print(); }, 50); else go(); };
-    var allOk = function () { state._qc = state._qc || {}; def.forEach(function (x) { state._qc[qwKey(x)] = 1; }); save(); renderQuality(); run(); };
-    var grp = function (cls, title, items, fn) {
-      if (!items.length) return null;
-      return el('div', { class: 'gq ' + cls }, [el('b', { text: title }), el('span', {}, items.map(function (x, i) {
-        return el('span', {}, [i ? ', ' : '', el('a', { href: '#', text: x.label, title: 'Ir a este dato', onclick: function (e) { e.preventDefault(); fn(x); } })]);
-      }))]);
-    };
-    // si falta algo, el botón dice qué se copia sin ese dato; "Todo correcto" solo cuando no falta nada
-    var lc = function (x) { return x.label.charAt(0).toLowerCase() + x.label.slice(1); };
-    var sinTxt = falt.length > 2 ? falt.length + ' datos' : falt.map(lc).join(' ni ');
-    var Verb = isP ? 'Imprimir' : 'Copiar';
-    var bOk = falt.length ? el('button', { class: 'btn primary', type: 'button', text: Verb + ' sin ' + sinTxt, title: Verb + ' sin ' + sinTxt + (def.length ? ' y confirmar los valores asumidos' : '') + ' (Enter)', onclick: allOk })
-      : def.length ? el('button', { class: 'btn primary', type: 'button', text: '✓ Todo correcto y ' + verb, title: 'Confirma los valores por defecto y ' + verb + ' (Enter)', onclick: allOk }) : null;
-    var bGo = falt.length ? null : el('button', { class: 'btn' + (bOk ? '' : ' primary'), type: 'button', text: Verb + ' igual', onclick: run });
-    ov.onclick = function (e) { if (e.target === ov) close(); };
-    ov.appendChild(el('div', { class: 'modal guardm', role: 'alertdialog', 'aria-label': 'Antes de ' + verb }, [
-      el('h2', { text: 'Antes de ' + verb }),
-      el('div', { class: 'sub', text: 'Revisa estos datos del informe (clic en uno para ir a él):' }),
-      grp('falt', '⚠ Falta por llenar: ', falt, goQ),
-      grp('def', 'Por confirmar: ', def, goQ),
-      grp('stl', '⚠ Texto editado desactualizado: ', st.map(function (x) { return { label: x.label, x: x }; }), function () { close(); goStale(st); }),
-      st.length ? el('div', { class: 'muted gsm', text: 'Cambiaste opciones después de editar el texto de estos hallazgos; el informe usa tu texto, que ya no coincide.' }) : null,
-      el('div', { class: 'row', style: 'justify-content:flex-end;margin-top:14px;flex-wrap:wrap' }, [
-        el('span', { class: 'muted gsm', style: 'margin-right:auto', text: (falt.length ? 'Enter: ' + verb + ' sin ' + sinTxt + ' · ' : bOk ? 'Enter: todo correcto · ' : 'Enter: ' + verb + ' igual · ') + 'Esc: revisar' }),
-        el('button', { class: 'btn', type: 'button', text: 'Revisar', onclick: review }), bGo, bOk])]));
-    function onK(e) {
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); review(); }
-      else if (e.key === 'Enter' && !e.shiftKey && !e.altKey) { var ae = document.activeElement; if (ae && ae.tagName === 'BUTTON' && ov.contains(ae) && ae !== (bOk || bGo)) return; e.preventDefault(); e.stopPropagation(); (bOk ? allOk : run)(); }
-    }
-    document.addEventListener('keydown', onK, true);
-    document.body.appendChild(ov);
-    try { (bOk || bGo).focus(); } catch (e) { }
-  }
-  // ---------- Doble chequeo EDA (v1.2.32, Lucho): no se copia ni imprime sin confirmar ureasa y biopsias ----------
+  // ureasa y biopsias: no se copia ni imprime sin confirmarlas (Lucho, v1.2.32)
   function dcMark(k, no) { state._qc = state._qc || {}; state._qc['dc|' + k] = no ? 'no' : 1; save(); }
   function hayFr() { return frOn() && state.frascos.some(function (f) { return h.has(f.sitio); }); }
   function dcPending() {
@@ -19130,23 +19108,47 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     if (!q['dc|bx'] || (q['dc|bx'] === 'no' && hayFr())) out.push('bx'); // se dijo «No» y después aparecieron frascos: se vuelve a preguntar
     return out;
   }
-  function openDC(go) {
-    if ($('.ov.dcov')) return;
-    var ov = el('div', { class: 'ov dcov' }), done = {};
+  // Una sola ventana antes de copiar o imprimir: ureasa y biopsias (Lucho, v1.2.32), lo que falta por llenar, los textos
+  // desactualizados y, al imprimir, la hoja para el médico. Si no hay nada que preguntar, no aparece.
+  function preNeeded(kind) { return dcPending().length > 0 || guardNeeded(kind) || (kind === 'print' && !!(lastModel && lastModel.medrec)); }
+  function openPre(kind, go) {
+    if ($('.ov.guardov')) return;
+    var isP = kind === 'print', verb = isP ? 'imprimir' : 'copiar', Verb = isP ? 'Imprimir' : 'Copiar', pend = dcPending(), done = {}, avisos = guardNeeded(kind);
+    var on = settings.confirmCopy !== false, pq = avisos && on && kind !== 'part' ? qualityPending().filter(function (x) { return !(x.sec === 'eda_proc' && x.fid === 'ureasa'); }) : [], st = avisos ? staleFinds() : [];
+    var falt = pq.filter(function (x) { return x.empty; }), def = pq.filter(function (x) { return !x.empty; });
+    var hoja = isP && !!(lastModel && lastModel.medrec), ck = null, gone = false;
+    var ov = el('div', { class: 'ov guardov' + (pend.length ? ' dcov' : '') });
     var close = function () { ov.remove(); document.removeEventListener('keydown', onK, true); };
-    var gone = false, go2 = function () { if (gone) return; gone = true; close(); go(); };
-    var pend = dcPending();
-    var bGo = el('button', { class: 'btn primary', type: 'button', text: 'Continuar', disabled: true, onclick: function () { if (!bGo.disabled) go2(); } });
-    var upd = function () { bGo.disabled = pend.some(function (k) { return !done[k]; }); if (!bGo.disabled) setTimeout(function () { try { bGo.focus(); } catch (e) { } }, 0); };
+    var mob = function () { if (window.matchMedia && window.matchMedia('(max-width: 820px)').matches) mview('ed'); };
+    var goQ = function (x) { close(); mob(); goField(x.sec, x.fid); };
+    var listo = function () { return pend.every(function (k) { return done[k]; }); };
+    var review = function () {
+      if (falt[0]) return goQ(falt[0]);
+      if (st.length) { close(); return goStale(st); }
+      if (def[0] && !pend.length) return goQ(def[0]);
+      close();
+    };
+    var run = function () {
+      if (gone || !listo()) return; gone = true; close(); guardAckNow(kind);
+      if (avisos && def.length) { state._qc = state._qc || {}; def.forEach(function (x) { state._qc[qwKey(x)] = 1; }); save(); renderQuality(); }
+      go({ avisos: avisos, hoja: !!(ck && ck.checked) });
+    };
+    var lc = function (x) { return x.label.charAt(0).toLowerCase() + x.label.slice(1); };
+    var sinTxt = falt.length > 2 ? falt.length + ' datos' : falt.map(lc).join(' ni ');
+    var bGo = el('button', { class: 'btn primary', type: 'button', text: falt.length ? Verb + ' sin ' + sinTxt : st.length ? Verb + ' igual' : Verb, title: (falt.length ? Verb + ' sin ' + sinTxt : Verb) + ' (Enter)', onclick: run });
+    var upd = function () {
+      bGo.disabled = !listo(); if (bGo.disabled) return; ov.classList.remove('dcov');
+      setTimeout(function () { try { bGo.focus(); } catch (e) { } }, 0);
+      // respondida la última fila y sin nada más que mostrar, sigue solo (ahorra un clic; UX-7)
+      if (pend.length && !falt.length && !st.length && !hoja) setTimeout(function () { if (ov.isConnected) run(); }, 250);
+    };
     var row = function (k, label, opts) {
       var r = el('div', { class: 'dcrow' }, [el('b', { text: label })]);
       opts.forEach(function (o) {
         var b = el('button', { class: 'chip' + (o.on ? ' cur' : ''), type: 'button', text: o.label, title: o.on ? 'Valor actual: clic para confirmarlo' : '', onclick: function () {
-          if (o.duda && !b._ok) { b._ok = 1; var w = el('div', { class: 'gsm', style: 'flex:1 1 100%;color:var(--warn)', text: o.duda }); r.appendChild(w); return; }
+          if (o.duda && !b._ok) { b._ok = 1; r.appendChild(el('div', { class: 'gsm', style: 'flex:1 1 100%;color:var(--warn)', text: o.duda })); return; }
           Array.prototype.forEach.call(r.querySelectorAll('.chip'), function (x) { x.classList.remove('on'); }); b.classList.add('on');
           o.fn(); done[k] = true; dcMark(k, o.no); upd();
-          // respondida la última fila, sigue solo (ahorra el clic en Continuar; UX-7)
-          if (!bGo.disabled) setTimeout(function () { if (ov.isConnected) go2(); }, 250);
         } });
         r.appendChild(b);
       });
@@ -19161,23 +19163,37 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       { label: nf ? 'Sí (' + nf + (nf === 1 ? ' frasco)' : ' frascos)') : 'Sí, se tomaron', on: bxNow, fn: function () {
         if (nf) { if (!frOn()) { snapshot(); state.bxOn = true; renderAll(); } return; }
         // sin frascos: se activan las biopsias y se va a completarlos; el informe se copia después
-        snapshot(); state.bxOn = true; renderAll(); close(); var c = $('#sec-frascos'); if (c) scrollNear(c);
-        toast('Agrega los frascos y vuelve a copiar', 3500);
+        gone = true; snapshot(); state.bxOn = true; renderAll(); close(); var c = $('#sec-frascos'); if (c) scrollNear(c);
+        toast('Agrega los frascos y vuelve a ' + verb, 3500);
       } },
       { label: 'No', no: true, on: !bxNow, duda: /se recuperan? (?:la|las|todas las|\d+)? ?piezas?|se recupera parcialmente/i.test(toText(build())) ? 'El informe dice que se recuperó una pieza para estudio histológico. Si de verdad no va a histología, toca «No» otra vez.' : '', fn: function () { snapshot(); state.bxOn = false; renderAll(); } }]));
+    var grp = function (cls, title, items, fn) {
+      if (!items.length) return null;
+      return el('div', { class: 'gq ' + cls }, [el('b', { text: title }), el('span', {}, items.map(function (x, i) {
+        return el('span', {}, [i ? ', ' : '', el('a', { href: '#', text: x.label, title: 'Ir a este dato', onclick: function (e) { e.preventDefault(); fn(x); } })]);
+      }))]);
+    };
+    if (hoja) { ck = el('input', { type: 'checkbox' }); ck.checked = settings.hojaPrint !== false; ck.onchange = function () { settings.hojaPrint = ck.checked; lsSet(LS.set, settings); }; }
+    var hayAviso = falt.length || st.length;
     ov.onclick = function (e) { if (e.target === ov) close(); };
-    ov.appendChild(el('div', { class: 'modal dcm', role: 'alertdialog', 'aria-label': 'Doble chequeo' }, [
-      el('h2', { text: 'Doble chequeo' }),
-      el('div', { class: 'sub', text: 'Antes de copiar o imprimir, confirma con un clic:' })].concat(rows, [
-      el('div', { class: 'row', style: 'justify-content:flex-end;margin-top:14px' }, [
-        el('span', { class: 'muted gsm', style: 'margin-right:auto', text: 'Esc: volver al informe' }),
-        el('button', { class: 'btn', type: 'button', text: 'Volver', onclick: close }), bGo])])));
+    ov.appendChild(el('div', { class: 'modal guardm dcm', role: 'alertdialog', 'aria-label': 'Antes de ' + verb }, [
+      el('h2', { text: 'Antes de ' + verb }),
+      pend.length ? el('div', { class: 'sub', text: 'Confirma con un clic:' }) : hayAviso ? el('div', { class: 'sub', text: 'Revisa estos datos del informe (clic en uno para ir a él):' }) : null].concat(rows, [
+      grp('falt', '⚠ Falta por llenar: ', falt, goQ),
+      hayAviso ? grp('def', 'Por confirmar: ', def, goQ) : null,
+      grp('stl', '⚠ Texto editado desactualizado: ', st.map(function (x) { return { label: x.label, x: x }; }), function () { close(); goStale(st); }),
+      st.length ? el('div', { class: 'muted gsm', text: 'Cambiaste opciones después de editar el texto de estos hallazgos; el informe usa tu texto, que ya no coincide.' }) : null,
+      ck ? el('label', { class: 'hojack' }, [ck, el('span', {}, [el('b', { text: 'Agregar la hoja para el médico tratante' }), el('small', { text: 'Sale en una página aparte, con el nombre del paciente' })])]) : null,
+      isP ? el('div', { class: 'muted gsm', text: 'Para un PDF, elige «Guardar como PDF»' + (/Windows/i.test(navigator.userAgent) ? ' o «Microsoft Print to PDF»' : '') + ' como impresora.' }) : null,
+      el('div', { class: 'row', style: 'justify-content:flex-end;margin-top:14px;flex-wrap:wrap' }, [
+        el('button', { class: 'btn', type: 'button', text: hayAviso ? 'Revisar' : 'Volver', title: 'Volver al informe (Esc)', onclick: hayAviso ? review : close }), bGo])])));
     function onK(e) {
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
-      else if (e.key === 'Enter' && !bGo.disabled) { e.preventDefault(); e.stopPropagation(); go2(); }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (pend.length) close(); else review(); }
+      else if (e.key === 'Enter' && !e.shiftKey && !e.altKey) { var ae = document.activeElement; if (ae && ae.tagName === 'BUTTON' && ov.contains(ae) && ae !== bGo) return; e.preventDefault(); e.stopPropagation(); run(); }
     }
     document.addEventListener('keydown', onK, true);
     document.body.appendChild(ov);
+    bGo.disabled = !listo(); if (!bGo.disabled) try { bGo.focus(); } catch (e) { }
   }
   // imprimir solo la hoja de recomendaciones para el médico (v1.2.33)
   function printMed() {
@@ -19186,21 +19202,28 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     window.addEventListener('afterprint', done);
     setTimeout(function () { try { window.print(); } catch (e) { } setTimeout(done, 1500); }, 30);
   }
-  // Guardar PDF: abre la impresión con un nombre de archivo sugerido (el título del documento) y explica qué elegir
-  function savePDF() {
-    var ex = examList(state.exam).map(function (e) { return e === 'eda' ? 'EDA' : 'Colonoscopia'; }).join(' y ');
-    var f = String(patient.fecha || '').trim() || isoDay();
-    var old = document.title, set = function () { document.title = ('Informe ' + ex + ' ' + f).replace(/[\\/:*?"<>|]+/g, '-'); };
-    var back = function () { document.title = old; window.removeEventListener('afterprint', back); };
-    window.addEventListener('afterprint', back);
-    toast('En la ventana de impresión elige «Guardar como PDF»' + (/Windows/i.test(navigator.userAgent) ? ' o «Microsoft Print to PDF»' : '') + ' como impresora', 6000);
-    set(); setTimeout(back, 60000);
-    doPrint();
+  // Imprimir o PDF: una sola puerta. El título del documento queda como nombre sugerido del PDF y, si se pide, la hoja
+  // para el médico va al final en página aparte, con los datos del paciente (es una copia: no se toca la hoja en pantalla).
+  function sinCopiaMed() { Array.prototype.forEach.call(document.querySelectorAll('.mradd'), function (x) { x.remove(); }); }
+  function ponCopiaMed() {
+    sinCopiaMed(); var sh = $('.sheet'), mr = $('#paper > .medrec'), me = $('#memb'); if (!sh || !mr) return;
+    var w = el('div', { class: 'mradd' }), c = mr.cloneNode(true), P = patient;
+    var b = c.querySelector('.mrbar'); if (b) b.remove();
+    if (me) { var m = me.cloneNode(true); m.removeAttribute('id'); Array.prototype.forEach.call(m.querySelectorAll('.mcfg, .mlogoadd'), function (x) { x.remove(); }); var I = me.querySelectorAll('input'); Array.prototype.forEach.call(m.querySelectorAll('input'), function (x, i) { x.value = I[i] ? I[i].value : ''; x.setAttribute('value', x.value); }); w.appendChild(m); }
+    var pw = el('div', { class: 'paper' }); pw.appendChild(c); w.appendChild(pw); sh.appendChild(w);
+  }
+  function imprime(hoja) {
+    var ex = examList(state.exam).map(function (e) { return e === 'eda' ? 'EDA' : 'Colonoscopia'; }).join(' y '), f = String(patient.fecha || '').trim() || isoDay(), old = document.title;
+    var back = function () { document.title = old; window.removeEventListener('afterprint', back); sinCopiaMed(); };
+    sinCopiaMed(); if (hoja) ponCopiaMed();
+    window.addEventListener('afterprint', back); setTimeout(back, 60000);
+    document.title = ('Informe ' + ex + ' ' + f).replace(/[\\/:*?"<>|]+/g, '-');
+    logReg(); window.print();
   }
   function doPrint() {
-    flushRefresh(); if (dcPending().length) return openDC(doPrint);
-    if (!guardNeeded('print')) { logReg(); return window.print(); }
-    openGuard('print');
+    flushRefresh();
+    if (!preNeeded('print')) return imprime(false);
+    openPre('print', function (r) { setTimeout(function () { imprime(r.hoja); }, 50); });
   }
 
 
@@ -19435,10 +19458,22 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       var hq = el('div', { class: 'hq' }, [ex === 'ambos' ? null : el('button', { class: 'hnorm', type: 'button', 'data-normal': ex, html: '<span class="hnck">✓</span>' + esc(NORMAL_LABEL[ex]) + '<small>1 clic · todo normal</small>', title: 'Cargar ' + NORMAL_LABEL[ex] + ' completo y editar solo lo distinto', onclick: function (e) { e.stopPropagation(); loadNormal(ex); } }), el('span', { class: 'hql', text: 'Partir desde plantilla' })].concat(list.map(function (q, qi) {
         return q.row = el('span', { class: 'hqrow' + (qi >= CAP ? ' hqx' : '') }, [
           el('button', { class: 'hqb' + (q.own ? ' own' : ''), type: 'button', text: q.label, title: q.mine ? q.label + ' (tu versión)' : q.label, onclick: function (e) { e.stopPropagation(); q.run(); } }),
-          el('button', { class: 'hqe', type: 'button', html: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>', title: 'Editar esta plantilla y guardar tu versión', 'aria-label': 'Editar plantilla ' + q.label, onclick: function (e) { e.stopPropagation(); q.edit(); } }),
-          el('button', { class: 'hqe hqn', type: 'button', text: 'Aa', title: 'Renombrar', 'aria-label': 'Renombrar plantilla ' + q.label, onclick: function (e) { e.stopPropagation(); renameRow(e.currentTarget.parentNode, q); } })
+          el('button', { class: 'hqe', type: 'button', text: '⋯', title: 'Editar o cambiar el nombre', 'aria-label': 'Opciones de la plantilla ' + q.label, 'aria-haspopup': 'menu', onclick: function (e) { e.stopPropagation(); menuPl(e.currentTarget, q); }, onkeydown: function (e) { e.stopPropagation(); } })
         ]);
       })));
+      // menú «⋯» de cada plantilla: editar y cambiar el nombre (antes, dos íconos por fila)
+      function menuPl(b, q) {
+        var o = $('.hqmenu'), mio = o && o._b === b; if (o) o._x(); if (mio) return;
+        var it = function (t, fn) { return el('button', { type: 'button', role: 'menuitem', text: t, onclick: function (e) { e.stopPropagation(); m._x(); fn(); } }); };
+        var m = el('div', { class: 'hqmenu', role: 'menu' }, [it('Editar plantilla', function () { q.edit(); }), it('Cambiar el nombre', function () { renameRow(b.parentNode, q); })]);
+        m._b = b; m._x = function () { m.remove(); document.removeEventListener('pointerdown', fuera, true); };
+        var fuera = function (e) { if (!m.contains(e.target) && e.target !== b) m._x(); };
+        m.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); m._x(); b.focus(); } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); (document.activeElement === m.firstChild ? m.lastChild : m.firstChild).focus(); } });
+        ($('#home') || document.body).appendChild(m); var r = b.getBoundingClientRect();
+        m.style.left = Math.max(8, Math.min(window.innerWidth - m.offsetWidth - 8, r.right - m.offsetWidth)) + 'px'; m.style.top = (r.bottom + m.offsetHeight + 8 > window.innerHeight ? r.top - m.offsetHeight - 4 : r.bottom + 4) + 'px';
+        document.addEventListener('pointerdown', fuera, true); m.firstChild.focus({ preventScroll: true });
+        var hm = $('#home'); if (hm) { var y0 = hm.scrollTop; hm.addEventListener('scroll', function sc() { if (m.isConnected && Math.abs(hm.scrollTop - y0) < 24) return; hm.removeEventListener('scroll', sc); if (m.isConnected) m._x(); }); }
+      }
       function renameRow(row, q) {
         if (!q.rename) return;
         var inp = el('input', { type: 'text', class: 'hqin', value: q.label, 'aria-label': 'Nuevo nombre' });
@@ -19622,7 +19657,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     var top = $('#top');
     top.innerHTML = '';
     top.appendChild(el('div', { class: 'brand', html: '<span class="logo">' + APP_LOGO(22) + '</span><span>EndoInforme<small>informes endoscópicos en clics</small></span>' }));
-    top.appendChild(el('button', { class: 'btn ghost homebtn', type: 'button', html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Inicio', title: 'Volver al inicio: nuevo informe (Alt+N)', 'aria-keyshortcuts': 'Alt+N', onclick: showHome }));
+    top.appendChild(el('button', { class: 'btn ghost homebtn', type: 'button', html: SVG.file + 'Nuevo', title: 'Nuevo informe o volver al inicio (Alt+N)', 'aria-label': 'Nuevo informe', 'aria-keyshortcuts': 'Alt+N', onclick: showHome }));
     var seg = el('div', { class: 'seg' });
     [['eda', 'EDA'], ['colono', 'Colonoscopia'], ['ambos', 'EDA + Colono']].forEach(function (x) {
       seg.appendChild(el('button', { type: 'button', 'data-ex': x[0], text: x[1], onclick: function () { if (state.exam === x[0]) return; snapshot(); var prev = state.exam; moveFrascos(prev, x[0]); state.exam = x[0]; renderAll(); } }));
@@ -19631,7 +19666,6 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     top.appendChild(el('button', { class: 'searchbtn', type: 'button', html: SVG.search + '<span>Buscar y agregar hallazgo…</span><span class="kbd">Ctrl K</span>', onclick: function () { openPalette(); } }));
     top.appendChild(el('div', { class: 'tb' }, [
       el('button', { class: 'btn', type: 'button', html: SVG.tpl + '<span class="tbl">Plantillas</span>', title: 'Plantillas', 'aria-label': 'Plantillas', onclick: openTemplates }),
-      el('button', { class: 'btn', type: 'button', html: SVG.file + '<span class="tbl">Nuevo</span>', title: 'Nuevo informe (todo normal)', 'aria-label': 'Nuevo informe', onclick: function () { if (tplEdit) endTplEdit(); snapshot(); state = freshState(state.exam); resetPatient(); renderAll(); toast('Nuevo informe: todo normal · Ctrl+Z para recuperar'); window.scrollTo({ top: 0, behavior: 'smooth' }); } }),
       el('button', { class: 'btn ghost', type: 'button', html: SVG.undo, title: 'Deshacer (Ctrl+Z)', onclick: undo }),
       el('button', { class: 'btn ghost', type: 'button', html: SVG.moon, title: 'Tema claro/oscuro', onclick: function () { settings.theme = settings.theme === 'dark' ? 'light' : 'dark'; lsSet(LS.set, settings); applyTheme(); toast(settings.theme === 'dark' ? 'Modo oscuro' : 'Modo claro'); } }),
       el('button', { class: 'btn ghost', type: 'button', html: SVG.gear, title: 'Ajustes', 'aria-label': 'Ajustes', onclick: openSettings }),
@@ -19644,18 +19678,17 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     bar.appendChild(copyBtns.all = el('button', { class: 'btn primary big', type: 'button', html: SVG.copy + 'Copiar informe', title: 'Copiar informe (Ctrl Enter)', onclick: function () { copy(); } }));
     // Una sola acción grande (Copiar informe); el resto en un menú pequeño al lado
     var pvList = el('div', { class: 'pvlist', role: 'menu' });
-    var pvMenu = el('div', { class: 'pvmenu' }, [el('button', { class: 'btn pvmore', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', title: 'Más: revisar, copiar por partes, imprimir', html: '<span>Más</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>', onclick: function (e) { e.stopPropagation(); pvToggle(); } }), pvList]);
+    var pvMenu = el('div', { class: 'pvmenu' }, [el('button', { class: 'btn pvmore', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false', title: 'Más: revisar, copiar por partes, hoja del médico, película', html: '<span>Más</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>', onclick: function (e) { e.stopPropagation(); pvToggle(); } }), pvList]);
     var pvToggle = function (on) { on = on == null ? !pvMenu.classList.contains('open') : on; pvMenu.classList.toggle('open', on); pvMenu.firstChild.setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) { var f = pvList.querySelector('button'); if (f) try { f.focus({ preventScroll: true }); } catch (x) { } } };
     document.addEventListener('click', function (e) { if (!pvMenu.contains(e.target)) pvToggle(false); });
     pvMenu.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pvMenu.classList.contains('open')) { e.preventDefault(); e.stopPropagation(); pvToggle(false); pvMenu.firstChild.focus(); } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && pvMenu.classList.contains('open')) { e.preventDefault(); var bs = Array.prototype.slice.call(pvList.querySelectorAll('button')), i = bs.indexOf(document.activeElement); i = e.key === 'ArrowDown' ? Math.min(bs.length - 1, i + 1) : Math.max(0, i - 1); bs[i].focus(); } });
     pvList.addEventListener('click', function (e) { if (e.target.closest('button')) setTimeout(function () { pvToggle(false); }, 0); });
     pvList.appendChild(copyBtns.body = el('button', { class: 'pvi cpart', type: 'button', role: 'menuitem', html: SVG.copy + 'Copiar cuerpo', title: 'Copiar solo el cuerpo (sin datos ni conclusión)', onclick: function () { copy('body'); } }));
     pvList.appendChild(copyBtns.concl = el('button', { class: 'pvi cpart', type: 'button', role: 'menuitem', html: SVG.copy + 'Copiar conclusión', title: 'Copiar solo la conclusión', onclick: function () { copy('concl'); } }));
-    // Imprimir y Guardar PDF a la vista, junto a Copiar informe (Lucho, v1.2.35)
+    // Panel con tres botones: Copiar, Imprimir o PDF y Más (Lucho, 2026-12-24: «Todas las de la lista»; antes, v1.2.35, iban Imprimir y Guardar PDF por separado)
     if (!window.ENDO_ARTIFACT) {
-      bar.appendChild(el('button', { class: 'btn pvact', type: 'button', html: SVG.print + '<span>Imprimir</span>', title: 'Imprimir el informe (Ctrl+P)', onclick: function () { doPrint(); } }));
-      bar.appendChild(el('button', { class: 'btn pvact', type: 'button', html: SVG.print + '<span>Imprimir recomendaciones para médico tratante</span>', title: 'Imprime solo la hoja aparte con las recomendaciones según hallazgos para el médico tratante (no va en el informe)', onclick: function () { if (!lastModel || !lastModel.medrec) return toast('Sin recomendaciones para el médico en este informe'); printMed(); } }));
-      bar.appendChild(el('button', { class: 'btn pvact', type: 'button', html: SVG.save + '<span>Guardar PDF</span>', title: 'Guardar el informe como PDF: en la ventana de impresión elige «Guardar como PDF» (o «Microsoft Print to PDF» en Windows)', onclick: function () { savePDF(); } }));
+      bar.appendChild(el('button', { class: 'btn pvact', type: 'button', html: SVG.print + '<span>Imprimir o PDF</span>', title: 'Imprimir el informe o guardarlo como PDF (Ctrl+P)', onclick: function () { doPrint(); } }));
+      pvList.appendChild(el('button', { class: 'pvi pvmed', type: 'button', role: 'menuitem', html: SVG.print + 'Imprimir solo la hoja del médico', title: 'Imprime solo la hoja aparte con las recomendaciones para el médico tratante', onclick: function () { if (!lastModel || !lastModel.medrec) return toast('Sin recomendaciones para el médico en este informe'); printMed(); } }));
     }
     bar.appendChild(pvMenu);
     // teléfono: botón flotante de copiar (la barra queda bajo el editor)
@@ -19675,7 +19708,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       // Ctrl+Enter, Enter (costumbre de confirmar el aviso): si se copió directo, ese Enter no abre nada
       else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !inField && !$('.ov') && Date.now() - kbCopyAt < 2500) { e.preventDefault(); kbCopyAt = 0; }
       else if (e.key === '?' && !inField && !e.ctrlKey && !e.metaKey && !e.altKey && !$('.ov')) { var td = $('#rail .tipsd'); if (td) { e.preventDefault(); td.open = !td.open; } }
-      else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'p' && !$('.ov') && guardNeeded('print')) { e.preventDefault(); doPrint(); }
+      else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'p' && !$('.ov') && !window.ENDO_ARTIFACT) { e.preventDefault(); doPrint(); }
       else if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'n' && !$('.ov')) { e.preventDefault(); showHome(); }
       else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && (!inField || document.activeElement._v0 === document.activeElement.value) && !$('.ov')) { e.preventDefault(); undo(); }
       else if (e.key === 'Escape') {
@@ -19718,7 +19751,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     setTimeout(maybeTour, 400);
   }
   window.addEventListener('beforeprint', function () { logReg(); });
-  window.EndoUI = { patient: function () { return Object.assign({}, patient); }, openSettings: function () { openSettings(); }, showHome: showHome, hideHome: hideHome, state: function () { return state; }, build: build, toText: function (p) { return toText(build(), p); }, addFinding: addFinding, loadState: loadState, loadNormal: loadNormal };
+  window.EndoUI = { patient: function () { return Object.assign({}, patient); }, openSettings: function (g) { openSettings(g); }, regPanel: regPanel, regCount: function () { return regList().length; }, showHome: showHome, hideHome: hideHome, state: function () { return state; }, build: build, toText: function (p) { return toText(build(), p); }, addFinding: addFinding, loadState: loadState, loadNormal: loadNormal };
   // Probar algo sobre un informe de mentira (features/pegar.js: reconocer hallazgos del Word), sin tocar el que está abierto
   window.EndoUI.probar = function (exam, fn) { var old = state; state = freshState(exam); try { return fn(state); } finally { state = old; } };
   window.EndoUI.huecos = huecos;
@@ -20100,11 +20133,11 @@ function inject() {
     var sec = h('div', 'accset');
     sec.dataset.sig = sig;
     var nm = nameOf(id);
-    sec.appendChild(h('div', null, '<b>Mi clave de acceso</b><span>' + (id ? (hasPin(id) ? 'Clave personal de ' + esc(nm) + '. Se pide al abrir EndoInforme.' : esc(nm) + ' aún no tiene clave personal.') : 'Crea tu usuario para tener clave propia.') + '</span>'));
+    sec.appendChild(h('div', null, '<b>Mi clave de acceso</b><span>' + (id ? (hasPin(id) ? 'Clave personal de ' + esc(nm) + '. Se pide al abrir EndoInforme.' : esc(nm) + ' aún no tiene clave personal.') : 'Crea tu usuario arriba, en «Mi usuario», para tener clave propia.') + '</span>'));
     var row = h('div', 'accbtns');
     var mkb = function (txt, cls, fn) { var b = h('button', 'btn sm' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; b.onclick = fn; row.appendChild(b); };
     if (id && hasPin(id)) { mkb('Cambiar clave', '', openChange); mkb('Nuevo código de recuperación', 'ghost', openNewCode); }
-    else mkb(id ? 'Crear mi clave' : 'Crear usuario', 'primary', openChange);
+    else if (id) mkb('Crear mi clave', 'primary', openChange);
     mkb('Bloquear ahora', 'ghost', function () { var ov = m.closest('.ov'); if (ov) ov.remove(); lock(); });
     sec.appendChild(row);
     var ms = h('div', 'accmaster'); ms.appendChild(h('div', null, '<b>Clave maestra de instalación</b><span>Se pide al instalar EndoInforme en un equipo nuevo y cuando aún no hay claves personales.</span>'));
@@ -20240,7 +20273,7 @@ function pill() {
   if (b) { if (b.dataset.t !== txt) { b.innerHTML = '<i></i>' + esc(txt); b.dataset.t = txt; } return; }
   b = h('button', 'updpill', '<i></i>' + esc(txt)); b.type = 'button'; b.dataset.t = txt;
   b.title = lista ? 'Ya está descargada: tócala para instalar ahora, o se instala sola al cerrar EndoInforme' : 'Hay una versión nueva de EndoInforme: se instala y la app se vuelve a abrir sola';
-  b.onclick = function (e) { e.stopPropagation(); autoCheck = true; try { window.EndoUI.openSettings(); } catch (er) { autoCheck = false; } };
+  b.onclick = function (e) { e.stopPropagation(); autoCheck = true; try { window.EndoUI.openSettings('eq'); } catch (er) { autoCheck = false; } };
   slot.appendChild(b);
 }
 new MutationObserver(inject).observe(document.body, { childList: true });
@@ -20268,6 +20301,49 @@ setInterval(revisar, 6 * 3600e3);
 window.EndoUI = window.EndoUI || {}; window.EndoUI.actualizar = { check: check };
 
 })();}catch(e){console.error("Feature actualizar.js",e);}
+;
+/* ===== feature ajustes-grupos.js ===== */
+try{(function(){
+/* ===== ajustes-grupos.js — Ajustes en cuatro pestañas =====
+   No mueve nada: cada bloque de la ventana (los de core.js y los que agregan otras funciones) recibe su grupo en
+   data-g y el CSS muestra solo los del grupo elegido. Lo que no se reconoce cae en «Equipo», nunca se pierde. */
+(function () {
+'use strict';
+var U = window.EndoUI; if (!U) return;
+var G = [['usr', 'Mi usuario'], ['inf', 'Informe'], ['num', 'Mis números'], ['eq', 'Equipo']], ult = 'usr';
+function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+function grupo(e) {
+  var c = e.classList; if (e.tagName === 'H2' || c.contains('ajtabs') || c.contains('sub') || (c.contains('row') && e.querySelector('.btn.primary') && /^Listo$/.test(e.textContent.trim()))) return '';
+  if (c.contains('perf') || c.contains('gus') || (c.contains('accset') && !c.contains('updset'))) return 'usr';
+  if (c.contains('fld')) { var l = e.querySelector('label'); return l && /^Firma al final/.test(l.textContent) ? 'usr' : 'eq'; }
+  if (c.contains('calset') || c.contains('xpset')) return 'num';
+  if (c.contains('tgl') || c.contains('mest') || c.contains('fotset') || c.contains('vnset') || c.contains('mvset') || /(^| )dk-/.test(e.className)) return 'inf';
+  return 'eq';
+}
+function clasifica(m) { Array.prototype.forEach.call(m.children, function (e) { var g = grupo(e); if ((e.getAttribute('data-g') || '') !== g) { if (g) e.setAttribute('data-g', g); else e.removeAttribute('data-g'); } }); }
+function voz(m) {
+  if (m.querySelector('.mvset') || !U.vozLocal || !U.dictexamen) return;
+  var s = mk('div', 'mvset'), t = mk('div'); t.appendChild(mk('b', null, 'Motor de voz del dictado')); t.appendChild(mk('small', null, 'Ahora: ' + U.dictexamen.motorNombre())); s.appendChild(t);
+  var b = mk('button', 'btn sm', 'Cambiar'); b.type = 'button'; b.title = 'Abre «Dictar examen» con los motores a la vista'; b.onclick = function () { var o = m.closest('.ov'); if (o) o.remove(); if (document.getElementById('home')) U.hideHome(); U.dictexamen.open('', { motor: true }); }; s.appendChild(b);
+  var ref = m.querySelector(':scope > .dk-set'); m.insertBefore(s, ref ? ref.nextSibling : m.lastElementChild);
+}
+function ver(m, g) {
+  if (!G.some(function (x) { return x[0] === g; })) g = 'usr'; ult = g; m.setAttribute('data-ver', g);
+  Array.prototype.forEach.call(m.querySelectorAll('.ajtabs button'), function (b) { var on = b.dataset.t === g; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+}
+function monta(m) {
+  if (m.querySelector(':scope > .ajtabs')) return;
+  m.classList.add('ajg'); var h = m.querySelector('h2'), w = mk('div', 'ajtabs'); w.setAttribute('role', 'group'); w.setAttribute('aria-label', 'Grupos de ajustes');
+  G.forEach(function (g) { var b = mk('button', '', g[1]); b.type = 'button'; b.dataset.t = g[0]; b.onclick = function () { ver(m, g[0]); m.scrollTop = 0; }; w.appendChild(b); });
+  m.insertBefore(w, h.nextSibling); voz(m); clasifica(m); ver(m, m.dataset.abrir || ult);
+  new MutationObserver(function () { clasifica(m); }).observe(m, { childList: true });
+}
+function busca() { Array.prototype.forEach.call(document.querySelectorAll('.ov > .modal'), function (m) { var t = m.querySelector('h2'); if (t && t.textContent === 'Ajustes') monta(m); }); }
+new MutationObserver(busca).observe(document.body, { childList: true }); busca();
+U.ajustes = { ver: function (g) { var m = document.querySelector('.modal.ajg'); if (m) ver(m, g); } };
+})();
+
+})();}catch(e){console.error("Feature ajustes-grupos.js",e);}
 ;
 /* ===== feature antitromb.js ===== */
 try{(function(){
@@ -20514,7 +20590,7 @@ var cur = null, per = 12, tut = '', nShow = 8;
 function open() {
   if (cur) return; tick(); flush(); nShow = 8; tut = '';
   var prevF = document.activeElement, ov = mk('div', 'calov btov'), bx = mk('div', 'calbox btbox'); bx.setAttribute('role', 'dialog'); bx.setAttribute('aria-modal', 'true'); bx.setAttribute('aria-label', 'Mi bitácora'); ov.appendChild(bx);
-  var close = function () { if (!cur) return; cur = null; window.removeEventListener('keydown', key, true); document.documentElement.classList.remove('calprint'); ov.remove(); bar(); homeBtn(true); try { if (prevF && prevF.isConnected) prevF.focus({ preventScroll: true }); } catch (e) { } };
+  var close = function () { if (!cur) return; cur = null; window.removeEventListener('keydown', key, true); document.documentElement.classList.remove('calprint'); ov.remove(); bar(); try { if (prevF && prevF.isConnected) prevF.focus({ preventScroll: true }); } catch (e) { } };
   var key = function (e) {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
     if ((e.ctrlKey || e.metaKey) && /^p$/i.test(e.key)) { e.preventDefault(); e.stopPropagation(); printIt(); return; }
@@ -20527,7 +20603,7 @@ function open() {
   function draw() {
     var d = load(), u = me(d), L = rows(per, tut), st = bx.scrollTop; bx.innerHTML = '';
     var hd = mk('div', 'calhd'), ic = mk('div', 'calic'); ic.innerHTML = ICO.replace(/"16"/g, '"22"'); hd.appendChild(ic); var t = mk('div', 'calht'); t.appendChild(mk('h2', null, 'Mi bitácora')); t.appendChild(mk('p', null, 'Procedimientos, rol y tiempo por informe. Sin datos de pacientes, solo en este equipo')); hd.appendChild(t);
-    var x = mk('button', 'btn ghost calx', '✕'); x.type = 'button'; x.title = 'Cerrar (Esc)'; x.setAttribute('aria-label', 'Cerrar'); x.onclick = close; hd.appendChild(x); bx.appendChild(hd);
+    var x = mk('button', 'btn ghost calx', '✕'); x.type = 'button'; x.title = 'Cerrar (Esc)'; x.setAttribute('aria-label', 'Cerrar'); x.onclick = close; hd.appendChild(x); bx.appendChild(hd); if (window.EndoNumeros) bx.appendChild(EndoNumeros.tabs('bit', close));
     var perT = per === 'all' ? 'todo el registro' : 'últimos ' + per + ' meses', pr = mk('div', 'calpr'); pr.appendChild(mk('b', null, 'Bitácora de procedimientos endoscópicos')); var f = ''; try { f = U.hoja.settings().firma || ''; } catch (e) { }
     pr.appendChild(mk('span', null, [f, perT, tut ? 'Tutor: ' + tut : '', L.length + ' exámenes'].filter(Boolean).join(' · '))); bx.appendChild(pr);
     var onb = mk('div', 'bton' + (u.on ? ' on' : '')), ot = mk('span', null, u.on ? 'Rol y tutor activados: elígelos en la barra sobre el informe. Recuerda lo último que usaste.' : '¿Estás en formación? Activa el rol y el tutor de cada examen: aparece una barra de una línea sobre el informe.'); onb.appendChild(ot);
@@ -20559,25 +20635,11 @@ function open() {
   }
 }
 
-// ---------- entradas ----------
-function settingsRow() {
-  Array.prototype.forEach.call(document.querySelectorAll('.modal'), function (m) {
-    var t = m.querySelector('h2'); if (!t || t.textContent !== 'Ajustes' || m.querySelector('.btset')) return;
-    var s = mk('div', 'btset'), x = mk('span'); x.appendChild(mk('b', null, 'Mi bitácora')); x.appendChild(mk('small', null, 'Rol, tutor, procedimientos y tiempo por informe')); s.appendChild(x);
-    s.appendChild(btn('', 'Abrir bitácora', '', function () { var o = m.closest('.ov'); if (o) o.remove(); open(); }));
-    var ref = m.querySelector('.regp') || m.querySelector('.calset'); if (ref) ref.parentNode.insertBefore(s, ref); else m.appendChild(s);
-  });
-}
-function homeBtn(force) {
-  var hin = document.querySelector('#home .hin'); if (!hin || (hin.getAttribute('data-bt') && !force)) return; hin.setAttribute('data-bt', '1');
-  var old = hin.querySelector('.bthome'), n = rows(12, '').length; if (old) old.remove(); if (!n && !me(load()).on) return;
-  var b = mk('button', 'calhome bthome'); b.type = 'button'; b.innerHTML = ICO; b.appendChild(mk('span', null, 'Mi bitácora')); var q = times(rows(12, '')); b.appendChild(mk('small', null, q.n ? num(q.med) + ' min por informe' : n + (n === 1 ? ' examen' : ' exámenes'))); b.onclick = open;
-  hin.insertBefore(b, hin.querySelector('.hfoot') || null);
-}
-var tm = 0; function inject() { tm = 0; settingsRow(); homeBtn(); bar(); }
+// ---------- entradas (el botón del Inicio y la fila de Ajustes son de «Mis números»: numeros.js) ----------
+var tm = 0; function inject() { tm = 0; bar(); }
 new MutationObserver(function () { if (!tm) tm = setTimeout(inject, 30); }).observe(document.body, { childList: true, subtree: true });
-document.addEventListener('endo:newreport', function () { setTimeout(bar, 0); }); document.addEventListener('endo:desbloqueo', function () { setTimeout(function () { bar(); homeBtn(true); }, 50); }); inject();
-window.EndoBitacora = { extend: extend, open: open, close: function () { if (cur) cur.close(); }, rows: rows, table: table, times: times, csv: csv, procs: procs, _tick: tick, _time: function () { return { id: T.id, ms: T.ms, sala: T.sala }; } };
+document.addEventListener('endo:newreport', function () { setTimeout(bar, 0); }); document.addEventListener('endo:desbloqueo', function () { setTimeout(bar, 50); }); inject();
+window.EndoBitacora = { on: function () { return !!me(load()).on; }, extend: extend, open: open, close: function () { if (cur) cur.close(); }, rows: rows, table: table, times: times, csv: csv, procs: procs, _tick: tick, _time: function () { return { id: T.id, ms: T.ms, sala: T.sala }; } };
 
 })();}catch(e){console.error("Feature bitacora.js",e);}
 ;
@@ -20716,6 +20778,7 @@ function open() {
     var hd = mk('div', 'calhd', '<div class="calic">' + ICO.replace(/16/g, '22') + '</div><div class="calht"><h2>Panel de calidad</h2><p>Indicadores de colonoscopia · metas ESGE 2017 y ASGE-ACG 2015</p></div>');
     var x = mk('button', 'btn ghost calx', '✕'); x.type = 'button'; x.title = 'Cerrar (Esc)'; x.setAttribute('aria-label', 'Cerrar'); x.onclick = close; hd.appendChild(x);
     box.appendChild(hd);
+    if (window.EndoNumeros) box.appendChild(EndoNumeros.tabs('cal', close));
     // filtros
     var fb = mk('div', 'calfb');
     var sw = mk('label', 'calsel', '<span>Endoscopista</span>'), s = mk('select');
@@ -20962,29 +21025,7 @@ function exportCSV(Lp) {
 }
 
 // ---------- puntos de entrada: Ajustes e inicio ----------
-function settingsSec() {
-  Array.prototype.forEach.call(document.querySelectorAll('.modal'), function (m) {
-    var t = m.querySelector('h2'); if (!t || t.textContent !== 'Ajustes' || m.querySelector('.calset')) return;
-    var n = regList().length;
-    var s = mk('div', 'calset', '<span class="calsi">' + ICO.replace(/16/g, '20') + '</span><span class="calst"><b>Panel de calidad</b><small>' + (n ? n + ' procedimiento' + (n === 1 ? '' : 's') + ' · intubación cecal, ADR/PDR, retiro y preparación vs. metas ESGE / ASGE' : 'Indicadores de colonoscopia frente a las metas ESGE / ASGE') + '</small></span>');
-    var b = mk('button', 'btn sm primary', 'Abrir panel'); b.type = 'button';
-    b.onclick = function () { var o = m.closest('.ov'); if (o) o.remove(); open(); };
-    s.appendChild(b);
-    var reg = m.querySelector('.regp');
-    if (reg) m.insertBefore(s, reg); else { var rows = m.querySelectorAll(':scope > .row'), row = rows[rows.length - 1]; if (row) m.insertBefore(s, row); else m.appendChild(s); }
-  });
-}
-function homeBtn() {
-  var hin = document.querySelector('#home .hin'); if (!hin || hin.getAttribute('data-cal')) return;
-  hin.setAttribute('data-cal', '1');
-  var n = regList().length; if (!n) return;
-  var b = mk('button', 'calhome', ICO + '<span>Panel de calidad</span><small>' + n + ' procedimiento' + (n === 1 ? '' : 's') + '</small>'); b.type = 'button'; b.onclick = open;
-  var foot = hin.querySelector('.hfoot'); hin.insertBefore(b, foot || null);
-}
-// v1.2.22: sin botón en la barra superior (sigue en Ajustes y en el inicio)
-function inject() { var old = document.querySelector('.top .tb .calbtn'); if (old) old.remove(); settingsSec(); homeBtn(); }
-try { new MutationObserver(inject).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
-inject();
+// el botón del Inicio y la fila de Ajustes son de «Mis números» (numeros.js)
 // Privacidad (v1.2.47): el registro ya no guarda la indicación en texto libre (solo los chips y «Otra»).
 // Los registros viejos con texto libre se limpian al abrir: se conservan los chips reconocidos y el resto queda como «Otra».
 function indicLabels() {
@@ -21165,7 +21206,7 @@ function puerta(bx, o, win) {
     b.type = 'submit'; f.appendChild(i); f.appendChild(b); if (ej) f.appendChild(ej); f.addEventListener('submit', function (e) { e.preventDefault(); var v = i.value; i.value = ''; fn(v); }); bx.appendChild(f);
   };
   if (!P || !window.crypto || !window.crypto.subtle) { g.appendChild(mk('p', null, 'Requiere abrir EndoInforme desde la app de escritorio o la web (https).')); if (ej) g.appendChild(ej); bx.appendChild(g); return false; }
-  if (!id || !A.hasPin(id)) { g.appendChild(mk('p', null, o.historial + ' Se cifra con tu clave personal: créala primero en Ajustes › Mi clave de acceso.')); g.appendChild(btn('primary', 'Abrir Ajustes', '', function () { win.close(); U.openSettings(); })); if (ej) g.appendChild(ej); bx.appendChild(g); return false; }
+  if (!id || !A.hasPin(id)) { g.appendChild(mk('p', null, o.historial + ' Se cifra con tu clave personal: créala primero en Ajustes › Mi clave de acceso.')); g.appendChild(btn('primary', 'Abrir Ajustes', '', function () { win.close(); U.openSettings('usr'); })); if (ej) g.appendChild(ej); bx.appendChild(g); return false; }
   if (!P.isOn(id)) {
     pin(o.historial + ' Usa el historial cifrado con tu clave, solo en este equipo. Si olvidas la clave, no se puede recuperar.', 'Activar', function (v) { if (!A.checkUser(id, v)) { toast('Clave incorrecta'); return; } P.enable(id, v).then(function () { win.draw(); }, function () { toast('No se pudo activar en este navegador'); }); });
     return false;
@@ -24549,7 +24590,7 @@ function isEcho(heard) {
 // el médico habla encima de la app: se calla la app y lo dicho SÍ se usa (antes se descartaba y había que repetirlo)
 function bargeIn() { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { } }
 function joinY(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1]; }
-UI.dictexamen = { _ia: { candidates: iaCands, fields: iaFields, secTitle: function (id) { var S = SECD(id); return S ? S.title : ''; } }, parse: parse, apply: apply, copilot: copilot, learn: { get: learnGet, set: learnSet, count: learnCount, key: learnKey }, open: function (txt) { open(txt); } };
+UI.dictexamen = { _ia: { candidates: iaCands, fields: iaFields, secTitle: function (id) { var S = SECD(id); return S ? S.title : ''; } }, parse: parse, apply: apply, copilot: copilot, learn: { get: learnGet, set: learnSet, count: learnCount, key: learnKey }, open: function (txt, o) { open(txt, o); }, motorNombre: function () { var m = ''; try { m = localStorage.getItem('endoinforme.v1.dxmotor') || ''; } catch (e) { } return m === 'local' ? 'Voz local (en este equipo)' : m === 'dev' ? 'Voz de Chrome en el equipo' : 'Voz del navegador'; } };
 
 // ================= 5) Panel =================
 var MIC = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>';
@@ -24563,7 +24604,7 @@ var EX_TXT = {
 var SEC_ORDER = ['laringe', 'esofago', 'estomago', 'piloro', 'duodeno', 'eda_proc', 'col_datos', 'ileon', 'colon', 'recto', 'col_proc'];
 function stopKey() { return IS_MAC ? '⌃M' : 'Ctrl+M'; }
 
-function open(initial) {
+function open(initial, opts) {
   if (document.querySelector('.ov')) return;
   if (UI.hideHome) try { UI.hideHome(); } catch (e) { }
   var st = UI.state(); if (!st) return;
@@ -24638,6 +24679,10 @@ function open(initial) {
       if (!guardado && k === 'local' && VL && VL.model() === R.modelo && !VN.needed(false).length && motor !== 'local' && !listening && b) b.click();
     }).catch(function () { });
   }
+  // los motores de voz no van a la vista en cada dictado: se eligen en Ajustes › Informe o con «Cambiar voz» al pie.
+  // Se muestran solos si este navegador no tiene reconocimiento de voz, porque ahí hay que elegir otro.
+  if (motEl) motEl.hidden = !(opts && opts.motor) && !!SR;
+  var motB = motEl ? mk('button', { type: 'button', class: 'dx-cv', text: 'Cambiar voz', title: 'Elegir el motor de voz', 'aria-expanded': motEl.hidden ? 'false' : 'true', onclick: function () { motEl.hidden = !motEl.hidden; motB.setAttribute('aria-expanded', motEl.hidden ? 'false' : 'true'); } }) : null;
   var hList = function (title, rows) { return mk('div', { class: 'dx-hg' }, [mk('h4', { text: title }), mk('ul', {}, rows.map(function (r) { return mk('li', { html: r }); }))]); };
   function macroBox() {
     if (!DM || !DM.macros) return null;
@@ -25145,7 +25190,7 @@ function open(initial) {
   var head = mk('div', { class: 'dx-h' }, [mk('span', { class: 'dx-ic', html: MIC_S }), mk('b', { text: 'Dictar examen' }), mk('span', { class: 'dx-ex', text: exs.map(function (x) { return x === 'eda' ? 'EDA' : 'Colonoscopia'; }).join(' + ') }), modeEl,
     mk('button', { type: 'button', class: 'btn ghost sm dx-hq', 'aria-label': 'Qué puedo decir', title: 'Qué puedo decir (o di «ayuda»)', text: '?', onclick: function () { if (help.open) help.open = false; else openHelp(); } }),
     mk('button', { type: 'button', class: 'btn ghost sm dx-x', 'aria-label': 'Cerrar', text: '✕', onclick: function () { close(); } })]);
-  var foot = mk('div', { class: 'dx-f' }, [mk('span', { class: 'dx-priv', html: LOCK }, [privEl]), sum, mk('button', { type: 'button', class: 'btn', text: 'Cancelar', onclick: function () { close(); } }), applyB]);
+  var foot = mk('div', { class: 'dx-f' }, [mk('span', { class: 'dx-priv', html: LOCK }, [privEl, motB]), sum, mk('button', { type: 'button', class: 'btn', text: 'Cancelar', onclick: function () { close(); } }), applyB]);
   var box = mk('div', { class: 'dx-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Dictar examen completo' }, [head, mk('div', { class: 'dx-b' }, [left, right, pEl]), foot]);
   var ov = mk('div', { class: 'ov dx-ov' }, [box]);
   ov.onclick = function (e) { if (e.target === ov) close(); };
@@ -25211,7 +25256,7 @@ function open(initial) {
       var msg = String(er && er.message || er || '');
       if (/Permission|NotAllowed/i.test(String(er && er.name || er))) RP.toast('Micrófono bloqueado: permite el acceso en el navegador', 6000);
       // en la app de escritorio el programa explica qué falló (descarga, modelo, micrófono): se muestra tal cual
-      else if (VL.native && msg) RP.toast('No se pudo iniciar la voz local: ' + msg + (/descargar|curl|huella|verificado/i.test(msg) ? ' En Ajustes › Dictado local puedes bajarlo con el navegador y tocar «Ya los bajé».' : ''), 15000);
+      else if (VL.native && msg) RP.toast('No se pudo iniciar la voz local: ' + msg + (/descargar|curl|huella|verificado/i.test(msg) ? ' En Ajustes › Informe puedes bajarlo con el navegador y tocar «Ya los bajé».' : ''), 15000);
       else RP.toast('No se pudo iniciar la voz local' + (navigator.onLine === false ? ' (la primera vez necesita internet para descargar el modelo)' : ''), 6000);
     });
   }
@@ -25822,7 +25867,7 @@ window.EndoEspejo = { on: on, open: abrir, linea: linea, recoger: recoger, resum
 /* ===== feature fotoacceso.js ===== */
 try{(function(){
 /* ===== fotoacceso.js — Accesos a la vista del editor de fotos =====
-   Una franja al comienzo del informe y un botón por examen en el Inicio. Los dos llaman a EndoUI.fotos.edit():
+   Una franja al comienzo del informe (solo si el examen ya tiene fotos; si no, está la cámara de la barra) y un botón por examen en el Inicio. Los dos llaman a EndoUI.fotos.edit():
    con fotos abre el editor; sin fotos pide agregar una y lo abre apenas entra. */
 (function () {
 'use strict';
@@ -25834,20 +25879,20 @@ function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c
 function bt(c, h, title, fn) { var b = mk('button', c); b.type = 'button'; b.innerHTML = h; b.title = title; b.addEventListener('click', fn); return b; }
 function paint() {
   var ed = document.getElementById('ed'), b = document.querySelector('.fotbar'); if (!ed) return;
-  if (!on()) { if (b) b.remove(); return; }
-  var n = U.fotos.count(); if (!b) {
+  var n = on() ? U.fotos.count() : 0; if (!n) { if (b) b.remove(); return; }
+  if (!b) {
     b = mk('div', 'fotbar'); b.innerHTML = '<span class="fbi">' + CAM + '</span>'; var t = mk('div', 'fbt1'); t.appendChild(mk('b', '', 'Fotos del examen')); t.appendChild(mk('small')); b.appendChild(t);
     b.appendChild(bt('btn sm fbver', '<span>Ver todas</span>', 'Ordenar, agregar o quitar fotos', function () { U.fotos.open(); }));
     b.appendChild(bt('btn sm primary fbed', ICO + '<span>Editar fotos</span>', 'Editor de fotos: luz, recorte, flechas, medidas y ocultar datos', function () { U.fotos.edit(); }));
   }
-  var s = n ? n + (n === 1 ? ' foto' : ' fotos') + ' en este examen' : 'Luz, recorte, flechas, medidas'; var sm = b.querySelector('small'); if (sm.textContent !== s) sm.textContent = s; b.querySelector('.fbver').hidden = !n;
+  var s = n + (n === 1 ? ' foto' : ' fotos') + ' en este examen'; var sm = b.querySelector('small'); if (sm.textContent !== s) sm.textContent = s;
   if (b.parentNode !== ed) { var r = ed.querySelector(':scope > .btbar'); ed.insertBefore(b, r ? r.nextSibling : ed.firstChild); }
 }
 function home() {
   Array.prototype.forEach.call(document.querySelectorAll('#home .hcard[data-home]'), function (c) {
     var b = c.querySelector('.fohm'); if (!on()) { if (b) b.remove(); return; } if (b) return;
     var at = c.querySelector('.sahm') || c.querySelector('.dx-hb2') || c.querySelector('.hgo'); if (!at) return;
-    b = bt('fohm', ICO + '<span>Editar fotos</span>', 'Empieza el informe por las fotos: agrégalas, edítalas y quedan en el informe', function (e) { e.stopPropagation(); e.preventDefault(); c.click(); espera(0); });
+    b = bt('fohm', ICO + '<span>Fotos</span>', 'Empieza el informe por las fotos: agrégalas, edítalas y quedan en el informe', function (e) { e.stopPropagation(); e.preventDefault(); c.click(); espera(0); });
     b.addEventListener('keydown', function (e) { e.stopPropagation(); }); at.parentNode.insertBefore(b, at.nextSibling);
   });
 }
@@ -27487,7 +27532,7 @@ function buildBlock() {
   var list = P.filter(function (p) { return p.inf && p.url && !p.wait; });
   var s = mk('section', 'fotosblk c' + CFG.cols); s.setAttribute('contenteditable', 'false'); s.setAttribute('aria-label', 'Imágenes del examen');
   var h = mk('h3', null, 'IMÁGENES:'); s.appendChild(h);
-  var ed = btn('fotedit', ico(I.cam, 13) + '<span>Editar fotos</span>', 'Abrir las fotos del examen', function (e) { e.stopPropagation(); openGal(); }); h.appendChild(ed);
+  var ed = btn('fotedit', ico(I.cam, 13) + '<span>Fotos</span>', 'Abrir las fotos del examen', function (e) { e.stopPropagation(); openGal(); }); h.appendChild(ed);
   var g = mk('div', 'fogr');
   list.forEach(function (p, i) {
     var n = i + 1, f = mk('figure'), box = mk('div', 'ff'), a = mk('img', 'fscr'), b = mk('img', 'fprn');
@@ -30021,6 +30066,54 @@ UI.mapaFeature = { ruta: ruta, lugar: lugar, geo: GEO, workspace: workspace, fin
 
 })();}catch(e){console.error("Feature mapa.js",e);}
 ;
+/* ===== feature numeros.js ===== */
+try{(function(){
+/* ===== numeros.js — «Mis números»: Calidad, Bitácora y Registro juntos =====
+   Una sola entrada en el Inicio y otra en Ajustes. Las tres vistas comparten pestañas; cada una sigue siendo el módulo
+   que era (calidad.js, bitacora.js y el registro de core.js). */
+(function () {
+'use strict';
+var U = window.EndoUI; if (!U) return;
+var KV = 'endoinforme.v1.numvista';
+var ICO = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>';
+function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+var V = [['cal', 'Calidad'], ['bit', 'Bitácora'], ['reg', 'Registro']];
+function ver(k) {
+  try { localStorage.setItem(KV, k); } catch (e) { }
+  if (k === 'bit' && window.EndoBitacora) EndoBitacora.open();
+  else if (k === 'reg' && U.ventana) U.ventana({ cls: 'nmreg', titulo: 'Registro', sub: 'Los datos anónimos con que se calculan tu calidad y tu bitácora', ico: ICO, cuerpo: function (bx, win) { bx.appendChild(tabs('reg', win.close)); bx.appendChild(U.regPanel()); } });
+  else if (window.EndoCalidad) EndoCalidad.open();
+}
+function open() { var k = 'cal'; try { k = localStorage.getItem(KV) || k; } catch (e) { } ver(k); }
+function tabs(act, close) {
+  var w = mk('div', 'nmtabs'); w.setAttribute('role', 'group'); w.setAttribute('aria-label', 'Mis números');
+  V.forEach(function (v) { var b = mk('button', act === v[0] ? 'on' : '', v[1]); b.type = 'button'; b.setAttribute('aria-pressed', act === v[0] ? 'true' : 'false'); b.onclick = function () { if (act === v[0]) return; close(); ver(v[0]); }; w.appendChild(b); });
+  return w;
+}
+function resumen() { var n = U.regCount(); return n ? n + ' procedimiento' + (n === 1 ? '' : 's') : ''; }
+function ajustes() {
+  Array.prototype.forEach.call(document.querySelectorAll('.modal'), function (m) {
+    var t = m.querySelector('h2'); if (!t || t.textContent !== 'Ajustes' || m.querySelector('.calset')) return;
+    var s = mk('div', 'calset'), i = mk('span', 'calsi'), x = mk('span', 'calst'), r = resumen(); i.innerHTML = ICO.replace(/"16"/g, '"20"');
+    x.appendChild(mk('b', null, 'Mis números')); x.appendChild(mk('small', null, (r ? r + ' · ' : '') + 'Calidad con sus metas, bitácora de procedimientos y registro para exportar')); s.appendChild(i); s.appendChild(x);
+    var b = mk('button', 'btn sm primary', 'Abrir'); b.type = 'button'; b.onclick = function () { var o = m.closest('.ov'); if (o) o.remove(); open(); }; s.appendChild(b);
+    var rows = m.querySelectorAll(':scope > .row'), row = rows[rows.length - 1]; if (row) m.insertBefore(s, row); else m.appendChild(s);
+  });
+}
+function inicio(force) {
+  var hin = document.querySelector('#home .hin'); if (!hin || (hin.getAttribute('data-nm') && !force)) return; hin.setAttribute('data-nm', '1');
+  var old = hin.querySelector('.nmhome'); if (old) old.remove(); var r = resumen(); if (!r && !(window.EndoBitacora && EndoBitacora.on())) return;
+  var b = mk('button', 'calhome nmhome'); b.type = 'button'; b.innerHTML = ICO; b.appendChild(mk('span', null, 'Mis números')); b.appendChild(mk('small', null, r || 'Calidad, bitácora y registro')); b.onclick = open;
+  hin.insertBefore(b, hin.querySelector('.hfoot') || null);
+}
+var tm = 0; function inject() { tm = 0; ajustes(); inicio(); }
+new MutationObserver(function () { if (!tm) tm = setTimeout(inject, 20); }).observe(document.body, { childList: true, subtree: true });
+document.addEventListener('endo:desbloqueo', function () { setTimeout(function () { inicio(true); }, 50); }); inject();
+window.EndoNumeros = { open: open, ver: ver, tabs: tabs };
+})();
+
+})();}catch(e){console.error("Feature numeros.js",e);}
+;
 /* ===== feature patologia.js ===== */
 try{(function(){
 /* ===== patologia.js — Anatomía Patológica: solicitud, resultado y carta al paciente =====
@@ -31128,17 +31221,11 @@ function open(files) {
 }
 window.EndoPegar = { open: open, anormal: anormal, parse: parse, toState: toState, analizar: analizar, aEstado: aEstado, limpiar: limpiar, medidas: medidas, espacios: espacios, sospechas: sospechas, esTitulo: esTitulo, empiezaTitulo: empiezaTitulo };
 
-// ---------- botones: en la ventana de Plantillas y en el Inicio ----------
+// ---------- botón en el Inicio ----------
 function boton(cls, txt) { var b = mk('button', cls); b.type = 'button'; b.innerHTML = ICB; b.appendChild(mk('span', null, txt)); b.title = 'Trae tu plantilla o un informe tuyo en Word, PDF u otro formato y queda como plantilla tuya'; b.onclick = function (e) { e.stopPropagation(); open(); }; b.addEventListener('keydown', function (e) { e.stopPropagation(); }); return b; }
-function hook() {
-  Array.prototype.forEach.call(document.querySelectorAll('.ov .modal'), function (m) {
-    var h2 = m.querySelector('h2'); if (!h2 || h2.textContent !== 'Plantillas' || m.querySelector('.pgbtn')) return;
-    var b = boton('btn pgbtn', 'Crear desde mi Word o PDF'), sub = m.querySelector('.sub'); if (sub && sub.nextSibling) m.insertBefore(b, sub.nextSibling); else m.appendChild(b);
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('#home .hcard .hq'), function (q) {
-    if (q.querySelector('.pghome')) return; var c = q.closest('.hcard'); if (c && c.getAttribute('data-home') === 'ambos') return;
-    q.appendChild(boton('pghome', 'Crear desde mi Word o PDF'));
-  });
+function hook() { // una sola vez, en el Inicio, bajo las dos tarjetas
+  var hin = document.querySelector('#home .hin'); if (!hin || hin.querySelector('.pghome')) return;
+  hin.insertBefore(boton('pghome', 'Crear una plantilla desde mi Word o PDF'), hin.querySelector('.calhome') || hin.querySelector('.hfoot') || null);
 }
 var tm = 0; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; hook(); }, 40); }).observe(document.body, { childList: true, subtree: true }); hook();
 
@@ -31405,9 +31492,9 @@ function abrir() {
   document.addEventListener('visibilitychange', oculto);
   ACT = { ir: function (t) { parar(); st.t = t; pinta(); }, st: st, grabar: grabar }; return ACT;
 }
-// ---------- entrada: junto a Imprimir y Guardar PDF ----------
+// ---------- entrada: en «Más», junto a Copiar y a Imprimir o PDF ----------
 function boton() {
-  var bar = document.getElementById('pvbar'); if (!bar || bar.querySelector('.plbtn')) return; var b = mk('button', 'btn pvact plbtn'); b.type = 'button'; b.innerHTML = ICO + '<span>Película para el paciente</span>'; b.title = 'Recorrido animado de este examen en palabras simples, para verlo en la consulta o guardarlo como video'; b.onclick = abrir; var m = bar.querySelector('.pvmenu'); bar.insertBefore(b, m || null);
+  var l = document.querySelector('#pvbar .pvlist'); if (!l || l.querySelector('.plbtn')) return; var b = mk('button', 'pvi plbtn'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.innerHTML = ICO + 'Película para el paciente'; b.title = 'Recorrido animado de este examen en palabras simples, para verlo en la consulta o guardarlo como video'; b.onclick = function () { abrir(); }; l.appendChild(b);
 }
 (function espera() { var bar = document.getElementById('pvbar'); if (!bar || !bar.firstChild) return setTimeout(espera, 60); boton(); try { new MutationObserver(boton).observe(bar, { childList: true }); } catch (e) { } })();
 var api = window.EndoPelicula = { open: abrir, guion: guion, tiempos: tiempos, total: total, tipo: tipoVideo, act: function () { return ACT; } };
@@ -31539,7 +31626,7 @@ function open() {
     if (!cur) return; bx.innerHTML = ''; bx.appendChild(head());
     var id = uid(), A = AC();
     if (!window.crypto || !window.crypto.subtle) { bx.appendChild(mk('div', 'bpgate', 'Requiere abrir EndoInforme desde la app de escritorio o la web (https).')); return; }
-    if (!id || !A.hasPin(id)) { var g = mk('div', 'bpgate'); g.appendChild(mk('p', null, 'Los datos se cifran con tu clave personal. Créala primero en Ajustes › Mi clave de acceso.')); g.appendChild(btn('primary', 'Abrir Ajustes', '', function () { close(); U.openSettings(); })); bx.appendChild(g); return; }
+    if (!id || !A.hasPin(id)) { var g = mk('div', 'bpgate'); g.appendChild(mk('p', null, 'Los datos se cifran con tu clave personal. Créala primero en Ajustes › Mi clave de acceso.')); g.appendChild(btn('primary', 'Abrir Ajustes', '', function () { close(); U.openSettings('usr'); })); bx.appendChild(g); return; }
     if (!isOn()) {
       bx.appendChild(pin('Al copiar o imprimir un informe con frascos, el paciente queda en esta lista hasta que llegue el resultado. Se activa junto con el historial de exámenes anteriores: todo queda cifrado con tu clave, solo en este equipo. Si olvidas la clave, no se puede recuperar.', 'Activar', function (v) {
         if (!A.checkUser(id, v)) { toast('Clave incorrecta'); return; }
@@ -31615,7 +31702,7 @@ try{(function(){
    Datos del propio médico (nombre, especialidad, RUT / N° registro, imagen de la firma): se guardan solo en este
    computador (localStorage 'endoinforme.v1.medicos'). Varios perfiles + "Médico que informa" (preparado para un
    futuro inicio de sesión; hoy sin clave). Los datos del PACIENTE siguen sin guardarse nunca.
-   - Ajustes: sección "Perfil del médico" (subir imagen o dibujar la firma con mouse / dedo).
+   - Ajustes: sección "Mi usuario" (subir imagen o dibujar la firma con mouse / dedo).
    - Informe impreso: bloque de firma = imagen de la firma, línea, nombre, especialidad y RUT / registro.
    - Texto copiado: si hay perfil activo, la línea de firma pasa a ser "Nombre · Especialidad" (mismo lugar que
      la antigua "Firma al final del informe"); sin perfil, todo queda como antes. */
@@ -31670,7 +31757,7 @@ function decorate(force) {
 // sin perfil: acceso para crearlo (solo pantalla). Con perfil no se repite el nombre: la firma se toca para cambiarla
 // y quién informa se elige en la barra superior o en Ajustes.
 function addLink() {
-  var w = mk('div', 'sigsw'), a = mk('button', 'sigadd', '+ Perfil y firma del médico'); a.type = 'button'; a.title = 'Guarda tu nombre, especialidad, registro y firma (Ajustes)';
+  var w = mk('div', 'sigsw'), a = mk('button', 'sigadd', '+ Mi usuario y firma'); a.type = 'button'; a.title = 'Guarda tu nombre, especialidad, registro y firma (Ajustes)';
   a.onclick = function (e) { e.stopPropagation(); openPerfil(); }; w.appendChild(a); return w;
 }
 function tapFirma(im, p) {
@@ -31680,7 +31767,7 @@ function tapFirma(im, p) {
   im.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openPerfil(true); } };
 }
 function openPerfil(aFirma) {
-  var b = $('#memb .mcfg'); if (b) b.click();
+  window.EndoUI.openSettings('usr');
   setTimeout(function () {
     var s = $('.modal .perf'); if (!s) return;
     var f = aFirma === true && s.querySelector('.perffirma');
@@ -31776,11 +31863,11 @@ function section(m) {
   function draw() {
     s.innerHTML = ''; var p = active();
     s.classList.toggle('none', !p);
-    var hd = mk('div', 'perfh'); hd.appendChild(mk('b', null, 'Perfil del médico'));
+    var hd = mk('div', 'perfh'); hd.appendChild(mk('b', null, 'Mi usuario'));
     hd.appendChild(mk('small', null, 'Tu nombre, especialidad, registro y firma para el informe impreso. Se guardan solo en este computador.'));
     s.appendChild(hd);
     if (!p) {
-      var c = mk('button', 'btn sm primary', '+ Crear mi perfil'); c.type = 'button';
+      var c = mk('button', 'btn sm primary', '+ Crear mi usuario'); c.type = 'button';
       c.onclick = function () { var n = { id: uid(), nombre: '', esp: 'Gastroenterología', reg: '', firma: '' }; var old = (H.settings().firma || '').split(/\s[·—–-]\s/); if (has(old[0])) n.nombre = old[0].trim(); if (has(old[1])) n.esp = old[1].trim(); store.list.push(n); store.active = n.id; syncFirma(); draw(); var i = s.querySelector('input'); if (i) i.focus(); };
       s.appendChild(c); return;
     }
@@ -31789,12 +31876,12 @@ function section(m) {
     var sel = mk('select'); store.list.forEach(function (x) { var o = mk('option', null, x.nombre || 'Sin nombre'); o.value = x.id; o.selected = x.id === p.id; sel.appendChild(o); });
     sel.onchange = function () { var tg = sel.value; draw(); var go = function () { store.active = tg; syncFirma(); draw(); }; if (window.EndoAcceso && tg !== store.active) window.EndoAcceso.cambiarA(tg, go); else go(); };
     lab.appendChild(sel); row.appendChild(lab);
-    var bN = mk('button', 'btn sm ghost', '+ Nuevo perfil'); bN.type = 'button';
+    var bN = mk('button', 'btn sm ghost', '+ Nuevo usuario'); bN.type = 'button';
     bN.onclick = function () { var n = { id: uid(), nombre: '', esp: p.esp || '', reg: '', firma: '' }; store.list.push(n); store.active = n.id; syncFirma(); draw(); var i = s.querySelector('.perfgrid input'); if (i) i.focus(); };
-    var bD = mk('button', 'btn sm ghost perfdel', 'Eliminar'); bD.type = 'button'; bD.title = 'Eliminar este perfil';
+    var bD = mk('button', 'btn sm ghost perfdel', 'Eliminar'); bD.type = 'button'; bD.title = 'Eliminar este usuario';
     bD.onclick = function () {
-      if (bD.dataset.sure !== '1') { bD.dataset.sure = '1'; bD.textContent = '¿Eliminar ' + (p.nombre || 'perfil') + '?'; setTimeout(function () { if (bD.isConnected) { bD.dataset.sure = ''; bD.textContent = 'Eliminar'; } }, 3500); return; }
-      store.list = store.list.filter(function (x) { return x.id !== p.id; }); store.active = store.list[0] ? store.list[0].id : ''; syncFirma(); draw(); toast('Perfil eliminado');
+      if (bD.dataset.sure !== '1') { bD.dataset.sure = '1'; bD.textContent = '¿Eliminar ' + (p.nombre || 'este usuario') + '?'; setTimeout(function () { if (bD.isConnected) { bD.dataset.sure = ''; bD.textContent = 'Eliminar'; } }, 3500); return; }
+      store.list = store.list.filter(function (x) { return x.id !== p.id; }); store.active = store.list[0] ? store.list[0].id : ''; syncFirma(); draw(); toast('Usuario eliminado');
       // con claves personales, pasar a otro usuario siempre pide su clave (no se hereda su firma sin ella)
       if (window.EndoAcceso && window.EndoAcceso.mode() === 'users') window.EndoAcceso.lock();
     };
@@ -31893,11 +31980,11 @@ function chip() {
   spots.forEach(function (sp) {
     var host = sp[0]; if (!host) return;
     var c = host.querySelector(':scope > .usrchip');
-    // barra superior: solo con usuario creado ("Crear usuario" queda en el inicio y en Ajustes)
+    // barra superior: solo con usuario creado ("Crear mi usuario" queda en el inicio y en Ajustes)
     if (!p && sp[1] === 'usrchip') { if (c) c.remove(); return; }
     if (!c) { c = mk('button', sp[1]); c.type = 'button'; c.onclick = function (e) { e.stopPropagation(); menu(c); }; host.insertBefore(c, host.firstChild); }
-    c.title = p ? 'Usuario: ' + (p.nombre || 'Sin nombre') + ' · cambiar o añadir usuario' : 'Crear usuario';
-    var html = p ? '<i>' + esc2(initials(p.nombre)) + '</i><span>' + esc2(p.nombre || 'Sin nombre') + '</span><b>▾</b>' : '<i>+</i><span>Crear usuario</span>';
+    c.title = p ? 'Usuario: ' + (p.nombre || 'Sin nombre') + ' · cambiar o añadir usuario' : 'Crear mi usuario';
+    var html = p ? '<i>' + esc2(initials(p.nombre)) + '</i><span>' + esc2(p.nombre || 'Sin nombre') + '</span><b>▾</b>' : '<i>+</i><span>Mi usuario</span>';
     if (c._html !== html) { c.innerHTML = html; c._html = html; }
   });
 }
@@ -31913,7 +32000,7 @@ function menu(anchor) {
   });
   var sep = mk('div', 'usrsep'); m.appendChild(sep);
   var a = mk('button', 'usrit act', '+ Añadir usuario'); a.type = 'button'; a.onclick = function () { m.remove(); addUser(); }; m.appendChild(a);
-  var e = mk('button', 'usrit act', 'Editar perfil y firma'); e.type = 'button'; e.onclick = function () { m.remove(); openPerfil(); }; m.appendChild(e);
+  var e = mk('button', 'usrit act', 'Editar mi usuario y firma'); e.type = 'button'; e.onclick = function () { m.remove(); openPerfil(); }; m.appendChild(e);
   document.body.appendChild(m);
   var r = anchor.getBoundingClientRect(); m.style.top = (r.bottom + 6) + 'px'; m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 268)) + 'px';
   setTimeout(function () { document.addEventListener('mousedown', function off(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener('mousedown', off); } }); }, 0);
@@ -32325,7 +32412,7 @@ function draw(force) {
   var foot = mk('div', 'xpft');
   if (L.length && window.EndoLinea) foot.appendChild(btn('xplv', 'Línea de vida', 'Recorre los exámenes de este paciente en el mapa, año por año', function () { EndoLinea.open(); }));
   foot.appendChild(btn('ghost', '📋 Pegar informe anterior', 'De este u otro centro: la app lee las medidas y propone la comparación (no se guarda)', openPaste));
-  if (!on && id) foot.appendChild(btn('ghost', 'Recordar exámenes en este equipo…', 'Activa el historial cifrado con tu clave (Ajustes)', function () { try { U.openSettings(); setTimeout(function () { var s = document.querySelector('.xpset'); if (s) s.scrollIntoView({ block: 'center' }); }, 200); } catch (e) { } }));
+  if (!on && id) foot.appendChild(btn('ghost', 'Recordar exámenes en este equipo…', 'Activa el historial cifrado con tu clave (Ajustes)', function () { try { U.openSettings('num'); setTimeout(function () { var s = document.querySelector('.xpset'); if (s) s.scrollIntoView({ block: 'center' }); }, 200); } catch (e) { } }));
   bar.appendChild(foot);
   var after = ed.querySelector('.ctxbar'); ed.insertBefore(bar, after ? after.nextSibling : ed.firstChild);
 }
@@ -32341,7 +32428,7 @@ function settingsSec() {
     var t = m.querySelector('h2'); if (!t || t.textContent !== 'Ajustes' || m.querySelector('.xpset')) return;
     var s = mk('div', 'xpset'); fillSet(s);
     var cal = m.querySelector('.calset'), reg = m.querySelector('.regp');
-    if (cal) m.insertBefore(s, cal); else if (reg) m.insertBefore(s, reg); else m.appendChild(s);
+    if (cal) m.insertBefore(s, cal); else if (reg) m.insertBefore(s, reg); else { var rows = m.querySelectorAll(':scope > .row'), last = rows[rows.length - 1]; m.insertBefore(s, last || null); }
   });
 }
 function fillSet(s) {
@@ -32860,8 +32947,6 @@ function inject() {
     var cr = home.querySelector('.credh'), foot = home.querySelector('.hfoot'), ref = cr || foot;
     if (ref) ref.parentNode.insertBefore(link('rephome'), ref.nextSibling);
   }
-  var st = document.getElementById('stat');
-  if (st && st.parentNode && !st.parentNode.querySelector('.repstat')) st.parentNode.insertBefore(link('repstat'), st.nextSibling);
 }
 var pend = 0;
 try { new MutationObserver(function () { if (pend) return; pend = 1; setTimeout(function () { pend = 0; inject(); }, 60); }).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
@@ -33772,8 +33857,8 @@ function pill() {
   b.title = copia ? 'Hay una versión nueva de EndoInforme: esta copia no se actualiza sola, ábrela en la web' : 'Hay una versión nueva de EndoInforme: tócala para actualizar (tus plantillas y ajustes se mantienen)';
   b.onclick = function (e) {
     e.stopPropagation();
-    if (copia) { try { window.EndoUI.openSettings(); } catch (er) { } return; }
-    if (document.querySelector('#memb.filled')) { try { window.EndoUI.openSettings(); } catch (er) { } return; } // con paciente abierto, que lo vea en Ajustes
+    if (copia) { try { window.EndoUI.openSettings('eq'); } catch (er) { } return; }
+    if (document.querySelector('#memb.filled')) { try { window.EndoUI.openSettings('eq'); } catch (er) { } return; } // con paciente abierto, que lo vea en Ajustes
     actualizar(null);
   };
   slot.appendChild(b);
@@ -34234,7 +34319,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612242017";window.ENDO_APPVER="1.2.71";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202612242107";window.ENDO_APPVER="1.2.71";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */

@@ -6,7 +6,7 @@ async function conSitio(t, build, version) {
   await t.st(function () { return EndoUI.versionWeb.revisar(); });
 }
 async function ajustes(t) {
-  await t.st(function () { EndoUI.openSettings(); }); await t.page.waitForTimeout(400);
+  await t.st(function () { EndoUI.openSettings('eq'); }); await t.page.waitForTimeout(400);
   return t.st(function () { var s = document.querySelector('.ov .modal .verweb'), a = s && s.querySelector('[data-verweb]'); return { txt: s ? s.textContent : '', href: a && a.style.display !== 'none' ? a.href : '', act: !!(s && s.querySelector('[data-verup]')) }; });
 }
 module.exports = [

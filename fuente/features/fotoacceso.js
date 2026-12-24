@@ -1,5 +1,5 @@
 /* ===== fotoacceso.js — Accesos a la vista del editor de fotos =====
-   Una franja al comienzo del informe y un botón por examen en el Inicio. Los dos llaman a EndoUI.fotos.edit():
+   Una franja al comienzo del informe (solo si el examen ya tiene fotos; si no, está la cámara de la barra) y un botón por examen en el Inicio. Los dos llaman a EndoUI.fotos.edit():
    con fotos abre el editor; sin fotos pide agregar una y lo abre apenas entra. */
 (function () {
 'use strict';
@@ -11,20 +11,20 @@ function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c
 function bt(c, h, title, fn) { var b = mk('button', c); b.type = 'button'; b.innerHTML = h; b.title = title; b.addEventListener('click', fn); return b; }
 function paint() {
   var ed = document.getElementById('ed'), b = document.querySelector('.fotbar'); if (!ed) return;
-  if (!on()) { if (b) b.remove(); return; }
-  var n = U.fotos.count(); if (!b) {
+  var n = on() ? U.fotos.count() : 0; if (!n) { if (b) b.remove(); return; }
+  if (!b) {
     b = mk('div', 'fotbar'); b.innerHTML = '<span class="fbi">' + CAM + '</span>'; var t = mk('div', 'fbt1'); t.appendChild(mk('b', '', 'Fotos del examen')); t.appendChild(mk('small')); b.appendChild(t);
     b.appendChild(bt('btn sm fbver', '<span>Ver todas</span>', 'Ordenar, agregar o quitar fotos', function () { U.fotos.open(); }));
     b.appendChild(bt('btn sm primary fbed', ICO + '<span>Editar fotos</span>', 'Editor de fotos: luz, recorte, flechas, medidas y ocultar datos', function () { U.fotos.edit(); }));
   }
-  var s = n ? n + (n === 1 ? ' foto' : ' fotos') + ' en este examen' : 'Luz, recorte, flechas, medidas'; var sm = b.querySelector('small'); if (sm.textContent !== s) sm.textContent = s; b.querySelector('.fbver').hidden = !n;
+  var s = n + (n === 1 ? ' foto' : ' fotos') + ' en este examen'; var sm = b.querySelector('small'); if (sm.textContent !== s) sm.textContent = s;
   if (b.parentNode !== ed) { var r = ed.querySelector(':scope > .btbar'); ed.insertBefore(b, r ? r.nextSibling : ed.firstChild); }
 }
 function home() {
   Array.prototype.forEach.call(document.querySelectorAll('#home .hcard[data-home]'), function (c) {
     var b = c.querySelector('.fohm'); if (!on()) { if (b) b.remove(); return; } if (b) return;
     var at = c.querySelector('.sahm') || c.querySelector('.dx-hb2') || c.querySelector('.hgo'); if (!at) return;
-    b = bt('fohm', ICO + '<span>Editar fotos</span>', 'Empieza el informe por las fotos: agrégalas, edítalas y quedan en el informe', function (e) { e.stopPropagation(); e.preventDefault(); c.click(); espera(0); });
+    b = bt('fohm', ICO + '<span>Fotos</span>', 'Empieza el informe por las fotos: agrégalas, edítalas y quedan en el informe', function (e) { e.stopPropagation(); e.preventDefault(); c.click(); espera(0); });
     b.addEventListener('keydown', function (e) { e.stopPropagation(); }); at.parentNode.insertBefore(b, at.nextSibling);
   });
 }

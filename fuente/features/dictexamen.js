@@ -1338,7 +1338,7 @@ function isEcho(heard) {
 // el médico habla encima de la app: se calla la app y lo dicho SÍ se usa (antes se descartaba y había que repetirlo)
 function bargeIn() { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { } }
 function joinY(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1]; }
-UI.dictexamen = { _ia: { candidates: iaCands, fields: iaFields, secTitle: function (id) { var S = SECD(id); return S ? S.title : ''; } }, parse: parse, apply: apply, copilot: copilot, learn: { get: learnGet, set: learnSet, count: learnCount, key: learnKey }, open: function (txt) { open(txt); } };
+UI.dictexamen = { _ia: { candidates: iaCands, fields: iaFields, secTitle: function (id) { var S = SECD(id); return S ? S.title : ''; } }, parse: parse, apply: apply, copilot: copilot, learn: { get: learnGet, set: learnSet, count: learnCount, key: learnKey }, open: function (txt, o) { open(txt, o); }, motorNombre: function () { var m = ''; try { m = localStorage.getItem('endoinforme.v1.dxmotor') || ''; } catch (e) { } return m === 'local' ? 'Voz local (en este equipo)' : m === 'dev' ? 'Voz de Chrome en el equipo' : 'Voz del navegador'; } };
 
 // ================= 5) Panel =================
 var MIC = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>';
@@ -1352,7 +1352,7 @@ var EX_TXT = {
 var SEC_ORDER = ['laringe', 'esofago', 'estomago', 'piloro', 'duodeno', 'eda_proc', 'col_datos', 'ileon', 'colon', 'recto', 'col_proc'];
 function stopKey() { return IS_MAC ? '⌃M' : 'Ctrl+M'; }
 
-function open(initial) {
+function open(initial, opts) {
   if (document.querySelector('.ov')) return;
   if (UI.hideHome) try { UI.hideHome(); } catch (e) { }
   var st = UI.state(); if (!st) return;
@@ -1427,6 +1427,10 @@ function open(initial) {
       if (!guardado && k === 'local' && VL && VL.model() === R.modelo && !VN.needed(false).length && motor !== 'local' && !listening && b) b.click();
     }).catch(function () { });
   }
+  // los motores de voz no van a la vista en cada dictado: se eligen en Ajustes › Informe o con «Cambiar voz» al pie.
+  // Se muestran solos si este navegador no tiene reconocimiento de voz, porque ahí hay que elegir otro.
+  if (motEl) motEl.hidden = !(opts && opts.motor) && !!SR;
+  var motB = motEl ? mk('button', { type: 'button', class: 'dx-cv', text: 'Cambiar voz', title: 'Elegir el motor de voz', 'aria-expanded': motEl.hidden ? 'false' : 'true', onclick: function () { motEl.hidden = !motEl.hidden; motB.setAttribute('aria-expanded', motEl.hidden ? 'false' : 'true'); } }) : null;
   var hList = function (title, rows) { return mk('div', { class: 'dx-hg' }, [mk('h4', { text: title }), mk('ul', {}, rows.map(function (r) { return mk('li', { html: r }); }))]); };
   function macroBox() {
     if (!DM || !DM.macros) return null;
@@ -1934,7 +1938,7 @@ function open(initial) {
   var head = mk('div', { class: 'dx-h' }, [mk('span', { class: 'dx-ic', html: MIC_S }), mk('b', { text: 'Dictar examen' }), mk('span', { class: 'dx-ex', text: exs.map(function (x) { return x === 'eda' ? 'EDA' : 'Colonoscopia'; }).join(' + ') }), modeEl,
     mk('button', { type: 'button', class: 'btn ghost sm dx-hq', 'aria-label': 'Qué puedo decir', title: 'Qué puedo decir (o di «ayuda»)', text: '?', onclick: function () { if (help.open) help.open = false; else openHelp(); } }),
     mk('button', { type: 'button', class: 'btn ghost sm dx-x', 'aria-label': 'Cerrar', text: '✕', onclick: function () { close(); } })]);
-  var foot = mk('div', { class: 'dx-f' }, [mk('span', { class: 'dx-priv', html: LOCK }, [privEl]), sum, mk('button', { type: 'button', class: 'btn', text: 'Cancelar', onclick: function () { close(); } }), applyB]);
+  var foot = mk('div', { class: 'dx-f' }, [mk('span', { class: 'dx-priv', html: LOCK }, [privEl, motB]), sum, mk('button', { type: 'button', class: 'btn', text: 'Cancelar', onclick: function () { close(); } }), applyB]);
   var box = mk('div', { class: 'dx-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Dictar examen completo' }, [head, mk('div', { class: 'dx-b' }, [left, right, pEl]), foot]);
   var ov = mk('div', { class: 'ov dx-ov' }, [box]);
   ov.onclick = function (e) { if (e.target === ov) close(); };
@@ -2000,7 +2004,7 @@ function open(initial) {
       var msg = String(er && er.message || er || '');
       if (/Permission|NotAllowed/i.test(String(er && er.name || er))) RP.toast('Micrófono bloqueado: permite el acceso en el navegador', 6000);
       // en la app de escritorio el programa explica qué falló (descarga, modelo, micrófono): se muestra tal cual
-      else if (VL.native && msg) RP.toast('No se pudo iniciar la voz local: ' + msg + (/descargar|curl|huella|verificado/i.test(msg) ? ' En Ajustes › Dictado local puedes bajarlo con el navegador y tocar «Ya los bajé».' : ''), 15000);
+      else if (VL.native && msg) RP.toast('No se pudo iniciar la voz local: ' + msg + (/descargar|curl|huella|verificado/i.test(msg) ? ' En Ajustes › Informe puedes bajarlo con el navegador y tocar «Ya los bajé».' : ''), 15000);
       else RP.toast('No se pudo iniciar la voz local' + (navigator.onLine === false ? ' (la primera vez necesita internet para descargar el modelo)' : ''), 6000);
     });
   }

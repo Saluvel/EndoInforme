@@ -539,16 +539,10 @@ function open(files) {
 }
 window.EndoPegar = { open: open, anormal: anormal, parse: parse, toState: toState, analizar: analizar, aEstado: aEstado, limpiar: limpiar, medidas: medidas, espacios: espacios, sospechas: sospechas, esTitulo: esTitulo, empiezaTitulo: empiezaTitulo };
 
-// ---------- botones: en la ventana de Plantillas y en el Inicio ----------
+// ---------- botón en el Inicio ----------
 function boton(cls, txt) { var b = mk('button', cls); b.type = 'button'; b.innerHTML = ICB; b.appendChild(mk('span', null, txt)); b.title = 'Trae tu plantilla o un informe tuyo en Word, PDF u otro formato y queda como plantilla tuya'; b.onclick = function (e) { e.stopPropagation(); open(); }; b.addEventListener('keydown', function (e) { e.stopPropagation(); }); return b; }
-function hook() {
-  Array.prototype.forEach.call(document.querySelectorAll('.ov .modal'), function (m) {
-    var h2 = m.querySelector('h2'); if (!h2 || h2.textContent !== 'Plantillas' || m.querySelector('.pgbtn')) return;
-    var b = boton('btn pgbtn', 'Crear desde mi Word o PDF'), sub = m.querySelector('.sub'); if (sub && sub.nextSibling) m.insertBefore(b, sub.nextSibling); else m.appendChild(b);
-  });
-  Array.prototype.forEach.call(document.querySelectorAll('#home .hcard .hq'), function (q) {
-    if (q.querySelector('.pghome')) return; var c = q.closest('.hcard'); if (c && c.getAttribute('data-home') === 'ambos') return;
-    q.appendChild(boton('pghome', 'Crear desde mi Word o PDF'));
-  });
+function hook() { // una sola vez, en el Inicio, bajo las dos tarjetas
+  var hin = document.querySelector('#home .hin'); if (!hin || hin.querySelector('.pghome')) return;
+  hin.insertBefore(boton('pghome', 'Crear una plantilla desde mi Word o PDF'), hin.querySelector('.calhome') || hin.querySelector('.hfoot') || null);
 }
 var tm = 0; new MutationObserver(function () { if (tm) return; tm = setTimeout(function () { tm = 0; hook(); }, 40); }).observe(document.body, { childList: true, subtree: true }); hook();

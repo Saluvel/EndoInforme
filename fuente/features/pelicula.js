@@ -257,9 +257,9 @@ function abrir() {
   document.addEventListener('visibilitychange', oculto);
   ACT = { ir: function (t) { parar(); st.t = t; pinta(); }, st: st, grabar: grabar }; return ACT;
 }
-// ---------- entrada: junto a Imprimir y Guardar PDF ----------
+// ---------- entrada: en «Más», junto a Copiar y a Imprimir o PDF ----------
 function boton() {
-  var bar = document.getElementById('pvbar'); if (!bar || bar.querySelector('.plbtn')) return; var b = mk('button', 'btn pvact plbtn'); b.type = 'button'; b.innerHTML = ICO + '<span>Película para el paciente</span>'; b.title = 'Recorrido animado de este examen en palabras simples, para verlo en la consulta o guardarlo como video'; b.onclick = abrir; var m = bar.querySelector('.pvmenu'); bar.insertBefore(b, m || null);
+  var l = document.querySelector('#pvbar .pvlist'); if (!l || l.querySelector('.plbtn')) return; var b = mk('button', 'pvi plbtn'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.innerHTML = ICO + 'Película para el paciente'; b.title = 'Recorrido animado de este examen en palabras simples, para verlo en la consulta o guardarlo como video'; b.onclick = function () { abrir(); }; l.appendChild(b);
 }
 (function espera() { var bar = document.getElementById('pvbar'); if (!bar || !bar.firstChild) return setTimeout(espera, 60); boton(); try { new MutationObserver(boton).observe(bar, { childList: true }); } catch (e) { } })();
 var api = window.EndoPelicula = { open: abrir, guion: guion, tiempos: tiempos, total: total, tipo: tipoVideo, act: function () { return ACT; } };

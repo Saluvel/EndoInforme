@@ -984,7 +984,7 @@ function buildBlock() {
   var list = P.filter(function (p) { return p.inf && p.url && !p.wait; });
   var s = mk('section', 'fotosblk c' + CFG.cols); s.setAttribute('contenteditable', 'false'); s.setAttribute('aria-label', 'Imágenes del examen');
   var h = mk('h3', null, 'IMÁGENES:'); s.appendChild(h);
-  var ed = btn('fotedit', ico(I.cam, 13) + '<span>Editar fotos</span>', 'Abrir las fotos del examen', function (e) { e.stopPropagation(); openGal(); }); h.appendChild(ed);
+  var ed = btn('fotedit', ico(I.cam, 13) + '<span>Fotos</span>', 'Abrir las fotos del examen', function (e) { e.stopPropagation(); openGal(); }); h.appendChild(ed);
   var g = mk('div', 'fogr');
   list.forEach(function (p, i) {
     var n = i + 1, f = mk('figure'), box = mk('div', 'ff'), a = mk('img', 'fscr'), b = mk('img', 'fprn');

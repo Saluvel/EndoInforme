@@ -104,7 +104,7 @@ module.exports = [
   { n: 320, nombre: 'Deshacer hacia otro paciente no deja en pantalla las fotos del examen que se abandona', run: async function (t) { var p = t.page;
     await t.normal('eda'); await t.add('estomago', 'est_xantoma', {}); await p.waitForTimeout(800);
     await t.st(function () { document.querySelectorAll('.ov').forEach(function (o) { o.remove(); }); });
-    await p.locator('.tb .btn[title^="Nuevo"]').click(); await p.waitForTimeout(900);
+    await p.locator('.homebtn').click(); await p.waitForTimeout(500); await p.locator('#home .hcard[data-home="eda"] h2, #home .hcard[data-home="eda"] .hgo').first().click(); await p.waitForTimeout(900);
     var n = await t.st(async function () { var u = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mNk+M9Qz0AEYBxVSF+FABJADveWkH6oAAAAAElFTkSuQmCC'), function (c) { return c.charCodeAt(0); }); await EndoUI.fotos.importFiles([new File([u], 'b.png', { type: 'image/png' })]); var k = EndoUI.fotos.count(); EndoUI.fotos.close(); return k; });
     t.ok(n === 1, 'la foto de prueba no entró'); await p.waitForTimeout(900);
     await p.locator('.tb .btn[title^="Deshacer"]').click(); await p.waitForTimeout(1200);

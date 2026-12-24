@@ -131,6 +131,7 @@ function open() {
     var hd = mk('div', 'calhd', '<div class="calic">' + ICO.replace(/16/g, '22') + '</div><div class="calht"><h2>Panel de calidad</h2><p>Indicadores de colonoscopia · metas ESGE 2017 y ASGE-ACG 2015</p></div>');
     var x = mk('button', 'btn ghost calx', '✕'); x.type = 'button'; x.title = 'Cerrar (Esc)'; x.setAttribute('aria-label', 'Cerrar'); x.onclick = close; hd.appendChild(x);
     box.appendChild(hd);
+    if (window.EndoNumeros) box.appendChild(EndoNumeros.tabs('cal', close));
     // filtros
     var fb = mk('div', 'calfb');
     var sw = mk('label', 'calsel', '<span>Endoscopista</span>'), s = mk('select');
@@ -377,29 +378,7 @@ function exportCSV(Lp) {
 }
 
 // ---------- puntos de entrada: Ajustes e inicio ----------
-function settingsSec() {
-  Array.prototype.forEach.call(document.querySelectorAll('.modal'), function (m) {
-    var t = m.querySelector('h2'); if (!t || t.textContent !== 'Ajustes' || m.querySelector('.calset')) return;
-    var n = regList().length;
-    var s = mk('div', 'calset', '<span class="calsi">' + ICO.replace(/16/g, '20') + '</span><span class="calst"><b>Panel de calidad</b><small>' + (n ? n + ' procedimiento' + (n === 1 ? '' : 's') + ' · intubación cecal, ADR/PDR, retiro y preparación vs. metas ESGE / ASGE' : 'Indicadores de colonoscopia frente a las metas ESGE / ASGE') + '</small></span>');
-    var b = mk('button', 'btn sm primary', 'Abrir panel'); b.type = 'button';
-    b.onclick = function () { var o = m.closest('.ov'); if (o) o.remove(); open(); };
-    s.appendChild(b);
-    var reg = m.querySelector('.regp');
-    if (reg) m.insertBefore(s, reg); else { var rows = m.querySelectorAll(':scope > .row'), row = rows[rows.length - 1]; if (row) m.insertBefore(s, row); else m.appendChild(s); }
-  });
-}
-function homeBtn() {
-  var hin = document.querySelector('#home .hin'); if (!hin || hin.getAttribute('data-cal')) return;
-  hin.setAttribute('data-cal', '1');
-  var n = regList().length; if (!n) return;
-  var b = mk('button', 'calhome', ICO + '<span>Panel de calidad</span><small>' + n + ' procedimiento' + (n === 1 ? '' : 's') + '</small>'); b.type = 'button'; b.onclick = open;
-  var foot = hin.querySelector('.hfoot'); hin.insertBefore(b, foot || null);
-}
-// v1.2.22: sin botón en la barra superior (sigue en Ajustes y en el inicio)
-function inject() { var old = document.querySelector('.top .tb .calbtn'); if (old) old.remove(); settingsSec(); homeBtn(); }
-try { new MutationObserver(inject).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
-inject();
+// el botón del Inicio y la fila de Ajustes son de «Mis números» (numeros.js)
 // Privacidad (v1.2.47): el registro ya no guarda la indicación en texto libre (solo los chips y «Otra»).
 // Los registros viejos con texto libre se limpian al abrir: se conservan los chips reconocidos y el resto queda como «Otra».
 function indicLabels() {

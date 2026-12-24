@@ -739,7 +739,7 @@
       { id: 'atb_dias', label: 'Reinicio AVK/ACOD', type: 'num', unit: 'días', min: 0, max: 30, default: '', placeholder: 'auto',
         hint: 'Vacío: con terapéutica de alto riesgo hemorrágico, AVK la noche del procedimiento y ACOD a los 2-3 días; si bajo riesgo, AVK sin cambios y ACOD solo omitiendo la dosis de la mañana',
         show: function (v) { var a = arr(v.atb); return a.indexOf('avk') >= 0 || a.indexOf('acod') >= 0; } },
-      { id: 'control', label: 'Control / próximo examen', type: 'chips', options: CONTROL, default: 'auto',
+      { id: 'control', label: 'Plazo del control', type: 'chips', options: CONTROL, default: 'auto',
         show: function (v) { return arr(v.ind).indexOf('control') >= 0; } },
       { id: 'control_txt', label: 'Intervalo editado', type: 'text', wide: true, placeholder: 'ej. Colonoscopia de control en 3 años por antecedente familiar de cáncer colorrectal',
         hint: 'Reemplaza el intervalo sugerido; vacío = se mantiene el sugerido',
