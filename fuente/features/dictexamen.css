@@ -152,7 +152,7 @@ span.dx-ck.i:not(:empty){background:var(--panel3);color:var(--ink3)}
 .dx-gex{font-size:12.5px;color:var(--ink3)}
 .dx-gin{width:100%;box-sizing:border-box;font:inherit;font-size:15px;line-height:1.5;border:1px solid var(--line2);border-radius:10px;padding:9px 11px;background:var(--panel);color:var(--ink);resize:vertical;min-height:52px}
 .dx-gin:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
-.dx-gint{font-size:13px;color:var(--ink3);font-style:italic;min-height:1.2em}
+.dx-gint{font-size:15px;color:var(--ink2);font-style:italic;min-height:1.2em}
 .dx-gbig{display:flex;flex-wrap:wrap;gap:8px;min-height:0}
 .dx-gbig .n{font-size:26px;font-weight:800;letter-spacing:.01em;color:var(--accentInk);background:var(--accentSoft);border-radius:10px;padding:2px 12px;font-variant-numeric:tabular-nums}
 .dx-gbig .n.nrm{font-size:15px;color:var(--ok,#2e8b57);background:transparent;padding:0}
