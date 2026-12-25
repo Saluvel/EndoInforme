@@ -253,7 +253,8 @@ function tryGate(ui, ok) {
 }
 // cuenta en la nube (nube.js): «Entrar con mi cuenta» bajo el teclado
 function nubePie(f) { try { window.EndoNube.pie(f); } catch (e) { } return f; }
-function lock() {
+function lock() { bloquea(); try { window.EndoNube.pregunta(); } catch (e) { } } // nube.js: «¿Ya tienes tu cuenta?»
+function bloquea() {
   try { if (window.EndoPrevio) window.EndoPrevio.lock(); } catch (e) { } // la llave del historial no queda en memoria al salir
   if (document.querySelector('.acclock.acclk')) return;
   var m = mode();

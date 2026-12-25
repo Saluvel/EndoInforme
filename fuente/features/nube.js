@@ -273,7 +273,9 @@ function caja1(titulo, sub) {
   var root = document.documentElement, ya = root.classList.contains('acc-locked'), foco = document.activeElement; root.classList.add('acc-locked');
   // el teclado es de esta pantalla: ni los atajos de la app ni el teclado numérico de la clave que puede estar detrás
   var K = function (e) {
-    if (document.querySelector('.nubov') !== ov && !ov.contains(e.target)) return; e.stopImmediatePropagation();
+    if (document.querySelector('.nubov') !== ov && !ov.contains(e.target)) return;
+    if (ov._num && /^[0-9]$/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); ov._esc(); document.body.dispatchEvent(new KeyboardEvent('keydown', { key: e.key, bubbles: true, cancelable: true })); return; } // quien llega tecleando su clave de siempre no se detiene aquí
+    e.stopImmediatePropagation();
     if (e.key === 'Escape' && ov._esc) { e.preventDefault(); ov._esc(); } else if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && ov._ok) { e.preventDefault(); ov._ok.click(); }
     else if (e.key === 'Tab') { var F = [].filter.call(ov.querySelectorAll('input,button'), function (x) { return !x.disabled; }), i = F.indexOf(document.activeElement); e.preventDefault(); if (F.length) F[(i + (e.shiftKey ? F.length - 1 : 1) + (i < 0 ? 1 : 0)) % F.length].focus(); }
   };
@@ -311,11 +313,11 @@ function verCodigo(cod, titulo, listo) {
   c.box.appendChild(btn('btn sm', 'Copiar', function () { var b = this; try { navigator.clipboard.writeText(f).then(function () { b.textContent = 'Copiado ✓'; }, function () { b.textContent = 'Anótalo a mano'; }); } catch (e) { b.textContent = 'Anótalo a mano'; } }));
   var ck = casilla(c.box, 'Ya lo guardé en un lugar seguro'), ok = btn('btn primary accok', 'Listo', function () { c.cerrar(); listo(); }); ok.disabled = true; ck.onchange = function () { ok.disabled = !ck.checked; }; c.box.appendChild(ok); ck.focus();
 }
-function vEntrar(u0) {
+function vEntrar(u0, atras) {
   var c = caja1('Entrar con mi cuenta', 'Tu perfil, tu firma, tus plantillas y tus preferencias, en este computador.');
   var u = campo(c.box, 'Usuario'), p = campo(c.box, 'Contraseña', { clave: true }); u.value = u0 || '';
   var pr = casilla(c.box, 'Este equipo es solo mío', 'No lo marques en un box: al salir, no queda nada tuyo aquí.');
-  var f = acciones(c, 'Entrar', function () { if (!normU(u.value) || !p.value) return 'Escribe tu usuario y tu contraseña.'; return entrar(u.value, p.value, pr.checked).then(recarga); }, c.cerrar, 'Volver');
+  var f = acciones(c, 'Entrar', function () { if (!normU(u.value) || !p.value) return 'Escribe tu usuario y tu contraseña.'; return entrar(u.value, p.value, pr.checked).then(recarga); }, function () { c.cerrar(); if (atras) atras(); }, 'Volver');
   f.appendChild(btn('acclink', '¿Olvidaste tu contraseña?', function () { var x = u.value; c.cerrar(); vOlvido(x); }));
 }
 function vOlvido(u0) {
@@ -356,13 +358,36 @@ function vSalir() {
   var c = caja1('Hay un informe sin copiar', 'Si sales ahora, queda cifrado en este equipo por 24 horas y lo recuperas al entrar aquí con tu cuenta. Los datos del paciente y las fotos no se guardan.');
   acciones(c, 'Salir igual', function () { return salir(); }, c.cerrar, 'Seguir en el informe');
 }
+// al abrir en un equipo donde nadie entró con su cuenta: lo primero es preguntar si ya tiene una
+function vPregunta() {
+  if (!SUB || N0() || N.get('nubeNoPreg') || document.querySelector('.nubov') || !document.querySelector('.acclock.acclk')) return;
+  var c = caja1('¿Ya tienes tu cuenta de EndoInforme?', 'Al entrar con ella, este equipo recuerda tu firma, tus plantillas y tus preferencias.'), hay = perfiles().list.length;
+  var si = btn('btn primary accok', 'Sí, entrar con mi cuenta', function () { c.cerrar(); vEntrar('', vPregunta); });
+  c.box.appendChild(si);
+  c.box.appendChild(btn('btn accok', 'Soy nuevo: crear mi cuenta', function () { c.cerrar(); nuevoAqui(); }));
+  c.ov._num = true; c.ov._ok = si; c.ov._esc = c.cerrar;
+  var f = mk('div', 'accfoot'); f.appendChild(btn('acclink', hay ? 'Usar la clave de este equipo' : 'Seguir sin cuenta', c.cerrar));
+  if (hay) f.appendChild(btn('acclink', 'No preguntar más en este equipo', function () { try { put('nubeNoPreg', 1); } catch (e) { } c.cerrar(); }));
+  c.box.appendChild(f); setTimeout(function () { si.focus(); }, 60);
+}
+// crear exige pasar antes la clave del equipo; apenas se abre (y hay un usuario), sigue solo con la cuenta
+function nuevoAqui() {
+  var pedido = false, t0 = Date.now(); clearInterval(nuevoAqui.t);
+  toast(perfiles().list.length ? 'Primero entra con la clave de este equipo; después creas tu cuenta' : 'Primero la clave maestra de instalación; después creas tu cuenta', 7000);
+  nuevoAqui.t = setInterval(function () {
+    if (N0() || Date.now() - t0 > 6e5) { clearInterval(nuevoAqui.t); return; }
+    if (document.querySelector('.acclock, .ov, .usrov')) return;
+    if (activo()) { clearInterval(nuevoAqui.t); vCrear(); } else if (!pedido) { pedido = true; try { EndoPerfil.addUser(); } catch (e) { } } else clearInterval(nuevoAqui.t);
+  }, 700);
+}
+N.pregunta = vPregunta;
 // enlaces de la pantalla de clave (acceso.js los pide al armarla)
 N.pie = function (foot) {
   if (!SUB) return; var n = N0();
   if (n && n.m === 'visita') foot.appendChild(btn('acclink nubent', 'Soy otro médico: cerrar esta sesión', function () { if (sinCopiar()) vSalir(); else { this.disabled = true; this.textContent = 'Cerrando…'; salir(); } }));
   else if (!n) foot.appendChild(btn('acclink nubent', 'Entrar con mi cuenta', function () { vEntrar(); }));
 };
-(function () { var L1 = document.querySelector('.acclock.acclk .accbox'); if (L1 && !L1.querySelector('.nubent')) { var f = L1.querySelector('.accfoot'); if (!f) { f = mk('div', 'accfoot'); L1.appendChild(f); } N.pie(f); } })();
+(function () { var L1 = document.querySelector('.acclock.acclk .accbox'); if (L1 && !L1.querySelector('.nubent')) { var f = L1.querySelector('.accfoot'); if (!f) { f = mk('div', 'accfoot'); L1.appendChild(f); } N.pie(f); } vPregunta(); })();
 
 // ---------- Ajustes › Mi usuario ----------
 var EST = { ok: 'Al día', red: 'Sin conexión: tus cambios suben solos cuando vuelva', error: 'No se pudo guardar en la nube; se reintenta solo', vencida: 'Tu sesión venció: confirma tu contraseña', grande: 'Tu perfil es muy pesado: borra plantillas que no uses o achica la firma' };

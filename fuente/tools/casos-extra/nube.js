@@ -35,8 +35,8 @@ module.exports = [
     // lo que salió del equipo va cifrado y sin contraseña
     var env = JSON.stringify(sv.log); ['camello', 'Prueba Uno', 'Mi EDA', 'Clínica Norte', 'prueba1', 'REGISTRO', 'BORRADOR', cod].forEach(function (x) { t.ok(env.indexOf(x) < 0, 'viaja a la vista: ' + x); });
     var b = await box(t, sv, otroBox()), antes = await b.ls('templates');
-    t.ok(await b.locator('.acclock .nubent').count() === 1, 'la pantalla de clave no ofrece entrar con la cuenta');
-    await b.locator('.nubent').click(); await b.locator('.nubox input').nth(0).fill(' PRUEBA1 '); await b.locator('.nubox input').nth(1).fill('equivocada larga'); await b.keyboard.press('Enter');
+    t.ok(await b.locator('.acclock .nubent').count() === 1 && /Ya tienes tu cuenta/.test(await b.locator('.nubox h2').textContent()), 'al abrir no pregunta si ya tiene cuenta');
+    await b.locator('.nubox .btn.primary').click(); await b.locator('.nubox input').nth(0).fill(' PRUEBA1 '); await b.locator('.nubox input').nth(1).fill('equivocada larga'); await b.keyboard.press('Enter');
     await b.waitForFunction(function () { return /incorrectos/.test(document.querySelector('.nubox .accmsg').textContent); });
     await b.locator('.nubox input').nth(1).fill(PASS); var w = b.waitForEvent('load'); await b.keyboard.press('Enter'); await w; await b.waitForTimeout(700);
     t.ok(await b.locator('.acclock').count() === 0, 'pide otra clave después de entrar');
@@ -45,7 +45,7 @@ module.exports = [
     t.ok(await b.ls('registro') === null && !/BORRADOR|REGISTRO/.test(await b.todo()), 'viajó el registro o el informe en curso');
     await sale(b); var q = await b.todo();
     ['Prueba Uno', 'Mi EDA', 'iVBOR', 'nubeSes', 'nubeCasa'].forEach(function (x) { t.ok(q.indexOf(x) < 0, 'queda en el box: ' + x); });
-    t.ok(JSON.stringify(await b.ls('templates')) === JSON.stringify(antes) && (await b.ls('medicos')).list[0].id === 'zz', 'no volvió lo que tenía el box'); t.ok(await b.locator('.acclock').count() === 1, 'quedó abierta');
+    t.ok(JSON.stringify(await b.ls('templates')) === JSON.stringify(antes) && (await b.ls('medicos')).list[0].id === 'zz', 'no volvió lo que tenía el box'); t.ok(await b.locator('.acclk').count() === 1, 'quedó abierta');
     await a.fin(); await b.fin(); await t.normal('eda');
   } },
   { n: 361, nombre: 'Mi cuenta: lo que cambio en dos equipos se junta, y sin internet nada se pierde', run: async function (t) {
@@ -96,5 +96,21 @@ module.exports = [
   } },
   { n: 365, nombre: 'Mi cuenta apagada: sin servicio configurado no aparece ni se conecta a nada', run: async function (t) {
     if (await t.st(function () { return !!(window.EndoNube && EndoNube.url); })) return; await t.st(function () { EndoUI.openSettings('usr'); }); t.ok(await t.page.locator('.nubset').count() === 0, 'aparece en Ajustes'); await t.page.keyboard.press('Escape'); await t.st(function () { var o = document.querySelector('.ov'); if (o) o.remove(); }); await t.normal('eda');
+  } },
+  { n: 366, nombre: 'Al abrir un box pregunta si ya tienes cuenta: entrar, crearla de cero o seguir con la clave del equipo', run: async function (t) {
+    var sv = await servicio(), hay = function (p) { return p.locator('.nubox h2').allTextContents().then(function (x) { return x.join(); }); };
+    var b = await box(t, sv, otroBox()); t.ok(/Ya tienes tu cuenta/.test(await hay(b)), 'no pregunta'); if (process.env.FOTOS) { await b.waitForTimeout(5000); await b.screenshot({ path: process.env.FOTOS + '/pregunta.png' }); }
+    // volver desde «Entrar» regresa a la pregunta; teclear la clave de siempre la salta y no pierde el número
+    await b.locator('.nubox .btn.primary').click(); await b.locator('.nubox .acclink', { hasText: 'Volver' }).click(); t.ok(/Ya tienes tu cuenta/.test(await hay(b)), 'Volver no regresa a la pregunta');
+    await b.keyboard.press('1'); t.ok(await b.locator('.nubox').count() === 0 && await b.locator('.acclk .accdots i.on').count() === 1, 'la clave del equipo se detiene en la pregunta');
+    await b.reload(); await b.waitForTimeout(600); await b.locator('.nubox .acclink', { hasText: 'No preguntar' }).click(); await b.reload(); await b.waitForTimeout(600);
+    t.ok(await b.locator('.nubox').count() === 0 && await b.locator('.acclk .nubent').count() === 1, 'no recuerda «No preguntar más», o perdió el enlace'); await b.fin();
+    // equipo recién instalado: «Soy nuevo» no salta la clave de instalación
+    var c = await box(t, sv, { d: { bienvenida: 1 }, ip: '3.3.3.3' }); await c.locator('.nubox .btn', { hasText: 'Soy nuevo' }).click(); await c.waitForTimeout(1500);
+    t.ok(await c.locator('.acclk').count() === 1 && await c.locator('.nubox, .usrov').count() === 0, 'crear cuenta saltó la clave del equipo'); await c.fin();
+    // con usuario propio en el equipo: apenas se abre, sigue solo con crear la cuenta
+    var d = lucho(); d.open = false; d.ip = '4.4.4.4'; var e = await box(t, sv, d); await e.locator('.nubox .btn', { hasText: 'Soy nuevo' }).click();
+    await e.evaluate(function () { sessionStorage.setItem('endoinforme.v1.desbloqueo', '1'); document.querySelector('.acclk').remove(); document.documentElement.classList.remove('acc-locked'); }); await e.waitForSelector('.nubox', { timeout: 8000 });
+    t.ok(/Crear mi cuenta/.test(await hay(e)), 'no siguió con crear la cuenta: ' + await hay(e)); await e.fin();
   } }
 ];
