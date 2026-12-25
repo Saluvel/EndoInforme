@@ -1710,6 +1710,7 @@ function open(initial, opts) {
     });
     prog.appendChild(mk('button', { type: 'button', class: 'dx-gpc sum' + (gDone ? ' cur' : ''), text: 'Resumen', onclick: function () { gGo(QS.length, true); } }));
     gEl.appendChild(prog);
+    var pc = prog.querySelector('.cur'); if (pc && prog.scrollWidth > prog.clientWidth) prog.scrollLeft = pc.offsetLeft - prog.offsetLeft - 40; // teléfono: fila que se desliza
     if (gDone) {
       var P = gPend(), box2 = mk('div', { class: 'dx-gq dx-gs' }, [mk('div', { class: 'dx-gt', text: P.length ? 'Antes de aplicar, revisa' : 'Todo contestado ✓' })]);
       if (P.length) { var ul = mk('ul', { class: 'dx-gpl' }); P.forEach(function (p) { ul.appendChild(mk('li', { text: p })); }); box2.appendChild(ul); }

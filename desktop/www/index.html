@@ -1708,6 +1708,36 @@ span.dx-ck.i:not(:empty){background:var(--panel3);color:var(--ink3)}
   .dx-sum{flex:1 1 100%;white-space:normal}
   .dx-f .dx-apply{flex:1}
 }
+/* Teléfono: en Dirigido y Procedimiento lo que se va captando queda siempre a la vista (antes caía bajo el borde) */
+@media (max-width:600px){
+  .dx-box{height:96dvh}
+  .dx-h{padding:8px 12px;gap:6px}
+  .dx-f{padding-top:8px;padding-bottom:8px;gap:6px}
+  .dx-f .dx-apply .kbd{display:none}
+  .dx-box.dx-dir .dx-b{grid-template-rows:minmax(0,1fr) minmax(0,26%)}
+  .dx-box.dx-dir .dx-l{max-height:none;padding:10px 12px;gap:8px}
+  .dx-box.dx-dir .dx-path{display:none}
+  .dx-box.dx-dir .dx-mw{flex-wrap:nowrap;gap:10px}
+  .dx-box.dx-dir .dx-mic{width:48px;height:48px}
+  .dx-box.dx-dir .dx-mic .dx-ring{display:none}
+  .dx-box.dx-dir .dx-meta{margin-left:auto}
+  .dx-gp{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:none}
+  .dx-gp::-webkit-scrollbar{display:none}
+  .dx-gpc{flex:none}
+  .dx-gq{padding:10px 12px;gap:6px}
+  .dx-gt{font-size:17px}
+  .dx-gin{font-size:16px}
+  .dx-box.dx-proc .dx-pr{padding:10px 12px;gap:6px}
+  .dx-prh{gap:10px}
+  .dx-prmic{width:48px;height:48px}
+  .dx-prs{font-size:15px}
+  .dx-prc{padding:4px 10px}
+  .dx-prc b{font-size:17px}
+  .dx-prsh{grid-template-columns:minmax(0,1fr);gap:8px}
+  .dx-prr{padding:8px 12px}
+  .dx-prft{gap:6px 12px;padding-top:6px}
+  .dx-prhint{display:none}
+}
 
 /* ===== espejo.css — ventana común y Espejo diagnóstico ===== */
 .vtdemo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;border-radius:12px;background:var(--qy);border:1px dashed var(--qyLine);color:var(--qyInk);font-size:13.5px}
@@ -25277,6 +25307,7 @@ function open(initial, opts) {
     });
     prog.appendChild(mk('button', { type: 'button', class: 'dx-gpc sum' + (gDone ? ' cur' : ''), text: 'Resumen', onclick: function () { gGo(QS.length, true); } }));
     gEl.appendChild(prog);
+    var pc = prog.querySelector('.cur'); if (pc && prog.scrollWidth > prog.clientWidth) prog.scrollLeft = pc.offsetLeft - prog.offsetLeft - 40; // teléfono: fila que se desliza
     if (gDone) {
       var P = gPend(), box2 = mk('div', { class: 'dx-gq dx-gs' }, [mk('div', { class: 'dx-gt', text: P.length ? 'Antes de aplicar, revisa' : 'Todo contestado ✓' })]);
       if (P.length) { var ul = mk('ul', { class: 'dx-gpl' }); P.forEach(function (p) { ul.appendChild(mk('li', { text: p })); }); box2.appendChild(ul); }
@@ -34918,7 +34949,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612250336";window.ENDO_APPVER="1.2.75";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202612250342";window.ENDO_APPVER="1.2.75";window.ENDO_WEB_URL="";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */

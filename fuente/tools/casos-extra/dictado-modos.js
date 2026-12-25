@@ -87,5 +87,18 @@ module.exports = [
     // cambiar de modo varias veces seguidas no apaga el micrófono
     for (var i = 0; i < 2; i++) { await t.page.click('.dx-mb[data-m="proc"]'); await t.page.waitForTimeout(250); await t.page.click('.dx-mb[data-m="dir"]'); await t.page.waitForTimeout(250); }
     t.ok(await t.st(function () { return document.querySelector('.dx-mic').classList.contains('on'); }), 'cambiar de modo apagó el micrófono');
+  } },
+  { n: 352, nombre: 'Teléfono: en Dirigido y Procedimiento lo que se capta queda a la vista, sin deslizar', run: async function (t) {
+    await t.page.setViewportSize({ width: 390, height: 664 });
+    var visto = function (sel) { return t.st(function (q) { return Array.prototype.some.call(document.querySelectorAll(q), function (e) { var r = e.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), b = r.bottom - 2, c = document.elementFromPoint(r.left + 6, b); return r.height > 8 && !!h && (e === h || e.contains(h)) && !!c && (e === c || e.contains(c)); }); }, sel); };
+    await abre(t, 'dir', { ios: true });
+    await t.page.waitForTimeout(3500); // que se vaya el aviso de abajo
+    await t.st(function () { __ev('dispepsia', false); }); await t.page.waitForTimeout(100);
+    t.ok(await visto('.dx-gint'), 'dirigido: no se ve lo que va oyendo');
+    await t.st(function () { __ev('dispepsia', true); }); await t.page.waitForTimeout(200);
+    t.ok(await visto('.dx-gin'), 'dirigido: no se ve la respuesta');
+    await t.page.click('.dx-mb[data-m="proc"]'); await t.page.waitForTimeout(500);
+    await t.st(function () { __ev('duodeno normal', true); }); await t.page.waitForTimeout(1500);
+    t.ok(await visto('.dx-prr.cur li'), 'procedimiento: no se ve lo anotado');
   } }
 ];
