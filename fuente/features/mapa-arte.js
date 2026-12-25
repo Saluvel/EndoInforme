@@ -39,6 +39,7 @@ var Relieve = (function () {
   function sm(a, b, x) { x = (x - a) / (b - a); x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
   function smax(a, b, k) { var h = k - Math.abs(a - b); return h > 0 ? Math.max(a, b) + h * h / (4 * k) : Math.max(a, b); }
   function gauss(x, w) { x /= w; return Math.exp(-x * x); }
+  function pliegue(u) { u = 2 * Math.abs(u - Math.round(u)); return 1 - Math.pow(u, 2.3); } // lomo redondo (1) con surco fino (0)
   function rnd(i) { var x = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return x - Math.floor(x); }
   function caja(a, w, h, r) { // desenfoque de caja en dos pasadas (Safari no tiene ctx.filter)
     r = Math.max(1, Math.round(r)); var t = new Float32Array(a.length), x, y, s, n = 2 * r + 1;
@@ -59,7 +60,7 @@ var Relieve = (function () {
     if (TUB) return TUB;
     TUB = {
       eso: { P: puntos(G.eso, .4, true, 4), r: function (s, L) { return 4.1 - .5 * gauss(s - L + 6, 3); }, t: 1 },
-      duo: { P: puntos(G.duo, .4, true, 60), r: function (s) { return 2 + 3.3 * sm(1.2, 8, s) - 1.2 * sm(13, 20, s); }, t: 1 },
+      duo: { P: puntos(G.duo, .4, true, 60), r: function (s, L, inn) { return 2 + 3.3 * sm(1.2, 8, s) - 1.2 * sm(13, 20, s) - .45 * sm(.1, .8, inn || 0) * sm(4, 9, s) * (1 - sm(14, 20, s)); }, t: 1 },
       col: { P: puntos(G.col, .4, false, 190), r: radCol, t: 1.15 },
       app: { P: puntos(G.app, .4, false, 4), r: function () { return 1.1; }, t: .7 },
       ile: { P: puntos(G.ile, .4, false, 4), r: function (s, L) { return 2.7 - 1.3 * sm(L - 6, L - 2, s); }, t: .9 }
@@ -69,7 +70,7 @@ var Relieve = (function () {
   function estomago() { // distancias al borde y a cada curvatura, en grilla de media unidad (suavizada al leer)
     if (EST) return EST;
     var B = puntos(G.sto, .6, true), A = puntos(G.may, .7, true), M = puntos(G.men, .7, true), x0 = 14, y0 = 40, w = 220, h = 200, pa = .5, sd = new Float32Array(w * h), v = new Float32Array(w * h);
-    var dm = function (P, x, y) { var m = 1e9; for (var i = 0; i < P.length; i++) { var a = P[i].x - x, b = P[i].y - y, d = a * a + b * b; if (d < m) m = d; } return Math.sqrt(m); };
+    var dm = function (P, x, y) { var m = 1e9; for (var i = 1; i < P.length; i++) { var A = P[i - 1], B = P[i], ex = B.x - A.x, ey = B.y - A.y, l2 = ex * ex + ey * ey, t = l2 ? ((x - A.x) * ex + (y - A.y) * ey) / l2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t; var a = A.x + ex * t - x, b = A.y + ey * t - y, d = a * a + b * b; if (d < m) m = d; } return Math.sqrt(m); }; // a la línea, no a sus puntos: borde sin dientes
     for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) {
       var x = x0 + i * pa, y = y0 + j * pa, inn = false;
       for (var k = 0, q = B.length - 1; k < B.length; q = k++) if ((B[k].y > y) !== (B[q].y > y) && x < (B[q].x - B[k].x) * (y - B[k].y) / (B[q].y - B[k].y) + B[k].x) inn = !inn;
@@ -108,48 +109,57 @@ var Relieve = (function () {
     o = o || {}; var k = W / V[2], oi = o.ox || 0, oj = o.oy || 0, vw = o.vw || V[2], tapa = !!o.tapa, fo = o.fondo, N = W * H, T = tubos(), i, j, q, x, y, est = o.estilo || 'relieve', atlas = est === 'atlas', cris = est === 'cristal', papel = !!o.papel && est === 'relieve', hoja = !!o.papel;
     var sd = new Float32Array(N).fill(-99), S = new Float32Array(N), F = new Float32Array(N), D2 = new Float32Array(N).fill(1e9), org = new Uint8Array(N), gr = new Float32Array(N).fill(1);
     var tubo = function (key, id) {
-      var t = T[key], P = t.P, L = P.L, R = key === 'col' ? 11 : 7.5, M = new Float32Array(N).fill(1e9), s1 = new Float32Array(N), f1 = new Float32Array(N), cap = new Uint8Array(N), kc = new Float32Array(N), n = P.length - 1;
+      var t = T[key], P = t.P, L = P.L, R = key === 'col' ? 11 : 7.5, M = new Float32Array(N).fill(1e9), s1 = new Float32Array(N), f1 = new Float32Array(N), cap = new Uint8Array(N), kc = new Float32Array(N), ix = new Int16Array(N), n = P.length - 1;
       for (var a = 0; a <= n; a++) {
         var p = P[a], X0 = Math.max(0, Math.floor((p.x - R - V[0]) * k)), X1 = Math.min(W - 1, Math.ceil((p.x + R - V[0]) * k)), Y0 = Math.max(0, Math.floor((p.y - R - V[1]) * k)), Y1 = Math.min(H - 1, Math.ceil((p.y + R - V[1]) * k));
-        for (var yy = Y0; yy <= Y1; yy++) { var dy = (yy + .5) / k + V[1] - p.y, oo = yy * W; for (var xx = X0; xx <= X1; xx++) { var dx = (xx + .5) / k + V[0] - p.x, d = dx * dx + dy * dy; if (d < M[oo + xx]) { var al = dx * p.tx + dy * p.ty; M[oo + xx] = d; var ofs = -dx * p.ty + dy * p.tx, cv2 = 1 - p.c * ofs; s1[oo + xx] = p.s + al / (cv2 < .25 ? .25 : cv2); f1[oo + xx] = ofs; kc[oo + xx] = p.c * ofs; cap[oo + xx] = (a === 0 && al < 0) || (a === n && al > 0) ? 1 : 0; } } }
+        for (var yy = Y0; yy <= Y1; yy++) { var dy = (yy + .5) / k + V[1] - p.y, oo = yy * W; for (var xx = X0; xx <= X1; xx++) { var dx = (xx + .5) / k + V[0] - p.x, d = dx * dx + dy * dy; if (d < M[oo + xx]) { M[oo + xx] = d; ix[oo + xx] = a; } } }
       }
-      for (var c = 0; c < N; c++) { if (M[c] > 1e8) continue; var ss = Math.max(0, Math.min(L, s1[c])), r = t.r(ss, L, kc[c]), di = cap[c] ? Math.sqrt(M[c]) : Math.abs(f1[c]), e = di < r ? r * (1 - di * di / (r * r)) / 2 : r - di; if (e > sd[c]) { org[c] = id; S[c] = ss; F[c] = f1[c] / r; gr[c] = t.t; } sd[c] = sd[c] < -50 ? e : smax(sd[c], e, 1.2); }
+      for (var c = 0; c < N; c++) {
+        if (M[c] > 1e8) continue; var u = ix[c], A = P[u], xc = (c % W + .5) / k + V[0], yc = (Math.floor(c / W) + .5) / k + V[1], ta = (xc - A.x) * A.tx + (yc - A.y) * A.ty, Q = P[ta > 0 ? u + 1 : u - 1], f = 0; // pie exacto sobre el eje, entre dos puntos: sin escalones en las curvas
+        if (!Q) { cap[c] = 1; Q = A; } else { var tb = (xc - Q.x) * Q.tx + (yc - Q.y) * Q.ty; f = ta === tb ? 0 : ta / (ta - tb); f = f < 0 ? 0 : f > 1 ? 1 : f; }
+        var qx = xc - A.x - (Q.x - A.x) * f, qy = yc - A.y - (Q.y - A.y) * f, ux = A.tx + (Q.tx - A.tx) * f, uy = A.ty + (Q.ty - A.ty) * f; s1[c] = A.s + (Q.s - A.s) * f + (cap[c] ? ta : 0); f1[c] = qy * ux - qx * uy; kc[c] = (A.c + (Q.c - A.c) * f) * f1[c];
+        var ss = Math.max(0, Math.min(L, s1[c])), r = t.r(ss, L, kc[c]), di = cap[c] ? Math.sqrt(M[c]) : Math.abs(f1[c]), e = di < r ? r * (1 - di * di / (r * r)) / 2 : r - di; if (e > sd[c]) { org[c] = id; S[c] = ss; F[c] = f1[c] / r; gr[c] = t.t; } sd[c] = sd[c] < -50 ? e : smax(sd[c], e, 1.2);
+      }
     };
-    var E = null;
+    var E = null, pw = papel ? .55 : 1;
     if (kind === 'eda') {
       E = estomago(); tubo('eso', 1); tubo('duo', 2);
       for (j = 0; j < H; j++) for (i = 0; i < W; i++) { x = (i + .5) / k + V[0]; y = (j + .5) / k + V[1]; if (x < 20 || x > 118 || y < 46 || y > 136) continue; q = j * W + i; var e = leer(E, E.sd, x, y); if (e < -8) continue; var pdx = x - 30.5, pdy = y - 100; e -= 3.1 * Math.exp(-(pdx * pdx) / 7); if (e > sd[q]) { org[q] = 3; } sd[q] = sd[q] < -50 ? e : smax(sd[q], e, 2.6); }
     } else { tubo('ile', 5); tubo('app', 6); tubo('col', 4); }
+    // pliegues gástricos: lomos redondeados con surco fino. Devuelve altura, brillo, cuerpo (1) o antro (0) y trama
+    var gastrica = function (x, y, d, n1) {
+      var v = leer(E, E.v, x, y), an = 1 - sm(-1, 1, (62 - x) / 9 + (y - 96) / 26), ww = ruido(x * .09 + 3, y * .09 + 8) * 1.6 + ruido(x * .22, y * .22 + 20) * .75, rg = pliegue(v * 8.2 + ww), am = (.16 + .84 * an) * (1 - .55 * sm(0, .25, .25 - v)) * sm(.2, 3.6, d) * (.62 + .76 * ruido(x * .13 + 50, y * .13 + 9));
+      return [1.7 * am * rg * (.75 + .5 * n1) * pw, am * (rg - .6) * .2, an, v * 44 + ww * 3];
+    };
     var vs = papel ? null : vasos(kind, V, W, H, k, les), va = papel && les.some(function (l) { return l.t === 'angio'; }) ? vasos(kind, V, W, H, k, les) : vs;
-    var h = new Float32Array(N), C = new Float32Array(N * 3), br = new Float32Array(N), tr = atlas ? new Float32Array(N) : null, lm = cris ? new Float32Array(N) : null, Lc = T.col.P.L, pw = papel ? .55 : 1;
+    var h = new Float32Array(N), C = new Float32Array(N * 3), br = new Float32Array(N), tr = atlas ? new Float32Array(N) : null, lm = cris ? new Float32Array(N) : null, Lc = T.col.P.L;
     for (j = 0; j < H; j++) for (i = 0; i < W; i++) {
       q = j * W + i; var d = sd[q], t = gr[q]; if (d < -t - .6) continue; x = (i + .5) / k + V[0]; y = (j + .5) / k + V[1];
       var id = org[q], s = S[q], f = F[q], c = TONO.sto, c2 = null, m = 0, z = 0, n1 = ruido(x * .35 + 9, y * .35 + 3), n2 = ruido(x * 1.3, y * 1.3 + 40), n3 = ruido(x * 4.1 + 7, y * 4.1), n4 = ruido(x * 9.3, y * 9.3 + 11);
       if (d > 0) {
         if (tr) tr[q] = s; z = -3.3 * (1 - Math.exp(-d / 2.4)) * pw; var en = sm(.1, 1.6, d);
-        if (id === 1) { c = TONO.eso; var zz = 59.4 + 1.5 * Math.abs(((x / 2.6) % 1 + 1) % 1 - .5) * 2 + (n2 - .5) * 1.2; if (y > zz) { c = TONO.sto; z += .12; } z += Math.cos(f * 7.5 + (n1 - .5) * 2) * .22 * en * pw; }
+        if (id === 1) { c = TONO.eso; var zz = 59.4 + 1.5 * Math.abs(((x / 2.6) % 1 + 1) % 1 - .5) * 2 + (n2 - .5) * 1.2; if (y > zz) { c = TONO.sto; z += .12; } z += pliegue(f * 2.1 + .5 + (ruido(s * .11, 5) - .5) * .7 + (n1 - .5) * .25) * .62 * en * pw * (1 - .5 * f * f); if (y > 56) { var we = sm(60, 67, y); if (we > 0) { var zg = gastrica(x, y, d, n1); z += (zg[0] - 3.3 * (1 - Math.exp(-d / 2.4)) * pw - z) * we; br[q] = zg[1] * we; } } }
         else if (id === 2) { // píloro, bulbo liso, pliegues de Kerckring
-          c = TONO.duo; m = sm(17, 21, s); if (m > 0) { var pk = s / 2.05 + (ruido(s * .5, 3) - .5) * .9 + f * f * .35 + (n1 - .5) * .5; z += m * en * pw * .62 * Math.pow(.5 + .5 * Math.cos(6.283 * pk), 2.2); }
+          c = TONO.duo; m = sm(17, 21, s); if (m > 0) { var pk = s / 2.15 + (ruido(s * .4, 3) - .5) * .8 + f * f * .3 + (n1 - .5) * .35, kp = Math.round(pk), ku = Math.abs(pk - kp) * 2.15; z += m * en * pw * 1.05 * gauss(ku, .5) * (1 - .75 * sm(.1, 1, (rnd(kp) > .5 ? f : -f) * (.6 + rnd(kp + 40)))); br[q] = m * .1 * gauss(ku, .35); }
           if (s < 5) { c2 = TONO.ant; m = 1 - s / 5; }
-          var pa = Math.hypot(x - 17.8, y - 119); if (pa < 2.4) { z += .95 * gauss(pa, .95) - .5 * gauss(pa, .28); }
+          var pa = Math.hypot(x - 15.9, (y - 119) * .85); if (pa < 3) { var pq = 1 - sm(1.1, 2.2, pa); z += (-3.3 * (1 - Math.exp(-d / 2.4)) * pw - z) * pq + 1.15 * gauss(pa, .95) * pw - .7 * gauss(pa, .26) * pw; br[q] = br[q] * (1 - pq) - .35 * gauss(pa, .26); c2 = [232, 128, 112]; m = .7 * pq; } // papila mayor
         } else if (id === 3) { // estómago: pliegues que siguen las curvaturas y se borran hacia el antro
-          var v = leer(E, E.v, x, y), an = 1 - sm(-1, 1, (62 - x) / 9 + (y - 96) / 26), ww = ruido(x * .09 + 3, y * .09 + 8) * 1.6 + ruido(x * .22, y * .22 + 20) * .75, fr = v * 8.2 + ww; if (tr) tr[q] = v * 44 + ww * 3; var rg = .5 + .5 * Math.cos(6.283 * fr);
-          var am = (.18 + .82 * an) * (1 - .55 * sm(.0, .25, .25 - v)) * sm(.4, 4.5, d); rg = Math.pow(rg, 1.25);
-          z += 1.55 * am * rg * (.75 + .5 * n1) * pw; br[q] = am * (rg - .5) * .16; c2 = TONO.ant; m = 1 - an; z += (n3 - .5) * Math.min(.05, .006 * k) * (papel ? 0 : 1);
+          var ga2 = gastrica(x, y, d, n1), an = ga2[2]; if (tr) tr[q] = ga2[3]; z += ga2[0]; br[q] = ga2[1]; c2 = TONO.ant; m = 1 - an; z += (Math.abs(n3 - .5) - .2) * Math.min(.07, .007 * k) * (papel ? 0 : 1);
         } else if (id === 4) { // colon: pliegues semilunares, válvulas de Houston, válvula ileocecal
           c = TONO.col; var fa = 1 - sm(Lc - 27, Lc - 21, s), kk = Math.round(s / 6), bz = kk * 6, side = kk % 3 - 1, cu = (1 - f * f) * .9 * (kk % 2 ? 1 : -.7);
-          var ds = s - bz - cu + (n1 - .5) * .7, wA = side === 0 ? .55 + .45 * f * f : sm(-.75, .9, f * side) * 1.15; z += fa * pw * 2.1 * wA * gauss(ds, .78) * sm(0, .8, d) * (kk > 1 ? 1 : .45); br[q] = -.1 * fa * gauss(ds - 1.3, .7);
+          var ds = s - bz - cu + (n1 - .5) * .7, wA = side === 0 ? .55 + .45 * f * f : sm(-.75, .9, f * side) * 1.15; z += fa * pw * 2.1 * wA * gauss(ds, .66) * sm(0, .8, d) * (kk > 1 ? 1 : .45); br[q] = -.1 * fa * gauss(ds - 1.3, .7);
           if (fa < 1) [[21.5, 1], [16.5, -1], [12, 1]].forEach(function (hv) { z += 1.7 * pw * gauss(s - Lc + hv[0] + f * f * .8, .7) * sm(-.35, .6, f * hv[1]); });
           var vi = Math.hypot((x - 35.4) * .8 + (y - 107) * .5, ((y - 107) * .85 - (x - 35.4) * .5) * 1.7); if (vi < 4.5) { z += 1.7 * gauss(vi - 1.5, .75) * pw; br[q] -= .25 * gauss(vi, .7); }
           var ap = Math.hypot(x - 31.6, y - 119.4); if (ap < 3) { z += .55 * gauss(ap - 1.2, .5) * pw; br[q] -= .4 * gauss(ap, .7); }
           c2 = [228, 120, 104]; m = sm(Lc - 9, Lc - 2, s);
         } else { c = TONO.ile; z += id === 5 ? .22 * Math.cos(s * 3.6 + f * f) * en * pw : 0; }
-        z += ((n2 - .5) * .1 + (n4 - .5) * Math.min(.03, .0012 * k)) * (papel ? .2 : 1);
-      } else { z = .15 * Math.sqrt(Math.max(0, 1 - Math.pow(-d / t * 2 - 1, 2))); }
+        z += ((n2 - .5) * (est === 'relieve' ? .055 : .1) + (n4 - .5) * Math.min(est === 'relieve' ? .012 : .03, .0012 * k)) * (papel ? .2 : 1);
+      } else { z = .34 * Math.sqrt(Math.max(0, 1 - Math.pow(-d / t * 2 - 1, 2))); }
       var r = c[0], g = c[1], b = c[2]; if (c2) { r += (c2[0] - r) * m; g += (c2[1] - g) * m; b += (c2[2] - b) * m; }
       var tv = 1 + (n1 - .5) * .13 + (n3 - .5) * .05; r *= tv; g *= tv * (1 + (n2 - .5) * .06); b *= tv;
       if (vs && d > 0) { var a1 = vs[q * 4 + 3] / 255 * (vs[q * 4] / 255); if (a1 > 0) { a1 *= .34; r += (176 - r) * a1; g += (52 - g) * a1; b += (62 - b) * a1; } }
-      if (d <= 0) { var w = -d / t, cr = w < .5 ? [250, 222, 200] : [224, 142, 130]; var mz = sm(.42, .58, w); r = 250 + (222 - 250) * mz; g = 224 + (138 - 224) * mz; b = 204 + (128 - 204) * mz; if (w > .86) { mz = sm(.86, 1, w); r += (164 - r) * mz; g += (74 - g) * mz; b += (78 - b) * mz; } }
+      if (d > 0 && d * k < 1) { var bl = 1 - d * k; r += (255 - r) * bl; g += (226 - g) * bl; b += (208 - b) * bl; }
+      if (d <= 0) { var w = -d / t, mz = sm(.2, .52, w); r = 255 + (226 - 255) * mz; g = 226 + (132 - 226) * mz; b = 208 + (120 - 208) * mz; mz = sm(.62, 1, w); r += (150 - r) * mz; g += (62 - g) * mz; b += (66 - b) * mz; } // corte de la pared: mucosa clara, músculo y serosa
       h[q] = z; C[q * 3] = r; C[q * 3 + 1] = g; C[q * 3 + 2] = b;
     }
     // lesiones: modifican la altura y el color de la mucosa
@@ -157,9 +167,9 @@ var Relieve = (function () {
     les.forEach(function (l) { lesion(l, { V: V, W: W, H: H, k: k, sd: sd, S: S, F: F, org: org, h: h, C: C, som: som, bor: bor, br: br, va: va, papel: papel, lm: lm }); });
     if (va) for (q = 0; q < N; q++) { var ga = va[q * 4 + 1]; if (ga && sd[q] > 0) { ga = ga / 255 * va[q * 4 + 3] / 255; if (lm && ga > lm[q]) lm[q] = ga; C[q * 3] += (190 - C[q * 3]) * ga; C[q * 3 + 1] += (18 - C[q * 3 + 1]) * ga; C[q * 3 + 2] += (30 - C[q * 3 + 2]) * ga; h[q] += ga * .12; } }
     // luz
-    var hb = caja(caja(h, W, H, k * .9), W, H, k * .9), mk = new Float32Array(N), lg = lm ? caja(caja(lm, W, H, k * .9), W, H, k * .9) : null, ctx = cv.getContext('2d'); cv.width = W; cv.height = H;
+    var hb = caja(caja(h, W, H, k * .9), W, H, k * .9), hg = est === 'relieve' ? caja(caja(h, W, H, k * .32), W, H, k * .32) : null, mk = new Float32Array(N), lg = lm ? caja(caja(lm, W, H, k * .9), W, H, k * .9) : null, ctx = cv.getContext('2d'); cv.width = W; cv.height = H;
     for (q = 0; q < N; q++) mk[q] = sd[q] > -99 ? sm(-gr[q] - .5 / k, -gr[q] + .5 / k, sd[q]) : 0;
-    var sh = papel || cris || hoja ? null : caja(caja(mk, W, H, k * 1.3), W, H, k * 1.3), im = ctx.createImageData(W, H), px = im.data, Lx = -.46, Ly = -.62, Lz = .64, Hx = -.27, Hy = -.36, Hz = .893, off = Math.round(k * 1.6);
+    var sh = papel || cris || hoja ? null : caja(caja(mk, W, H, k * 1.3), W, H, k * 1.3), im = ctx.createImageData(W, H), px = im.data, Lx = -.46, Ly = -.62, Lz = .64, Hx = -.27, Hy = -.36, Hz = .893, off = Math.round(k * 1.6), oc = Math.round(k * .8);
     for (j = 0; j < H; j++) for (i = 0; i < W; i++) {
       q = j * W + i; var A = mk[q], p4 = q * 4; if (tapa && A < 1) continue;
       if (A <= 0) { if (sh) { var so = sh[j >= off ? q - off * W : i]; if (so > .003) { px[p4] = 92; px[p4 + 1] = 40; px[p4 + 2] = 44; px[p4 + 3] = so * (atlas ? 40 : 84); } } continue; }
@@ -186,8 +196,13 @@ var Relieve = (function () {
       if (papel) { // lámina impresa: clara, casi plana, con contorno fino en la lesión
         var lu = .62 + .46 * wr; lu *= ao; R = 255 - (255 - R) * .5; Gg = 255 - (255 - Gg) * .5; B = 255 - (255 - B) * .5; R *= lu * ex; Gg *= lu * ex; B *= lu * ex; var bo = bor[q]; if (bo > 0) { R += (40 - R) * bo; Gg += (30 - Gg) * bo; B += (34 - B) * bo; }
         if (sd[q] <= 0) { var wx = sm(.55, .95, -sd[q] / gr[q]); R += (120 - R) * wx; Gg += (92 - Gg) * wx; B += (92 - B) * wx; }
-      } else { // la sombra se enrojece: luz que atraviesa el tejido
-        R = R * Math.pow(li, .8) + sp * 255; Gg = Gg * Math.pow(li, 1.16) + sp * 246; B = B * Math.pow(li, 1.12) + sp * 238;
+      } else { // mucosa húmeda: el surco se hunde en rojo, el lomo se aclara y brilla
+        if (sd[q] > 0) {
+          var hu2 = hb[q] - h[q], fi2 = hg[q] - h[q], su = Math.max(0, Math.min(1, hu2 * .75 + fi2 * 1.1)), lo2 = Math.max(0, Math.min(1, -hu2 * .8 - fi2 * .6)), qs = j >= oc && i >= oc ? q - oc * W - oc : q, cs = 1 - .3 * (1 - sm(-.3, 1.5, sd[qs]));
+          R += (168 - R) * su * .55; Gg += (44 - Gg) * su * .6; B += (48 - B) * su * .55; R += (255 - R) * lo2 * .3; Gg += (190 - Gg) * lo2 * .26; B += (172 - B) * lo2 * .26; li *= cs * (1 - .32 * Math.max(0, Math.min(1, fi2 * 2.2)));
+          var s2 = nx * Hx + ny * Hy + nl * Hz; s2 = s2 > 0 ? s2 : 0; sp = (Math.pow(s2, 70) * .5 + Math.pow(s2, 16) * .1) * (1 - su) * cs;
+        }
+        R = R * Math.pow(li, .78) + sp * 255; Gg = Gg * Math.pow(li, 1.2) + sp * 248; B = B * Math.pow(li, 1.16) + sp * 242;
       }
       px[p4] = R; px[p4 + 1] = Gg; px[p4 + 2] = B; px[p4 + 3] = A * 255;
     }
@@ -300,8 +315,8 @@ function radio(l) { return l.t === 'varices' ? 1.4 : l.t === 'diverticulos' || l
 
 // ---------- dibujo por partes, guardado ----------
 // El órgano se calcula una sola vez por estilo, en cuadros chicos para no trabar la pantalla. Cada lesión es un recorte que se pone encima.
-var K = 6, KZ = 12, FONDO = [7, 22, 32], AIRE = 5; // px por unidad del mapa · fondo de Cristal · margen de cálculo (unidades)
-var ESTILOS = [{ id: 'relieve', n: 'Relieve', d: 'Volumen y luz, como en la endoscopia' }, { id: 'atlas', n: 'Atlas', d: 'Tinta y acuarela, como un libro' }, { id: 'cristal', n: 'Cristal', d: 'Vidrio sobre fondo oscuro' }];
+var K = 6, KH = 11, KZ = 18, FONDO = [7, 22, 32], AIRE = 5; // px por unidad del mapa (KH: mapa grande en pantallas nítidas; KZ: acercado) · fondo de Cristal · margen de cálculo (unidades)
+var ESTILOS = [{ id: 'clasico', n: 'Clásico', d: 'El órgano por fuera, simple y claro' }, { id: 'relieve', n: 'Relieve', d: 'Pliegues y luz, como en la endoscopia' }, { id: 'atlas', n: 'Atlas', d: 'Tinta y acuarela, como un libro' }, { id: 'cristal', n: 'Cristal', d: 'Vidrio sobre fondo oscuro' }];
 var HECHO = {}, ORDEN = [], COLA = [], rel = 0;
 function influye(l, kind) { // caja que cambia una lesión, en unidades
   if (l.t === 'varices') return [66, 0, 84, 68];
@@ -315,7 +330,7 @@ function pieza(kind, est, papel, k, p, les, tapa) {
   if (h) { if (h.les) { var i0 = ORDEN.indexOf(key); if (i0 >= 0) { ORDEN.splice(i0, 1); ORDEN.push(key); } } return h; }
   var V = Relieve.VISTA[kind]; h = HECHO[key] = { url: '', ok: false, les: les.length || k !== K, x: V[0] + p[0] / k, y: V[1] + p[1] / k, w: p[2] / k, h: p[3] / k, c: document.createElement('canvas'), n: 0 };
   h.c.width = p[2]; h.c.height = p[3]; if (h.les) { ORDEN.push(key); if (ORDEN.length > 90) { var v = ORDEN.shift(); delete HECHO[v]; } }
-  var L = k === K ? 230 : 330, tr = [], mg = Math.round((k === K ? AIRE : 3.2) * k);
+  var L = k === K ? 230 : 330, tr = [], mg = Math.round((k === KZ ? 3.2 : AIRE) * k);
   for (var y = 0; y < p[3]; y += L) for (var x = 0; x < p[2]; x += L) tr.push([x, y, Math.min(L, p[2] - x), Math.min(L, p[3] - y)]);
   h.n = tr.length;
   var uno = function (t) {
@@ -325,7 +340,7 @@ function pieza(kind, est, papel, k, p, les, tapa) {
     h.c.getContext('2d').drawImage(c, mg, mg, t[2], t[3], t[0], t[1], t[2], t[3]);
   };
   var fin = function () { h.url = h.c.toDataURL('image/png'); h.c = null; h.im = new Image(); var ya = function () { if (h.ok) return; h.ok = true; avisa(); }; h.im.onload = ya; h.im.src = h.url; if (h.im.complete) ya(); };
-  tr.forEach(function (t) { COLA.push({ pr: tapa ? 0 : k !== K ? 1 : papel ? 3 : 2, h: h, fn: function () { uno(t); if (!--h.n) fin(); } }); });
+  tr.forEach(function (t) { COLA.push({ pr: tapa ? 0 : k === KZ ? 1 : k === KH ? 4 : papel ? 3 : 2, h: h, fn: function () { uno(t); if (!--h.n) fin(); } }); });
   if (tapa && p[2] * p[3] < 26000) { COLA = COLA.filter(function (j) { if (j.h !== h) return true; j.fn(); return false; }); } else anda();
   return h;
 }
@@ -336,10 +351,14 @@ var av = 0; function avisa() { if (!av) av = setTimeout(function () { av = 0; re
 function img(h, cls) { return '<image class="' + (cls || '') + '" href="' + h.url + '" x="' + h.x + '" y="' + h.y + '" width="' + h.w + '" height="' + h.h + '" preserveAspectRatio="none"/>'; }
 // contenido del grupo .o-arte. d: { k: examen, e: estilo, p: papel, l: [[lesiones de cada hallazgo]], z: caja de acercamiento }
 function capas(d) {
-  var V = Relieve.VISTA[d.k], b = pieza(d.k, d.e, d.p, K, [0, 0, V[2] * K, V[3] * K], []), ok = b.ok, out = b.ok ? img(b) : '', todas = [].concat.apply([], d.l);
+  var V = Relieve.VISTA[d.k], todo = function (k) { return [0, 0, V[2] * k, V[3] * k]; }, b = pieza(d.k, d.e, d.p, K, todo(K), []), ok = b.ok, todas = [].concat.apply([], d.l), hd = b.ok && d.h && !d.z ? pieza(d.k, d.e, d.p, KH, todo(KH), []) : null;
+  if (hd && !hd.ok) { ok = false; hd = null; } // mientras se afina, se ve el dibujo normal
+  var out = b.ok ? img(hd || b) : '';
   if (b.ok) d.l.forEach(function (g) {
     if (!g.length) return; var c = g.map(function (l) { return influye(l, d.k); }).reduce(function (a, q) { return [Math.min(a[0], q[0]), Math.min(a[1], q[1]), Math.max(a[2], q[2]), Math.max(a[3], q[3])]; });
-    var ce = [c[0] - AIRE, c[1] - AIRE, c[2] + AIRE, c[3] + AIRE], h = pieza(d.k, d.e, d.p, K, px(d.k, K, c), todas.filter(function (l) { return cruza(influye(l, d.k), ce); }), true); if (h.ok || h.url) out += img(h); if (!h.ok && !h.url) ok = false;
+    var ce = [c[0] - AIRE, c[1] - AIRE, c[2] + AIRE, c[3] + AIRE], ls = todas.filter(function (l) { return cruza(influye(l, d.k), ce); }), h = pieza(d.k, d.e, d.p, K, px(d.k, K, c), ls, true);
+    if (hd) { var f = pieza(d.k, d.e, d.p, KH, px(d.k, KH, c), ls, true); if (f.url) h = f; else ok = false; }
+    if (h.url) out += img(h); else ok = false;
   });
   if (d.z) { var h2 = pieza(d.k, d.e, d.p, KZ, px(d.k, KZ, [d.z[0], d.z[1], d.z[0] + d.z[2], d.z[1] + d.z[3]]), todas, false); if (h2.ok) out = '<g opacity="0">' + out + '</g>' + img(h2, 'o-det'); else ok = false; }
   return { html: out, base: b.ok, ok: ok };
@@ -356,13 +375,13 @@ window.addEventListener('beforeprint', function () { if (document.querySelector(
 
 // ---------- estilo elegido por cada usuario ----------
 var U = window.EndoUI;
-function estilo() { var e = ''; try { e = U.hoja.settings().mapaEstilo; } catch (x) { } return ESTILOS.some(function (o) { return o.id === e; }) ? e : 'relieve'; }
-function elegir(e) { if (e === estilo()) return; U.gustos.poner('mapaEstilo', e === 'relieve' ? undefined : e); U.mapa.renderAll(); }
+function estilo() { var e = ''; try { e = U.hoja.settings().mapaEstilo; } catch (x) { } return ESTILOS.some(function (o) { return o.id === e; }) ? e : 'clasico'; } // Clásico (el dibujo de mapa.js) viene de entrada: así lo pidió Lucho
+function elegir(e) { if (e === estilo()) return; U.gustos.poner('mapaEstilo', e === 'clasico' ? undefined : e); U.mapa.renderAll(); }
 document.addEventListener('endo:settings', function (ev) {
   var box = ev.detail && ev.detail.box; if (!box || box.querySelector('.mest')) return;
   var w = document.createElement('div'); w.className = 'mest'; w.setAttribute('role', 'radiogroup'); w.setAttribute('aria-label', 'Estilo del mapa');
   w.innerHTML = '<b>Estilo del mapa</b><small>Cambia el mapa de la pantalla y el del informe, solo en tu usuario.</small><div class="mestl">' + ESTILOS.map(function (o) {
-    return '<button type="button" role="radio" data-e="' + o.id + '"><svg class="mestv ' + o.id + '" viewBox="6 40 116 92" aria-hidden="true">' + grupo({ k: 'eda', e: o.id, p: false, l: [lesiones('eda', 'les_polipo_gastrico', { paris: '0-Ip', size: 18 }, 88, 92)] }, function () { return ''; }) + '</svg><b>' + o.n + '</b><small>' + o.d + '</small></button>';
+    return '<button type="button" role="radio" data-e="' + o.id + '">' + (o.id === 'clasico' ? U.mapaFeature.preview('eda', [], {}, { all: true, clasico: true, fig: { lab: function () { return ''; } } }).replace(/viewBox="[^"]*" class="/, 'viewBox="6 40 116 92" aria-hidden="true" class="mestv ').replace(/ role="img" aria-label="[^"]*"/, '') : '<svg class="mestv ' + o.id + '" viewBox="6 40 116 92" aria-hidden="true">' + grupo({ k: 'eda', e: o.id, p: false, l: [lesiones('eda', 'les_polipo_gastrico', { paris: '0-Ip', size: 18 }, 88, 92)] }, function () { return ''; }) + '</svg>') + '<b>' + o.n + '</b><small>' + o.d + '</small></button>';
   }).join('') + '</div>';
   var bs = w.querySelectorAll('button'), pone = function () { Array.prototype.forEach.call(bs, function (b) { var on = b.getAttribute('data-e') === estilo(); b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }); };
   Array.prototype.forEach.call(bs, function (b, i) {
@@ -372,4 +391,4 @@ document.addEventListener('endo:settings', function (ev) {
   var on = function () { if (!w.isConnected) { document.removeEventListener('endo:gustos', on); return; } pone(); }; document.addEventListener('endo:gustos', on);
   pone(); box.insertBefore(w, box.querySelector('.gus') || box.lastChild);
 });
-window.EndoArte = { estilo: estilo, elegir: elegir, estilos: ESTILOS, grupo: grupo, lesiones: lesiones, radio: radio, sd: sdEn, forma: forma, listo: function () { return !COLA.length && !document.querySelector('.o-arte[data-falta]'); }, _motor: Relieve, _pieza: pieza };
+window.EndoArte = { estilo: estilo, elegir: elegir, estilos: ESTILOS, grupo: grupo, lesiones: lesiones, radio: radio, sd: sdEn, forma: forma, nitido: function () { return (window.devicePixelRatio || 1) * Math.min(820, window.innerHeight) / 154 > 6.5; }, listo: function () { return !COLA.length && !document.querySelector('.o-arte[data-falta]'); }, _motor: Relieve, _pieza: pieza };
