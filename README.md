@@ -22,7 +22,7 @@ Descarga el instalador desde **[Releases](https://github.com/Saluvel/EndoInforme
 `index.html` abre con doble clic en cualquier navegador, sin instalar nada.
 
 ## Privacidad
-Los datos del paciente no se guardan: viven solo en la memoria de la ventana. Las plantillas y ajustes quedan en cada computador.
+Los datos del paciente no se guardan: viven solo en la memoria de la ventana. Las plantillas y ajustes quedan en cada computador, salvo que crees una cuenta: entonces tu perfil, firma, plantillas y preferencias (nunca datos de pacientes) se guardan también en la nube, cifrados con tu contraseña antes de salir del equipo.
 
 ## Para el mantenedor
 - `index.html`, `manifest.webmanifest`, `sw.js`, íconos: sitio de GitHub Pages (rama `main`, carpeta raíz).

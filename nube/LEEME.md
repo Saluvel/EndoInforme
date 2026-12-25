@@ -16,6 +16,6 @@ Servicio mínimo (Cloudflare Worker + base D1) que guarda **un bloque cifrado po
 La base `endoinforme-cuentas` ya está creada (vacía, plan gratis).
 1. En Cloudflare, crear un token de API con la plantilla **Edit Cloudflare Workers** más el permiso **Account · D1 · Edit**, y guardarlo en este repositorio como secreto `CLOUDFLARE_API_TOKEN` (Settings → Secrets and variables → Actions).
 2. Ejecutar el workflow **Servicio de cuentas** (`cuentas.yml`): crea las tablas, publica el servicio y muestra su dirección `https://….workers.dev`.
-3. Construir la app con `NUBE_URL=<esa dirección>` (web y escritorio) y agregarla a `connect-src` en `desktop/src-tauri/tauri.conf.json`, a los dos `build.js` de `verificar.yml` y al caso 102.
+3. Escribir esa dirección en `fuente/nube-url.txt`, agregarla a `connect-src` en `desktop/src-tauri/tauri.conf.json` y construir la app (web y escritorio). Borrar el archivo y reconstruir la apaga.
 
 Probar en un computador: `npx wrangler d1 execute endoinforme-cuentas --local --file esquema.sql && npx wrangler dev --local`. Los casos 360-365 (`fuente/tools/casos-extra/nube.js`) corren la app contra este mismo código.

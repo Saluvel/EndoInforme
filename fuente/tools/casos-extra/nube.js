@@ -5,7 +5,7 @@ var K = 'endoinforme.v1.';
 async function servicio() { var W = await import('file://' + path.join(__dirname, '..', '..', '..', 'nube', 'worker.js')); var db = require('../nube-memoria.js')(); return { W: W, db: db, vivo: true, log: [] }; }
 // un computador: su propio navegador (contexto), con lo que ya tenía guardado
 async function box(t, sv, ini) {
-  var cx = await t.page.context().browser().newContext({ viewport: { width: 1400, height: 900 }, bypassCSP: true }), p = await cx.newPage(), html = fs.readFileSync(decodeURIComponent(t.page.url().split('#')[0].replace(/^file:\/\//, '')), 'utf8').replace(/window\.ENDO_NUBE_URL="[^"]*"/, 'window.ENDO_NUBE_URL="' + URLN + '"');
+  var cx = await t.page.context().browser().newContext({ viewport: { width: 1400, height: 900 }, bypassCSP: true }), p = await cx.newPage(), html = fs.readFileSync(decodeURIComponent(t.page.url().split('#')[0].replace(/^file:\/\//, '')), 'utf8').replace(/window\.ENDO_NUBE_URL="[^"]*"/, 'window.ENDO_NUBE_URL="' + (sv.apagado ? '' : URLN) + '"');
   await cx.route(APP + '**', function (r) { return r.request().url() === APP ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: html }) : r.fulfill({ status: 404, body: '' }); });
   p.on('pageerror', function (e) { t.errors.push(String(e)); });
   await cx.route(URLN + '/**', async function (r) {
@@ -95,7 +95,8 @@ module.exports = [
     t.ok((await q('POST', '/v1/entrar', { id: H('8'), auth: H('f') }, { ip: '11' }))[1].error === 'clave', 'delata qué usuarios existen'); await q('POST', '/v1/salir', {}, { tok: tok }); t.ok((await q('GET', '/v1/perfil', null, { tok: tok }))[0] === 401, 'la sesión cerrada sigue viva'); await t.normal('eda');
   } },
   { n: 365, nombre: 'Mi cuenta apagada: sin servicio configurado no aparece ni se conecta a nada', run: async function (t) {
-    if (await t.st(function () { return !!(window.EndoNube && EndoNube.url); })) return; await t.st(function () { EndoUI.openSettings('usr'); }); t.ok(await t.page.locator('.nubset').count() === 0, 'aparece en Ajustes'); await t.page.keyboard.press('Escape'); await t.st(function () { var o = document.querySelector('.ov'); if (o) o.remove(); }); await t.normal('eda');
+    var sv = await servicio(); sv.apagado = true; var p = await box(t, sv, lucho()), fuera = []; p.on('request', function (r) { if (r.url().indexOf(APP) !== 0 && /^http/.test(r.url())) fuera.push(r.url()); });
+    await p.evaluate(function () { EndoUI.openSettings('usr'); }); t.ok(await p.locator('.ov .modal').count() === 1 && await p.locator('.nubset, .nubox, .nubent').count() === 0, 'aparece estando apagada'); await p.waitForTimeout(800); t.ok(!sv.log.length && !fuera.some(function (u) { return /nube|workers\.dev/.test(u); }), 'se conecta: ' + fuera); await p.fin(); await t.normal('eda');
   } },
   { n: 366, nombre: 'Al abrir un box pregunta si ya tienes cuenta: entrar, crearla de cero o seguir con la clave del equipo', run: async function (t) {
     var sv = await servicio(), hay = function (p) { return p.locator('.nubox h2').allTextContents().then(function (x) { return x.join(); }); };

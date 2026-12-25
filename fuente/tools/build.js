@@ -7,8 +7,9 @@ const root = path.join(__dirname, '..'), dist = path.join(root, 'dist');
 fs.mkdirSync(dist, { recursive: true });
 const rd = f => fs.readFileSync(path.join(root, f), 'utf8');
 const mods = fs.readdirSync(path.join(root, 'modules')).filter(f => f.endsWith('.js') && !f.startsWith('_') && (!process.env.MODS || process.env.MODS.split(',').includes(f))).sort();
-// servicio de cuentas (nube/, features/nube.js): sin NUBE_URL la función queda apagada y no se conecta a nada
-const NUBE = (process.env.NUBE_URL || '').replace(/\/$/, '');
+// servicio de cuentas (nube/, features/nube.js): la dirección va en fuente/nube-url.txt (o en NUBE_URL); sin ella la función queda apagada y no se conecta a nada
+const fNube = path.join(root, 'nube-url.txt');
+const NUBE = (process.env.NUBE_URL != null ? process.env.NUBE_URL : fs.existsSync(fNube) ? fs.readFileSync(fNube, 'utf8').trim() : '').replace(/\/$/, '');
 if (NUBE && !/^https:\/\/[a-z0-9.-]+$/.test(NUBE)) throw new Error('build: NUBE_URL debe ser https://dominio');
 const js = [process.env.DESKTOP ? 'window.ENDO_DESKTOP=true;' : '', rd('helpers.js'), rd('registry.js')]
   .concat(mods.map(m => '/* ===== ' + m + ' ===== */\ntry{(function(){\n' + rd('modules/' + m) + '\n})();}catch(e){console.error("Módulo ' + m + '",e);}'))
