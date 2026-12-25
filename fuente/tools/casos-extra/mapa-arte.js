@@ -17,21 +17,22 @@ module.exports = [
     // la Película usa el dibujo simple (lo convierte en imagen)
     t.ok(await t.st(function () { return !/<image/.test(EndoUI.mapaFeature.preview('eda', [], {}, { all: true, clasico: true, fig: { lab: function () { return ''; } } })); }), 'la Película quedó con imágenes');
   } },
-  { n: 291, nombre: 'Estilo del mapa en Ajustes: Transparente de entrada, cada usuario el suyo, pantalla e informe', run: async function (t) {
+  { n: 291, nombre: 'Estilo del mapa en Ajustes: Clásico de entrada, cada usuario el suyo, pantalla e informe', run: async function (t) {
     var p = t.page, es = function () { return t.st(function () { return (document.querySelector('#paper .mapblk svg').getAttribute('class').match(/relieve|atlas|cristal|transparente/) || ['clasico'])[0]; }); };
     var med = function (a) { return t.st(function (a) { localStorage.setItem('endoinforme.v1.medicos', JSON.stringify({ active: a, list: [{ id: 'a', nombre: 'A' }, { id: 'b', nombre: 'B' }] })); EndoUI.gustos.usuario(); }, a); };
-    await med('a'); await t.normal('eda'); t.ok(await es() === 'transparente' && await p.locator('#paper .mapblk .o-arte image').count() === 1, 'Transparente no viene de entrada');
-    await t.st(function () { EndoUI.openSettings('inf'); }); t.ok(await p.locator('.mest [role=radio]').count() === 5 && await p.locator('.mest [aria-checked=true]').getAttribute('data-e') === 'transparente', 'faltan los cinco estilos');
-    await p.locator('.mest [data-e=clasico]').click(); await p.waitForTimeout(100); t.ok(await es() === 'clasico' && await p.locator('#paper .mapblk .o-3d').count() === 1, 'Clásico no se puede elegir');
+    await med('a'); await t.normal('eda'); t.ok(await es() === 'clasico' && await p.locator('#paper .mapblk .o-3d').count() === 1, 'Clásico no viene de entrada');
+    await t.st(function () { EndoUI.openSettings('inf'); }); t.ok(await p.locator('.mest [role=radio]').count() === 5 && await p.locator('.mest [aria-checked=true]').getAttribute('data-e') === 'clasico', 'faltan los cinco estilos');
+    await p.locator('.mest [data-e=transparente]').click(); await p.waitForTimeout(100); t.ok(await es() === 'transparente' && await p.locator('#paper .mapblk .o-arte image').count() === 1, 'Transparente no se puede elegir');
+    await p.locator('.mest [data-e=clasico]').click(); await p.waitForTimeout(100); t.ok(await es() === 'clasico', 'no se puede volver a Clásico');
     await p.locator('.mest [data-e=relieve]').click(); await p.waitForTimeout(100); t.ok(await es() === 'relieve', 'Relieve no se puede elegir');
     await p.locator('.mest [data-e=atlas]').click(); await p.waitForTimeout(100); t.ok(await es() === 'atlas', 'el informe no cambia'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(100); t.ok(await es() === 'cristal' && await p.locator('.mest [aria-checked=true]').getAttribute('data-e') === 'cristal', 'flechas');
     await listo(t); t.ok(await p.locator('.mestv image').count() >= 7, 'las muestras no se dibujan');
     await t.st(function () { Array.prototype.forEach.call(document.querySelectorAll('.ov'), function (x) { x.remove(); }); });
-    await med('b'); await t.normal('eda'); t.ok(await es() === 'transparente', 'el estilo de un usuario pasó a otro'); await med('a'); await t.normal('eda'); t.ok(await es() === 'cristal', 'no recuerda el estilo del usuario');
-    await t.st(function () { EndoUI.hoja.settings().mapaEstilo = 'raro'; EndoUI.mapa.renderAll(); }); t.ok(await es() === 'transparente', 'un valor desconocido no vuelve a Transparente');
+    await med('b'); await t.normal('eda'); t.ok(await es() === 'clasico', 'el estilo de un usuario pasó a otro'); await med('a'); await t.normal('eda'); t.ok(await es() === 'cristal', 'no recuerda el estilo del usuario');
+    await t.st(function () { EndoUI.hoja.settings().mapaEstilo = 'raro'; EndoUI.mapa.renderAll(); }); t.ok(await es() === 'clasico', 'un valor desconocido no vuelve a Clásico');
   } },
   { n: 390, nombre: 'Mapa Transparente: el punto queda donde se tocó, la zona es la correcta y pasa bien a los otros estilos', run: async function (t) {
-    var p = t.page; await p.keyboard.press('Shift'); await p.waitForTimeout(400); await t.normal('ambos');
+    var p = t.page; await p.keyboard.press('Shift'); await p.waitForTimeout(400); await t.st(function () { EndoArte.elegir('transparente'); }); await t.normal('ambos');
     // cada marca cae dentro de su órgano y de su zona, y la ida y vuelta con el dibujo de siempre no cambia de lugar
     var mal = await t.st(function () {
       var T = EndoMapa3D, m = [], s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), z = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.appendChild(z); document.body.appendChild(s);

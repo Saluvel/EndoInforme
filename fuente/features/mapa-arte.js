@@ -323,7 +323,7 @@ function radio(l) { return l.t === 'varices' ? 1.4 : l.t === 'diverticulos' || l
 // ---------- dibujo por partes, guardado ----------
 // El órgano se calcula una sola vez por estilo, en cuadros chicos para no trabar la pantalla. Cada lesión es un recorte que se pone encima.
 var K = 6, KH = 11, KZ = 18, FONDO = [7, 22, 32], AIRE = 5; // px por unidad del mapa (KH: mapa grande en pantallas nítidas; KZ: acercado) · fondo de Cristal · margen de cálculo (unidades)
-var ESTILOS = [{ id: 'transparente', n: 'Transparente', d: 'En tres dimensiones, como un cristal' }, { id: 'clasico', n: 'Clásico', d: 'El órgano por fuera, simple y claro' }, { id: 'relieve', n: 'Relieve', d: 'Pliegues y luz, como en la endoscopia' }, { id: 'atlas', n: 'Atlas', d: 'Tinta y acuarela, como un libro' }, { id: 'cristal', n: 'Cristal', d: 'Contornos de vidrio sobre fondo oscuro' }];
+var ESTILOS = [{ id: 'clasico', n: 'Clásico', d: 'El órgano por fuera, simple y claro' }, { id: 'transparente', n: 'Transparente', d: 'En tres dimensiones, como un cristal' }, { id: 'relieve', n: 'Relieve', d: 'Pliegues y luz, como en la endoscopia' }, { id: 'atlas', n: 'Atlas', d: 'Tinta y acuarela, como un libro' }, { id: 'cristal', n: 'Cristal', d: 'Contornos de vidrio sobre fondo oscuro' }];
 var HECHO = {}, ORDEN = [], COLA = [], rel = 0;
 function influye(l, kind) { // caja que cambia una lesión, en unidades
   if (l.t === 'varices') return [66, 0, 84, 68];
@@ -382,10 +382,9 @@ window.addEventListener('beforeprint', function () { if (document.querySelector(
 
 // ---------- estilo elegido por cada usuario ----------
 var U = window.EndoUI;
-var ENTRA = T3 ? 'transparente' : 'clasico'; // el que viene de entrada: Transparente (elegido por Lucho el 2026-12-25)
-if (!T3) ESTILOS.shift();
-function estilo() { var e = ''; try { e = U.hoja.settings().mapaEstilo; } catch (x) { } return ESTILOS.some(function (o) { return o.id === e; }) ? e : ENTRA; }
-function elegir(e) { if (e === estilo()) return; U.gustos.poner('mapaEstilo', e === ENTRA ? undefined : e); U.mapa.renderAll(); }
+if (!T3) ESTILOS.splice(1, 1);
+function estilo() { var e = ''; try { e = U.hoja.settings().mapaEstilo; } catch (x) { } return ESTILOS.some(function (o) { return o.id === e; }) ? e : 'clasico'; } // Clásico (el dibujo de mapa.js) viene de entrada: así lo pidió Lucho; los demás se eligen en Ajustes
+function elegir(e) { if (e === estilo()) return; U.gustos.poner('mapaEstilo', e === 'clasico' ? undefined : e); U.mapa.renderAll(); }
 document.addEventListener('endo:settings', function (ev) {
   var box = ev.detail && ev.detail.box; if (!box || box.querySelector('.mest')) return;
   var w = document.createElement('div'); w.className = 'mest'; w.setAttribute('role', 'radiogroup'); w.setAttribute('aria-label', 'Estilo del mapa');
