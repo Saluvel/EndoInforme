@@ -203,8 +203,6 @@ function inject() {
     var cr = home.querySelector('.credh'), foot = home.querySelector('.hfoot'), ref = cr || foot;
     if (ref) ref.parentNode.insertBefore(link('rephome'), ref.nextSibling);
   }
-  var st = document.getElementById('stat');
-  if (st && st.parentNode && !st.parentNode.querySelector('.repstat')) st.parentNode.insertBefore(link('repstat'), st.nextSibling);
 }
 var pend = 0;
 try { new MutationObserver(function () { if (pend) return; pend = 1; setTimeout(function () { pend = 0; inject(); }, 60); }).observe(document.body, { childList: true, subtree: true }); } catch (e) { }

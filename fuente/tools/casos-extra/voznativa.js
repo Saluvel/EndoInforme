@@ -39,7 +39,7 @@ module.exports = [
   { n: 130, nombre: 'Escritorio: Ajustes → «Dictado local» descarga oído + Silero (y el intérprete si se activa) la primera vez y deja la voz local elegida', run: async function (t) {
     await conVoz(t, {});
     await t.normal('eda');
-    await t.st(function () { EndoUI.openSettings(); }); await t.page.waitForTimeout(400);
+    await t.st(function () { EndoUI.openSettings('inf'); }); await t.page.waitForTimeout(400);
     var s = await t.st(function () { var b = document.querySelector('.ov .modal .vnset'); return b ? b.textContent : ''; });
     t.ok(/Dictado local/.test(s) && /recomendado para este equipo/.test(s), 'no aparece «Dictado local» en Ajustes: ' + s.slice(0, 200));
     t.ok(/Licencias de terceros/.test(s), 'falta el botón de licencias en «Dictado local»');
@@ -105,7 +105,7 @@ module.exports = [
   { n: 134, nombre: '«Licencias de terceros»: escritorio con Whisper, Silero, llama.cpp y Qwen3, sin GPL; en la web solo lo de la web', run: async function (t) {
     await conVoz(t, {});
     await t.normal('eda');
-    await t.st(function () { EndoUI.openSettings(); }); await t.page.waitForTimeout(300);
+    await t.st(function () { EndoUI.openSettings('inf'); }); await t.page.waitForTimeout(300);
     await t.st(function () { document.querySelector('.ov .modal .licbtn').click(); }); await t.page.waitForTimeout(200);
     var x = await t.st(function () { var b = document.querySelector('.licbox'); return b ? b.textContent : ''; });
     ['whisper.cpp', 'Silero VAD', 'llama.cpp', 'Qwen3-4B', 'cpal', 'Apache License', 'Permission is hereby granted'].forEach(function (w) { t.ok(x.indexOf(w) >= 0, 'falta ' + w + ' en licencias'); });
@@ -115,7 +115,7 @@ module.exports = [
   { n: 171, nombre: 'Escritorio: analiza el equipo, recomienda el modo de dictado y «Preparar lo recomendado» baja solo lo necesario y lo deja elegido; la voz local en modo procedimiento no repite frases', run: async function (t) {
     await conVoz(t, {});
     await t.normal('eda');
-    await t.st(function () { EndoUI.openSettings(); }); await t.page.waitForTimeout(400);
+    await t.st(function () { EndoUI.openSettings('inf'); }); await t.page.waitForTimeout(400);
     var s = await t.st(function () { var b = document.querySelector('.ov .modal .vnrec'); return b ? b.textContent : ''; });
     t.ok(/Recomendado para este equipo: Voz local/.test(s) && /PC con Windows · 8 núcleos/.test(s), 'sin recomendación del equipo: ' + s);
     await t.st(function () { document.querySelector('.ov .modal .vnrec .btn').click(); });
@@ -128,7 +128,7 @@ module.exports = [
     await t.page.waitForFunction(function () { return !document.documentElement.classList.contains('intro-on'); }); // con la animación de entrada, la primera tecla solo la salta
     await t.page.keyboard.press('Escape'); await t.page.waitForTimeout(300);
     // panel de dictado: el modo recomendado marcado
-    await t.st(function () { EndoUI.dictexamen.open(''); });
+    await t.st(function () { EndoUI.dictexamen.open('', { motor: true }); });
     try { await t.page.waitForSelector('.dx-mo.dx-rec', { timeout: 5000 }); } catch (e) {}
     var rec = await t.st(function () { var b = document.querySelector('.dx-mo.dx-rec'); return b ? b.getAttribute('data-k') + '|' + b.textContent : ''; });
     t.ok(/^local\|.*recomendado para este equipo/.test(rec), 'no marca el modo recomendado: ' + rec);

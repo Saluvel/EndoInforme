@@ -35,10 +35,6 @@
 .btrm b{font-size:13px}
 .btrm span{font-size:12px;color:var(--ink3)}
 .btr .bttut{flex:0 1 170px}
-.btset{display:flex;align-items:center;gap:12px;margin:14px 0 4px}
-.btset span{flex:1;display:flex;flex-direction:column}
-.btset b{font-size:14px}
-.btset small{font-size:12px;color:var(--ink3)}
 @media (max-width:640px){.btr{flex-wrap:wrap}.btrm{flex:1 1 100%}.bttb th,.bttb td{padding:7px 8px}.btseg button{padding:7px 9px}.bton{flex-wrap:wrap}}
 @media print{.btbar{display:none!important}html.calprint .bton,html.calprint .btrec,html.calprint .btbase{display:none!important}html.calprint .bttw,html.calprint .bttime{border:.75pt solid #ccd;break-inside:avoid}}
 @media (max-width:640px){.bttb{font-size:12.5px}.bttb th,.bttb td{padding:7px 5px}.bttb thead th{font-size:10.5px}}

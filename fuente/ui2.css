@@ -280,7 +280,7 @@ table.sest tr.sne th{color:var(--ink3);font-size:12px}
 @media (pointer:coarse){.home .hqq{min-height:44px;font-size:16px}}
 /* el buscador se lee completo y ningún botón queda cortado, con holgura para otras letras del sistema; los rótulos quedan en el globo de cada botón */
 @media (max-width:1900px) and (min-width:821px){.top .brand>span:not(.logo),.top .tb .tbexit span,.top .usrchip:not(.usrhome) span{display:none}}
-@media (max-width:1480px) and (min-width:821px){.top .homebtn{font-size:0;gap:0}}
+@media (max-width:1180px) and (min-width:821px){.top .homebtn{font-size:0;gap:0}}
 @media (max-width:1480px) and (min-width:1181px){.top{gap:8px}}
 @media (max-width:1400px) and (min-width:1181px){.top .tb .tbl{display:none}}
 @media (max-width:1300px) and (min-width:1181px){.top .seg button{padding-left:8px;padding-right:8px}}

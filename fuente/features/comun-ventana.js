@@ -47,7 +47,7 @@ function puerta(bx, o, win) {
     b.type = 'submit'; f.appendChild(i); f.appendChild(b); if (ej) f.appendChild(ej); f.addEventListener('submit', function (e) { e.preventDefault(); var v = i.value; i.value = ''; fn(v); }); bx.appendChild(f);
   };
   if (!P || !window.crypto || !window.crypto.subtle) { g.appendChild(mk('p', null, 'Requiere abrir EndoInforme desde la app de escritorio o la web (https).')); if (ej) g.appendChild(ej); bx.appendChild(g); return false; }
-  if (!id || !A.hasPin(id)) { g.appendChild(mk('p', null, o.historial + ' Se cifra con tu clave personal: créala primero en Ajustes › Mi clave de acceso.')); g.appendChild(btn('primary', 'Abrir Ajustes', '', function () { win.close(); U.openSettings(); })); if (ej) g.appendChild(ej); bx.appendChild(g); return false; }
+  if (!id || !A.hasPin(id)) { g.appendChild(mk('p', null, o.historial + ' Se cifra con tu clave personal: créala primero en Ajustes › Mi clave de acceso.')); g.appendChild(btn('primary', 'Abrir Ajustes', '', function () { win.close(); U.openSettings('usr'); })); if (ej) g.appendChild(ej); bx.appendChild(g); return false; }
   if (!P.isOn(id)) {
     pin(o.historial + ' Usa el historial cifrado con tu clave, solo en este equipo. Si olvidas la clave, no se puede recuperar.', 'Activar', function (v) { if (!A.checkUser(id, v)) { toast('Clave incorrecta'); return; } P.enable(id, v).then(function () { win.draw(); }, function () { toast('No se pudo activar en este navegador'); }); });
     return false;

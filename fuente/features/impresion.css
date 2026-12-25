@@ -154,3 +154,9 @@
   html.medprint .paper .medrec{margin:0;padding:0;border:0}
   html.medprint .paper .medrec .mrbar{display:none!important}
 }
+/* hoja para el médico al final del informe, en página aparte (copia temporal; en pantalla no se ve) */
+.mradd{display:none}
+@media print{
+  html:not(.medprint) .sheet>.mradd{display:block;break-before:page;page-break-before:always}
+  html:not(.medprint) .sheet>.mradd .paper .medrec{display:block!important;margin:0;padding:0;border:0}
+}

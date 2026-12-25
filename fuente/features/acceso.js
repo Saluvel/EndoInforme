@@ -365,11 +365,11 @@ function inject() {
     var sec = h('div', 'accset');
     sec.dataset.sig = sig;
     var nm = nameOf(id);
-    sec.appendChild(h('div', null, '<b>Mi clave de acceso</b><span>' + (id ? (hasPin(id) ? 'Clave personal de ' + esc(nm) + '. Se pide al abrir EndoInforme.' : esc(nm) + ' aún no tiene clave personal.') : 'Crea tu usuario para tener clave propia.') + '</span>'));
+    sec.appendChild(h('div', null, '<b>Mi clave de acceso</b><span>' + (id ? (hasPin(id) ? 'Clave personal de ' + esc(nm) + '. Se pide al abrir EndoInforme.' : esc(nm) + ' aún no tiene clave personal.') : 'Crea tu usuario arriba, en «Mi usuario», para tener clave propia.') + '</span>'));
     var row = h('div', 'accbtns');
     var mkb = function (txt, cls, fn) { var b = h('button', 'btn sm' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; b.onclick = fn; row.appendChild(b); };
     if (id && hasPin(id)) { mkb('Cambiar clave', '', openChange); mkb('Nuevo código de recuperación', 'ghost', openNewCode); }
-    else mkb(id ? 'Crear mi clave' : 'Crear usuario', 'primary', openChange);
+    else if (id) mkb('Crear mi clave', 'primary', openChange);
     mkb('Bloquear ahora', 'ghost', function () { var ov = m.closest('.ov'); if (ov) ov.remove(); lock(); });
     sec.appendChild(row);
     var ms = h('div', 'accmaster'); ms.appendChild(h('div', null, '<b>Clave maestra de instalación</b><span>Se pide al instalar EndoInforme en un equipo nuevo y cuando aún no hay claves personales.</span>'));

@@ -693,6 +693,11 @@
     var S = ctx && ctx.sections; if (!S) return false;
     return ['colon', 'recto'].some(function (k) { return ((S[k] || {}).findings || []).some(function (f) { return f && f.fid === 'eii_displasia' && (f.v || {}).scenic !== 'invisible'; }); });
   }
+  // otra lesión descrita en el colon (pólipo, LST, neoplasia): la vigilancia tampoco dice «sin lesiones visibles»
+  function lesHere(ctx) {
+    var S = ctx && ctx.sections; if (!S) return false;
+    return ['colon', 'recto'].some(function (k) { return ((S[k] || {}).findings || []).some(function (f) { return f && /^col_(polipo|polipos_mult|poliposis|lst|neoplasia|subepitelial)$/.test(f.fid); }); });
+  }
   EndoApp.finding({
     id: 'eii_vigilancia', label: 'Vigilancia de displasia en EII: sin lesiones', group: 'Enfermedad inflamatoria intestinal',
     where: ['colon'],
@@ -703,7 +708,7 @@
       { id: 'aleat', label: 'Biopsias aleatorias', type: 'bool', default: false, hint: 'Ej. 4 biopsias cada 10 cm (alto riesgo: CEP, displasia previa, colon tubular)' },
     ],
     text: function (v, h, ctx) {
-      var s = [], les = dispHere(ctx);
+      var s = [], les = dispHere(ctx) || lesHere(ctx);
       var t = TEC_T[v.tec] ? (/^cromo/.test(TEC_T[v.tec]) ? TEC_T[v.tec].replace(/^cromoendoscopia/, 'cromoendoscopia pancolónica') : 'evaluación pancolónica con ' + TEC_T[v.tec]) : 'evaluación pancolónica';
       s.push(h.sent('Se realiza', t, 'para vigilancia de displasia en enfermedad inflamatoria intestinal' + (les ? '' : ', sin identificar lesiones visibles sospechosas')));
       if (v.act === 'leve') s.push('Se aprecia actividad inflamatoria leve, que no limita la evaluación.');
@@ -711,7 +716,7 @@
       if (v.aleat) s.push('Se toman biopsias aleatorias en cuatro cuadrantes cada 10 cm, en frascos separados por segmento.');
       return h.join.apply(null, s);
     },
-    concl: function (v, h, ctx) { if (dispHere(ctx)) return ''; return 'vigilancia de displasia en EII sin lesiones visibles' + (TEC_T[v.tec] ? ' (' + TEC_T[v.tec] + ')' : '') + (v.act === 'limita' ? ', evaluación limitada por actividad inflamatoria' : ''); },
+    concl: function (v, h, ctx) { if (dispHere(ctx)) return ''; return 'vigilancia de displasia en EII' + (lesHere(ctx) ? '' : ' sin lesiones visibles') + (TEC_T[v.tec] ? ' (' + TEC_T[v.tec] + ')' : '') + (v.act === 'limita' ? ', evaluación limitada por actividad inflamatoria' : ''); },
     biopsy: function () { return 'biopsias aleatorias de vigilancia por segmento'; },
     // un frasco por segmento, como dice el texto (n.º de muestras según longitud: lo indica el médico)
     frascos: function (v) { return v && v.aleat ? [['ciego y colon ascendente', ''], ['colon transverso', ''], ['colon descendente', ''], ['colon sigmoides', ''], ['recto', '']] : []; },

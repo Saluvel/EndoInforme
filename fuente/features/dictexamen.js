@@ -804,6 +804,7 @@ function interpret0(src, ctx) {
     return;
   }
   // ---- escalas (con su valor y su casa) antes de quitar muletillas y negaciones ----
+  q0 = q0.replace(/^(.*?)\s*,?\s*(?:que )?ya no se (?:observan?|ven?|identifican?|aprecian?|visualizan?)$/, 'no se observa $1'); // «úlcera duodenal que ya no se observa»
   var X = DXS.extract(q0);
   // ---- negaciones (antes de las muletillas: "no impresiona úlcera") ----
   var NG = LX.negScan(X.q, negContent), negCards = [];
@@ -813,7 +814,7 @@ function interpret0(src, ctx) {
     if (sf) { var v = {}; v[sf[2]] = true; negCards.push(cardOf(fieldAct(sf[1], v, sf[3]), src, sf[1], t)); return; }
     if (n.words.some(function (w) { return nounWord(w) && !/^(signos|rojos|sangrado|estigmas|restos)$/.test(w); })) negCards.push({ kind: 'neg', src: src, sec: locSec(t, sec), label: 'Negado: «' + t + '» no se agrega', neg: t });
   });
-  var q = stripLead(LX.fillers(NG.q));
+  var q = stripLead(LX.fillers(NG.q)).replace(/\b(?:en|por) (?:varios |multiples )?(?:fragmentos|partes|trozos)\b/g, 'fragmentada').replace(/\bcicatrizad[ao](s?)\b/g, 'cicatriz');
   var flags = { noresec: /\bnoresec\b/.test(q), tat: /\btatuajenuevo\b/.test(q) };
   q = q.replace(/\b(noresec|tatuajenuevo|infranqueable_x)\b/g, ' ').replace(/\s+/g, ' ').trim();
   var nounNow = q.split(' ').some(nounWord) || learned;
@@ -854,6 +855,8 @@ function interpret0(src, ctx) {
     var sf2 = secOptionAct(inSec, rest);
     if (sf2) { items.push({ kind: 'act', r: fieldAct(inSec, sf2.vals, sf2.label), src: src, sec: inSec, q: rest, anch: true, drop: [], alts: [], guess: [], named: 'label' }); return; }
   }
+  // una resección de hoy no es la «Cicatriz de resección previa»: hace falta decir cicatriz, previa, control o recurrencia
+  if (res && !learned && !/cicatri|previ|recurren|residu|control|antigu/.test(rest)) { res.r = res.r.filter(function (x) { return x.it.act || x.it.f.id !== 'col_cicatriz'; }); if (!res.r.length) res = null; }
   if (!res) {
     // "lesión de 30 mm en recto": sin un hallazgo nombrado no se elige uno, pero tampoco se pierde lo dicho
     if ((noun && !normalish) || (!normalish && /\b(lesion|lesiones|masa|tumor|tumoracion|formacion|imagen|neoplasia)\b/.test(rest) && (/\b\d+(?:[.,]\d+)? ?(?:mm|cm)\b/.test(rest) || locSec(rest, '')))) items.push({ kind: 'bad', src: src, sec: sec, q: rest, lk: lk, noteDef: own(LRN.note, lk) });
@@ -918,13 +921,15 @@ function interpret0(src, ctx) {
     if (host) fscales.forEach(function (h) { var nd = own(NEED, h.d.id) ? NEED[h.d.id](top, ctx, rest) : ''; if (nd) guess.push(nd); });
     // la escala sola ("forrest 3") no nombra el hallazgo ni su sitio: se propone, pero queda por confirmar
     if (host && !noun && !locSec(rest, '')) { guess.push('«' + fscales.map(function (h) { return h.raw; }).join(', ') + '» dicho solo: confirma el hallazgo y su sitio'); var hostAlone = fscales; }
+    // «esofagitis no erosiva»: lo negado es parte del nombre del hallazgo propuesto
+    if (NG.negs.some(function (n) { return n.words.some(function (w) { return w.length > 4 && norm(top.it.f.label).indexOf(w.slice(0, 6)) >= 0; }); })) guess.push('Negaste parte del nombre de «' + top.it.f.label + '»: confirma que es ese hallazgo');
     audit(top, res, guess, top.it.s.id);
     // sitio dicho de un órgano y hallazgo de otro («nódulo en antro» → Brunner del bulbo), o un sitio que no se dijo entero
     var orgD = locSec(rest, ''); if (!learned && orgD && orgD !== top.it.s.id && !/ (cardias|hiat\w*|ileocecal|union) /.test(' ' + rest + ' ') && (top.it.f.where || []).indexOf(orgD) < 0) guess.push('Dijiste ' + SECD(orgD).title.toLowerCase() + ' y este hallazgo va en ' + top.it.s.title.toLowerCase());
     if (norm(String(pv.vals.loc || '')) === 'union esofagogastrica' && !/ (union|ueg|cardias|cardial|linea z) /.test(' ' + rest + ' ')) { pv.vals.loc = ''; pv.desc = pv.desc.filter(function (d) { return norm(d) !== 'union esofagogastrica'; }); guess.push('Falta el tercio del esófago'); }
     if (top.it.s.id === 'colon' && / (izquierdo|derecho) /.test(' ' + rest + ' ')) { var lf = F0.filter(function (f) { return f.id === 'loc' || f.id === 'locs'; })[0]; if (lf && isEmpty(pv.vals[lf.id])) guess.push('Colon izquierdo o derecho: elige el segmento'); }
     if (/\b(masa|tumor|tumoracion)\b/.test(norm(src)) && /neo/.test(top.it.f.id) && !/\b(neoplasi\w*|cancer|maligna?)\b/.test(norm(src))) guess.push('Quedaría como lesión de aspecto neoplásico: confirma');
-    if (top.it.f.id === 'hem_ulcera' && / cicatri(z|ces) /.test(' ' + rest + ' ') && isEmpty(pv.vals.sakita)) { pv.vals.sakita = 'S2'; pv.desc.push('cicatriz'); guess.push('Cicatriz de úlcera: ¿roja (S1) o blanca (S2)? Quedaría blanca'); }
+    if (top.it.f.id === 'hem_ulcera' && / cicatri(z|ces|zada|zadas) /.test(' ' + rest + ' ') && isEmpty(pv.vals.sakita)) { pv.vals.sakita = 'S2'; pv.desc.push('cicatriz'); guess.push('Cicatriz de úlcera: ¿roja (S1) o blanca (S2)? Quedaría blanca'); }
     if (res.plur) { var tp = ''; try { tp = norm(resolver(top.it.s.id).preview(top) || ''); } catch (e) { } if (!/\b(se (observan|aprecian|identifican|constatan)|multiples)\b/.test(tp)) guess.push('Dijiste varias, sin el número: elígelo en la tarjeta'); }
     // «resecado» sin decir con qué: el informe no puede inventar la técnica ni callar la resección
     if (!flags.noresec && RESEC_W.test(norm(src))) { var rf0 = F0.filter(function (f) { return f.id === 'reseccion' || f.id === 'manejo' || f.id === 'tx'; })[0]; if (rf0 && isEmpty(pv.vals[rf0.id])) guess.push('Resección dictada sin la técnica: elígela en la tarjeta'); }
@@ -1027,13 +1032,16 @@ function joinBroken(raw) {
     if (/^(?:y |e )?(?:un[oa]|otr[oa]s?|ambos|ambas|los dos|las dos|tod[oa]s|(?:el|la) primer[oa]|perdon|no perdon)\b/.test(nb0) || /^(?:con |son |se toman )?(?:\d+|un[oa]?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez) (?:muestras?|fragmentos?)$/.test(nb0) ||
       /\b(biopsi\w*|sydney|ureasa|boston|retiro)\b/.test(nb0) || LINE_CONT.test(nb0) || CONT_NOUN.test(nb0.split(' ')[0]) || contLine(b, a)) { out.push(b); return; }
     var a0 = a.replace(/[.;,\s]+$/, ''), na = norm(a0), m = a0 + ' ' + b.replace(/^[.;,\s]+/, '');
-    if (OPEN_END.test(na)) { out[out.length - 1] = m; return; }
+    // «esofagitis grado A», «Los Ángeles A»: esa «a» es el grado, no una preposición (se comía el hallazgo siguiente)
+    if (OPEN_END.test(na) && !/\b(grado|clase|tipo|angeles|la|child|estadio) [ae]$/.test(na)) { out[out.length - 1] = m; return; }
     var qa = lineQ(a0), qb = lineQ(b), fb = !qb.okOther && fragLine(b);
     if (qa.hard || qb.hard || (!qa.n && !qa.bad) || (!qb.n && !qb.bad && !fb)) { out.push(b); return; }
     var wa = qa.weak, wb = qb.weak + (fb ? 1 : 0);
     if (!(wa + wb)) { out.push(b); return; }
     var qm = lineQ(m);
     // la cola sin sustantivo propio va siempre con la frase anterior (mejor una tarjeta ámbar que un hallazgo inventado)
+    // dos frases que nombran cada una lo suyo («estenosis esofágica distal» | «anillo de Schatzki») no se funden en una sola tarjeta
+    if (!fb && qm.n < qa.n + qb.n && headFind(LX.fillers(prep(b)).split(' ')[0]) && !fragLine(a0)) { out.push(b); return; }
     if (!qm.hard && qm.bad <= qa.bad + qb.bad && (fb ? qm.ok + qm.weak >= qa.ok + qa.weak : qm.weak < wa + wb && qm.ok >= qa.ok + qb.ok)) out[out.length - 1] = m;
     else out.push(b);
   });
@@ -1220,6 +1228,38 @@ function origWords(orig, nq) {
 
 // ================= 4) Aplicar =================
 // solo lo verde va marcado de entrada: ámbar, poco seguro y rojo esperan que el médico lo marque
+// «No lo dijiste»: valores por defecto de la app que terminan escritos en el informe sin que nadie los dictara («en bloque»,
+// «lecho limpio»). Un valor cuenta solo si el texto cambia al quitarlo. Se muestran en ámbar y un clic los quita (c.q).
+var NDM = Object.create(null), NDN = 0;
+function noDichos(r, sec) {
+  if (!r || !r.it || r.it.act || !r.it.f || !r.it.s) return [];
+  var F = r.it.f, S = r.it.s, V = r.pv && r.pv.vals || {}, R = resolver(sec), k = resKey() + '|' + S.id + '|' + F.id + '|' + JSON.stringify(V);
+  if (NDM[k]) return NDM[k];
+  if (++NDN > 400) { NDM = Object.create(null); NDN = 1; }
+  var out = [], base = '', vv = {};
+  var tx = function (v) { try { return R.texto({ it: r.it, pv: { vals: v } }); } catch (e) { return 'undefined'; } };
+  if (R.texto) base = tx(V);
+  (F.fields || []).forEach(function (f) { var d = defOf(f, S.id); if (d !== undefined) vv[f.id] = d; }); Object.assign(vv, V);
+  if (base && !/undefined/.test(base)) (F.fields || []).forEach(function (f) {
+    if (own(V, f.id)) return; var d = defOf(f, S.id); if (isEmpty(d) || f.pin) return;
+    try { if (f.show && !f.show(vv, { section: S.id, values: {}, sections: {} })) return; } catch (e) { }
+    var v = Object.assign({}, V), no = f.type === 'bool' ? false : f.type === 'multi' || f.type === 'locs' ? [] : ''; v[f.id] = no;
+    var t = tx(v); if (t === base) return;
+    var O = {}; (Array.isArray(f.options) ? f.options : []).forEach(function (o) { if (o && typeof o === 'object') O[o.v] = o.label || o.v; });
+    var lab = String(f.label || f.id).replace(/\s*\(.*?\)/g, ''), val = (Array.isArray(d) ? d : [d]).map(function (x) { return own(O, x) ? O[x] : String(x); }).join(', ');
+    out.push({ id: f.id, no: no, fijo: /undefined|NaN|\bnull\b|\[object/.test(t), t: lab + ': ' + (f.type === 'bool' ? 'sí' : val + (f.unit ? ' ' + f.unit : '')), off: lab + (f.type === 'bool' ? ': no' : '') });
+  });
+  return (NDM[k] = out);
+}
+// el hallazgo elegido en la tarjeta, sin lo que el médico quitó por no haberlo dicho
+function elegido(it, c) {
+  var r = c.alt != null && it.alts[c.alt] ? it.alts[c.alt] : it.r, q = c.q || {}, ks = Object.keys(q);
+  if (!ks.length || !r || r.it.act) return r;
+  var L = noDichos(r, it.sec).filter(function (x) { return q[x.id] && !x.fijo; }); if (!L.length) return r;
+  var pv = clonePv(r.pv) || { vals: {}, desc: [], used: {} }; if (r.pv && r.pv.cnt) pv.cnt = r.pv.cnt; L.forEach(function (x) { pv.vals[x.id] = x.no; });
+  var o = Object.assign({}, r, { pv: pv }); try { o.text = resolver(it.sec).preview(o); } catch (e) { }
+  return o;
+}
 function defOn(it) { return it.status === 'ok' && !it.low && it.kind !== 'normal' && it.kind !== 'concl' && it.kind !== 'neg' && it.kind !== 'cmd'; }
 function apply(items, choice) {
   var st = UI.state(), n = 0, notes = 0, LRN = learnGet(), lch = false;
@@ -1230,7 +1270,7 @@ function apply(items, choice) {
       if (!on) return;
       try {
         if (it.kind === 'find' || it.kind === 'act') {
-          var r = c.alt != null && it.alts[c.alt] ? it.alts[c.alt] : it.r; resolver(it.sec).apply(r); n++;
+          var r = elegido(it, c); resolver(it.sec).apply(r); n++;
           // «¿O era…?» elegido: la próxima vez esa frase va directo a ese hallazgo
           if (c.alt != null && it.lk && r.it.f && r.it.s) { LRN.pick[it.lk] = { f: r.it.f.id, s: r.it.s.id }; lch = true; }
         }
@@ -1333,7 +1373,7 @@ function isEcho(heard) {
 // el médico habla encima de la app: se calla la app y lo dicho SÍ se usa (antes se descartaba y había que repetirlo)
 function bargeIn() { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { } }
 function joinY(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1]; }
-UI.dictexamen = { _ia: { candidates: iaCands, fields: iaFields, secTitle: function (id) { var S = SECD(id); return S ? S.title : ''; } }, parse: parse, apply: apply, copilot: copilot, learn: { get: learnGet, set: learnSet, count: learnCount, key: learnKey }, open: function (txt) { open(txt); } };
+UI.dictexamen = { _ia: { candidates: iaCands, fields: iaFields, secTitle: function (id) { var S = SECD(id); return S ? S.title : ''; } }, parse: parse, apply: apply, copilot: copilot, learn: { get: learnGet, set: learnSet, count: learnCount, key: learnKey }, open: function (txt, o) { open(txt, o); }, motorNombre: function () { var m = ''; try { m = localStorage.getItem('endoinforme.v1.dxmotor') || ''; } catch (e) { } return m === 'local' ? 'Voz local (en este equipo)' : m === 'dev' ? 'Voz de Chrome en el equipo' : 'Voz del navegador'; } };
 
 // ================= 5) Panel =================
 var MIC = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/><path d="M8 21h8"/></svg>';
@@ -1347,7 +1387,7 @@ var EX_TXT = {
 var SEC_ORDER = ['laringe', 'esofago', 'estomago', 'piloro', 'duodeno', 'eda_proc', 'col_datos', 'ileon', 'colon', 'recto', 'col_proc'];
 function stopKey() { return IS_MAC ? '⌃M' : 'Ctrl+M'; }
 
-function open(initial) {
+function open(initial, opts) {
   if (document.querySelector('.ov')) return;
   if (UI.hideHome) try { UI.hideHome(); } catch (e) { }
   var st = UI.state(); if (!st) return;
@@ -1422,6 +1462,10 @@ function open(initial) {
       if (!guardado && k === 'local' && VL && VL.model() === R.modelo && !VN.needed(false).length && motor !== 'local' && !listening && b) b.click();
     }).catch(function () { });
   }
+  // los motores de voz no van a la vista en cada dictado: se eligen en Ajustes › Informe o con «Cambiar voz» al pie.
+  // Se muestran solos si este navegador no tiene reconocimiento de voz, porque ahí hay que elegir otro.
+  if (motEl) motEl.hidden = !(opts && opts.motor) && !!SR;
+  var motB = motEl ? mk('button', { type: 'button', class: 'dx-cv', text: 'Cambiar voz', title: 'Elegir el motor de voz', 'aria-expanded': motEl.hidden ? 'false' : 'true', onclick: function () { motEl.hidden = !motEl.hidden; motB.setAttribute('aria-expanded', motEl.hidden ? 'false' : 'true'); } }) : null;
   var hList = function (title, rows) { return mk('div', { class: 'dx-hg' }, [mk('h4', { text: title }), mk('ul', {}, rows.map(function (r) { return mk('li', { html: r }); }))]); };
   function macroBox() {
     if (!DM || !DM.macros) return null;
@@ -1929,7 +1973,7 @@ function open(initial) {
   var head = mk('div', { class: 'dx-h' }, [mk('span', { class: 'dx-ic', html: MIC_S }), mk('b', { text: 'Dictar examen' }), mk('span', { class: 'dx-ex', text: exs.map(function (x) { return x === 'eda' ? 'EDA' : 'Colonoscopia'; }).join(' + ') }), modeEl,
     mk('button', { type: 'button', class: 'btn ghost sm dx-hq', 'aria-label': 'Qué puedo decir', title: 'Qué puedo decir (o di «ayuda»)', text: '?', onclick: function () { if (help.open) help.open = false; else openHelp(); } }),
     mk('button', { type: 'button', class: 'btn ghost sm dx-x', 'aria-label': 'Cerrar', text: '✕', onclick: function () { close(); } })]);
-  var foot = mk('div', { class: 'dx-f' }, [mk('span', { class: 'dx-priv', html: LOCK }, [privEl]), sum, mk('button', { type: 'button', class: 'btn', text: 'Cancelar', onclick: function () { close(); } }), applyB]);
+  var foot = mk('div', { class: 'dx-f' }, [mk('span', { class: 'dx-priv', html: LOCK }, [privEl, motB]), sum, mk('button', { type: 'button', class: 'btn', text: 'Cancelar', onclick: function () { close(); } }), applyB]);
   var box = mk('div', { class: 'dx-box', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Dictar examen completo' }, [head, mk('div', { class: 'dx-b' }, [left, right, pEl]), foot]);
   var ov = mk('div', { class: 'ov dx-ov' }, [box]);
   ov.onclick = function (e) { if (e.target === ov) close(); };
@@ -1995,7 +2039,7 @@ function open(initial) {
       var msg = String(er && er.message || er || '');
       if (/Permission|NotAllowed/i.test(String(er && er.name || er))) RP.toast('Micrófono bloqueado: permite el acceso en el navegador', 6000);
       // en la app de escritorio el programa explica qué falló (descarga, modelo, micrófono): se muestra tal cual
-      else if (VL.native && msg) RP.toast('No se pudo iniciar la voz local: ' + msg + (/descargar|curl|huella|verificado/i.test(msg) ? ' En Ajustes › Dictado local puedes bajarlo con el navegador y tocar «Ya los bajé».' : ''), 15000);
+      else if (VL.native && msg) RP.toast('No se pudo iniciar la voz local: ' + msg + (/descargar|curl|huella|verificado/i.test(msg) ? ' En Ajustes › Informe puedes bajarlo con el navegador y tocar «Ya los bajé».' : ''), 15000);
       else RP.toast('No se pudo iniciar la voz local' + (navigator.onLine === false ? ' (la primera vez necesita internet para descargar el modelo)' : ''), 6000);
     });
   }
@@ -2239,14 +2283,16 @@ function open(initial) {
     if (!vis.length) {
       cards.appendChild(mk('div', { class: 'dx-empty' }, [mk('div', { class: 'dx-eic', html: MIC }), mk('p', { text: 'Lo que dictes aparecerá aquí, ya interpretado y listo para revisar.' }), mk('small', { text: 'Nada se agrega al informe hasta que aprietes «Aplicar».' })]));
     }
-    var lastSec = null, nOn = 0, nWarn = 0, nBad = 0, newKeys = {};
+    var nND = 0, lastSec = null, nOn = 0, nWarn = 0, nBad = 0, newKeys = {};
     vis.forEach(function (it) {
       var gs = it.sec || '';
       if (gs !== lastSec) { cards.appendChild(mk('div', { class: 'dx-g', text: gs ? secTitle(gs) : 'Datos del examen' })); lastSec = gs; }
       var c = choice[it.key] || (choice[it.key] = it.noteDef ? { note: true, on: true } : {});
       var on = c.on != null ? c.on : defOn(it);
       var title = '', vals = '', pv = '', note = '';
-      var r = it.kind === 'find' || it.kind === 'act' ? (c.alt != null && it.alts[c.alt] ? it.alts[c.alt] : it.r) : null;
+      var r = it.kind === 'find' || it.kind === 'act' ? (c.alt != null && it.alts[c.alt] ? it.alts[c.alt] : it.r) : null, nd = r ? noDichos(r, it.sec) : [];
+      if (r) r = elegido(it, c);
+      if (on) nND += nd.filter(function (x) { return !(c.q && c.q[x.id]); }).length;
       if (r) { title = r.it.act ? r.label : r.label; vals = r.pv && r.pv.desc && r.pv.desc.length ? r.pv.desc.join(' · ') : ''; pv = r.text || ''; }
       else if (it.kind === 'normal') { title = secTitle(it.sec) + ': normal'; pv = 'Se mantiene el texto normal de la sección'; }
       else if (it.kind === 'sydney') { title = it.label; pv = 'Frascos según tu protocolo Sydney'; }
@@ -2268,6 +2314,10 @@ function open(initial) {
           it.low ? mk('div', { class: 'dx-guess', text: 'Poco seguro: márcalo solo si es esto' }) : null,
           pv ? mk('div', { class: 'dx-pv', text: pv }) : null,
           mk('div', { class: 'dx-src', title: 'Lo que se dictó' }, ['«' + it.src.trim() + '»', it.drop && it.drop.length ? mk('span', { class: 'dx-drop', title: 'Palabras dictadas que no quedaron en el informe: revísalas antes de aplicar', text: '⚠ No quedó en el informe: ' + it.drop.join(', ') }) : null]),
+          nd.length ? mk('div', { class: 'dx-nd' }, [mk('span', { text: 'No lo dijiste:' })].concat(nd.map(function (x) {
+            var off = !!(c.q && c.q[x.id]) && !x.fijo;
+            return mk('button', { type: 'button', class: 'dx-ndc' + (off ? ' off' : ''), disabled: x.fijo ? 'disabled' : null, 'aria-pressed': off ? 'false' : 'true', title: x.fijo ? 'La app lo puso por defecto. Cámbialo en la tarjeta del informe' : off ? 'Quitado. Clic para volver a ponerlo' : 'La app lo puso por defecto. Clic para quitarlo; si es correcto, déjalo', text: off ? x.off : x.t + (x.fijo ? '' : ' ×'), onclick: function () { c.q = c.q || {}; if (off) delete c.q[x.id]; else c.q[x.id] = 1; draw(); } });
+          }))) : null,
           it.guess && it.guess.length ? mk('div', { class: 'dx-guess', text: 'Revisa: ' + it.guess.join(' · ') }) : null,
           it.alts && it.alts.length ? mk('div', { class: 'dx-alts' }, [mk('span', { text: '¿O era…?' })].concat(it.alts.slice(0, 2).map(function (a, ai) {
             return mk('button', { type: 'button', class: 'chip' + (c.alt === ai ? ' on' : ''), text: a.label + (a.it.s ? ' · ' + a.it.s.title : ''), onclick: function () { c.alt = c.alt === ai ? null : ai; c.on = true; draw(); } });
@@ -2281,7 +2331,7 @@ function open(initial) {
     shownKeys = newKeys;
     drawMap(); drawCopilot();
     var last = cards.querySelector('.dx-c.new'); if (last && listening) last.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    sum.textContent = vis.length ? nOn + ' para aplicar' + (nWarn ? ' · ' + nWarn + ' por revisar' : '') + (nBad ? ' · ' + nBad + ' no entendido' + (nBad > 1 ? 's' : '') : '') : '';
+    sum.textContent = vis.length ? nOn + ' para aplicar' + (nWarn ? ' · ' + nWarn + ' por revisar' : '') + (nND ? ' · ' + nND + ' que no dijiste' : '') + (nBad ? ' · ' + nBad + ' no entendido' + (nBad > 1 ? 's' : '') : '') : '';
     applyB.disabled = !nOn && !(modo === 'dir' && QS.some(gHas)) && !(modo === 'proc' && (pHdr.ind || pHdr.der || pHdr.pre));
     if (modo === 'dir' && gDone) gDraw();
     if (modo === 'proc') pDraw();

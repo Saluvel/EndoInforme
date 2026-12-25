@@ -37,7 +37,7 @@ async function conTauri(t, o) {
 }
 // Ajustes → «Buscar actualizaciones» y espera el resultado
 async function buscarAct(t) {
-  await t.st(function () { EndoUI.openSettings(); });
+  await t.st(function () { EndoUI.openSettings('eq'); });
   await t.page.waitForTimeout(200);
   await t.page.click('.ov .modal [data-upd]');
   await t.page.waitForTimeout(600);
@@ -86,7 +86,7 @@ module.exports = [
     var csv = await t.st(function () {
       var out = null, oc = HTMLAnchorElement.prototype.click, ob = URL.createObjectURL;
       URL.createObjectURL = function (b) { out = b; return 'blob:x'; }; HTMLAnchorElement.prototype.click = function () { };
-      try { EndoUI.openSettings(); var b = Array.prototype.filter.call(document.querySelectorAll('.ov .modal button'), function (x) { return /CSV|Exportar registro/i.test(x.textContent); })[0]; if (b) b.click(); } finally { URL.createObjectURL = ob; HTMLAnchorElement.prototype.click = oc; }
+      try { EndoNumeros.ver('reg'); var b = Array.prototype.filter.call(document.querySelectorAll('.nmreg button'), function (x) { return /CSV|Exportar registro/i.test(x.textContent); })[0]; if (b) b.click(); } finally { URL.createObjectURL = ob; HTMLAnchorElement.prototype.click = oc; }
       var ov = document.querySelector('.ov'); if (ov) ov.remove();
       return out ? out.text() : null;
     });

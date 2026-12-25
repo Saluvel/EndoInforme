@@ -43,7 +43,7 @@ module.exports = [
   { n: 283, nombre: 'Gustos: lista en Ajustes para ver y olvidar; crear el primer perfil conserva lo elegido; en una plantilla no se aprende', run: async function (t) {
     var p = t.page; await t.normal('eda'); await p.locator('#paper .mapsw').click(); await pie(t, 'alta').click();
     await t.st(function () { EndoPerfil.addUser(); }); await p.locator('.usrbox [data-k="nombre"]').fill('Dra. Uno'); await p.locator('.usrbox [data-ok]').click(); await p.waitForTimeout(400);
-    await t.st(function () { document.querySelectorAll('.accov, .acclock').forEach(function (x) { x.remove(); }); EndoUI.openSettings(); }); await p.waitForTimeout(100);
+    await t.st(function () { document.querySelectorAll('.accov, .acclock').forEach(function (x) { x.remove(); }); EndoUI.openSettings('usr'); }); await p.waitForTimeout(100);
     t.ok(await p.locator('.gusi').count() === 2, 'la lista no muestra las dos cosas quitadas: ' + await p.locator('.gus').innerText());
     await t.st(function () { document.querySelector('.gusi button').click(); }); await p.waitForTimeout(80);
     t.ok(await p.locator('.gusi').count() === 1 && await p.locator('#paper .mapblk svg').count() === 1, 'olvidar no devuelve el mapa');
@@ -53,7 +53,7 @@ module.exports = [
     await t.st(function () { document.querySelector('.ov').remove(); localStorage.setItem('endoinforme.v1.templates', JSON.stringify([{ id: 'z', name: 'Con alta', exam: 'eda', state: { exam: 'eda', sections: { alta: { on: true, v: {} } } } }])); });
     var cl = async function (id) { await pie(t, id).dispatchEvent('click'); await p.waitForTimeout(60); };
     await cl('alta'); if (await on(t, 'alta')) await cl('alta');
-    var edit = async function () { await t.st(function () { EndoUI.showHome(); }); await p.waitForTimeout(150); await p.locator('#home .hq').filter({ has: p.locator('.hqb', { hasText: 'Con alta' }) }).first().evaluate(function (h) { var b = [].filter.call(h.querySelectorAll('.hqb'), function (x) { return /Con alta/.test(x.textContent); })[0]; b.parentNode.querySelector('.hqe').click(); }); await p.waitForTimeout(300); };
+    var edit = async function () { await t.st(function () { EndoUI.showHome(); }); await p.waitForTimeout(150); await p.locator('#home .hq').filter({ has: p.locator('.hqb', { hasText: 'Con alta' }) }).first().evaluate(function (h) { var b = [].filter.call(h.querySelectorAll('.hqb'), function (x) { return /Con alta/.test(x.textContent); })[0]; b.parentNode.querySelector('.hqe').click(); document.querySelector('.hqmenu button').click(); }); await p.waitForTimeout(300); };
     await edit(); t.ok(await on(t, 'alta') === true, 'al editar la plantilla se perdieron sus indicaciones');
     await p.locator('#tplbar button', { hasText: 'Guardar plantilla' }).dispatchEvent('click'); await p.waitForTimeout(200);
     t.ok(await t.st(function () { return JSON.parse(localStorage.getItem('endoinforme.v1.templates'))[0].state.sections.alta.on; }) === true, 'la plantilla se guardó sin sus indicaciones');

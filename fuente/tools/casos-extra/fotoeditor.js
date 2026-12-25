@@ -57,8 +57,9 @@ module.exports = [
     await p.locator('.fotbar .fbed').click(); await p.waitForTimeout(300); t.ok(await t.st(function () { return EndoUI.fotoed.isOpen(); }), 'la franja no abre el editor');
   } },
   { n: 218, nombre: 'Editor de fotos a la vista en teléfono; agregar fotos por la galería no lo abre solo', run: async function (t) {
-    var p = t.page; await p.setViewportSize({ width: 390, height: 844 }); await t.normal('eda'); var b = await p.locator('.fotbar .fbed').boundingBox(); t.ok(b && b.x >= 0 && b.x + b.width <= 390 && b.height >= 38, 'botón fuera de la pantalla: ' + JSON.stringify(b));
-    await p.locator('.fotbar .fbed').click(); await p.waitForSelector('.foempty.want'); await t.st(function () { EndoUI.fotos.close(); }); await p.waitForTimeout(300); await t.st(function () { EndoUI.fotos.open(); }); t.ok(await p.locator('.foempty.want').count() === 0, 'el aviso quedó pegado');
-    await pon(t, 1); await p.waitForTimeout(400); t.ok(!(await t.st(function () { return EndoUI.fotoed.isOpen(); })), 'se abrió sin pedirlo'); t.ok(!/Editar fotos|Fotos del examen/.test(await t.st(function () { return EndoUI.toText(); })), 'la franja salió en el informe');
+    var p = t.page; await p.setViewportSize({ width: 390, height: 844 }); await t.normal('eda'); t.ok(await p.locator('.fotbar').count() === 0, 'la franja aparece sin fotos'); await t.st(function () { EndoUI.fotos.edit(); }); await p.waitForSelector('.foempty.want'); await t.st(function () { EndoUI.fotos.close(); }); await p.waitForTimeout(300); await t.st(function () { EndoUI.fotos.open(); }); t.ok(await p.locator('.foempty.want').count() === 0, 'el aviso quedó pegado');
+    await pon(t, 1); await p.waitForTimeout(400); t.ok(!(await t.st(function () { return EndoUI.fotoed.isOpen(); })), 'se abrió sin pedirlo'); await t.st(function () { EndoUI.fotos.close(); }); await p.waitForTimeout(300);
+    var b = await p.locator('.fotbar .fbed').boundingBox(); t.ok(b && b.x >= 0 && b.x + b.width <= 390 && b.height >= 38, 'botón fuera de la pantalla: ' + JSON.stringify(b));
+    await p.locator('.fotbar .fbed').click(); await p.waitForTimeout(300); t.ok(await t.st(function () { return EndoUI.fotoed.isOpen(); }), 'la franja no abre el editor'); t.ok(!/Editar fotos|Fotos del examen/.test(await t.st(function () { return EndoUI.toText(); })), 'la franja salió en el informe');
   } }
 ];

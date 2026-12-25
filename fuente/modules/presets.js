@@ -107,7 +107,7 @@
     { eda_datos: eda(['ERGE']), esofago: S([F('eso_esofagitis_la', { grado: '' }, ['grado']), F('eso_hernia_hiatal', { tipo: 'I', z: '', pinz: '' }, ['tipo'])], { relacion: 'hernia' }), estomago: { v: { hill: 'III' } } });
   P('pre_eda_barrett_seattle', 'Esófago de Barrett (Praga, Seattle)', 'metaplasia intestinal vigilancia',
     { eda_datos: eda([], { indicacion_otra: 'Vigilancia de esófago de Barrett', tecnica: NBI }), esofago: S(F('eso_barrett', { c: '', m: '', pliegues: '', lesion: 'no', biopsias: 'seattle' }, ['c', 'm', 'lesion', 'biopsias']), { relacion: 'barrett' }) },
-    [{ sitio: 'esófago de Barrett, protocolo de Seattle', n: '' }]); // n.º de muestras según la extensión que se mida
+    [{ sitio: 'esófago de Barrett, protocolo de Seattle', n: '', de: 'eso_barrett' }]); // n.º de muestras según la extensión que se mida
   P('pre_eda_eoe', 'Esofagitis eosinofílica (EREFS, biopsias)', 'eoe disfagia anillos surcos',
     { eda_datos: eda(['disfagia']), esofago: S(F('eso_eoe', { biopsia: true }, ['edema', 'anillos', 'exudados', 'surcos', 'estenosis'])) }, EOE);
   P('pre_eda_candidiasis', 'Candidiasis esofágica (Kodsi)', 'candida hongos odinofagia placas',
@@ -121,7 +121,7 @@
     { eda_datos: eda([], { indicacion_otra: 'Control posterior a miotomía por acalasia' }), esofago: S(F('eso_post_miotomia', {}, ['tipo', 'ueg', 'lumen', 'esofagitis'])) });
   P('pre_eda_cuerpo_extrano', 'Cuerpo extraño (bolo, pila, extracción)', 'impactacion alimentaria moneda',
     // impactación alimentaria: biopsias para descartar esofagitis eosinofílica
-    { eda_datos: eda(['cuerpo']), esofago: S(F('eso_cuerpo_extrano', { tipo: 'bolo', loc: 'tercio inferior', manejo: 'push', mucosa: 'indemne' }, ['tipo', 'loc', 'manejo', 'mucosa'])) }, EOE);
+    { eda_datos: eda(['cuerpo']), esofago: S(F('eso_cuerpo_extrano', { tipo: 'bolo', loc: 'tercio inferior', manejo: 'push', mucosa: 'indemne' }, ['tipo', 'loc', 'manejo', 'mucosa'])) }, EOE.map(function (f) { return { sitio: f.sitio, n: f.n, de: 'eso_cuerpo_extrano' }; }));
   P('pre_eda_causticos', 'Ingesta de cáusticos (Zargar esófago y estómago)', 'cloro soda',
     { eda_datos: eda(['causticos']), esofago: S(F('eso_caustica', { grado: 'IIa', locs: ['tercio medio', 'tercio inferior'] }, ['grado', 'locs'])),
       estomago: S(F('est_caustica', { grado: 'I', locs: ['antro'] }, ['grado', 'locs'])), alta: { on: true, v: { paciente: 'hosp', ind: ['urgencia', 'control'] } } });
@@ -259,7 +259,7 @@
     { col_datos: col([], { indic_txt: 'Dilatación de estenosis' }), colon: S(F('cb_estenosis', { loc: '', diam: '', paso: 'infranqueable' }, ['loc', 'tipo', 'diam', 'paso'])),
       col_proc: S(F('tx_dilatacion_col', { d_ini: '', d_fin: '' }, ['etio', 'd_fin', 'resultado', 'desgarro'])), alta: ALTA_COL });
   P('pre_col_stent', 'Prótesis colónica (stent)', 'obstruccion neoplasia puente cirugia paliativo',
-    { col_datos: { v: { indic: [], indic_txt: 'Obstrucción colónica', contexto: 'hospitalizado', prep: 'enema evacuante' } },
+    { col_datos: { v: { indic: [], indic_txt: 'Obstrucción colónica', contexto: 'hospitalizado', prep: 'enema evacuante', alcance: 'incompleto', hasta: '', motivo: 'lesión obstructiva' } },
       col_proc: S(F('tx_stent_col', { tipo: 'colónica' }, ['cub', 'diam', 'largo', 'ind', 'loc', 'result'])), alta: ALTA_HOSP });
   P('pre_col_tmf', 'Trasplante de microbiota fecal', 'tmf clostridioides difficile',
     { col_datos: col([], { indic_txt: 'Infección recurrente por Clostridioides difficile' }), col_proc: S(F('tx_tmf', { v_ciego: '', v_asc: '' }, ['ind', 'v_ciego'])), alta: ALTA_COL });

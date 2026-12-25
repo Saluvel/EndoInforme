@@ -646,7 +646,9 @@
     if (pouch(ctx)) { sc.alcance = 'reservorio'; return sc; }
     // Rutgeerts implica resección ileocecal: no corresponde "hasta ciego"
     if (al === 'ciego' && ['ileon', 'colon'].some(function (sec) { return anyF(findsOf(ctx, sec), 'eii_rutgeerts'); })) { sc.alcance = 'anastomosis'; sc.anast = 'ileocólica'; }
-    if (al !== 'ciego') return sc;
+    if (al !== 'ciego' && !(al === 'incompleto' && !has(sc.hasta))) return sc;
+    // dilatación con paso del colonoscopio: la estenosis deja de impedir el avance (igual que en la EDA); el alcance lo define el médico
+    if (findsOf(ctx, 'col_proc').some(function (f) { return f.fid === 'tx_dilatacion_col' && (f.v || {}).resultado === 'paso'; })) return sc;
     var hit = null;
     ['ileon', 'colon', 'recto'].forEach(function (sec) {
       findsOf(ctx, sec).forEach(function (f) {
@@ -660,6 +662,7 @@
         else if (f.fid === 'eii_crohn' && v.est === 'infranqueable' && !/^(íleon|válvula)/.test(v.est_loc || '')) hit = { loc: v.est_loc || '', m: 'estenosis infranqueable' };
       });
     });
+    if (hit && al === 'incompleto') { sc.hasta = hit.loc; return sc; } // «hasta» sin marcar: el sitio lo da la estenosis descrita
     if (hit) { sc.alcance = 'incompleto'; sc.hasta = HASTA.indexOf(hit.loc) >= 0 || /colon|ciego|ángulo|recto/.test(hit.loc) ? hit.loc : ''; sc.motivo = hit.m; sc.derived = true; }
     return sc;
   }
@@ -770,7 +773,8 @@
     },
     conclNormal: function (v, h, ctx) {
       var H = hdr(ctx), sc = scope(H, ctx);
-      if (sc.alcance === 'muñón' || sc.alcance === 'reservorio' || volvulo(ctx)) return null;
+      if (sc.alcance === 'muñón') return 'Muñón rectal de aspecto normal';
+      if (sc.alcance === 'reservorio' || volvulo(ctx)) return null;
       if (bostonLow(H, ctx)) return 'Sin lesiones en la mucosa evaluable';
       if (sc.alcance === 'incompleto') return 'Sin hallazgos patológicos en los segmentos explorados';
       return 'Colonoscopia sin hallazgos patológicos';
@@ -1252,6 +1256,13 @@
   });
 
   // ---- Anastomosis ----
+  // el alcance «hasta la anastomosis X» ya dice cuál es; el tipo de fábrica (colorrectal) no lo contradice si es la única descrita
+  function anTipo(v, ctx) {
+    var H = hdr(ctx), at = d(H, 'anast_tipo', '');
+    if (H.alcance !== 'anastomosis' || !at || v.tipo !== 'colorrectal') return v;
+    var n = ['ileon', 'colon', 'recto'].reduce(function (a, k) { return a + findsOf(ctx, k).filter(function (f) { return f.fid === 'cb_anastomosis'; }).length; }, 0);
+    return n === 1 ? Object.assign({}, v, { tipo: at }) : v;
+  }
   EndoApp.finding({
     id: 'cb_anastomosis', label: 'Anastomosis quirúrgica', group: G_POST, where: ['colon', 'recto', 'ileon'],
     keywords: 'anastomosis ileocolica colorrectal coloanal hemicolectomia grapas postquirurgico',
@@ -1274,12 +1285,14 @@
       ] },
       { id: 'grapas', label: 'Grapas visibles', type: 'bool', default: false }
     ],
-    text: function (v, h) {
+    text: function (v, h, ctx) {
+      v = anTipo(v, ctx);
       var asp = v.asp === 'normal' ? 'de aspecto normal' : h.opt(v.asp, '');
       return h.sent(desdeMA(v.cm), 'se identifica anastomosis', d(v, 'tipo', 'quirúrgica'), d(v, 'config', ''),
         v.permeable ? 'permeable' : 'no franqueable', asp ? ', ' + asp : '', v.grapas ? ', con grapas metálicas visibles' : '');
     },
-    concl: function (v) {
+    concl: function (v, h, ctx) {
+      v = anTipo(v, ctx);
       var asp = v.asp === 'normal' ? 'de aspecto normal' : (v.asp || '');
       return ['Anastomosis', v.tipo, v.permeable ? 'permeable' : 'no franqueable'].filter(has).join(' ') + (asp ? ', ' + asp : '');
     }

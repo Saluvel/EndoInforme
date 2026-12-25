@@ -111,3 +111,12 @@
   html.apprint *{print-color-adjust:exact;-webkit-print-color-adjust:exact;animation:none!important}
 }
 @media print{.apbtns{display:none!important}}
+
+/* pólipo por pólipo */
+.appzl{display:grid;gap:6px}
+.appzr{display:grid;gap:6px;padding:8px 10px;border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;background:var(--panel)}
+.appzr.ok{border-left-color:var(--ok)}
+.appzh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:12.5px;color:var(--ink2)}
+.appzh b{color:var(--ink);font-size:13px}
+.appzh .apeos input{width:58px}
+.appzf{margin:0;font-size:12.5px;color:var(--warn);font-weight:600}

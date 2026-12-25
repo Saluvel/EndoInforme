@@ -21,7 +21,7 @@ module.exports = [
     var p = t.page;
     t.ok((await p.locator('.dk-mic').count()) === 0, 'hay botones 🎤 sin haber activado el dictado');
     var hasSR = await t.st(function () { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); });
-    await t.st(function () { EndoUI.openSettings(); }); await p.waitForTimeout(250);
+    await t.st(function () { EndoUI.openSettings('inf'); }); await p.waitForTimeout(250);
     var aj = await t.st(function () { var m = document.querySelector('.ov .modal'); return m ? m.innerText : ''; });
     t.ok(/dictado/i.test(aj), 'Ajustes no menciona el dictado');
     if (hasSR) {
@@ -61,7 +61,7 @@ module.exports = [
     var csv = await t.st(function () {
       var out = null, a = document.createElement('a'), oc = HTMLAnchorElement.prototype.click, ob = URL.createObjectURL;
       URL.createObjectURL = function (b) { out = b; return 'blob:x'; }; HTMLAnchorElement.prototype.click = function () { };
-      try { EndoUI.openSettings(); var b = Array.prototype.filter.call(document.querySelectorAll('.ov .modal button'), function (x) { return /CSV|Exportar registro/i.test(x.textContent); })[0]; if (b) b.click(); } finally { URL.createObjectURL = ob; HTMLAnchorElement.prototype.click = oc; }
+      try { EndoNumeros.ver('reg'); var b = Array.prototype.filter.call(document.querySelectorAll('.nmreg button'), function (x) { return /CSV|Exportar registro/i.test(x.textContent); })[0]; if (b) b.click(); } finally { URL.createObjectURL = ob; HTMLAnchorElement.prototype.click = oc; }
       var ov = document.querySelector('.ov'); if (ov) ov.remove();
       return out ? out.text() : null;
     });

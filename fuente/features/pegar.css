@@ -1,6 +1,5 @@
 .pgbox{max-width:880px;width:100%}
-.pgbtn{display:inline-flex;align-items:center;gap:7px;margin:0 0 14px}
-.pghome{display:inline-flex;align-items:center;gap:6px;width:100%;background:none;border:0;padding:8px 4px 2px;font:inherit;font-size:12.5px;font-weight:600;color:var(--accentInk);cursor:pointer;text-align:left}
+.pghome{display:flex;align-items:center;gap:7px;margin:14px auto 0;background:none;border:0;padding:6px 10px;font:600 13px var(--font);color:var(--accentInk);cursor:pointer}
 .pghome:hover{text-decoration:underline}
 .pgdz{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:30px 16px;border:1.5px dashed var(--accent);border-radius:14px;background:var(--accentSoft);color:var(--accentInk);cursor:pointer;font:inherit}
 .pgdz b{font-size:16px;margin-top:6px}

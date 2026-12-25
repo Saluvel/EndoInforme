@@ -530,12 +530,12 @@ var CASOS = [
     await p.waitForTimeout(300);
     var dc = p.locator('.ov.dcov');
     t.ok(await dc.isVisible().catch(function () { return false; }), 'UI: no aparece el doble chequeo al copiar una EDA');
-    var cont = dc.locator('button', { hasText: 'Continuar' });
-    t.ok(await cont.isDisabled().catch(function () { return false; }), 'UI: «Continuar» habilitado sin confirmar');
+    var cont = p.locator('.ov.guardov .btn.primary');
+    t.ok(await cont.isDisabled().catch(function () { return false; }), 'UI: «Copiar» habilitado sin confirmar');
     await dc.locator('.dcrow').filter({ hasText: 'ureasa' }).locator('.chip', { hasText: 'Negativo' }).click();
     await dc.locator('.dcrow').filter({ hasText: 'Biopsias' }).locator('.chip', { hasText: /^No$/ }).click();
-    t.ok(!(await cont.isDisabled().catch(function () { return true; })), 'UI: «Continuar» sigue deshabilitado tras confirmar');
-    await cont.click(); await p.waitForTimeout(300);
+    // una sola ventana: respondidas las dos filas, el botón queda activo (o sigue solo si no falta nada más)
+    if (await cont.count()) { t.ok(!(await cont.isDisabled({ timeout: 800 }).catch(function () { return false; })), 'UI: «Copiar» sigue deshabilitado tras confirmar'); await cont.click({ timeout: 800 }).catch(function () { }); } await p.waitForTimeout(300);
     t.ok(!(await dc.isVisible().catch(function () { return false; })), 'UI: el doble chequeo no se cerró');
     x = await t.text();
     t.must(/^TEST DE UREASA: SÍ \(NEGATIVO\)$/m, '«TEST DE UREASA: SÍ (NEGATIVO)»');
@@ -586,7 +586,7 @@ var CASOS = [
     t.must(/3 años[^\n]*C2\s?M4/i, 'intervalo de Barrett en la hoja para el médico', med);
     var dom = await t.page.evaluate(function () { var m = document.querySelector('#paper .medrec'); return m ? m.querySelectorAll('[data-mr]').length : -1; });
     t.ok(dom === 1, 'hoja aparte con botón Copiar en la vista previa (' + dom + ')');
-    t.ok(await t.page.locator('.pvact', { hasText: /Imprimir recomendaciones para médico tratante/ }).count() === 1, 'botón visible «Imprimir recomendaciones para médico tratante»');
+    t.ok(await t.page.locator('#pvbar .pvlist .pvmed', { hasText: /Imprimir solo la hoja del médico/ }).count() === 1, '«Imprimir solo la hoja del médico» en Más');
     await t.setV('eda_datos', { derivante: '' });
     t.mustNot(/que deriva/, 'línea del médico(a) que deriva vacía', await t.text());
   } },

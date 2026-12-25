@@ -114,7 +114,7 @@ function pill() {
   if (b) { if (b.dataset.t !== txt) { b.innerHTML = '<i></i>' + esc(txt); b.dataset.t = txt; } return; }
   b = h('button', 'updpill', '<i></i>' + esc(txt)); b.type = 'button'; b.dataset.t = txt;
   b.title = lista ? 'Ya está descargada: tócala para instalar ahora, o se instala sola al cerrar EndoInforme' : 'Hay una versión nueva de EndoInforme: se instala y la app se vuelve a abrir sola';
-  b.onclick = function (e) { e.stopPropagation(); autoCheck = true; try { window.EndoUI.openSettings(); } catch (er) { autoCheck = false; } };
+  b.onclick = function (e) { e.stopPropagation(); autoCheck = true; try { window.EndoUI.openSettings('eq'); } catch (er) { autoCheck = false; } };
   slot.appendChild(b);
 }
 new MutationObserver(inject).observe(document.body, { childList: true });
