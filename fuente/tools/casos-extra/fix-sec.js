@@ -107,8 +107,10 @@ module.exports = [
     t.ok((dir['default-src'] || []).join(' ') === "'self'", 'default-src no es self: ' + dir['default-src']);
     t.ok(dir['script-src'] && dir['script-src'].indexOf("'unsafe-inline'") < 0 && dir['script-src'].indexOf("'unsafe-eval'") < 0, 'script-src permite inline/eval');
     t.ok((dir['object-src'] || []).join() === "'none'" && (dir['base-uri'] || []).join() === "'none'", 'object-src/base-uri no son none');
-    ['https://api.github.com', 'https://saluvel.github.io'].forEach(function (u) { t.ok((dir['connect-src'] || []).indexOf(u) >= 0, 'connect-src sin ' + u); });
-    t.ok((dir['connect-src'] || []).filter(function (x) { return /^https?:|\*/.test(x) && !/^https:\/\/(api\.github\.com|saluvel\.github\.io)$/.test(x); }).length === 0, 'connect-src deja salir datos a otros dominios: ' + dir['connect-src']);
+    // el servicio de cuentas (nube-url.txt) es el único otro destino permitido, y solo si está encendido
+    var nube = (html.match(/window\.ENDO_NUBE_URL="([^"]*)"/) || [])[1] || '';
+    ['https://api.github.com', 'https://saluvel.github.io'].concat(nube || []).forEach(function (u) { t.ok((dir['connect-src'] || []).indexOf(u) >= 0, 'connect-src sin ' + u); });
+    t.ok((dir['connect-src'] || []).filter(function (x) { return x !== nube && /^https?:|\*/.test(x) && !/^https:\/\/(api\.github\.com|saluvel\.github\.io)$/.test(x); }).length === 0, 'connect-src deja salir datos a otros dominios: ' + dir['connect-src']);
     ['data:', 'blob:'].forEach(function (s) { t.ok((dir['img-src'] || []).indexOf(s) >= 0, 'img-src sin ' + s); });
     var head = html.slice(0, html.indexOf('</head>')), iMeta = head.indexOf('Content-Security-Policy'), iScr = head.indexOf('<script');
     t.ok(iMeta > 0 && (iScr < 0 || iMeta < iScr), 'la meta CSP va después de un <script>');

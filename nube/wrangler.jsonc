@@ -2,6 +2,9 @@
   "name": "endoinforme-cuentas",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
+  // dirección propia (la eligió Lucho): Cloudflare crea el registro DNS y el certificado solo para este nombre
+  "routes": [{ "pattern": "cuentas.saluvel.cl", "custom_domain": true }],
+  "workers_dev": false,
   "triggers": { "crons": ["17 7 * * *"] },
   // La base ya existe en la cuenta de Cloudflare de Lucho (el id no es secreto). MAX_CUENTAS: tope de cuentas del piloto.
   "d1_databases": [{ "binding": "DB", "database_name": "endoinforme-cuentas", "database_id": "0c76e926-f9bf-4891-a20a-1157c78d7de8" }],
