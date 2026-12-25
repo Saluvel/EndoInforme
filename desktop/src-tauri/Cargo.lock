@@ -1009,7 +1009,7 @@ dependencies = [
 
 [[package]]
 name = "endoinforme"
-version = "1.2.75"
+version = "1.2.76"
 dependencies = [
  "ed25519-dalek",
  "endo-voz",
