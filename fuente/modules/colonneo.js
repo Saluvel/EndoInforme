@@ -705,7 +705,7 @@
       ] },
       { id: 'circ', label: '% circunferencia', type: 'chips', options: CIRC, default: '50-75' },
       { id: 'ext', label: 'Extensión longitudinal', type: 'num', unit: 'cm', min: 1, max: 30, step: 1, default: '' },
-      { id: 'esten', label: 'Estenosis', type: 'chips', default: 'no', options: [
+      { id: 'esten', label: 'Estenosis', type: 'chips', default: '', options: [
         { v: 'no', label: 'No estenosante' },
         { v: 'pasa', label: 'Estenosante, permite paso' },
         { v: 'no pasa', label: 'Estenosante, no permite paso' },

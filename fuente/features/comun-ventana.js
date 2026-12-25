@@ -19,7 +19,7 @@ function ventana(o) {
     if (pila[pila.length - 1] !== ov) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); win.close(); return; }
     if (e.key === 'Tab') {
-      var f = Array.prototype.filter.call(bx.querySelectorAll('button,select,input,textarea,[tabindex="0"]'), function (x) { return !x.disabled && x.getClientRects().length; }), i = f.indexOf(document.activeElement);
+      var f = Array.prototype.filter.call(bx.querySelectorAll('button,select,input,textarea,a[href],[tabindex="0"]'), function (x) { return !x.disabled && x.getClientRects().length; }), i = f.indexOf(document.activeElement);
       if (f.length && (e.shiftKey ? i <= 0 : i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
     }
     if (!bx.contains(e.target) || e.ctrlKey || e.metaKey) e.stopPropagation(); // los atajos del editor no actúan detrás

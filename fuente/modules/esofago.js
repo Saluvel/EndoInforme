@@ -1175,6 +1175,7 @@
   EndoApp.finding({
     id: 'eso_cuerpo_extrano', label: 'Cuerpo extraño / impactación esofágica (hallazgo + manejo simple)', group: 'Cuerpo extraño y post-quirúrgico', where: W,
     keywords: 'cuerpo extrano impactacion bolo alimentario carne moneda pila espina extraccion',
+    warn: function (v) { return window.EndoCtl ? EndoCtl.boloWarn(v) : ''; },
     fields: [
       { id: 'tipo', label: 'Tipo', type: 'chips', options: CE, default: 'bolo' },
       { id: 'detalle', label: 'Detalle', type: 'text', placeholder: 'ej. espina de pescado', show: function (v) { return v.tipo === 'otro' || v.tipo === 'punzante'; } },

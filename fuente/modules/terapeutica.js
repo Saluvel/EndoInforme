@@ -113,7 +113,7 @@
   var ALTA_EDA = { ulcera_ar: 1, varices_lig: 1, ibp: 1, hp: 1, gep: 1 };
   function curExam() { try { var st = typeof EndoUI !== 'undefined' && EndoUI.state && EndoUI.state(); return (st && st.exam) || ''; } catch (e) { return ''; } }
   var CONTROL = [
-    { v: 'auto', label: 'Sugerido', hint: 'Redactado según hallazgos y guías (ESGE, USMSTF, MAPS II)' },
+    { v: 'auto', label: 'Sugerido', hint: 'Redactado según hallazgos y guías (ESGE, USMSTF, MAPS III)' },
     { v: 'editar', label: 'Editar', hint: 'Escribir el intervalo a mano (reemplaza el sugerido)' },
     '3 meses', '6 meses', '1 año', '3 años', '5 años', '10 años'];
   // TERAP-18 (Lucho): en EDA + colonoscopia, control propio de la colonoscopia; el chip «Control» queda para la EDA
@@ -224,6 +224,15 @@
     return ci.pmNoSize && !ci.pmSized && r0 ? r0.replace(/ \(piecemeal\) ≥ 20 mm/g, ' (piecemeal)') : r0;
   }
   var CCR_PROT = 'Próxima colonoscopia de vigilancia post-resección de cáncer colorrectal según protocolo: al año de la cirugía, luego 3 años después de ese control y luego cada 5 años (USMSTF 2016 / ESGE-ESCP 2019).';
+  // Lucho (25-12-2026): poscáncer con adenomas, manda el plazo que ocurra antes. El calendario poscáncer nunca pasa de 5 años:
+  // un intervalo por pólipos de 5 a 10 o de 7 a 10 años no lo alarga; uno de 1, 3 o 3 a 5 años puede acortarlo.
+  function conCa(t) {
+    var chico = ' Los pólipos pequeños resecados no alargan ese plazo.', m = /colonoscopia en [57] a 10 años \(([^;]*); USMSTF 2020\)/.exec(t);
+    if (m) return t.slice(0, m.index) + m[1] + '. ' + CCR_PROT + chico + (/ Si alguna lesión midió/.test(t) ? ' Si alguna lesión midió ≥ 10 mm, el control es en 3 años como máximo.' : '');
+    if (/en [57] a 10 años/.test(t)) return CCR_PROT.replace(/\.$/, '; ajustar según histología.') + chico;
+    if (/coloproctología/.test(t)) return t;
+    return t.replace(/; según ESGE 2020, sin vigilancia: retorno[^.]*\./, '.').replace(' o retorno a tamizaje (ESGE 2020)', '') + ' Por el antecedente de cáncer colorrectal resecado, rige el plazo que ocurra antes: este o el del calendario poscáncer (al año de la cirugía, luego 3 años después de ese control y luego cada 5 años; USMSTF 2016 / ESGE-ESCP 2019).';
+  }
   function colControl0(ci) {
     if (ci.neo) return 'Evaluación por equipo de coloproctología con resultado de biopsias y estudio de etapificación.';
     if (ci.deep) return 'Evaluación por equipo de coloproctología para definir manejo de la lesión con sospecha de invasión submucosa profunda (biopsias dirigidas o resección quirúrgica) y estudio de etapificación.';
@@ -254,14 +263,14 @@
     // poscáncer colorrectal: sin adenomas manda el calendario poscáncer, no el retorno a tamizaje
     var pxCa = ci.indic.indexOf('Control post-cirugía colorrectal') >= 0, sinAd = ci.les.every(function (l) { return l.hp && l.size < 10; });
     if (px && pxCa && /sin lesiones neoplásicas; retorno|< 10 mm; retorno a tamizaje/.test(px) && !/adenoma|serrada/.test(px)) return px.replace(/;? retorno a tamizaje.*$/, '.') + ' ' + CCR_PROT;
-    if (px) return px;
+    if (px) return pxCa ? conCa(px) : px;
     if (pxCa && ci.les.length && sinAd && !ci.deepRes) return CCR_PROT.replace(/\.$/, '; ajustar según histología.');
     // lesión con sospecha de invasión profunda resecada: no corresponde intervalo de tamizaje
     if (ci.deepRes) return deepResTxt;
     if (ci.resected && ci.les.length) {
       var iv = colInterval(ci);
       if (ci.indic.indexOf('Vigilancia post-polipectomía') >= 0 && /retorno a tamizaje/.test(iv)) iv = iv.replace(/,? (o )?retorno a tamizaje( \(ESGE 2020\))?/, '') + ' Por tratarse de vigilancia post-polipectomía, el intervalo se ajusta además según hallazgos de la colonoscopia índice (USMSTF 2020).';
-      return iv;
+      return pxCa ? conCa(iv) : iv;
     }
     if (ci.scar === 'sin' && !ci.resected && !ci.eii) return 'Próxima colonoscopia en 1 año (cicatriz de resección previa sin recurrencia; USMSTF 2020)' + (ci.scarBx ? ', ajustar según histología de las biopsias de la cicatriz.' : '.');
     if (ci.resected) return 'Intervalo de la próxima colonoscopia según resultado histológico (recomendaciones USMSTF 2020 / ESGE 2020).';
@@ -333,6 +342,8 @@
   }
   // Para la carta al paciente (features/patologia.js): las mismas líneas de control que van al informe
   if (typeof window !== 'undefined') window.EndoCtl = {
+    // aviso en pantalla del hallazgo «bolo alimentario» (no se escribe en el informe)
+    boloWarn: function (v) { return v && v.tipo === 'bolo' && !esoBx() ? { text: 'Biopsias de esófago (bolo alimentario)', field: 'tipo' } : ''; },
     lines: function (ctx) {
       var ex = examsNow(ctx), o = { col: null, eda: [] };
       try { if (ex.indexOf('eda') >= 0) o.eda = edaControl(edaInfo(ctx)); } catch (e) { }
@@ -392,9 +403,17 @@
     return R && R.findings ? R.findings.filter(function (d) { return d.id === id; })[0] : null;
   }
   var H = (typeof EndoHelpers !== 'undefined' && EndoHelpers) || null;
+  // ¿hay un frasco de esófago (o de lo que se biopsió en el esófago) en este examen?
+  function esoBx() {
+    var st = null; try { st = typeof EndoUI !== 'undefined' && EndoUI.state && EndoUI.state(); } catch (e) { }
+    if (!st || st.bxOn === false || !Array.isArray(st.frascos)) return false;
+    var E = ((st.sections && st.sections.esofago) || {}).findings || [];
+    return st.frascos.some(function (f) { return f && has(f.sitio) && (/es[oó]f[aá]g/i.test(f.sitio) || E.some(function (x) { return x.uid && String(f.src || '').split('#')[0] === x.uid; })); });
+  }
   function edaInfo(ctx) {
     var S = (ctx && ctx.sections) || {}, F = [], V = (ctx && ctx.values) || {}, Hd = V.eda_datos || (ctx && ctx.exam === 'eda' && ctx.header) || {};
-    var o = { F: F, recs: [], ureasa: (V.eda_proc || {}).ureasa || '', ulcHR: false, ulcGas: false, lig: false, varBleed: false, hda: arr(Hd.indicacion).indexOf('HDA') >= 0, barrett: null, neo: false, autoinm: false, est: V.estomago || {}, mifocal: false };
+    var ed = parseInt((ctx && ctx.edad) || '', 10);
+    var o = { F: F, recs: [], ureasa: (V.eda_proc || {}).ureasa || '', ulcHR: false, ulcGas: false, lig: false, varBleed: false, hda: arr(Hd.indicacion).indexOf('HDA') >= 0, barrett: null, neo: false, autoinm: false, edad: isNaN(ed) ? null : ed, est: V.estomago || {}, mifocal: false };
     EDA_SECS.forEach(function (k) { ((S[k] && S[k].findings) || []).forEach(function (f) { if (f && f.fid) F.push({ fid: f.fid, v: f.v || {}, sec: k, tag: f._tag || '' }); }); });
     F.forEach(function (f) {
       var v = f.v;
@@ -403,6 +422,8 @@
       if (/^les_/.test(f.fid) && LES_RES[v.tx]) {
         o.resEDA = true;
         if ((f.fid === 'les_sup_gastrica' || f.fid === 'les_sup_esofagica') && /^(emr|emrc|emrl|esd)$/.test(v.tx)) o.recs.push('Lesión superficial ' + (f.fid === 'les_sup_gastrica' ? 'gástrica' : 'esofágica') + (f.tag ? ' ' + f.tag : '') + ' resecada endoscópicamente: conducta según histología y criterios de resección curativa; si la resección es curativa, EDA de control a los 3 a 6 meses y luego anual (ESGE 2022).');
+        // ESGE 2021 (duodenal no ampular): a los 3 meses y, sin recurrencia, al año siguiente. La papilectomía tiene su propia guía: no se extrapola
+        else if (f.fid === 'les_adenoma_duodenal' && v.tipo !== 'amp') o.recs.push('Lesión duodenal' + (f.tag ? ' ' + f.tag : '') + ' resecada endoscópicamente: EDA de control a los 3 meses y, si no hay recurrencia, otra al año de ese control; luego según ubicación, resección en bloque e histología. Si la histología confirma adenoma, colonoscopia si no se ha realizado (ESGE 2021).');
         else if (f.fid === 'les_polipo_gastrico' && v.tipo === 'ad') o.recs.push('Pólipo gástrico' + (f.tag ? ' ' + f.tag : '') + ' resecado: si la histología confirma adenoma, EDA de control al año para descartar recurrencia y lesiones sincrónicas (BSG 2010, pólipos gástricos).');
       }
       if ((f.fid === 'hem_dieulafoy' || f.fid === 'hem_dieulafoy_eso') || (f.fid === 'hem_mallory' && /^(jet|napa|vaso|coagulo)$/.test(v.estado || '')) || (/^hem_(gave|angiectasia)$/.test(f.fid) && has(v.sangrado) && v.sangrado !== 'no') || (/^hem_(cameron|pospolipectomia)$/.test(f.fid) && /^(jet|napa|vaso|coagulo)$/.test(v.estado || '')) || (f.fid === 'est_gph' && v.sangrado === true) || (/^les_neo_/.test(f.fid) && arr(v.aspecto).indexOf('con sangrado espontáneo activo') >= 0)) o.stig = o.stigF = true;
@@ -424,6 +445,7 @@
         else if (!arr(v.txv).length && v.tam === 'pequeñas') o.varSmall = true;
       } else if (f.fid === 'hem_varices_gas') {
         if (arr(v.txg).indexOf('ligadura') >= 0) o.lig = true; else if (arr(v.txg).length) o.varTx = true;
+        if (/^(GOV2|IGV1)$/.test(v.sarin || '') && v.rojos && !arr(v.txg).length && (!has(v.sangrado) || v.sangrado === 'no')) o.varGasR = v.sarin;
         if (has(v.sangrado) && v.sangrado !== 'no') o.varBleed = true;
       } else if (f.fid === 'hem_sangrado') {
         o.blood = true; if (arr(v.tipo).indexOf('sangre fresca') >= 0 || arr(v.tipo).indexOf('coágulos') >= 0) o.stig = true;
@@ -446,6 +468,8 @@
       else if ((f.fid === 'eso_caustica' || f.fid === 'est_caustica') && /^(IIb|III|IV)/.test(v.grado || '')) { var ZG = ['IIb', 'IIIa', 'IIIb', 'IV']; if (!o.caust || ZG.indexOf(v.grado) > ZG.indexOf(o.caust)) o.caust = v.grado; } // esófago y estómago: manda el grado mayor
       // v1.2.45 (Lucho): Zargar 0-IIa (bajo riesgo de estenosis) también tiene su indicación de dieta y control
       else if ((f.fid === 'eso_caustica' || f.fid === 'est_caustica') && /^(0|I|IIa)$/.test(v.grado || '') && !o.caust) o.caustLow = (o.caustLow && o.caustLow > v.grado) ? o.caustLow : v.grado;
+      // bolo alimentario: histología de esófago para buscar la causa (ESGE 2016); si ya hay frasco de esófago, no se repite
+      if ((f.fid === 'tx_cuerpo_extrano' || f.fid === 'eso_cuerpo_extrano') && v.tipo === 'bolo' && !esoBx()) o.bolo = true;
       // recomendaciones que el hallazgo deja para el pie (def.recPie): seguimiento, ecoendoscopia, etapificación…
       var def = findDef(f.fid);
       if (def && typeof def.recPie === 'function') {
@@ -496,6 +520,12 @@
     // test de ureasa positivo sin úlcera: todo H. pylori positivo se trata y se confirma la erradicación (Maastricht VI 2022)
     if (ei.ureasa === 'pos' && !ei.ulcLR && !ei.ulcHR && !(P && P.hp === '+')) out.push(HP_POS);
     if (ei.varPP && !ei.lig && !ei.varBleed && !ei.varErr) out.push('Várices esofágicas medianas o grandes, o con signos rojos, sin ligadura: profilaxis primaria con betabloqueo no selectivo o ligadura, según equipo tratante.');
+    // várices cardiofundales con signos rojos sin tratar (Lucho, 25-12-2026): ESGE 2022, recs. de profilaxis primaria; AASLD 2024, enunciados 41 y 42
+    if (ei.varGasR && !ei.varBleed) {
+      if (ei.hda && !ei.ulcHR && !ei.stigF) out.push('Várices gástricas ' + ei.varGasR + ' con signos rojos, sin tratamiento en este examen, en contexto de hemorragia digestiva: considerarlas como posible origen y definir con equipo tratante terapia con cianoacrilato (ESGE 2022).');
+      else out.push('Várices gástricas ' + ei.varGasR + ' con signos rojos, sin tratamiento en este examen: con cirrosis compensada e hipertensión portal clínicamente significativa, betabloqueo no selectivo (de preferencia carvedilol) si no hay contraindicación; si no puede recibirlo, considerar cianoacrilato en centro con experiencia, solo o con coils guiados por ecoendoscopia (ESGE 2022 / AASLD 2024).');
+    }
+    if (ei.bolo) out.push('Impactación de bolo alimentario sin biopsias de esófago en este examen: estudiar la causa con histología del esófago, para buscar esofagitis eosinofílica (ESGE 2016), con al menos 6 muestras de 2 niveles (ACG/ASGE 2025).');
     // várices gástricas con cianoacrilato fuera de hemorragia, y várices pequeñas sin tratar (Baveno VII 2022)
     if (ei.varTx && !ei.varHDA && !ei.lig) out.push('Várices tratadas con cianoacrilato: control endoscópico para evaluar la obliteración y la necesidad de nuevas sesiones, según equipo tratante.');
     if (ei.varSmall && !ei.varPP && !ei.lig && !ei.varBleed && !ei.varErr && !ei.varTx) out.push('Várices esofágicas pequeñas sin signos rojos: con hipertensión portal clínicamente significativa, betabloqueo no selectivo (de preferencia carvedilol) para prevenir la descompensación; sin betabloqueo, EDA de vigilancia cada 1 a 2 años.');
@@ -522,35 +552,37 @@
         else out.push('Segmento columnar < 1 cm: sin indicación de vigilancia endoscópica de Barrett (ESGE 2023).');
       }
     }
-    // Atrofia / metaplasia intestinal gástrica (MAPS II 2019; AGA 2020). gim_riesgo: histología previa y antecedentes.
+    // Atrofia / metaplasia intestinal gástrica (MAPS III 2025; AGA 2020). gim_riesgo: histología previa y antecedentes.
     var e = ei.est, k = e.kimura || '', eg = eggimTot(e), gr = arr(e.gim_riesgo), g = function (x) { return gr.indexOf(x) >= 0; };
+    // MAPS III 2025 (rec. 31): vigilancia cada 3 años desde Kimura C-3, EGGIM ≥ 5 u OLGA/OLGIM III-IV; rec. 6: no en asintomáticos > 80 años
+    var kHi = /^(C-3|O-[123])$/.test(k);
+    var viejo = ei.edad > 80 ? ' Por edad mayor de 80 años: si está asintomático, no iniciar o suspender esta vigilancia (MAPS III 2025).' : ei.edad == null ? ' En personas asintomáticas mayores de 80 años no corresponde.' : '';
     // OLGIM informado por anatomía patológica: manda sobre la estimación endoscópica (Kimura/EGGIM) y deja de ser provisorio
     var pOl = P && P.olgim;
-    // OLGIM I-II con atrofia endoscópica extensa (Kimura O-2/O-3 o EGGIM ≥ 5): discordante; OLGIM no mide la atrofia sin metaplasia (OLGA), no se anula la estimación endoscópica (MAPS II 2019)
-    var olDisc = pOl && !/^(III|IV)$/.test(pOl) && (k === 'O-2' || k === 'O-3' || eg >= 5) ? [k === 'O-2' || k === 'O-3' ? 'Kimura-Takemoto ' + k : '', eg >= 5 ? 'EGGIM ' + eg : ''].filter(has).join(', ') : '';
-    if (pOl) { gr = gr.filter(function (x) { return x !== 'olgim12' && x !== 'olgim34'; }).concat(/^(III|IV)$/.test(pOl) ? 'olgim34' : olDisc ? [] : 'olgim12'); k = ''; eg = 0; ei = Object.assign({}, ei, { mifocal: false }); }
-    if (olDisc) out.push('Atrofia/metaplasia endoscópica extensa (' + olDisc + ') con OLGIM ' + pOl + ' en la histología (discordante): correlacionar con la estadificación OLGA (la atrofia sin metaplasia no se refleja en OLGIM) y mantener ' + EDA3_ + ' (MAPS II 2019).');
+    // OLGIM I-II con atrofia endoscópica extensa (Kimura C-3 o mayor, o EGGIM ≥ 5): discordante; OLGIM no mide la atrofia sin metaplasia (OLGA), no se anula la estimación endoscópica
+    var olDisc = pOl && !/^(III|IV)$/.test(pOl) && (kHi || eg >= 5) ? [kHi ? 'Kimura-Takemoto ' + k : '', eg >= 5 ? 'EGGIM ' + eg : ''].filter(has).join(', ') : '';
+    if (pOl) { gr = gr.filter(function (x) { return x !== 'olgim12' && x !== 'olgim34'; }).concat(/^(III|IV)$/.test(pOl) ? 'olgim34' : olDisc ? [] : 'olgim12'); k = ''; kHi = false; eg = 0; ei = Object.assign({}, ei, { mifocal: false }); }
+    if (olDisc) out.push('Atrofia/metaplasia endoscópica con criterio de vigilancia (' + olDisc + ') con OLGIM ' + pOl + ' en la histología (discordante): correlacionar con la estadificación OLGA (la atrofia sin metaplasia no se refleja en OLGIM) y mantener ' + EDA3_ + ' (MAPS III 2025).' + viejo);
     var atrExt = !!ei.atrExt && !pOl && (!k || k === 'C-0') && !eg;
-    var histoHi = g('olgim34') || g('extensa'), endoHi = k === 'O-2' || k === 'O-3' || eg >= 5 || atrExt;
+    var histoHi = g('olgim34') || g('extensa'), endoHi = kHi || eg >= 5 || atrExt;
     var rf = [g('incompleta') ? 'metaplasia intestinal incompleta' : '', g('fam') ? 'antecedente familiar de cáncer gástrico' : ''].filter(has);
-    var whyHi = [g('olgim34') ? 'OLGIM III-IV' : '', g('extensa') ? 'metaplasia intestinal extensa (antro y cuerpo)' : '', k === 'O-2' || k === 'O-3' ? 'Kimura-Takemoto ' + k : '', eg >= 5 ? 'EGGIM ' + eg : '', atrExt ? 'atrofia endoscópica extensa, antro y cuerpo' : ''].filter(has);
+    var whyHi = [g('olgim34') ? 'OLGIM III-IV' : '', g('extensa') ? 'metaplasia intestinal extensa (antro y cuerpo)' : '', kHi ? 'Kimura-Takemoto ' + k : '', eg >= 5 ? 'EGGIM ' + eg : '', atrExt ? 'atrofia endoscópica extensa, antro y cuerpo' : ''].filter(has);
     var EDA3 = EDA3_;
     // neoplasia gástrica avanzada: no corresponde vigilancia de lesiones precursoras (EDA-9)
     if (ei.neoG) { /* sin líneas de atrofia/metaplasia */ }
     else if (ei.tne1 && !histoHi && !rf.length) { /* un solo intervalo: el del TNE, que es más corto */ }
-    else if (!histoHi && !rf.length && ei.sinBx && !pOl && (endoHi || k === 'C-3' || k === 'O-1')) out.push('Atrofia/metaplasia ' + (endoHi ? 'extensa (' + whyHi.join(', ') + ')' : '(Kimura-Takemoto ' + k + ')') + ' sin biopsias en este examen: completar la estadificación histológica (OLGA/OLGIM) para definir el intervalo de vigilancia' + (endoHi ? '; mientras tanto, ' + EDA3 : '') + ' (MAPS II 2019).');
+    else if (!histoHi && !rf.length && ei.sinBx && !pOl && endoHi) out.push('Atrofia/metaplasia con criterio de vigilancia (' + whyHi.join(', ') + ') sin biopsias en este examen: completar la estadificación histológica (OLGA/OLGIM) para definir el intervalo de vigilancia; mientras tanto, ' + EDA3 + ' (MAPS III 2025).' + viejo);
     else if (histoHi || endoHi) {
       // el antecedente familiar no es razón de los 3 años: acorta el intervalo (frase aparte; TERAP-17)
       var w = whyHi.concat(rf.filter(function (x) { return !/familiar/.test(x); })).join(', ');
-      if (histoHi) out.push('Vigilancia de lesiones gástricas precursoras: ' + EDA3 + ' (' + w + '; MAPS II 2019)' + (g('fam') ? '; por el antecedente familiar de cáncer gástrico puede considerarse acortar a cada 1 a 2 años (MAPS II 2019)' : '') + '.');
-      else out.push('Intervalo provisorio, según histología pendiente (OLGA/OLGIM): ' + EDA3 + ' por atrofia/metaplasia extensa (' + w + '; MAPS II 2019).' + (g('fam') ? ' Por el antecedente familiar de cáncer gástrico puede considerarse acortar a cada 1 a 2 años (MAPS II 2019).' : '') + ' Se ajustará con el resultado de las biopsias.');
-    } else if (rf.length) out.push('Vigilancia de lesiones gástricas precursoras: ' + EDA3 + ' (' + rf.join(', ') + '; MAPS II 2019 / AGA 2020).');
-    else if (k === 'C-3' || k === 'O-1') out.push('Vigilancia endoscópica según estadificación histológica pendiente (OLGA/OLGIM III-IV: EDA cada 3 años; MAPS II 2019).');
-    else if (ei.autoinm && !ei.tne1) out.push('Vigilancia endoscópica cada 3 a 5 años por gastritis atrófica autoinmune (MAPS II 2019), ajustar según histología.');
+      if (histoHi) out.push('Vigilancia de lesiones gástricas precursoras: ' + EDA3 + ' (' + w + '; MAPS III 2025' + (g('extensa') && !g('olgim34') && !endoHi ? ' / AGA 2020' : '') + ')' + (g('fam') ? '; por el antecedente familiar de cáncer gástrico puede considerarse acortar a cada 1 a 2 años (MAPS III 2025)' : '') + '.' + viejo);
+      else out.push('Intervalo provisorio, según histología pendiente (OLGA/OLGIM): ' + EDA3 + ' por atrofia/metaplasia con criterio de vigilancia (' + w + '; MAPS III 2025).' + (g('fam') ? ' Por el antecedente familiar de cáncer gástrico puede considerarse acortar a cada 1 a 2 años (MAPS III 2025).' : '') + ' Se ajustará con el resultado de las biopsias.' + viejo);
+    } else if (rf.length) out.push('Vigilancia de lesiones gástricas precursoras: con metaplasia intestinal limitada puede considerarse ' + EDA3 + ' (' + rf.join(', ') + '; MAPS III 2025 / AGA 2020).' + viejo);
+    else if (ei.autoinm && !ei.tne1) out.push('Vigilancia endoscópica cada 3 años por gastritis atrófica autoinmune (MAPS III 2025), ajustar según histología.' + viejo);
     if (ei.tne1) out.push('TNE gástrico tipo 1: EDA de vigilancia cada 1 a 2 años, según histología (ENETS 2023).');
     else if (histoHi || endoHi || rf.length || olDisc || ei.supLes || ei.neoG) { /* ya hay indicación de vigilancia o lesión superficial en estudio: no agregar «sin vigilancia» (EDA-5, EDA-6) */ }
-    else if (g('olgim12') || g('limitada')) out.push('Metaplasia intestinal limitada' + (g('olgim12') ? ' (OLGIM I-II)' : '') + ' sin factores de riesgo adicionales: no requiere vigilancia endoscópica rutinaria (MAPS II 2019 / AGA 2020).');
-    else if (/^C-[12]$/.test(k) || (eg > 0 && eg < 5) || ei.mifocal) out.push('Atrofia/metaplasia leve o limitada: sin indicación de vigilancia endoscópica rutinaria, salvo antecedente familiar de cáncer gástrico, metaplasia intestinal incompleta o extensa en la histología (en ese caso, EDA cada 3 años; MAPS II 2019 / AGA 2020).');
+    else if (g('olgim12') || g('limitada')) out.push('Metaplasia intestinal limitada' + (g('olgim12') ? ' (OLGIM I-II)' : '') + ' sin factores de riesgo adicionales: no requiere vigilancia endoscópica rutinaria (MAPS III 2025 / AGA 2020).');
+    else if (/^C-[12]$/.test(k) || (eg > 0 && eg < 5) || ei.mifocal) out.push('Atrofia/metaplasia leve o limitada: sin indicación de vigilancia endoscópica rutinaria, salvo antecedente familiar de cáncer gástrico, metaplasia intestinal incompleta o extensa en la histología (en ese caso puede considerarse EDA cada 3 años; MAPS III 2025 / AGA 2020).');
     // Aparte explicativo (pedido de Lucho): la conclusión no lleva "leve/grave" ni "alto riesgo"; aquí se explica qué miden las escalas
     var nota = escNota(e);
     if (nota) out.push(nota);
@@ -1005,6 +1037,7 @@
   EndoApp.finding({
     id: 'tx_cuerpo_extrano', label: 'Extracción de cuerpo extraño (procedimiento detallado)', group: GRP, where: ['eda_proc'],
     keywords: 'cuerpo extraño impactacion bolo alimentario espina moneda pila red roth canastilla capuchon overtube',
+    warn: function (v) { return window.EndoCtl ? EndoCtl.boloWarn(v) : ''; },
     fields: [
       { id: 'tipo', label: 'Tipo', type: 'chips', options: CE_TIPO, default: 'bolo' },
       { id: 'desc', label: 'Descripción', type: 'text', placeholder: 'ej. trozo de carne de 3 cm', show: function (v) { return v.tipo !== 'bolo'; } },

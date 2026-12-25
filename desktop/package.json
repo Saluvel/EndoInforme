@@ -1,3 +1,3 @@
-{ "name": "endoinforme-desktop", "private": true, "version": "1.2.73",
+{ "name": "endoinforme-desktop", "private": true, "version": "1.2.74",
   "scripts": { "tauri": "tauri" },
   "devDependencies": { "@tauri-apps/cli": "^2" } }

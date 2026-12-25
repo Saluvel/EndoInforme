@@ -1,6 +1,6 @@
 // Cronómetro de retiro (v1.2.53, «la app se adelanta»): junto al campo «Tiempo de retiro» de la colonoscopia.
 // Se inicia al llegar al ciego, se pausa durante la terapéutica (polipectomía) y al terminar escribe los minutos
-// en el campo, que alimenta el panel de calidad (meta ESGE ≥ 6 min). No mide nada solo: el médico lo inicia y lo termina.
+// en el campo, que alimenta el panel de calidad (meta ACG/ASGE 2024: promedio ≥ 8 min sin biopsias ni resección). No mide nada solo: el médico lo inicia y lo termina.
 // Estado en state._ret = { acc: ms acumulados, t0: inicio del tramo en curso (ms) o 0 }, así sobrevive a redibujos y al borrador.
 var U = window.EndoUI; if (!U || !U.rapido) return;
 function st() { return U.state(); }
@@ -21,10 +21,10 @@ function stop() {
   r.acc = t; r.t0 = 0; r.fin = 1; U.rapido.snapshot(); zero(); // Ctrl+Z devuelve el cronómetro en pausa con su tiempo
   var s = st(); if (s.sections.col_datos) { s.sections.col_datos.v.retiro = m; }
   U.rapido.renderAll();
-  toast('Tiempo de retiro: ' + String(m).replace('.', ',') + ' min' + (m < 6 ? ' · bajo la meta de 6 min' : '') + ' · Ctrl+Z para deshacer', 4500);
+  toast('Tiempo de retiro: ' + String(m).replace('.', ',') + ' min' + (m < 6 ? ' · bajo el mínimo de 6 min' : m < 8 ? ' · la meta es un promedio ≥ 8 min' : '') + ' · Ctrl+Z para deshacer', 4500);
 }
 function reset() { var r = R(); r.acc = 0; r.t0 = 0; loop(); draw(); }
-function paint() { var e = document.querySelector('.retw .retclk'); if (e) { var t = ms(); e.textContent = fmt(t); var w = e.closest('.retw'); if (w) w.classList.toggle('low', t < 360000); } }
+function paint() { var e = document.querySelector('.retw .retclk'); if (e) { var t = ms(); e.textContent = fmt(t); var w = e.closest('.retw'); if (w) w.classList.toggle('low', t < 480000); } }
 function draw() {
   var f = document.querySelector('#sec-col_datos .fld[data-f="retiro"]');
   var old = document.querySelector('.retw');

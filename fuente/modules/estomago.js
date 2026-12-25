@@ -411,8 +411,8 @@
       { id: 'eg_inc', pin: true, label: 'EGGIM · incisura', type: 'chips', options: EG_OPTS, default: '0', show: function (v) { return !!v.eggim_on; } },
       { id: 'eg_cme', pin: true, label: 'EGGIM · cuerpo curvatura menor', type: 'chips', options: EG_OPTS, default: '0', show: function (v) { return !!v.eggim_on; } },
       { id: 'eg_cma', pin: true, label: 'EGGIM · cuerpo curvatura mayor', type: 'chips', options: EG_OPTS, default: '0', show: function (v) { return !!v.eggim_on; } },
-      // solo para la vigilancia al pie (MAPS II 2019 / AGA 2020); no se redacta en el cuerpo del informe
-      { id: 'gim_riesgo', label: 'Metaplasia intestinal: histología previa / riesgo', type: 'multi', default: [], pin: true, hint: 'Solo orienta el intervalo de vigilancia en las recomendaciones (MAPS II 2019 / AGA 2020)', options: [
+      // solo para la vigilancia al pie (MAPS III 2025 / AGA 2020); no se redacta en el cuerpo del informe
+      { id: 'gim_riesgo', label: 'Metaplasia intestinal: histología previa / riesgo', type: 'multi', default: [], pin: true, hint: 'Solo orienta el intervalo de vigilancia en las recomendaciones (MAPS III 2025 / AGA 2020)', options: [
         { v: 'olgim34', label: 'OLGIM III-IV', hint: 'Estadio OLGIM (u OLGA) III-IV en biopsias previas' },
         { v: 'olgim12', label: 'OLGIM I-II', hint: 'Estadio OLGIM I-II en biopsias previas' },
         { v: 'extensa', label: 'MI extensa', hint: 'Metaplasia intestinal en antro y cuerpo' },

@@ -341,13 +341,13 @@ function changed(prev) {
 function adenoReg() {
   var s = st(), p = CTX ? CTX.p : P; if (!s || !p || p.rid !== s._rid || !s._rid) return;
   var F = frascos().filter(function (f) { return orgOf(f) === 'col'; }); if (!F.length) return;
-  var ad = false, pend = false;
-  F.forEach(function (f) { var r = p.fr[f.uid]; if (!resFilled(r)) { pend = true; return; } if (pzFalta(r)) pend = true; if (colItems(f, r).some(function (it) { return it.cls === 'adeno' || it.cls === 'ca'; })) ad = true; });
+  var ad = false, ser = false, pend = false;
+  F.forEach(function (f) { var r = p.fr[f.uid]; if (!resFilled(r)) { pend = true; return; } if (pzFalta(r)) pend = true; if (colItems(f, r).some(function (it) { return it.cls === 'adeno' || it.cls === 'ca'; })) ad = true; if (colItems(f, r).some(function (it) { return it.cls === 'ssl'; })) ser = true; });
   var v = ad ? 'Sí' : pend ? '' : 'No';
-  s._adenoHist = v;
+  s._adenoHist = v; var w = s._serrHist = ser ? 'Sí' : pend ? '' : 'No';
   try {
     var K = 'endoinforme.v1.registro', L = JSON.parse(localStorage.getItem(K) || '[]'), hit = false;
-    if (Array.isArray(L)) L.forEach(function (r) { if (r && r.id === s._rid) { if (v) r.adenoHist = v; else delete r.adenoHist; hit = true; } });
+    if (Array.isArray(L)) L.forEach(function (r) { if (r && r.id === s._rid) { if (v) r.adenoHist = v; else delete r.adenoHist; if (w) r.serrHist = w; else delete r.serrHist; hit = true; } });
     if (hit) localStorage.setItem(K, JSON.stringify(L));
   } catch (e) { }
 }
@@ -357,7 +357,7 @@ var inCtl = false;
 function ctlLines() {
   var s = st(); if (!s || !window.EndoCtl) return { col: null, eda: [] };
   var vals = {}; Object.keys(s.sections).forEach(function (k) { vals[k] = s.sections[k].v; });
-  inCtl = true; try { return window.EndoCtl.lines({ sections: s.sections, values: vals, exam: s.exam }); } finally { inCtl = false; }
+  inCtl = true; try { return window.EndoCtl.lines({ sections: s.sections, values: vals, exam: s.exam, edad: patient().edad }); } finally { inCtl = false; }
 }
 
 // de quién es el resultado que se está ingresando (examen guardado)
