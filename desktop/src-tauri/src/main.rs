@@ -41,10 +41,10 @@ fn info_app() -> serde_json::Value {
 // Abre en el navegador del sistema SOLO descargas del repositorio oficial (actualizaciones)
 #[tauri::command]
 fn abrir_url(url: String) -> Result<(), String> {
-    // Releases (sin caracteres especiales), o issue nuevo / correo (URL codificada: solo caracteres URL seguros, sin comillas ni shell)
+    // Releases (sin caracteres especiales), o issue nuevo / correo SOLO a soporte (la misma dirección de features/reportar.js) (URL codificada: solo caracteres URL seguros, sin comillas ni shell)
     let rel = url.starts_with("https://github.com/Saluvel/EndoInforme/releases/")
         && !url.chars().any(|c| c.is_whitespace() || c == '"' || c == '\'' || c == '&' || c == '|' || c == '^' || c == '%' || c == '`');
-    let enc = (url.starts_with("https://github.com/Saluvel/EndoInforme/issues/new?") || url.starts_with("mailto:?"))
+    let enc = (url.starts_with("https://github.com/Saluvel/EndoInforme/issues/new?") || url.starts_with("mailto:endoinforme.soporte@gmail.com?"))
         && url.len() < 8000
         && url.chars().all(|c| c.is_ascii_alphanumeric() || "-._~:/?#@!$&()*+,;=%".contains(c));
     // literatura de «Metas de calidad»: solo doi.org, con los caracteres propios de un DOI

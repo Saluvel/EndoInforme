@@ -31,6 +31,9 @@
 .repdet summary{cursor:pointer;padding:8px 10px;font-size:12.5px;font-weight:600;color:var(--ink2)}
 .reppre{margin:0;padding:0 10px 10px;font:11.5px/1.5 var(--mono);color:var(--ink2);white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto}
 .repbtns{display:flex;flex-wrap:wrap;gap:8px}
+.repdir{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:12.5px;line-height:1.45;color:var(--ink2)}
+.repdir>span{flex:1 1 240px;min-width:0}
+.repcorreo{color:var(--ink);overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
 @media (max-width:520px){.repbtns .btn{flex:1 1 calc(50% - 8px)}}
 @keyframes repFade{from{opacity:0}to{opacity:1}}
 @keyframes repPop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}

@@ -1,9 +1,10 @@
 // Reportar problema (piloto con colegas): formulario breve + datos técnicos automáticos SIN datos de pacientes.
-// Salidas: copiar, descargar .txt, correo (mailto sin destinatario) y, opcional, issue en GitHub.
+// Salidas: copiar, descargar .txt, correo (mailto a CORREO; en el escritorio, abrir_url de main.rs solo acepta esa misma dirección) y, opcional, issue en GitHub.
 // Nunca incluye nombre, RUT, edad, N° de examen, texto del informe ni de los frascos: solo conteos e identificadores
 // técnicos. Además, todo el texto final pasa por limpiar(), que borra los datos del paciente en pantalla y RUTs.
 // API: window.EndoReporte = { open(), texto(campos) }
 var REPO = 'https://github.com/Saluvel/EndoInforme/issues/new';
+var CORREO = 'endoinforme.soporte@gmail.com';
 var ASUNTO = 'EndoInforme – reporte de problema';
 var MAIL_MAX = 1800, GH_MAX = 6000;
 
@@ -113,8 +114,8 @@ function texto(c, info) {
 }
 
 // ---------- salidas ----------
-function copiar(t) {
-  var ok = function () { toast('Reporte copiado: pégalo en un correo o mensaje', 2600); };
+function copiar(t, msg) {
+  var ok = function () { toast(msg || 'Reporte copiado: pégalo en un correo a ' + CORREO, 3600); };
   try { if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(ok, function () { legacy(t) ? ok() : toast('No se pudo copiar'); }); } catch (e) { }
   legacy(t) ? ok() : toast('No se pudo copiar');
 }
@@ -133,7 +134,7 @@ function recortar(t, max, nota) {
   while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (encodeURIComponent(t.slice(0, mid) + tail).length <= max) lo = mid; else hi = mid - 1; }
   return t.slice(0, lo) + tail;
 }
-function mailtoUrl(t) { return 'mailto:?subject=' + encodeURIComponent(ASUNTO) + '&body=' + encodeURIComponent(recortar(t, MAIL_MAX, 'Texto recortado: adjunta el .txt descargado con "Descargar .txt".')); }
+function mailtoUrl(t) { return 'mailto:' + CORREO + '?subject=' + encodeURIComponent(ASUNTO) + '&body=' + encodeURIComponent(recortar(t, MAIL_MAX, 'Texto recortado: adjunta el .txt descargado con "Descargar .txt".')); }
 function issueUrl(t, c) {
   var tit = 'Reporte: ' + (String(c.que || '').trim().split('\n')[0].slice(0, 70) || 'problema en EndoInforme');
   return REPO + '?title=' + encodeURIComponent(limpiar(tit)) + '&body=' + encodeURIComponent(recortar(t, GH_MAX, 'Texto recortado: adjunta el .txt.'));
@@ -173,11 +174,14 @@ function open() {
   det.appendChild(h('summary', '', 'Datos técnicos que se adjuntan')); det.appendChild(pre); box.appendChild(det);
   var row = h('div', 'repbtns');
   var mkb = function (cls, html, fn, title) { var b = h('button', 'btn sm ' + cls, html); b.type = 'button'; if (title) b.title = title; b.onclick = function () { fn(texto(borrador, info)); }; row.appendChild(b); return b; };
-  mkb('primary repcopy', 'Copiar reporte', copiar);
+  mkb('primary repcopy', 'Copiar reporte', function (t) { copiar(t); });
   mkb('reptxt', window.ENDO_ARTIFACT ? 'Copiar como .txt' : 'Descargar .txt', descargar);
-  mkb('repmail', 'Enviar por correo', function (t) { abrir(mailtoUrl(t), false); if (encodeURIComponent(t).length > MAIL_MAX) toast('El texto es largo: se recortó en el correo. Adjunta el .txt', 4000); }, 'Abre tu correo con el reporte (elige tú el destinatario)');
+  mkb('repmail', 'Enviar por correo', function (t) { abrir(mailtoUrl(t), false); if (encodeURIComponent(t).length > MAIL_MAX) toast('El texto es largo: se recortó en el correo. Adjunta el .txt', 4000); }, 'Abre tu correo con el reporte dirigido a ' + CORREO + '');
   mkb('ghost repgh', 'Abrir issue en GitHub (público)', function (t) { abrir(issueUrl(t, borrador), true); }, 'El issue queda PÚBLICO: cualquiera puede leerlo. Requiere cuenta de GitHub');
   box.appendChild(row);
+  var dir = h('div', 'repdir', '<span>¿No se abre tu correo? Copia el reporte y envíalo a <b class="repcorreo">' + CORREO + '</b></span>');
+  var bd = h('button', 'btn sm repcd', 'Copiar dirección'); bd.type = 'button'; bd.onclick = function () { copiar(CORREO, 'Dirección copiada: ' + CORREO); };
+  dir.appendChild(bd); box.appendChild(dir);
   var upd = function () { pre.textContent = texto(borrador, info).split('DATOS TÉCNICOS (automáticos, sin datos de pacientes):\n')[1] || ''; };
   upd();
   loadInfo().then(function (i) { info = i; if (cur) upd(); });
