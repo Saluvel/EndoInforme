@@ -97,6 +97,7 @@ module.exports = [
     t.ok(await visto('.dx-gint'), 'dirigido: no se ve lo que va oyendo');
     await t.st(function () { __ev('dispepsia', true); }); await t.page.waitForTimeout(200);
     t.ok(await visto('.dx-gin'), 'dirigido: no se ve la respuesta');
+    await t.page.addStyleTag({ content: '.dx-pr *{font-family:"DejaVu Sans",Verdana,sans-serif!important}' }); // letra ancha: menos espacio
     await t.page.click('.dx-mb[data-m="proc"]'); await t.page.waitForTimeout(500);
     await t.st(function () { __ev('duodeno normal', true); }); await t.page.waitForTimeout(1500);
     t.ok(await visto('.dx-prr.cur li'), 'procedimiento: no se ve lo anotado');

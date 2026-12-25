@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-WrGPmT0URPt++F/djULTWsXsJPt0cH5X6xc3YJLVuOU=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-s7itjHXJS82UjtWkEY0X0YjFXMKabEwWL6VRL8uhDCc=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>EndoInforme</title>
 <meta name="description" content="Redacción de informes de endoscopia digestiva alta y colonoscopia en clics.">
 <meta name="theme-color" content="#0d7480">
@@ -25540,7 +25540,6 @@ function open(initial, opts) {
         sheet.appendChild(mk('section', { class: 'dx-prr' + (id === pCur ? ' cur' : '') + (lines.length ? ' has' : '') }, [mk('h4', { text: secTitle(id) }), lines.length ? mk('ul', {}, lines) : mk('p', { class: 'dx-pre', text: id === pCur ? 'Te escucho…' : '—' })]));
       });
       pEl.appendChild(sheet);
-      var cur = sheet.querySelector('.cur'); if (cur) try { cur.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { }
     }
     var ck2 = function (label, title, on, fn) { var l = mk('label', { class: 'dx-voz', title: title }, [mk('input', { type: 'checkbox' }), mk('span', { text: label })]); l.firstChild.checked = on; l.firstChild.onchange = function () { fn(this.checked); }; return l; };
     pEl.appendChild(mk('div', { class: 'dx-prft' }, [
@@ -25550,6 +25549,9 @@ function open(initial, opts) {
       mk('button', { type: 'button', class: 'btn sm', text: '✓ Terminé', onclick: function () { pDo('end'); } }),
       mk('span', { class: 'dx-prhint', text: 'Di «pausa», «sigue», «qué falta», «terminé», «aplicar» · «llegamos a duodeno» cambia de órgano' })
     ]));
+    // la hoja se rehace desde arriba en cada cambio: se deja al tiro en el órgano actual y en lo recién anotado. Va después
+    // de poner el pie, que le quita alto a la hoja (si no, en el teléfono el pie tapaba la última línea)
+    var cur = pEl.querySelector('.dx-prr.cur'), nue = pEl.querySelectorAll('.dx-prr.cur li'); if (cur) try { cur.scrollIntoView({ block: 'nearest' }); if (nue.length) nue[nue.length - 1].scrollIntoView({ block: 'nearest' }); } catch (e) { }
     if (news.length) pConfirm(news);
   }
   function pWake(on) {
@@ -34950,7 +34952,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612250342";window.ENDO_APPVER="1.2.75";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202612250400";window.ENDO_APPVER="1.2.75";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */

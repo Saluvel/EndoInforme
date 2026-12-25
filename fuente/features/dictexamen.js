@@ -1942,7 +1942,6 @@ function open(initial, opts) {
         sheet.appendChild(mk('section', { class: 'dx-prr' + (id === pCur ? ' cur' : '') + (lines.length ? ' has' : '') }, [mk('h4', { text: secTitle(id) }), lines.length ? mk('ul', {}, lines) : mk('p', { class: 'dx-pre', text: id === pCur ? 'Te escucho…' : '—' })]));
       });
       pEl.appendChild(sheet);
-      var cur = sheet.querySelector('.cur'); if (cur) try { cur.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { }
     }
     var ck2 = function (label, title, on, fn) { var l = mk('label', { class: 'dx-voz', title: title }, [mk('input', { type: 'checkbox' }), mk('span', { text: label })]); l.firstChild.checked = on; l.firstChild.onchange = function () { fn(this.checked); }; return l; };
     pEl.appendChild(mk('div', { class: 'dx-prft' }, [
@@ -1952,6 +1951,9 @@ function open(initial, opts) {
       mk('button', { type: 'button', class: 'btn sm', text: '✓ Terminé', onclick: function () { pDo('end'); } }),
       mk('span', { class: 'dx-prhint', text: 'Di «pausa», «sigue», «qué falta», «terminé», «aplicar» · «llegamos a duodeno» cambia de órgano' })
     ]));
+    // la hoja se rehace desde arriba en cada cambio: se deja al tiro en el órgano actual y en lo recién anotado. Va después
+    // de poner el pie, que le quita alto a la hoja (si no, en el teléfono el pie tapaba la última línea)
+    var cur = pEl.querySelector('.dx-prr.cur'), nue = pEl.querySelectorAll('.dx-prr.cur li'); if (cur) try { cur.scrollIntoView({ block: 'nearest' }); if (nue.length) nue[nue.length - 1].scrollIntoView({ block: 'nearest' }); } catch (e) { }
     if (news.length) pConfirm(news);
   }
   function pWake(on) {
