@@ -95,7 +95,7 @@ function markers(regs) {
       var k = per[r.id]++, def = M.FIND[fi.fid] || {}, o = OFF[k % OFF.length];
       var n = /\d+/.exec(fi._tag || ''); n = n ? n[0] : '';
       var mp = fi.mp && fi.mp.r === r.id ? fi.mp : null; if (mp) per[r.id]--; // punto exacto que tocó el médico (si no cambió la ubicación)
-      out.push({ uid: fi.uid, fid: fi.fid, v: fi.v, fresh: fi._fresh, x: mp ? mp.x : r.m[0] + o[0], y: mp ? mp.y : r.m[1] + o[1] + Math.floor(k / OFF.length) * 4, n: n, label: fi.label || (def.label || '') + (locOf(def, fi) ? ' · ' + locOf(def, fi) : '') });
+      out.push({ r: r.id, mp: mp, o: o, uid: fi.uid, fid: fi.fid, v: fi.v, fresh: fi._fresh, x: mp ? mp.x : r.m[0] + o[0], y: mp ? mp.y : r.m[1] + o[1] + Math.floor(k / OFF.length) * 4, n: n, label: fi.label || (def.label || '') + (locOf(def, fi) ? ' · ' + locOf(def, fi) : '') });
     });
   });
   return out;
@@ -272,8 +272,8 @@ function overlay(r, u) {
 }
 // Dibujo con relieve (mapa-arte.js): dónde va el número de cada lesión para no taparla ni pisar rótulos, otros números o el órgano
 function ubicar(kind, mks, regs, V, f, big) {
-  var A = window.EndoArte, R = 4.2 * f, oc = [], x0 = V[0] + R + .5, y0 = V[1] + R + .5, x1 = V[0] + V[2] - R - .5, y1 = V[1] + V[3] - R - .5, FL = kind === 'eda';
-  if (big && f === 1) regs.forEach(function (r) { var w = r.s.length * 2.7, a = FL ? 130 - r.l[0] : r.l[0], an = r.l[2], iz = an === 'middle' ? a - w / 2 : (an === 'end') !== FL ? a - w : a; oc.push([iz - 1, r.l[1] - 5, iz + w + 1, r.l[1] + 1.6]); });
+  var A = window.EndoArte, R = 4.2 * f, oc = [], x0 = V[0] + R + .5, y0 = V[1] + R + .5, x1 = V[0] + V[2] - R - .5, y1 = V[1] + V[3] - R - .5, FL = kind === 'eda', T3 = kind.slice(-1) === '3' ? window.EndoMapa3D : null;
+  if (big && f === 1) regs.forEach(function (r) { var w = r.s.length * 2.7, l = T3 ? T3.L[r.id] : r.l, a = FL ? 130 - l[0] : l[0], an = l[2], iz = an === 'middle' ? a - w / 2 : (an === 'end') !== FL ? a - w : a; oc.push([iz - 1, l[1] - 5, iz + w + 1, l[1] + 1.6]); });
   mks.forEach(function (m) { if (!m.les.length) { m.nx = m.x; m.ny = m.y; oc.push([m.x - R, m.y - R, m.x + R, m.y + R]); } });
   mks.forEach(function (m) {
     if (!m.les.length) return; var l = m.les[0], q = A.radio(l), mj = 1e9, i = l.t === 'pediculado' ? q * .35 : 0; m.x = l.x + i; m.y = l.y + i; m.q = q;
@@ -290,7 +290,12 @@ function ubicar(kind, mks, regs, V, f, big) {
 function svgFor(kind, big, fig, z) {
   var regs = kind === 'eda' ? EDA : COL, u = ++NID, label = kind === 'eda' ? 'Mapa EDA' : 'Mapa colon';
   var vb = big ? (kind === 'eda' ? '-35 -2 170 154' : '-13 -2 168 154') : '0 0 130 150';
-  var AR = window.EndoArte && !(SRC && SRC.clasico) && window.EndoArte.estilo() !== 'clasico' ? window.EndoArte : null; if (AR && big) vb = VBX[kind].join(' ');
+  var AR = window.EndoArte && !(SRC && SRC.clasico) && window.EndoArte.estilo() !== 'clasico' ? window.EndoArte : null;
+  var T3 = AR && AR.estilo() === 'transparente' ? window.EndoMapa3D : null; if (T3 && SRC && SRC.capa !== undefined) AR = T3 = null; // «Línea de vida» dibuja sobre el órgano de siempre
+  if (AR && big) vb = (T3 ? T3.VB : VBX)[kind].join(' ');
+  if (T3 && big && !fig && !SRC && kind === 'eda' && examList().length > 1) vb = '-49 -4 204 158'; // los dos exámenes: paneles iguales y misma escala
+  if (T3 && fig && kind !== 'eda') vb = '-29 -4 188 158'; // en el informe los rótulos van sin conteo: menos margen, dibujo más grande
+  if (T3 && !big) vb = kind === 'eda' ? '8 -4 114 156' : '-2 -4 132 156';
   var es = AR ? AR.estilo() : '', V = (z || vb.split(' ').map(Number)), fz = z ? z[2] / 170 : 1; // sin mapa-arte.js (o en la Película): el dibujo simple
   if (z) vb = z.join(' ');
   var p = ['<svg viewBox="' + vb + '"' + (z ? ' preserveAspectRatio="xMidYMid slice"' : '') + ' class="mmap' + (big ? ' big' : '') + (fig ? ' fig' : '') + (AR ? ' arte ' + es : '') + (z ? ' zm' : '') + '" role="' + (fig ? 'img' : 'group') + '" aria-label="' + esc(label) + '">'];
@@ -302,20 +307,21 @@ function svgFor(kind, big, fig, z) {
     '<clipPath id="cs' + u + '"><path d="' + GEO.sto.d + '"/></clipPath>' +
     regs.filter(function (r) { return r.z; }).map(function (r) { return '<clipPath id="z' + r.id + u + '"><polygon points="' + r.z + '"/></clipPath>'; }).join('') + '</defs>');
   // EDA en espejo: el estómago mira hacia la izquierda (vista anatómica). Rótulos y marcadores se reflejan aparte.
-  var FL = kind === 'eda', fx = function (x) { return FL ? +(130 - x).toFixed(2) : x; }, fa = function (a) { return !FL ? a : a === 'start' ? 'end' : a === 'end' ? 'start' : a; };
+  var FL = kind === 'eda' && !T3, k3 = T3 ? kind + '3' : kind, lr = function (r) { return T3 ? T3.L[r.id] : r.l; }, fx = function (x) { return FL ? +(130 - x).toFixed(2) : x; }, fa = function (a) { return !FL ? a : a === 'start' ? 'end' : a === 'end' ? 'start' : a; };
   var TF = FL ? ' transform="matrix(-1 0 0 1 130 0)"' : '';
   var simple = function () { return '<g class="o-3d" filter="url(#v' + u + ')"><g class="o-base" aria-hidden="true"' + TF + '>' + anatomy(kind, u) + '</g></g>'; }, mks = markers(regs);
-  mks.forEach(function (m) { m.x = fx(m.x); m.les = AR ? AR.lesiones(kind, m.fid, m.v, m.x, m.y) : []; });
-  if (AR) { p.push(AR.grupo({ k: kind, e: es, p: !!fig, l: mks.map(function (m) { return m.les; }).filter(function (l) { return l.length; }), z: z || undefined, h: big && !fig && AR.nitido() ? 1 : undefined }, simple)); ubicar(kind, mks, regs, V, fz, big); } else p.push(simple());
+  var zona = function (r) { return T3 ? '<g><path class="r-ov f" d="' + T3.zona(r.id) + '"/></g>' : '<g' + TF + '><g' + (r.z ? ' clip-path="url(#z' + r.id + u + ')"' : '') + '>' + overlay(r, u) + '</g></g>'; };
+  mks.forEach(function (m) { if (T3) { var q = m.mp ? m.mp.t || T3.de(m.r, kind === 'eda' ? 130 - m.mp.x : m.mp.x, m.mp.y) : T3.marca(m.r).slice(0, 2); m.x = q[0] + (m.mp ? 0 : m.o[0]); m.y = q[1] + (m.mp ? 0 : m.o[1]); } else m.x = fx(m.x); m.les = AR ? AR.lesiones(k3, m.fid, m.v, m.x, m.y) : []; });
+  if (AR) { p.push(AR.grupo({ k: kind, e: es, p: !!fig, l: mks.map(function (m) { return m.les; }).filter(function (l) { return l.length; }), z: z || undefined, h: big && !fig && AR.nitido() ? 1 : undefined }, simple)); ubicar(k3, mks, regs, V, fz, big); } else p.push(simple());
   if (SRC && SRC.capa) p.push('<g class="mcapa" aria-hidden="true"' + TF + '>' + SRC.capa(u) + '</g>'); // esquema extra (linea.js)
   regs.forEach(function (r) {
     if (!M.SEC[r.sec] || (!(SRC && SRC.all) && !st().sections[r.sec])) return;
     var k = count(r.id), nm = esc(r.name) + (k ? ', ' + k + (k === 1 ? ' hallazgo' : ' hallazgos') : '');
-    if (fig) { p.push('<g class="mreg' + (k ? ' f' : '') + '"><g' + TF + '><g' + (r.z ? ' clip-path="url(#z' + r.id + u + ')"' : '') + '>' + overlay(r, u) + '</g></g><text class="mlab" x="' + fx(r.l[0]) + '" y="' + r.l[1] + '" text-anchor="' + fa(r.l[2]) + '">' + esc(r.s) + '</text></g>'); return; }
+    if (fig) { p.push('<g class="mreg' + (k ? ' f' : '') + '">' + zona(r) + '<text class="mlab" x="' + fx(lr(r)[0]) + '" y="' + lr(r)[1] + '" text-anchor="' + fa(lr(r)[2]) + '">' + esc(r.s) + '</text></g>'); return; }
     p.push('<g class="mreg' + (k ? ' f' : '') + (SRC && SRC.nrm && SRC.nrm[r.sec] && !k ? ' nrm' : '') + '" data-reg="' + r.id + '" tabindex="0" role="button" aria-label="' + nm + '">' +
       '<title>' + esc(r.name) + (k ? ' · ' + k + (k === 1 ? ' hallazgo' : ' hallazgos') : '') + ' · clic: agregar hallazgo aquí</title>' +
-      '<g' + TF + '><g' + (r.z ? ' clip-path="url(#z' + r.id + u + ')"' : '') + '>' + overlay(r, u) + '</g></g>' +
-      (big ? '<text class="mlab" x="' + fx(r.l[0]) + '" y="' + r.l[1] + '" text-anchor="' + fa(r.l[2]) + '">' + esc(r.s) + (k ? ' · ' + k : '') + '</text>' : '') + '</g>');
+      zona(r) +
+      (big ? '<text class="mlab" x="' + fx(lr(r)[0]) + '" y="' + lr(r)[1] + '" text-anchor="' + fa(lr(r)[2]) + '">' + esc(r.s) + (k ? ' · ' + k : '') + '</text>' : '') + '</g>');
   });
   mks.forEach(function (mk) {
     var R = f2(4.6 * (mk.les.length ? .9 : 1) * fz), X = f2(mk.les.length ? mk.nx : mk.x), Y = f2(mk.les.length ? mk.ny : mk.y), T = ' x="' + X + '" y="' + f2(+Y + 2.1 * fz) + '"' + (z ? ' style="font-size:' + f2(5.6 * fz) + 'px"' : ''), ln = '', D = ' cx="' + X + '" cy="' + Y + '" r="' + R + '"' + (z ? ' style="r:' + R + 'px;stroke-width:' + f2(1.3 * fz) + '"' : '');
@@ -402,7 +408,7 @@ function addAt(r, fid, q) {
   if (!uid) return;
   var ss = st().sections[r.sec], fi = ss && ss.findings.filter(function (x) { return x.uid === uid; })[0];
   if (fi) {
-    if (q && q.mp) fi.mp = { r: r.id, x: q.mp.x, y: q.mp.y };
+    if (q && q.mp) { fi.mp = { r: r.id, x: q.mp.x, y: q.mp.y }; if (q.mp.t) fi.mp.t = q.mp.t; } // t: el punto exacto en «Transparente»
     if (q && q.like) fi.v = sinSitio(def, q.like.v);
     var fl = (def.fields || []).filter(function (f) { return (f.type === 'loc' || f.type === 'locs') && f.id !== 'hasta'; });
     var f = fl.filter(function (x) { return /^locs?$/.test(x.id); })[0] || fl[0], val = '';
@@ -437,6 +443,7 @@ function svgPoint(g, e) {
   var p = sv.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; p = p.matrixTransform(m.inverse());
   if (e.target.closest && e.target.closest('text')) return null; // tocó el rótulo, no el órgano
   var r = BYID[g.getAttribute('data-reg')], x = EDA.indexOf(r) >= 0 ? 130 - p.x : p.x;
+  if (sv.classList.contains('transparente')) { var q = window.EndoMapa3D.a(r.id, p.x, p.y); return { x: +(EDA.indexOf(r) >= 0 ? 130 - q[0] : q[0]).toFixed(1), y: q[1], t: [+p.x.toFixed(1), +p.y.toFixed(1)] }; }
   return { x: +x.toFixed(1), y: +p.y.toFixed(1) };
 }
 function mkE(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -465,7 +472,8 @@ function workspace(root, opts) {
   root.appendChild(left); root.appendChild(pan);
   function foco() { // recuadro alrededor del hallazgo (o del lugar tocado), dentro del dibujo
     var x = W.uid && findBy(W.uid), rg = x ? regionFor(x.sec, x.fi) : W.reg; if (!rg) return null;
-    var k = EDA.indexOf(rg) >= 0 ? 'eda' : 'colono', mp = x ? (x.fi.mp && x.fi.mp.r === rg.id ? x.fi.mp : null) : W.mp, c = mp ? [mp.x, mp.y] : rg.m, V = VBX[k], w = 52, h = w * V[3] / V[2], cx = k === 'eda' ? 130 - c[0] : c[0];
+    var k = EDA.indexOf(rg) >= 0 ? 'eda' : 'colono', mp = x ? (x.fi.mp && x.fi.mp.r === rg.id ? x.fi.mp : null) : W.mp, c = mp ? [mp.x, mp.y] : rg.m, T3 = left.querySelector('.mmap.transparente') && window.EndoMapa3D, V = (T3 ? T3.VB : VBX)[k], w = 52, h = w * V[3] / V[2], cx = k === 'eda' ? 130 - c[0] : c[0];
+    if (T3) { c = mp ? mp.t || T3.de(rg.id, cx, c[1]) : T3.marca(rg.id); cx = c[0]; }
     return { k: k, c: [Math.round(Math.max(V[0], Math.min(V[0] + V[2] - w, cx - w / 2))), Math.round(Math.max(V[1], Math.min(V[1] + V[3] - h, c[1] - h / 2))), w, +h.toFixed(2)] };
   }
   function drawMap() {
@@ -764,4 +772,6 @@ function ruta(kind) {
   return kind === 'eda' ? out : out.reverse();
 }
 function lugar(regId) { var r = BYID[regId], e = EDA.indexOf(r) >= 0; return r ? { x: e ? 130 - r.m[0] : r.m[0], y: r.m[1], kind: e ? 'eda' : 'colono', name: r.name } : null; }
-UI.mapaFeature = { ruta: ruta, lugar: lugar, geo: GEO, workspace: workspace, finds: mapFinds, sum: sumOf, miss: missOf, addAt: addAt, sinSitio: sinSitio, regionOf: regionFor, regions: ALL, openBig: openBig, segments: segments, preview: preview };
+// dónde queda la marca de una región en el dibujo que se está viendo
+function donde(id) { var T = window.EndoArte && EndoArte.estilo() === 'transparente' && window.EndoMapa3D, l = lugar(id); return T ? T.marca(id).slice(0, 2) : [l.x, l.y]; }
+UI.mapaFeature = { donde: donde, ruta: ruta, lugar: lugar, geo: GEO, workspace: workspace, finds: mapFinds, sum: sumOf, miss: missOf, addAt: addAt, sinSitio: sinSitio, regionOf: regionFor, regions: ALL, openBig: openBig, segments: segments, preview: preview };
