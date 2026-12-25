@@ -290,7 +290,7 @@ function ubicar(kind, mks, regs, V, f, big) {
 function svgFor(kind, big, fig, z) {
   var regs = kind === 'eda' ? EDA : COL, u = ++NID, label = kind === 'eda' ? 'Mapa EDA' : 'Mapa colon';
   var vb = big ? (kind === 'eda' ? '-35 -2 170 154' : '-13 -2 168 154') : '0 0 130 150';
-  var AR = window.EndoArte && !(SRC && SRC.clasico) ? window.EndoArte : null; if (AR && big) vb = VBX[kind].join(' ');
+  var AR = window.EndoArte && !(SRC && SRC.clasico) && window.EndoArte.estilo() !== 'clasico' ? window.EndoArte : null; if (AR && big) vb = VBX[kind].join(' ');
   var es = AR ? AR.estilo() : '', V = (z || vb.split(' ').map(Number)), fz = z ? z[2] / 170 : 1; // sin mapa-arte.js (o en la Película): el dibujo simple
   if (z) vb = z.join(' ');
   var p = ['<svg viewBox="' + vb + '"' + (z ? ' preserveAspectRatio="xMidYMid slice"' : '') + ' class="mmap' + (big ? ' big' : '') + (fig ? ' fig' : '') + (AR ? ' arte ' + es : '') + (z ? ' zm' : '') + '" role="' + (fig ? 'img' : 'group') + '" aria-label="' + esc(label) + '">'];
@@ -306,7 +306,7 @@ function svgFor(kind, big, fig, z) {
   var TF = FL ? ' transform="matrix(-1 0 0 1 130 0)"' : '';
   var simple = function () { return '<g class="o-3d" filter="url(#v' + u + ')"><g class="o-base" aria-hidden="true"' + TF + '>' + anatomy(kind, u) + '</g></g>'; }, mks = markers(regs);
   mks.forEach(function (m) { m.x = fx(m.x); m.les = AR ? AR.lesiones(kind, m.fid, m.v, m.x, m.y) : []; });
-  if (AR) { p.push(AR.grupo({ k: kind, e: es, p: !!fig, l: mks.map(function (m) { return m.les; }).filter(function (l) { return l.length; }), z: z || undefined }, simple)); ubicar(kind, mks, regs, V, fz, big); } else p.push(simple());
+  if (AR) { p.push(AR.grupo({ k: kind, e: es, p: !!fig, l: mks.map(function (m) { return m.les; }).filter(function (l) { return l.length; }), z: z || undefined, h: big && !fig && AR.nitido() ? 1 : undefined }, simple)); ubicar(kind, mks, regs, V, fz, big); } else p.push(simple());
   if (SRC && SRC.capa) p.push('<g class="mcapa" aria-hidden="true"' + TF + '>' + SRC.capa(u) + '</g>'); // esquema extra (linea.js)
   regs.forEach(function (r) {
     if (!M.SEC[r.sec] || (!(SRC && SRC.all) && !st().sections[r.sec])) return;
