@@ -2873,6 +2873,31 @@ button.ubtn:hover{color:var(--accent);border-color:var(--accent)}
 @media (max-width:640px){.mestl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:480px){.mestl small{display:none}}
 
+/* metas.css — «Metas de calidad» (features/metas.js) */
+.metlink{border:0;background:none;padding:4px 2px;font:inherit;font-size:13px;font-weight:600;color:var(--accentInk);text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
+.metlink:hover{color:var(--accent)}
+.calbox>.metlink{align-self:flex-start}
+.metov .calbox{width:min(780px,100%)}
+.metnota{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.metg h3{margin:4px 0 6px;font-size:15px}
+.metl{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.metl li{display:grid;grid-template-columns:minmax(0,1fr) 190px 74px;gap:14px;align-items:center;padding:9px 14px}
+.metl li+li{border-top:1px solid var(--line)}
+.metq b{display:block;font-size:14px;font-weight:600;line-height:1.35}
+.metq span{display:block;font-size:12.5px;line-height:1.4;color:var(--ink3);margin-top:1px}
+.metv{font-size:15px;font-weight:700;color:var(--accentInk);font-variant-numeric:tabular-nums;line-height:1.3}
+.metr{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}
+.metn{min-width:24px;height:24px;padding:0 5px;border:1px solid var(--line2);border-radius:7px;background:none;font-size:12px;font-weight:600;color:var(--ink2);cursor:pointer}
+.metn:hover{border-color:var(--accent);color:var(--accentInk)}
+.metlit ol{margin:0;padding:0 0 0 24px;font-size:13px;line-height:1.5}
+.metlit li{padding:6px 8px;border-radius:8px}
+.metlit li.on{background:var(--accentSoft)}
+.metlit b{font-weight:600}
+.metlit .metj{color:var(--ink2);margin-left:4px}
+.metlit .metp{display:block;color:var(--ink3)}
+.metlit a{color:var(--accentInk);overflow-wrap:anywhere}
+@media (max-width:600px){.metl li{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.metq{grid-column:1/-1}.metn{min-width:34px;height:34px}.metlink{padding:9px 2px}}
+
 .ajtabs,.nmtabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--bg2,var(--accentSoft));border:1px solid var(--line);overflow-x:auto;flex:none}
 .ajtabs{margin:10px 0 14px;position:sticky;top:0;z-index:3;background:var(--panel)}
 .ajtabs button,.nmtabs button{flex:1 1 0;min-width:max-content;border:0;background:transparent;color:var(--ink2);font:600 13px var(--font);padding:8px 12px;border-radius:9px;cursor:pointer}
@@ -4005,7 +4030,7 @@ try{(function(){
       { id: 'bost_t', quality: true, pin: true, show: function (v, ctx) { return !noColPrep(v) && bostSeg(v, ctx, 'bost_t'); }, label: 'Boston colon transverso', type: 'chips', default: '', options: BOSTON, hint: 'Incluye ángulos hepático y esplénico' },
       { id: 'bost_i', quality: true, pin: true, show: function (v, ctx) { return !noColPrep(v) && bostSeg(v, ctx, 'bost_i'); }, label: 'Boston colon izquierdo', type: 'chips', default: '', options: BOSTON, hint: 'Descendente, sigmoides y recto' },
       // junto a Boston: los dos indicadores de calidad que se llenan al terminar el examen
-      { id: 'retiro', quality: true, pin: true, label: 'Tiempo de retiro', type: 'num', unit: 'min', min: 1, max: 60, default: '', show: function (v) { return !noColPrep(v); }, hint: 'Indicador de calidad: ≥ 6 min en examen sin terapéutica' },
+      { id: 'retiro', quality: true, pin: true, label: 'Tiempo de retiro', type: 'num', unit: 'min', min: 1, max: 60, default: '', show: function (v) { return !noColPrep(v); }, hint: 'Meta de calidad: promedio ≥ 8 min en exámenes sin biopsias ni resección (ACG/ASGE 2024). En el informe va solo el tiempo' },
       { id: 'insp_anal', label: 'Inspección anal', type: 'multi', default: ['normal'], options: [
         { v: 'normal', label: 'Normal' },
         { v: 'hemorroides externas', label: 'Hemorroides externas' },
@@ -4135,8 +4160,8 @@ try{(function(){
       else if (reach && v.ileo === 'Sí') L.push('Ileoscopia: Sí' + (has(v.ileo_cm) ? ', ' + n(v.ileo_cm) + ' cm' : ''));
       else if (reach && v.ileo === 'No') L.push('Ileoscopia: No');
       if (has(v.retro) && al !== 'reservorio' && !hartmannF(ctx)) L.push('Retrovisión rectal: ' + v.retro);
-      // el estándar ≥ 6 min se define desde el ciego en un examen completo: sin calificar si no se llegó (COLON-12)
-      if (has(v.retiro) && !noColPrep(v)) L.push('Tiempo de retiro: ' + n(v.retiro) + ' min' + (sc.alcance !== 'ciego' ? '' : Number(v.retiro) >= 6 ? ' (adecuado, ≥ 6 min)' : ' (subóptimo, < 6 min)'));
+      // solo el tiempo, sin calificarlo (Lucho, 25-12-2026): la meta de 8 min es un promedio del endoscopista, no de un examen
+      if (has(v.retiro) && !noColPrep(v)) L.push('Tiempo de retiro: ' + n(v.retiro) + ' min');
       if (has(v.insercion)) L.push('Longitud de inserción: ' + n(v.insercion) + ' cm');
       return L.join('\n');
     },
@@ -5817,7 +5842,7 @@ try{(function(){
       ] },
       { id: 'circ', label: '% circunferencia', type: 'chips', options: CIRC, default: '50-75' },
       { id: 'ext', label: 'Extensión longitudinal', type: 'num', unit: 'cm', min: 1, max: 30, step: 1, default: '' },
-      { id: 'esten', label: 'Estenosis', type: 'chips', default: 'no', options: [
+      { id: 'esten', label: 'Estenosis', type: 'chips', default: '', options: [
         { v: 'no', label: 'No estenosante' },
         { v: 'pasa', label: 'Estenosante, permite paso' },
         { v: 'no pasa', label: 'Estenosante, no permite paso' },
@@ -8930,6 +8955,7 @@ try{(function(){
   EndoApp.finding({
     id: 'eso_cuerpo_extrano', label: 'Cuerpo extraño / impactación esofágica (hallazgo + manejo simple)', group: 'Cuerpo extraño y post-quirúrgico', where: W,
     keywords: 'cuerpo extrano impactacion bolo alimentario carne moneda pila espina extraccion',
+    warn: function (v) { return window.EndoCtl ? EndoCtl.boloWarn(v) : ''; },
     fields: [
       { id: 'tipo', label: 'Tipo', type: 'chips', options: CE, default: 'bolo' },
       { id: 'detalle', label: 'Detalle', type: 'text', placeholder: 'ej. espina de pescado', show: function (v) { return v.tipo === 'otro' || v.tipo === 'punzante'; } },
@@ -9506,8 +9532,8 @@ try{(function(){
       { id: 'eg_inc', pin: true, label: 'EGGIM · incisura', type: 'chips', options: EG_OPTS, default: '0', show: function (v) { return !!v.eggim_on; } },
       { id: 'eg_cme', pin: true, label: 'EGGIM · cuerpo curvatura menor', type: 'chips', options: EG_OPTS, default: '0', show: function (v) { return !!v.eggim_on; } },
       { id: 'eg_cma', pin: true, label: 'EGGIM · cuerpo curvatura mayor', type: 'chips', options: EG_OPTS, default: '0', show: function (v) { return !!v.eggim_on; } },
-      // solo para la vigilancia al pie (MAPS II 2019 / AGA 2020); no se redacta en el cuerpo del informe
-      { id: 'gim_riesgo', label: 'Metaplasia intestinal: histología previa / riesgo', type: 'multi', default: [], pin: true, hint: 'Solo orienta el intervalo de vigilancia en las recomendaciones (MAPS II 2019 / AGA 2020)', options: [
+      // solo para la vigilancia al pie (MAPS III 2025 / AGA 2020); no se redacta en el cuerpo del informe
+      { id: 'gim_riesgo', label: 'Metaplasia intestinal: histología previa / riesgo', type: 'multi', default: [], pin: true, hint: 'Solo orienta el intervalo de vigilancia en las recomendaciones (MAPS III 2025 / AGA 2020)', options: [
         { v: 'olgim34', label: 'OLGIM III-IV', hint: 'Estadio OLGIM (u OLGA) III-IV en biopsias previas' },
         { v: 'olgim12', label: 'OLGIM I-II', hint: 'Estadio OLGIM I-II en biopsias previas' },
         { v: 'extensa', label: 'MI extensa', hint: 'Metaplasia intestinal en antro y cuerpo' },
@@ -13592,7 +13618,7 @@ try{(function(){
   var ALTA_EDA = { ulcera_ar: 1, varices_lig: 1, ibp: 1, hp: 1, gep: 1 };
   function curExam() { try { var st = typeof EndoUI !== 'undefined' && EndoUI.state && EndoUI.state(); return (st && st.exam) || ''; } catch (e) { return ''; } }
   var CONTROL = [
-    { v: 'auto', label: 'Sugerido', hint: 'Redactado según hallazgos y guías (ESGE, USMSTF, MAPS II)' },
+    { v: 'auto', label: 'Sugerido', hint: 'Redactado según hallazgos y guías (ESGE, USMSTF, MAPS III)' },
     { v: 'editar', label: 'Editar', hint: 'Escribir el intervalo a mano (reemplaza el sugerido)' },
     '3 meses', '6 meses', '1 año', '3 años', '5 años', '10 años'];
   // TERAP-18 (Lucho): en EDA + colonoscopia, control propio de la colonoscopia; el chip «Control» queda para la EDA
@@ -13703,6 +13729,15 @@ try{(function(){
     return ci.pmNoSize && !ci.pmSized && r0 ? r0.replace(/ \(piecemeal\) ≥ 20 mm/g, ' (piecemeal)') : r0;
   }
   var CCR_PROT = 'Próxima colonoscopia de vigilancia post-resección de cáncer colorrectal según protocolo: al año de la cirugía, luego 3 años después de ese control y luego cada 5 años (USMSTF 2016 / ESGE-ESCP 2019).';
+  // Lucho (25-12-2026): poscáncer con adenomas, manda el plazo que ocurra antes. El calendario poscáncer nunca pasa de 5 años:
+  // un intervalo por pólipos de 5 a 10 o de 7 a 10 años no lo alarga; uno de 1, 3 o 3 a 5 años puede acortarlo.
+  function conCa(t) {
+    var chico = ' Los pólipos pequeños resecados no alargan ese plazo.', m = /colonoscopia en [57] a 10 años \(([^;]*); USMSTF 2020\)/.exec(t);
+    if (m) return t.slice(0, m.index) + m[1] + '. ' + CCR_PROT + chico + (/ Si alguna lesión midió/.test(t) ? ' Si alguna lesión midió ≥ 10 mm, el control es en 3 años como máximo.' : '');
+    if (/en [57] a 10 años/.test(t)) return CCR_PROT.replace(/\.$/, '; ajustar según histología.') + chico;
+    if (/coloproctología/.test(t)) return t;
+    return t.replace(/; según ESGE 2020, sin vigilancia: retorno[^.]*\./, '.').replace(' o retorno a tamizaje (ESGE 2020)', '') + ' Por el antecedente de cáncer colorrectal resecado, rige el plazo que ocurra antes: este o el del calendario poscáncer (al año de la cirugía, luego 3 años después de ese control y luego cada 5 años; USMSTF 2016 / ESGE-ESCP 2019).';
+  }
   function colControl0(ci) {
     if (ci.neo) return 'Evaluación por equipo de coloproctología con resultado de biopsias y estudio de etapificación.';
     if (ci.deep) return 'Evaluación por equipo de coloproctología para definir manejo de la lesión con sospecha de invasión submucosa profunda (biopsias dirigidas o resección quirúrgica) y estudio de etapificación.';
@@ -13733,14 +13768,14 @@ try{(function(){
     // poscáncer colorrectal: sin adenomas manda el calendario poscáncer, no el retorno a tamizaje
     var pxCa = ci.indic.indexOf('Control post-cirugía colorrectal') >= 0, sinAd = ci.les.every(function (l) { return l.hp && l.size < 10; });
     if (px && pxCa && /sin lesiones neoplásicas; retorno|< 10 mm; retorno a tamizaje/.test(px) && !/adenoma|serrada/.test(px)) return px.replace(/;? retorno a tamizaje.*$/, '.') + ' ' + CCR_PROT;
-    if (px) return px;
+    if (px) return pxCa ? conCa(px) : px;
     if (pxCa && ci.les.length && sinAd && !ci.deepRes) return CCR_PROT.replace(/\.$/, '; ajustar según histología.');
     // lesión con sospecha de invasión profunda resecada: no corresponde intervalo de tamizaje
     if (ci.deepRes) return deepResTxt;
     if (ci.resected && ci.les.length) {
       var iv = colInterval(ci);
       if (ci.indic.indexOf('Vigilancia post-polipectomía') >= 0 && /retorno a tamizaje/.test(iv)) iv = iv.replace(/,? (o )?retorno a tamizaje( \(ESGE 2020\))?/, '') + ' Por tratarse de vigilancia post-polipectomía, el intervalo se ajusta además según hallazgos de la colonoscopia índice (USMSTF 2020).';
-      return iv;
+      return pxCa ? conCa(iv) : iv;
     }
     if (ci.scar === 'sin' && !ci.resected && !ci.eii) return 'Próxima colonoscopia en 1 año (cicatriz de resección previa sin recurrencia; USMSTF 2020)' + (ci.scarBx ? ', ajustar según histología de las biopsias de la cicatriz.' : '.');
     if (ci.resected) return 'Intervalo de la próxima colonoscopia según resultado histológico (recomendaciones USMSTF 2020 / ESGE 2020).';
@@ -13812,6 +13847,8 @@ try{(function(){
   }
   // Para la carta al paciente (features/patologia.js): las mismas líneas de control que van al informe
   if (typeof window !== 'undefined') window.EndoCtl = {
+    // aviso en pantalla del hallazgo «bolo alimentario» (no se escribe en el informe)
+    boloWarn: function (v) { return v && v.tipo === 'bolo' && !esoBx() ? { text: 'Biopsias de esófago (bolo alimentario)', field: 'tipo' } : ''; },
     lines: function (ctx) {
       var ex = examsNow(ctx), o = { col: null, eda: [] };
       try { if (ex.indexOf('eda') >= 0) o.eda = edaControl(edaInfo(ctx)); } catch (e) { }
@@ -13871,9 +13908,17 @@ try{(function(){
     return R && R.findings ? R.findings.filter(function (d) { return d.id === id; })[0] : null;
   }
   var H = (typeof EndoHelpers !== 'undefined' && EndoHelpers) || null;
+  // ¿hay un frasco de esófago (o de lo que se biopsió en el esófago) en este examen?
+  function esoBx() {
+    var st = null; try { st = typeof EndoUI !== 'undefined' && EndoUI.state && EndoUI.state(); } catch (e) { }
+    if (!st || st.bxOn === false || !Array.isArray(st.frascos)) return false;
+    var E = ((st.sections && st.sections.esofago) || {}).findings || [];
+    return st.frascos.some(function (f) { return f && has(f.sitio) && (/es[oó]f[aá]g/i.test(f.sitio) || E.some(function (x) { return x.uid && String(f.src || '').split('#')[0] === x.uid; })); });
+  }
   function edaInfo(ctx) {
     var S = (ctx && ctx.sections) || {}, F = [], V = (ctx && ctx.values) || {}, Hd = V.eda_datos || (ctx && ctx.exam === 'eda' && ctx.header) || {};
-    var o = { F: F, recs: [], ureasa: (V.eda_proc || {}).ureasa || '', ulcHR: false, ulcGas: false, lig: false, varBleed: false, hda: arr(Hd.indicacion).indexOf('HDA') >= 0, barrett: null, neo: false, autoinm: false, est: V.estomago || {}, mifocal: false };
+    var ed = parseInt((ctx && ctx.edad) || '', 10);
+    var o = { F: F, recs: [], ureasa: (V.eda_proc || {}).ureasa || '', ulcHR: false, ulcGas: false, lig: false, varBleed: false, hda: arr(Hd.indicacion).indexOf('HDA') >= 0, barrett: null, neo: false, autoinm: false, edad: isNaN(ed) ? null : ed, est: V.estomago || {}, mifocal: false };
     EDA_SECS.forEach(function (k) { ((S[k] && S[k].findings) || []).forEach(function (f) { if (f && f.fid) F.push({ fid: f.fid, v: f.v || {}, sec: k, tag: f._tag || '' }); }); });
     F.forEach(function (f) {
       var v = f.v;
@@ -13882,6 +13927,8 @@ try{(function(){
       if (/^les_/.test(f.fid) && LES_RES[v.tx]) {
         o.resEDA = true;
         if ((f.fid === 'les_sup_gastrica' || f.fid === 'les_sup_esofagica') && /^(emr|emrc|emrl|esd)$/.test(v.tx)) o.recs.push('Lesión superficial ' + (f.fid === 'les_sup_gastrica' ? 'gástrica' : 'esofágica') + (f.tag ? ' ' + f.tag : '') + ' resecada endoscópicamente: conducta según histología y criterios de resección curativa; si la resección es curativa, EDA de control a los 3 a 6 meses y luego anual (ESGE 2022).');
+        // ESGE 2021 (duodenal no ampular): a los 3 meses y, sin recurrencia, al año siguiente. La papilectomía tiene su propia guía: no se extrapola
+        else if (f.fid === 'les_adenoma_duodenal' && v.tipo !== 'amp') o.recs.push('Lesión duodenal' + (f.tag ? ' ' + f.tag : '') + ' resecada endoscópicamente: EDA de control a los 3 meses y, si no hay recurrencia, otra al año de ese control; luego según ubicación, resección en bloque e histología. Si la histología confirma adenoma, colonoscopia si no se ha realizado (ESGE 2021).');
         else if (f.fid === 'les_polipo_gastrico' && v.tipo === 'ad') o.recs.push('Pólipo gástrico' + (f.tag ? ' ' + f.tag : '') + ' resecado: si la histología confirma adenoma, EDA de control al año para descartar recurrencia y lesiones sincrónicas (BSG 2010, pólipos gástricos).');
       }
       if ((f.fid === 'hem_dieulafoy' || f.fid === 'hem_dieulafoy_eso') || (f.fid === 'hem_mallory' && /^(jet|napa|vaso|coagulo)$/.test(v.estado || '')) || (/^hem_(gave|angiectasia)$/.test(f.fid) && has(v.sangrado) && v.sangrado !== 'no') || (/^hem_(cameron|pospolipectomia)$/.test(f.fid) && /^(jet|napa|vaso|coagulo)$/.test(v.estado || '')) || (f.fid === 'est_gph' && v.sangrado === true) || (/^les_neo_/.test(f.fid) && arr(v.aspecto).indexOf('con sangrado espontáneo activo') >= 0)) o.stig = o.stigF = true;
@@ -13903,6 +13950,7 @@ try{(function(){
         else if (!arr(v.txv).length && v.tam === 'pequeñas') o.varSmall = true;
       } else if (f.fid === 'hem_varices_gas') {
         if (arr(v.txg).indexOf('ligadura') >= 0) o.lig = true; else if (arr(v.txg).length) o.varTx = true;
+        if (/^(GOV2|IGV1)$/.test(v.sarin || '') && v.rojos && !arr(v.txg).length && (!has(v.sangrado) || v.sangrado === 'no')) o.varGasR = v.sarin;
         if (has(v.sangrado) && v.sangrado !== 'no') o.varBleed = true;
       } else if (f.fid === 'hem_sangrado') {
         o.blood = true; if (arr(v.tipo).indexOf('sangre fresca') >= 0 || arr(v.tipo).indexOf('coágulos') >= 0) o.stig = true;
@@ -13925,6 +13973,8 @@ try{(function(){
       else if ((f.fid === 'eso_caustica' || f.fid === 'est_caustica') && /^(IIb|III|IV)/.test(v.grado || '')) { var ZG = ['IIb', 'IIIa', 'IIIb', 'IV']; if (!o.caust || ZG.indexOf(v.grado) > ZG.indexOf(o.caust)) o.caust = v.grado; } // esófago y estómago: manda el grado mayor
       // v1.2.45 (Lucho): Zargar 0-IIa (bajo riesgo de estenosis) también tiene su indicación de dieta y control
       else if ((f.fid === 'eso_caustica' || f.fid === 'est_caustica') && /^(0|I|IIa)$/.test(v.grado || '') && !o.caust) o.caustLow = (o.caustLow && o.caustLow > v.grado) ? o.caustLow : v.grado;
+      // bolo alimentario: histología de esófago para buscar la causa (ESGE 2016); si ya hay frasco de esófago, no se repite
+      if ((f.fid === 'tx_cuerpo_extrano' || f.fid === 'eso_cuerpo_extrano') && v.tipo === 'bolo' && !esoBx()) o.bolo = true;
       // recomendaciones que el hallazgo deja para el pie (def.recPie): seguimiento, ecoendoscopia, etapificación…
       var def = findDef(f.fid);
       if (def && typeof def.recPie === 'function') {
@@ -13975,6 +14025,12 @@ try{(function(){
     // test de ureasa positivo sin úlcera: todo H. pylori positivo se trata y se confirma la erradicación (Maastricht VI 2022)
     if (ei.ureasa === 'pos' && !ei.ulcLR && !ei.ulcHR && !(P && P.hp === '+')) out.push(HP_POS);
     if (ei.varPP && !ei.lig && !ei.varBleed && !ei.varErr) out.push('Várices esofágicas medianas o grandes, o con signos rojos, sin ligadura: profilaxis primaria con betabloqueo no selectivo o ligadura, según equipo tratante.');
+    // várices cardiofundales con signos rojos sin tratar (Lucho, 25-12-2026): ESGE 2022, recs. de profilaxis primaria; AASLD 2024, enunciados 41 y 42
+    if (ei.varGasR && !ei.varBleed) {
+      if (ei.hda && !ei.ulcHR && !ei.stigF) out.push('Várices gástricas ' + ei.varGasR + ' con signos rojos, sin tratamiento en este examen, en contexto de hemorragia digestiva: considerarlas como posible origen y definir con equipo tratante terapia con cianoacrilato (ESGE 2022).');
+      else out.push('Várices gástricas ' + ei.varGasR + ' con signos rojos, sin tratamiento en este examen: con cirrosis compensada e hipertensión portal clínicamente significativa, betabloqueo no selectivo (de preferencia carvedilol) si no hay contraindicación; si no puede recibirlo, considerar cianoacrilato en centro con experiencia, solo o con coils guiados por ecoendoscopia (ESGE 2022 / AASLD 2024).');
+    }
+    if (ei.bolo) out.push('Impactación de bolo alimentario sin biopsias de esófago en este examen: estudiar la causa con histología del esófago, para buscar esofagitis eosinofílica (ESGE 2016), con al menos 6 muestras de 2 niveles (ACG/ASGE 2025).');
     // várices gástricas con cianoacrilato fuera de hemorragia, y várices pequeñas sin tratar (Baveno VII 2022)
     if (ei.varTx && !ei.varHDA && !ei.lig) out.push('Várices tratadas con cianoacrilato: control endoscópico para evaluar la obliteración y la necesidad de nuevas sesiones, según equipo tratante.');
     if (ei.varSmall && !ei.varPP && !ei.lig && !ei.varBleed && !ei.varErr && !ei.varTx) out.push('Várices esofágicas pequeñas sin signos rojos: con hipertensión portal clínicamente significativa, betabloqueo no selectivo (de preferencia carvedilol) para prevenir la descompensación; sin betabloqueo, EDA de vigilancia cada 1 a 2 años.');
@@ -14001,35 +14057,37 @@ try{(function(){
         else out.push('Segmento columnar < 1 cm: sin indicación de vigilancia endoscópica de Barrett (ESGE 2023).');
       }
     }
-    // Atrofia / metaplasia intestinal gástrica (MAPS II 2019; AGA 2020). gim_riesgo: histología previa y antecedentes.
+    // Atrofia / metaplasia intestinal gástrica (MAPS III 2025; AGA 2020). gim_riesgo: histología previa y antecedentes.
     var e = ei.est, k = e.kimura || '', eg = eggimTot(e), gr = arr(e.gim_riesgo), g = function (x) { return gr.indexOf(x) >= 0; };
+    // MAPS III 2025 (rec. 31): vigilancia cada 3 años desde Kimura C-3, EGGIM ≥ 5 u OLGA/OLGIM III-IV; rec. 6: no en asintomáticos > 80 años
+    var kHi = /^(C-3|O-[123])$/.test(k);
+    var viejo = ei.edad > 80 ? ' Por edad mayor de 80 años: si está asintomático, no iniciar o suspender esta vigilancia (MAPS III 2025).' : ei.edad == null ? ' En personas asintomáticas mayores de 80 años no corresponde.' : '';
     // OLGIM informado por anatomía patológica: manda sobre la estimación endoscópica (Kimura/EGGIM) y deja de ser provisorio
     var pOl = P && P.olgim;
-    // OLGIM I-II con atrofia endoscópica extensa (Kimura O-2/O-3 o EGGIM ≥ 5): discordante; OLGIM no mide la atrofia sin metaplasia (OLGA), no se anula la estimación endoscópica (MAPS II 2019)
-    var olDisc = pOl && !/^(III|IV)$/.test(pOl) && (k === 'O-2' || k === 'O-3' || eg >= 5) ? [k === 'O-2' || k === 'O-3' ? 'Kimura-Takemoto ' + k : '', eg >= 5 ? 'EGGIM ' + eg : ''].filter(has).join(', ') : '';
-    if (pOl) { gr = gr.filter(function (x) { return x !== 'olgim12' && x !== 'olgim34'; }).concat(/^(III|IV)$/.test(pOl) ? 'olgim34' : olDisc ? [] : 'olgim12'); k = ''; eg = 0; ei = Object.assign({}, ei, { mifocal: false }); }
-    if (olDisc) out.push('Atrofia/metaplasia endoscópica extensa (' + olDisc + ') con OLGIM ' + pOl + ' en la histología (discordante): correlacionar con la estadificación OLGA (la atrofia sin metaplasia no se refleja en OLGIM) y mantener ' + EDA3_ + ' (MAPS II 2019).');
+    // OLGIM I-II con atrofia endoscópica extensa (Kimura C-3 o mayor, o EGGIM ≥ 5): discordante; OLGIM no mide la atrofia sin metaplasia (OLGA), no se anula la estimación endoscópica
+    var olDisc = pOl && !/^(III|IV)$/.test(pOl) && (kHi || eg >= 5) ? [kHi ? 'Kimura-Takemoto ' + k : '', eg >= 5 ? 'EGGIM ' + eg : ''].filter(has).join(', ') : '';
+    if (pOl) { gr = gr.filter(function (x) { return x !== 'olgim12' && x !== 'olgim34'; }).concat(/^(III|IV)$/.test(pOl) ? 'olgim34' : olDisc ? [] : 'olgim12'); k = ''; kHi = false; eg = 0; ei = Object.assign({}, ei, { mifocal: false }); }
+    if (olDisc) out.push('Atrofia/metaplasia endoscópica con criterio de vigilancia (' + olDisc + ') con OLGIM ' + pOl + ' en la histología (discordante): correlacionar con la estadificación OLGA (la atrofia sin metaplasia no se refleja en OLGIM) y mantener ' + EDA3_ + ' (MAPS III 2025).' + viejo);
     var atrExt = !!ei.atrExt && !pOl && (!k || k === 'C-0') && !eg;
-    var histoHi = g('olgim34') || g('extensa'), endoHi = k === 'O-2' || k === 'O-3' || eg >= 5 || atrExt;
+    var histoHi = g('olgim34') || g('extensa'), endoHi = kHi || eg >= 5 || atrExt;
     var rf = [g('incompleta') ? 'metaplasia intestinal incompleta' : '', g('fam') ? 'antecedente familiar de cáncer gástrico' : ''].filter(has);
-    var whyHi = [g('olgim34') ? 'OLGIM III-IV' : '', g('extensa') ? 'metaplasia intestinal extensa (antro y cuerpo)' : '', k === 'O-2' || k === 'O-3' ? 'Kimura-Takemoto ' + k : '', eg >= 5 ? 'EGGIM ' + eg : '', atrExt ? 'atrofia endoscópica extensa, antro y cuerpo' : ''].filter(has);
+    var whyHi = [g('olgim34') ? 'OLGIM III-IV' : '', g('extensa') ? 'metaplasia intestinal extensa (antro y cuerpo)' : '', kHi ? 'Kimura-Takemoto ' + k : '', eg >= 5 ? 'EGGIM ' + eg : '', atrExt ? 'atrofia endoscópica extensa, antro y cuerpo' : ''].filter(has);
     var EDA3 = EDA3_;
     // neoplasia gástrica avanzada: no corresponde vigilancia de lesiones precursoras (EDA-9)
     if (ei.neoG) { /* sin líneas de atrofia/metaplasia */ }
     else if (ei.tne1 && !histoHi && !rf.length) { /* un solo intervalo: el del TNE, que es más corto */ }
-    else if (!histoHi && !rf.length && ei.sinBx && !pOl && (endoHi || k === 'C-3' || k === 'O-1')) out.push('Atrofia/metaplasia ' + (endoHi ? 'extensa (' + whyHi.join(', ') + ')' : '(Kimura-Takemoto ' + k + ')') + ' sin biopsias en este examen: completar la estadificación histológica (OLGA/OLGIM) para definir el intervalo de vigilancia' + (endoHi ? '; mientras tanto, ' + EDA3 : '') + ' (MAPS II 2019).');
+    else if (!histoHi && !rf.length && ei.sinBx && !pOl && endoHi) out.push('Atrofia/metaplasia con criterio de vigilancia (' + whyHi.join(', ') + ') sin biopsias en este examen: completar la estadificación histológica (OLGA/OLGIM) para definir el intervalo de vigilancia; mientras tanto, ' + EDA3 + ' (MAPS III 2025).' + viejo);
     else if (histoHi || endoHi) {
       // el antecedente familiar no es razón de los 3 años: acorta el intervalo (frase aparte; TERAP-17)
       var w = whyHi.concat(rf.filter(function (x) { return !/familiar/.test(x); })).join(', ');
-      if (histoHi) out.push('Vigilancia de lesiones gástricas precursoras: ' + EDA3 + ' (' + w + '; MAPS II 2019)' + (g('fam') ? '; por el antecedente familiar de cáncer gástrico puede considerarse acortar a cada 1 a 2 años (MAPS II 2019)' : '') + '.');
-      else out.push('Intervalo provisorio, según histología pendiente (OLGA/OLGIM): ' + EDA3 + ' por atrofia/metaplasia extensa (' + w + '; MAPS II 2019).' + (g('fam') ? ' Por el antecedente familiar de cáncer gástrico puede considerarse acortar a cada 1 a 2 años (MAPS II 2019).' : '') + ' Se ajustará con el resultado de las biopsias.');
-    } else if (rf.length) out.push('Vigilancia de lesiones gástricas precursoras: ' + EDA3 + ' (' + rf.join(', ') + '; MAPS II 2019 / AGA 2020).');
-    else if (k === 'C-3' || k === 'O-1') out.push('Vigilancia endoscópica según estadificación histológica pendiente (OLGA/OLGIM III-IV: EDA cada 3 años; MAPS II 2019).');
-    else if (ei.autoinm && !ei.tne1) out.push('Vigilancia endoscópica cada 3 a 5 años por gastritis atrófica autoinmune (MAPS II 2019), ajustar según histología.');
+      if (histoHi) out.push('Vigilancia de lesiones gástricas precursoras: ' + EDA3 + ' (' + w + '; MAPS III 2025' + (g('extensa') && !g('olgim34') && !endoHi ? ' / AGA 2020' : '') + ')' + (g('fam') ? '; por el antecedente familiar de cáncer gástrico puede considerarse acortar a cada 1 a 2 años (MAPS III 2025)' : '') + '.' + viejo);
+      else out.push('Intervalo provisorio, según histología pendiente (OLGA/OLGIM): ' + EDA3 + ' por atrofia/metaplasia con criterio de vigilancia (' + w + '; MAPS III 2025).' + (g('fam') ? ' Por el antecedente familiar de cáncer gástrico puede considerarse acortar a cada 1 a 2 años (MAPS III 2025).' : '') + ' Se ajustará con el resultado de las biopsias.' + viejo);
+    } else if (rf.length) out.push('Vigilancia de lesiones gástricas precursoras: con metaplasia intestinal limitada puede considerarse ' + EDA3 + ' (' + rf.join(', ') + '; MAPS III 2025 / AGA 2020).' + viejo);
+    else if (ei.autoinm && !ei.tne1) out.push('Vigilancia endoscópica cada 3 años por gastritis atrófica autoinmune (MAPS III 2025), ajustar según histología.' + viejo);
     if (ei.tne1) out.push('TNE gástrico tipo 1: EDA de vigilancia cada 1 a 2 años, según histología (ENETS 2023).');
     else if (histoHi || endoHi || rf.length || olDisc || ei.supLes || ei.neoG) { /* ya hay indicación de vigilancia o lesión superficial en estudio: no agregar «sin vigilancia» (EDA-5, EDA-6) */ }
-    else if (g('olgim12') || g('limitada')) out.push('Metaplasia intestinal limitada' + (g('olgim12') ? ' (OLGIM I-II)' : '') + ' sin factores de riesgo adicionales: no requiere vigilancia endoscópica rutinaria (MAPS II 2019 / AGA 2020).');
-    else if (/^C-[12]$/.test(k) || (eg > 0 && eg < 5) || ei.mifocal) out.push('Atrofia/metaplasia leve o limitada: sin indicación de vigilancia endoscópica rutinaria, salvo antecedente familiar de cáncer gástrico, metaplasia intestinal incompleta o extensa en la histología (en ese caso, EDA cada 3 años; MAPS II 2019 / AGA 2020).');
+    else if (g('olgim12') || g('limitada')) out.push('Metaplasia intestinal limitada' + (g('olgim12') ? ' (OLGIM I-II)' : '') + ' sin factores de riesgo adicionales: no requiere vigilancia endoscópica rutinaria (MAPS III 2025 / AGA 2020).');
+    else if (/^C-[12]$/.test(k) || (eg > 0 && eg < 5) || ei.mifocal) out.push('Atrofia/metaplasia leve o limitada: sin indicación de vigilancia endoscópica rutinaria, salvo antecedente familiar de cáncer gástrico, metaplasia intestinal incompleta o extensa en la histología (en ese caso puede considerarse EDA cada 3 años; MAPS III 2025 / AGA 2020).');
     // Aparte explicativo (pedido de Lucho): la conclusión no lleva "leve/grave" ni "alto riesgo"; aquí se explica qué miden las escalas
     var nota = escNota(e);
     if (nota) out.push(nota);
@@ -14484,6 +14542,7 @@ try{(function(){
   EndoApp.finding({
     id: 'tx_cuerpo_extrano', label: 'Extracción de cuerpo extraño (procedimiento detallado)', group: GRP, where: ['eda_proc'],
     keywords: 'cuerpo extraño impactacion bolo alimentario espina moneda pila red roth canastilla capuchon overtube',
+    warn: function (v) { return window.EndoCtl ? EndoCtl.boloWarn(v) : ''; },
     fields: [
       { id: 'tipo', label: 'Tipo', type: 'chips', options: CE_TIPO, default: 'bolo' },
       { id: 'desc', label: 'Descripción', type: 'text', placeholder: 'ej. trozo de carne de 3 cm', show: function (v) { return v.tipo !== 'bolo'; } },
@@ -15985,7 +16044,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
   function ctxOf(s, ex, extra) {
     var vals = {}; Object.keys(state.sections).forEach(function (k) { vals[k] = state.sections[k].v; });
     var exams = examList(state.exam);
-    return Object.assign({ section: s.id, sectionTitle: s.title, exam: ex, exams: exams, combined: exams.length > 1, header: headerVals(ex), values: vals, sections: state.sections }, extra || {});
+    return Object.assign({ section: s.id, sectionTitle: s.title, exam: ex, exams: exams, combined: exams.length > 1, header: headerVals(ex), values: vals, sections: state.sections, edad: patient.edad }, extra || {});
   }
   // Contexto para show(v, ctx) de los campos: examen(es), sección y hallazgos presentes en ella
   function fieldCtx(s, ex, fi) {
@@ -16337,6 +16396,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
     var inp = function (k, lab, ph, w) {
       var i = el('input', { type: 'text', value: patient[k] || '', placeholder: ph, 'aria-label': lab, autocomplete: 'off', spellcheck: 'false' });
       i.oninput = function () { patient[k] = i.value; m.classList.toggle('filled', !!(patient.nombre || patient.rut)); updPrintHdr(); if (k === 'rut' || k === 'nombre') try { document.dispatchEvent(new CustomEvent('endo:patient')); } catch (e) { } };
+      if (k === 'edad') i.onchange = function () { refresh(); }; // la vigilancia gástrica depende de la edad (> 80 años, MAPS III)
       return el('label', { class: 'mf', style: w ? 'flex:' + w : '' }, [el('span', { text: lab }), i]);
     };
     m.appendChild(el('div', { class: 'mrow' }, [inp('nombre', 'Paciente', cif ? 'Nombre (se guarda cifrado)' : 'Nombre (no se guarda)', '2 1 140px'), inp('rut', 'RUT / Ficha', '—', '1 1 84px'), inp('edad', 'Edad', '—', '0 0 44px'), inp('fecha', 'Fecha', '', '0 0 84px'), inp('nexam', 'N° examen', '—', '1 1 64px')]));
@@ -18919,12 +18979,13 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       if (bs.every(function (x) { return x !== ''; })) { r.bTot = bs[0] + bs[1] + bs[2]; r.bOk = r.bTot >= 6 && bs.every(function (x) { return x >= 2; }) ? 'Sí' : 'No'; } else { r.bTot = ''; r.bOk = ''; }
       var rt = get('col_datos', 'retiro'); r.retiro = h.has(rt) && !isNaN(+rt) ? +rt : '';
       r.ileo = txt('col_datos', 'ileo');
-      var nP = 0, nR = 0, ad = false, sinDato = false, infr = false, rutg = false;
+      var nP = 0, nR = 0, ad = false, sinDato = false, infr = false, rutg = false, ser = false;
       sectionsOf('colono').forEach(function (s) {
         ((state.sections[s.id] || {}).findings || []).forEach(function (fi) {
           var v = fi.v || {}, id = fi.fid, cnt = Math.max(1, parseInt(v.n, 10) || 1);
           if (id === 'col_polipo' || id === 'col_polipos_mult' || id === 'col_lst') nP += id === 'col_lst' ? 1 : cnt;
           var res = (h.has(v.reseccion) && v.reseccion !== 'no' && /asa|pinza|EMR|ESD|polipect/i.test(v.reseccion)) || (h.has(v.manejo) && v.manejo !== 'no' && /EMR|ESD|asa|resecc/i.test(v.manejo));
+          if (v.ssl && (id === 'col_polipo' || id === 'col_polipos_mult')) ser = true;
           if (res) nR += (id === 'col_polipo' || id === 'col_polipos_mult') ? cnt : 1;
           if (id === 'col_lst' || id === 'col_neoplasia' || v.nice === '2' || v.nice === '3' || ['2A', '2B', '3'].indexOf(String(v.jnet)) >= 0) ad = true;
           else if ((id === 'col_polipo' || id === 'col_polipos_mult') && !h.has(v.nice) && !h.has(v.jnet)) sinDato = true; // pólipo sin NICE/JNET: no se sabe
@@ -18936,6 +18997,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       });
       if (al === 'ciego' && rutg) r.cecal = 'n/a'; else if (al === 'ciego' && infr) r.cecal = 'No'; // (COLON-3)
       r.nPol = nP; r.nRes = nR; r.adeno = ad ? 'Sí' : (sinDato ? '' : 'No'); // sin dato: fuera del denominador de la ADR estimada
+      r.serr = ser ? 'Sí' : 'No'; if (state._serrHist === 'Sí' || state._serrHist === 'No') r.serrHist = state._serrHist; // lesión serrada sésil: aspecto y, si está, histología
       if (state._adenoHist === 'Sí' || state._adenoHist === 'No') r.adenoHist = state._adenoHist; // resultado AP ingresado (patologia.js)
       r.hallCol = labs('colono');
     }
@@ -18963,7 +19025,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
       if (!state._rid) state._rid = uid() + uid();
       var r = regRecord(), L = regList(), i = -1;
       L.forEach(function (x, j) { if (x.id === r.id) i = j; });
-      if (i >= 0) { r.fecha = L[i].fecha || r.fecha; if (!r.adenoHist && L[i].adenoHist) r.adenoHist = L[i].adenoHist; L[i] = r; } else L.push(r);
+      if (i >= 0) { r.fecha = L[i].fecha || r.fecha; if (!r.adenoHist && L[i].adenoHist) r.adenoHist = L[i].adenoHist; if (!r.serrHist && L[i].serrHist) r.serrHist = L[i].serrHist; L[i] = r; } else L.push(r);
       if (L.length > 5000) L = L.slice(-5000);
       lsSet(LS_REG, L); save();
       try { document.dispatchEvent(new CustomEvent('endo:registrado', { detail: { id: r.id } })); } catch (e) { } // previo.js: historial cifrado (si está activado)
@@ -18972,7 +19034,7 @@ if (typeof module !== 'undefined') module.exports = EndoScales;
   var REG_COLS = [['fecha', 'Fecha'], ['examen', 'Examen'], ['indic', 'Indicaciones'], ['endo', 'Endoscopista'], ['urg', 'Urgencia / UCI'], ['asa', 'ASA'], ['hIni', 'Hora inicio'], ['hFin', 'Hora término'],
     ['sed', 'Sedación'], ['hallEda', 'Hallazgos EDA'], ['sydney', 'Biopsias Sydney'], ['ureasa', 'Test de ureasa'], ['nFr', 'N° frascos'],
     ['cecal', 'Intubación cecal'], ['alcance', 'Alcance'], ['bD', 'Boston derecho'], ['bT', 'Boston transverso'], ['bI', 'Boston izquierdo'], ['bTot', 'Boston total'], ['bOk', 'Preparación adecuada'],
-    ['retiro', 'Tiempo de retiro (min)'], ['ileo', 'Ileoscopia'], ['nPol', 'N° pólipos'], ['nRes', 'N° lesiones resecadas'], ['adeno', 'Adenoma sospechado (NICE 2 / JNET 2A-3 / LST)'], ['hallCol', 'Hallazgos colonoscopia'],
+    ['retiro', 'Tiempo de retiro (min)'], ['ileo', 'Ileoscopia'], ['nPol', 'N° pólipos'], ['nRes', 'N° lesiones resecadas'], ['adeno', 'Adenoma sospechado (NICE 2 / JNET 2A-3 / LST)'], ['serr', 'Lesión serrada sésil sospechada'], ['hallCol', 'Hallazgos colonoscopia'],
     ['fotos', 'N° fotos'], ['eventos', 'Eventos adversos'], ['rolTxt', 'Rol'], ['tutor', 'Tutor'], ['procTxt', 'Procedimientos'], ['tInf', 'Tiempo de informe (min)'], ['ver', 'Versión app']];
   function regCSV(sep) {
     var cell = function (x) {
@@ -20779,7 +20841,7 @@ try{(function(){
 /* ===== calidad.js — Panel de calidad por endoscopista =====
    Lee el registro anónimo de procedimientos (localStorage 'endoinforme.v1.registro', creado por core.js al copiar o
    imprimir un informe: regRecord) y muestra los indicadores de calidad de la colonoscopia con su meta
-   ESGE 2017 / ASGE-ACG 2015, un semáforo y el n. No guarda nada nuevo del paciente (el registro no tiene nombre,
+   ACG/ASGE 2024 (y mínimos ESGE 2017), un semáforo y el n. No guarda nada nuevo del paciente (el registro no tiene nombre,
    RUT ni edad). Se abre desde la barra superior, Ajustes y la pantalla de inicio. API: window.EndoCalidad.open(). */
 var KREG = 'endoinforme.v1.registro', KPREF = 'endoinforme.v1.calidad', KSET = 'endoinforme.v1.settings';
 var MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -20841,9 +20903,12 @@ function stats(L) {
     var known = C.filter(function (r) { return isH(r) || n0(r.nPol) === 0; });
     S.adr = { num: known.filter(function (r) { return r.adenoHist === 'Sí'; }).length, den: known.length, hist: true, pend: C.length - known.length };
   } else { var withAd = C.filter(function (r) { return r.adeno === 'Sí' || r.adeno === 'No'; }); S.adr = { num: withAd.filter(function (r) { return r.adeno === 'Sí'; }).length, den: withAd.length, hist: false }; }
+  // lesión serrada sésil: manda la histología; si no la hay, el aspecto endoscópico. Registros antiguos con pólipos y sin el dato: fuera
+  var sv = function (r) { return r.serrHist || r.serr || (n0(r.nPol) === 0 ? 'No' : ''); }, sk = C.filter(function (r) { return sv(r); });
+  S.serr = { num: sk.filter(function (r) { return sv(r) === 'Sí'; }).length, den: sk.length };
   var rt = C.filter(function (r) { return typeof r.retiro === 'number' && r.retiro > 0; }), rtD = rt.filter(function (r) { return !(n0(r.nRes) > 0); });
   var use = rtD.length ? rtD : rt;
-  S.retiro = { med: median(use.map(function (r) { return r.retiro; })), den: use.length, ge6: use.filter(function (r) { return r.retiro >= 6; }).length, diag: !!rtD.length, all: rt.length };
+  S.retiro = { med: median(use.map(function (r) { return r.retiro; })), den: use.length, ge8: use.filter(function (r) { return r.retiro >= 8; }).length, avg: use.length ? use.reduce(function (a, r) { return a + r.retiro; }, 0) / use.length : null, diag: !!rtD.length, all: rt.length };
   var bp = C.filter(function (r) { return r.bOk === 'Sí' || r.bOk === 'No'; });
   S.prep = { num: bp.filter(function (r) { return r.bOk === 'Sí'; }).length, den: bp.length, med: median(bp.map(function (r) { return n0(r.bTot); })) };
   var ev = L.filter(function (r) { return evList(r).length; }), types = {};
@@ -20906,7 +20971,7 @@ function open() {
     var S = stats(mine), who = sel === ALL ? 'Todos los endoscopistas' : nameOf(sel);
     box.innerHTML = '';
     // encabezado
-    var hd = mk('div', 'calhd', '<div class="calic">' + ICO.replace(/16/g, '22') + '</div><div class="calht"><h2>Panel de calidad</h2><p>Indicadores de colonoscopia · metas ESGE 2017 y ASGE-ACG 2015</p></div>');
+    var hd = mk('div', 'calhd', '<div class="calic">' + ICO.replace(/16/g, '22') + '</div><div class="calht"><h2>Panel de calidad</h2><p>Indicadores de colonoscopia · metas ACG/ASGE 2024 y mínimos ESGE 2017</p></div>');
     var x = mk('button', 'btn ghost calx', '✕'); x.type = 'button'; x.title = 'Cerrar (Esc)'; x.setAttribute('aria-label', 'Cerrar'); x.onclick = close; hd.appendChild(x);
     box.appendChild(hd);
     if (window.EndoNumeros) box.appendChild(EndoNumeros.tabs('cal', close));
@@ -20950,7 +21015,7 @@ function open() {
     // resumen
     var met = 0, tot = 0;
     var kp = [
-      kpiCecal(S), kpiAdr(S), kpiPdr(S), kpiRet(S), kpiPrep(S)
+      kpiCecal(S), kpiAdr(S), kpiSerr(S), kpiRet(S), kpiPrep(S)
     ];
     kp.forEach(function (k) { if (k.lv !== 'na') { tot++; if (k.lv === 'ok') met++; } });
     var sum = mk('div', 'calsum');
@@ -20962,6 +21027,7 @@ function open() {
     // tarjetas
     var g = mk('div', 'calgrid');
     kp.forEach(function (k, i) { g.appendChild(card(k, i)); });
+    g.appendChild(card(kpiPdr(S), 5));
     g.appendChild(card(kpiCompl(S), 5));
     g.appendChild(card(kpiVol(S), 6));
     box.appendChild(g);
@@ -20990,14 +21056,15 @@ function open() {
     ch.appendChild(chart(sel === ALL ? L : L.filter(function (r) { return endoKey(r) === sel; }), cut));
     box.appendChild(ch);
     // notas
+    if (window.EndoMetas) { var mb = mk('button', 'metlink', 'Ver todas las metas de calidad de la colonoscopia'); mb.type = 'button'; mb.onclick = function () { close(); EndoMetas.open('colono'); }; box.appendChild(mb); }
     box.appendChild(mk('div', 'calnote',
       '<p><b>Cómo se calcula.</b> Registro anónimo de este dispositivo (se suma un procedimiento al copiar o imprimir un informe; sin nombre, RUT ni edad). ' +
       'Intubación cecal: ciego alcanzado sobre colonoscopias con alcance registrado (se excluyen colon operado / muñón rectal). ' +
-      'Retiro: mediana en colonoscopias sin resección (ESGE: ≥ 6 min en ≥ 90 % de los exámenes). ' +
+      'Retiro: promedio en colonoscopias sin resección (ACG/ASGE 2024: ≥ 8 min en exámenes sin biopsias ni resección; es un promedio, no una exigencia por examen). ' +
       'Preparación adecuada: Boston total ≥ 6 con cada segmento ≥ 2. ' +
       'PDR: colonoscopias con ≥ 1 pólipo registrado. ADR estimada: adenoma sospechado por diagnóstico óptico (NICE 2, JNET 2A-3 o LST) mientras la histología no se registre. ' +
-      'ADR con histología: resultado de biopsia ingresado en «Resultado AP» o marcado en «Histología pendiente» (colonoscopia sin pólipos = sin adenoma). Idealmente ADR y PDR se miden en colonoscopias de tamizaje en ≥ 50 años: usa el filtro «Tamizaje» (el registro no guarda la edad).</p>' +
-      '<p class="calref">Referencias: Kaminski MF et al. Performance measures for lower gastrointestinal endoscopy: ESGE Quality Improvement Initiative. Endoscopy 2017;49:378-97. · Rex DK et al. Quality indicators for colonoscopy (ASGE/ACG). Gastrointest Endosc 2015;81:31-53.</p>'));
+      'ADR con histología: resultado de biopsia ingresado en «Resultado AP» o marcado en «Histología pendiente» (colonoscopia sin pólipos = sin adenoma). La ADR se mide desde los 45 años en tamizaje, vigilancia y diagnóstico (el registro no guarda la edad). Lesiones serradas: histología o, si falta, aspecto endoscópico.</p>' +
+      '<p class="calref">Referencias: Kaminski MF et al. Performance measures for lower gastrointestinal endoscopy: ESGE Quality Improvement Initiative. Endoscopy 2017;49:378-97. · Rex DK et al. Quality indicators for colonoscopy (ACG/ASGE). Am J Gastroenterol 2024;119:1754-80.</p>'));
     if (anim) countUp(box);
   }
   function nameOf(k) { if (act && act.key === k) return act.name; var e = E.filter(function (x) { return x.key === k; })[0]; return e ? e.name : 'Endoscopista'; }
@@ -21033,30 +21100,35 @@ function fechaLarga(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); retur
 // ---------- indicadores ----------
 function frac(o, unit) { return o.den ? o.num + ' de ' + o.den + ' ' + unit : 'sin datos'; }
 function kpiCecal(S) {
-  var v = pct(S.cecal), lv = light(v, 90, 5);
-  return { id: 'cecal', t: 'Intubación cecal', v: v, txt: pctTxt(v, 90), lv: lv, scale: 100, goal: 90, ideal: 95,
-    goalTxt: 'Meta ≥ 90 % · ideal ≥ 95 %', n: frac(S.cecal, 'colonoscopias') + (S.cecal.excl ? ' · ' + S.cecal.excl + ' excluida' + (S.cecal.excl === 1 ? '' : 's') + ' (colon operado)' : ''),
-    tag: v != null && v >= 95 ? 'Ideal' : null, src: 'ESGE 2017 · ASGE-ACG 2015' };
+  var v = pct(S.cecal), lv = light(v, 95, 5);
+  return { id: 'cecal', t: 'Intubación cecal', v: v, txt: pctTxt(v, 95), lv: lv, scale: 100, goal: 95,
+    goalTxt: 'Meta ≥ 95 % · mínimo ESGE ≥ 90 %', n: frac(S.cecal, 'colonoscopias') + (S.cecal.excl ? ' · ' + S.cecal.excl + ' excluida' + (S.cecal.excl === 1 ? '' : 's') + ' (colon operado)' : ''),
+    src: 'ACG/ASGE 2024 · ESGE 2017' };
 }
 function kpiAdr(S) {
   var v = pct(S.adr), hist = S.adr.hist;
-  return { id: 'adr', t: hist ? 'ADR' : 'ADR estimada', sub: hist ? 'Tasa de detección de adenomas (histología)' : 'Sospecha endoscópica · histología pendiente', v: v, txt: pctTxt(v, 25), lv: hist && S.adr.pend ? 'na' : light(v, 25, 5), lvTxt: hist && S.adr.pend ? 'Parcial: falta histología' : '', scale: 50, goal: 25,
-    goalTxt: 'Meta ≥ 25 %', n: frac(S.adr, 'colonoscopias') + (hist && S.adr.pend ? ' · ' + S.adr.pend + ' con histología pendiente' : ''), src: 'ESGE 2017 · ASGE-ACG 2015', est: !hist };
+  return { id: 'adr', t: hist ? 'ADR' : 'ADR estimada', sub: hist ? 'Tasa de detección de adenomas (histología)' : 'Sospecha endoscópica · histología pendiente', v: v, txt: pctTxt(v, 35), lv: hist && S.adr.pend ? 'na' : light(v, 35, 10), lvTxt: hist && S.adr.pend ? 'Parcial: falta histología' : '', scale: 70, goal: 35,
+    goalTxt: 'Meta ≥ 35 % · mínimo ESGE ≥ 25 %', n: frac(S.adr, 'colonoscopias') + (hist && S.adr.pend ? ' · ' + S.adr.pend + ' con histología pendiente' : ''), src: 'ACG/ASGE 2024 · ESGE 2017', est: !hist };
 }
 function kpiPdr(S) {
   var v = pct(S.pdr);
-  return { id: 'pdr', t: 'PDR', sub: 'Detección de pólipos · proxy de ADR mientras la histología está pendiente', v: v, txt: pctTxt(v, 40), lv: light(v, 40, 5), scale: 80, goal: 40,
-    goalTxt: 'Referencia ≥ 40 % (≈ ADR 25 %)', n: frac(S.pdr, 'colonoscopias'), src: 'Proxy de ADR (sin meta formal ESGE)' };
+  return { id: 'pdr', t: 'PDR', sub: 'Detección de pólipos · orienta mientras la histología está pendiente', v: v, txt: pctTxt(v), lv: v == null ? 'na' : 'info', info: true,
+    goalTxt: 'Sin meta propia: la meta es la ADR', n: frac(S.pdr, 'colonoscopias'), src: '' };
+}
+function kpiSerr(S) {
+  var v = pct(S.serr);
+  return { id: 'serr', t: 'Lesiones serradas', sub: 'Colonoscopias con ≥ 1 lesión serrada sésil', v: v, txt: pctTxt(v, 6), lv: light(v, 6, 3), scale: 15, goal: 6,
+    goalTxt: 'Meta ≥ 6 %', n: frac(S.serr, 'colonoscopias'), src: 'ACG/ASGE 2024' };
 }
 function kpiRet(S) {
-  var R = S.retiro, v = R.med;
-  return { id: 'retiro', t: 'Tiempo de retiro', sub: 'Mediana' + (R.den ? (R.diag ? ' · colonoscopias sin resección' : ' · todas (todas con resección)') : ''), v: v, txt: v == null ? '—' : num1(v) + ' min', lv: v == null ? 'na' : v < 6 ? light(v, 6, 1) : (R.den && R.ge6 / R.den >= 0.9 ? 'ok' : 'warn'), scale: 12, goal: 6, unit: 'min',
-    goalTxt: 'Meta ≥ 6 min', n: R.den ? R.den + ' colonoscopia' + (R.den === 1 ? '' : 's') + ' · ' + Math.round(100 * R.ge6 / R.den) + ' % con ≥ 6 min' : 'sin datos', src: 'ESGE 2017 · ASGE-ACG 2015' };
+  var R = S.retiro, v = R.avg;
+  return { id: 'retiro', t: 'Tiempo de retiro', sub: 'Promedio' + (R.den ? (R.diag ? ' · colonoscopias sin resección' : ' · todas (todas con resección)') : ''), v: v, txt: v == null ? '—' : num1(v) + ' min', lv: light(v, 8, 2), scale: 14, goal: 8, unit: 'min',
+    goalTxt: 'Meta: promedio ≥ 8 min', n: R.den ? R.den + ' colonoscopia' + (R.den === 1 ? '' : 's') + ' · ' + Math.round(100 * R.ge8 / R.den) + ' % con ≥ 8 min' : 'sin datos', src: 'ACG/ASGE 2024' };
 }
 function kpiPrep(S) {
   var v = pct(S.prep);
   return { id: 'prep', t: 'Preparación adecuada', sub: 'Boston ≥ 6 y cada segmento ≥ 2', v: v, txt: pctTxt(v, 90), lv: light(v, 90, 5), scale: 100, goal: 90,
-    goalTxt: 'Meta ≥ 90 %', n: frac(S.prep, 'colonoscopias') + (S.prep.med != null ? ' · Boston mediano ' + String(S.prep.med).replace('.', ',') : ''), src: 'ESGE 2017 · ASGE-ACG 2015' };
+    goalTxt: 'Meta ≥ 90 %', n: frac(S.prep, 'colonoscopias') + (S.prep.med != null ? ' · Boston mediano ' + String(S.prep.med).replace('.', ',') : ''), src: 'ACG/ASGE 2024 · ESGE 2017' };
 }
 function kpiCompl(S) {
   var C = S.compl, v = pct(C), ty = Object.keys(C.types).sort(function (a, b) { return C.types[b] - C.types[a]; });
@@ -21068,7 +21140,7 @@ function kpiVol(S) {
   return { id: 'vol', t: 'Volumen', sub: 'Procedimientos del período', v: S.n, txt: String(S.n), lv: 'info', info: true, vol: true,
     goalTxt: S.nC + ' colonoscopia' + (S.nC === 1 ? '' : 's') + ' · ' + S.nE + ' EDA', n: 'Un examen combinado cuenta en EDA y en colonoscopia', src: '' };
 }
-function nb(t) { return String(t).replace(/(\d) (%|min\b)/g, '$1\u00a0$2').replace(/([≥<]) (\d)/g, '$1\u00a0$2'); } // «90 %», «≥ 6 min» sin cortar
+function nb(t) { return String(t).replace(/(\d) (%|min\b)/g, '$1\u00a0$2').replace(/([≥<]) (\d)/g, '$1\u00a0$2'); } // «90 %», «≥ 8 min» sin cortar
 function card(k, i) {
   k.goalTxt = nb(k.goalTxt); k.n = nb(k.n);
   var c = mk('div', 'calcard kpi lv-' + k.lv); c.style.setProperty('--i', i); c.setAttribute('data-kpi', k.id);
@@ -21135,14 +21207,14 @@ function exportCSV(Lp) {
   var E = endos(Lp), groups = E.map(function (e) { return { name: e.name, L: Lp.filter(function (r) { return endoKey(r) === e.key; }) }; });
   if (E.length > 1) groups.push({ name: 'Todos', L: Lp });
   var head = ['Endoscopista', 'Período', 'Desde', 'Hasta', 'Procedimientos', 'EDA', 'Colonoscopias',
-    'Intubación cecal (%)', 'Intubación cecal (n/N)', 'ADR estimada (%)', 'ADR (n/N)', 'ADR basada en', 'PDR (%)', 'PDR (n/N)',
-    'Retiro mediano (min)', 'Retiro ≥ 6 min (%)', 'Retiro (N)', 'Preparación adecuada (%)', 'Preparación (n/N)', 'Eventos adversos (%)', 'Eventos adversos (n/N)'];
+    'Intubación cecal (%)', 'Intubación cecal (n/N)', 'ADR estimada (%)', 'ADR (n/N)', 'ADR basada en', 'PDR (%)', 'PDR (n/N)', 'Lesiones serradas (%)', 'Lesiones serradas (n/N)',
+    'Retiro promedio (min)', 'Retiro ≥ 8 min (%)', 'Retiro (N)', 'Preparación adecuada (%)', 'Preparación (n/N)', 'Eventos adversos (%)', 'Eventos adversos (n/N)'];
   var p1 = function (o) { var v = pct(o); return v == null ? '' : num1(v); }, nn = function (o) { return o.den ? o.num + '/' + o.den : ''; };
   var rows = groups.map(function (g) {
     var S = stats(g.L), R = S.retiro;
     return [g.name, per, cut || (g.L.map(function (r) { return r.fecha || ''; }).filter(Boolean).sort()[0] || ''), iso(new Date()), S.n, S.nE, S.nC,
-      p1(S.cecal), nn(S.cecal), p1(S.adr), nn(S.adr), S.adr.hist ? 'Histología' : 'Sospecha endoscópica (NICE 2 / JNET 2A-3 / LST)', p1(S.pdr), nn(S.pdr),
-      R.med == null ? '' : num1(R.med), R.den ? num1(100 * R.ge6 / R.den) : '', R.den || '', p1(S.prep), nn(S.prep), p1(S.compl), nn(S.compl)];
+      p1(S.cecal), nn(S.cecal), p1(S.adr), nn(S.adr), S.adr.hist ? 'Histología' : 'Sospecha endoscópica (NICE 2 / JNET 2A-3 / LST)', p1(S.pdr), nn(S.pdr), p1(S.serr), nn(S.serr),
+      R.avg == null ? '' : num1(R.avg), R.den ? num1(100 * R.ge8 / R.den) : '', R.den || '', p1(S.prep), nn(S.prep), p1(S.compl), nn(S.compl)];
   });
   var csv = function (sep) {
     var cell = function (x) { var t = x == null ? '' : String(x); return /[";\n\r\t]/.test(t) || t.indexOf(sep) >= 0 ? '"' + t.replace(/"/g, '""') + '"' : t; };
@@ -21418,7 +21490,7 @@ function ventana(o) {
     if (pila[pila.length - 1] !== ov) return;
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); win.close(); return; }
     if (e.key === 'Tab') {
-      var f = Array.prototype.filter.call(bx.querySelectorAll('button,select,input,textarea,[tabindex="0"]'), function (x) { return !x.disabled && x.getClientRects().length; }), i = f.indexOf(document.activeElement);
+      var f = Array.prototype.filter.call(bx.querySelectorAll('button,select,input,textarea,a[href],[tabindex="0"]'), function (x) { return !x.disabled && x.getClientRects().length; }), i = f.indexOf(document.activeElement);
       if (f.length && (e.shiftKey ? i <= 0 : i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
     }
     if (!bx.contains(e.target) || e.ctrlKey || e.metaKey) e.stopPropagation(); // los atajos del editor no actúan detrás
@@ -30371,6 +30443,118 @@ UI.mapaFeature = { ruta: ruta, lugar: lugar, geo: GEO, workspace: workspace, fin
 
 })();}catch(e){console.error("Feature mapa.js",e);}
 ;
+/* ===== feature metas.js ===== */
+try{(function(){
+/* ===== metas.js — «Metas de calidad» de la EDA y de la colonoscopia, con la literatura que las avala (Lucho, 25-12-2026) =====
+   Enlace en la tarjeta de datos de cada examen; abre una caja que solo informa: no escribe nada en el informe.
+   Cada cifra se leyó en su fuente. Lo que solo se pudo confirmar en el resumen de una guía va sin porcentaje.
+   API: window.EndoMetas.open('eda' | 'colono'). */
+var U = window.EndoUI; if (!U || !U.ventana) return;
+var mk = U.ventana.mk;
+var ICO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>';
+// lit: [autores y título, revista, DOI, qué aporta]; metas: [meta, cifra, detalle, [n.º de referencia]]
+var DAT = {
+  colono: {
+    t: 'colonoscopia', nota: 'Las metas de detección, retiro e intubación son del endoscopista (sobre todos sus exámenes), no de un examen aislado.',
+    g: [
+      ['Las prioritarias', [
+        ['Detección de adenomas (ADR)', '≥ 35 %', 'Colonoscopias con al menos un adenoma en la histología, desde los 45 años. Mínimo europeo: ≥ 25 %', [1, 2, 4, 5]],
+        ['Detección de lesiones serradas sésiles', '≥ 6 %', 'Colonoscopias con al menos una lesión serrada sésil, desde los 45 años', [1, 6]],
+        ['Intubación cecal con foto', '≥ 95 %', 'Fotografiar los reparos del ciego. Mínimo europeo: ≥ 90 %', [1, 2]],
+        ['Preparación adecuada', '≥ 90 %', 'Boston ≥ 2 en cada segmento', [1, 2]],
+        ['Intervalo de control según guías', '≥ 90 %', 'Tras la histología y en el tamizaje de riesgo promedio', [1]]]],
+      ['Durante el examen', [
+        ['Tiempo de retiro', 'Promedio ≥ 8 min', 'En colonoscopias normales sin biopsias ni polipectomía', [1, 7]],
+        ['Adenomas por colonoscopia', '≥ 0,6', 'Total de adenomas dividido por el total de colonoscopias', [1]],
+        ['ADR con test fecal positivo', '≥ 50 %', 'Se calcula aparte del tamizaje primario', [1]],
+        ['Asa fría en lesiones de 4 a 9 mm', '≥ 90 %', '', [1]]]],
+      ['En el informe', [
+        ['Tamaño, forma, ubicación y método de resección', '≥ 98 %', 'De cada lesión', [1]],
+        ['Indicación apropiada registrada', '≥ 95 %', '', [1]],
+        ['Puntaje de actividad en colitis ulcerosa y en Crohn', '≥ 90 %', '', [1]],
+        ['Registro de eventos adversos', '≥ 95 %', 'Eventos graves', [1]],
+        ['Insuflación con CO₂', 'Registrarla', 'Sin porcentaje: solo se confirmó en el resumen de la guía', [3]]]]],
+    lit: [
+      ['Rex DK, et al. Quality indicators for colonoscopy (ACG/ASGE)', 'Am J Gastroenterol 2024;119:1754-80', '10.14309/ajg.0000000000002972', 'Guía. Fija las metas vigentes en Estados Unidos'],
+      ['Kaminski MF, et al. Performance measures for lower gastrointestinal endoscopy (ESGE)', 'Endoscopy 2017;49:378-97', '10.1055/s-0043-103411', 'Guía. Fija los mínimos europeos'],
+      ['Bugajski M, et al. Performance measures for lower gastrointestinal endoscopy, actualización 2026 (ESGE)', 'Endoscopy 2026', '10.1055/a-3007-8875', 'Guía. Reemplaza la detección de pólipos por la de pólipos serrados proximales y prefiere asa fría en < 10 mm'],
+      ['Corley DA, et al. Adenoma detection rate and risk of colorectal cancer and death', 'N Engl J Med 2014;370:1298-306', '10.1056/NEJMoa1309086', '314.872 colonoscopias: cada punto más de ADR se asoció a 3 % menos de cáncer de intervalo'],
+      ['Kaminski MF, et al. Quality indicators for colonoscopy and the risk of interval cancer', 'N Engl J Med 2010;362:1795-803', '10.1056/NEJMoa0907667', '45.026 personas: más cáncer de intervalo con ADR menor de 20 %'],
+      ['van Toledo DEFWM, et al. Serrated polyp detection and risk of interval post-colonoscopy colorectal cancer', 'Lancet Gastroenterol Hepatol 2022;7:747-54', '10.1016/S2468-1253(22)00090-5', '277.555 colonoscopias: cada punto más de detección de serrados proximales se asoció a 7 % menos de cáncer de intervalo'],
+      ['Shaukat A, et al. Longer withdrawal time is associated with a reduced incidence of interval cancer', 'Gastroenterology 2015;149:952-7', '10.1053/j.gastro.2015.06.044', '76.810 colonoscopias: con retiro promedio < 6 min, 2,3 veces más cáncer de intervalo']]
+  },
+  eda: {
+    t: 'endoscopia digestiva alta', nota: 'Los porcentajes son del endoscopista o de la unidad (sobre todos sus exámenes), no de un examen aislado.',
+    g: [
+      ['Las prioritarias', [
+        ['Fotografías de los reparos y de toda lesión', '> 90 %', 'Esófago, unión esofagogástrica, cardias y fondo, cuerpo, incisura, antro y píloro, segunda porción duodenal', [1, 2]],
+        ['Esofagitis erosiva con clasificación de Los Ángeles', '> 98 %', '', [1]],
+        ['Barrett con clasificación de Praga', '> 95 %', 'Y documentar al menos 1 cm de mucosa columnar antes de tomar biopsias', [1]],
+        ['Úlcera con sus estigmas (Forrest)', '> 98 %', '', [1]],
+        ['Tratamiento endoscópico de la úlcera de alto riesgo', '> 90 %', 'Y registrar si se logró la hemostasia (> 90 %)', [1]],
+        ['Inhibidor de bomba en dosis alta tras la hemostasia', '> 95 %', '', [1]],
+        ['Biopsias gástricas sistemáticas en alto riesgo', '> 90 %', 'Sospecha de lesiones premalignas o alto riesgo de cáncer gástrico', [1, 3]]]],
+      ['Durante el examen', [
+        ['Tiempo de inspección', '≥ 7 min', 'Desde la intubación hasta la extubación', [2, 4]],
+        ['Visibilidad de la mucosa', 'Usar un puntaje', 'Sin porcentaje: solo se confirmó en el resumen de la guía', [2]],
+        ['Ayuno', '≥ 2 h líquidos, ≥ 6 h sólidos', '', [2]],
+        ['Barrett: inspección', '≥ 1 min por cm', 'Con cromoendoscopia y biopsias según Seattle', [2]],
+        ['Cromoendoscopia en lesiones gástricas premalignas', '> 90 %', 'Virtual, con endoscopio de alta definición', [1, 3]]]],
+      ['Biopsias y control', [
+        ['Disfagia sin causa evidente', '> 90 %', 'Al menos 6 biopsias de esófago, de 2 niveles o más', [1]],
+        ['Sospecha de enfermedad celíaca', '> 98 %', 'Al menos 4 biopsias de duodeno, una de ellas del bulbo', [1]],
+        ['Barrett: protocolo de Seattle', '> 90 %', '4 cuadrantes cada 2 cm; las lesiones visibles, en frasco aparte', [1]],
+        ['Úlcera gástrica biopsiada o con control planificado', '> 80 %', '', [1]],
+        ['Esofagitis C o D: repetir la EDA', '> 90 %', '', [1]],
+        ['Atrofia o metaplasia avanzada: EDA de alta calidad', 'Cada 3 años', 'Desde Kimura C-3, EGGIM ≥ 5 u OLGA/OLGIM III-IV', [3]]]]],
+    lit: [
+      ['Yadlapati R, et al. Quality indicators for upper GI endoscopy (ACG/ASGE)', 'Gastrointest Endosc 2025;101:236-60', '10.1016/j.gie.2024.08.023', 'Guía. Fija las metas vigentes en Estados Unidos'],
+      ['Areia M, et al. Performance measures for upper gastrointestinal endoscopy, actualización 2025 (ESGE)', 'Endoscopy 2025;57:1268-97', '10.1055/a-2674-4912', 'Guía. Ayuno, tiempo de inspección, fotos y puntaje de visibilidad'],
+      ['Dinis-Ribeiro M, et al. MAPS III: management of epithelial precancerous conditions and early neoplasia of the stomach', 'Endoscopy 2025;57:504-54', '10.1055/a-2529-5025', 'Guía. Biopsias, estadificación y vigilancia de atrofia y metaplasia'],
+      ['Teh JL, et al. Longer examination time improves detection of gastric cancer during diagnostic upper gastrointestinal endoscopy', 'Clin Gastroenterol Hepatol 2015;13:480-7', '10.1016/j.cgh.2014.07.059', '837 pacientes: con más de 7 min de promedio se detectaron más lesiones gástricas de alto riesgo']]
+  }
+};
+function abrir(e, doi) { // en la app de escritorio lo abre el sistema; en la web es un enlace normal
+  var T = window.__TAURI_INTERNALS__; if (!T || !T.invoke) return;
+  e.preventDefault(); T.invoke('abrir_url', { url: 'https://doi.org/' + doi }).catch(function () { try { U.rapido.toast('No se pudo abrir. DOI: ' + doi); } catch (x) { } });
+}
+function nb(t) { return String(t).replace(/([≥<>]) (\d)/g, '$1\u00a0$2').replace(/(\d) (%|min\b|h\b|mm\b|cm\b)/g, '$1\u00a0$2'); }
+function open(ex) {
+  var D = DAT[ex]; if (!D) return;
+  U.ventana({ cls: 'metov', titulo: 'Metas de calidad', ico: ICO, sub: D.t.charAt(0).toUpperCase() + D.t.slice(1) + ', con la literatura que las avala',
+    cuerpo: function (box) {
+      box.appendChild(mk('p', 'metnota', D.nota));
+      D.g.forEach(function (g) {
+        var s = mk('section', 'metg'); s.appendChild(mk('h3', null, g[0])); var ul = mk('ul', 'metl');
+        g[1].forEach(function (m) {
+          var li = mk('li'), a = mk('div', 'metq'), n = mk('b', null, nb(m[0])); a.appendChild(n);
+          if (m[2]) a.appendChild(mk('span', null, nb(m[2]))); li.appendChild(a); li.appendChild(mk('div', 'metv', nb(m[1])));
+          var r = mk('div', 'metr'); m[3].forEach(function (k) {
+            var b = mk('button', 'metn', String(k)); b.type = 'button'; b.title = D.lit[k - 1][0]; b.setAttribute('aria-label', 'Ver la referencia ' + k);
+            b.onclick = function () { var L = box.querySelectorAll('.metlit li'), t = L[k - 1]; Array.prototype.forEach.call(L, function (x) { x.classList.remove('on'); }); t.classList.add('on'); t.scrollIntoView({ block: 'center' }); try { t.querySelector('a').focus({ preventScroll: true }); } catch (e) { } };
+            r.appendChild(b);
+          }); li.appendChild(r); ul.appendChild(li);
+        }); s.appendChild(ul); box.appendChild(s);
+      });
+      var L = mk('section', 'metg metlit'); L.appendChild(mk('h3', null, 'Literatura')); var ol = mk('ol');
+      D.lit.forEach(function (x) {
+        var li = mk('li'); li.appendChild(mk('b', null, x[0] + '.')); li.appendChild(mk('span', 'metj', x[1] + '.')); li.appendChild(mk('span', 'metp', x[3] + '.'));
+        var a = mk('a', null, 'doi.org/' + x[2]); a.href = 'https://doi.org/' + x[2]; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.addEventListener('click', function (e) { abrir(e, x[2]); }); li.appendChild(a); ol.appendChild(li);
+      }); L.appendChild(ol); box.appendChild(L);
+    } });
+}
+function draw() {
+  [['eda_datos', 'eda'], ['col_datos', 'colono']].forEach(function (p) {
+    var hd = document.querySelector('#sec-' + p[0] + '>.hd'); if (!hd || hd.querySelector('.metlink')) return;
+    var b = mk('button', 'metlink', 'Metas de calidad'); b.type = 'button'; b.title = 'Metas de calidad de la ' + DAT[p[1]].t + ' y la literatura que las avala'; b.onclick = function (e) { e.stopPropagation(); open(p[1]); };
+    var sp = hd.querySelector('.sp'); hd.insertBefore(b, sp ? sp.nextSibling : null);
+  });
+}
+document.addEventListener('endo:refresh', function () { try { draw(); } catch (e) { console.error('metas', e); } });
+window.EndoMetas = { open: open, data: DAT };
+
+})();}catch(e){console.error("Feature metas.js",e);}
+;
 /* ===== feature numeros.js ===== */
 try{(function(){
 /* ===== numeros.js — «Mis números»: Calidad, Bitácora y Registro juntos =====
@@ -30764,13 +30948,13 @@ function changed(prev) {
 function adenoReg() {
   var s = st(), p = CTX ? CTX.p : P; if (!s || !p || p.rid !== s._rid || !s._rid) return;
   var F = frascos().filter(function (f) { return orgOf(f) === 'col'; }); if (!F.length) return;
-  var ad = false, pend = false;
-  F.forEach(function (f) { var r = p.fr[f.uid]; if (!resFilled(r)) { pend = true; return; } if (pzFalta(r)) pend = true; if (colItems(f, r).some(function (it) { return it.cls === 'adeno' || it.cls === 'ca'; })) ad = true; });
+  var ad = false, ser = false, pend = false;
+  F.forEach(function (f) { var r = p.fr[f.uid]; if (!resFilled(r)) { pend = true; return; } if (pzFalta(r)) pend = true; if (colItems(f, r).some(function (it) { return it.cls === 'adeno' || it.cls === 'ca'; })) ad = true; if (colItems(f, r).some(function (it) { return it.cls === 'ssl'; })) ser = true; });
   var v = ad ? 'Sí' : pend ? '' : 'No';
-  s._adenoHist = v;
+  s._adenoHist = v; var w = s._serrHist = ser ? 'Sí' : pend ? '' : 'No';
   try {
     var K = 'endoinforme.v1.registro', L = JSON.parse(localStorage.getItem(K) || '[]'), hit = false;
-    if (Array.isArray(L)) L.forEach(function (r) { if (r && r.id === s._rid) { if (v) r.adenoHist = v; else delete r.adenoHist; hit = true; } });
+    if (Array.isArray(L)) L.forEach(function (r) { if (r && r.id === s._rid) { if (v) r.adenoHist = v; else delete r.adenoHist; if (w) r.serrHist = w; else delete r.serrHist; hit = true; } });
     if (hit) localStorage.setItem(K, JSON.stringify(L));
   } catch (e) { }
 }
@@ -30780,7 +30964,7 @@ var inCtl = false;
 function ctlLines() {
   var s = st(); if (!s || !window.EndoCtl) return { col: null, eda: [] };
   var vals = {}; Object.keys(s.sections).forEach(function (k) { vals[k] = s.sections[k].v; });
-  inCtl = true; try { return window.EndoCtl.lines({ sections: s.sections, values: vals, exam: s.exam }); } finally { inCtl = false; }
+  inCtl = true; try { return window.EndoCtl.lines({ sections: s.sections, values: vals, exam: s.exam, edad: patient().edad }); } finally { inCtl = false; }
 }
 
 // de quién es el resultado que se está ingresando (examen guardado)
@@ -33600,7 +33784,7 @@ window.EndoRespaldo = { exportar: exportar, importar: importar, deshacer: deshac
 try{(function(){
 // Cronómetro de retiro (v1.2.53, «la app se adelanta»): junto al campo «Tiempo de retiro» de la colonoscopia.
 // Se inicia al llegar al ciego, se pausa durante la terapéutica (polipectomía) y al terminar escribe los minutos
-// en el campo, que alimenta el panel de calidad (meta ESGE ≥ 6 min). No mide nada solo: el médico lo inicia y lo termina.
+// en el campo, que alimenta el panel de calidad (meta ACG/ASGE 2024: promedio ≥ 8 min sin biopsias ni resección). No mide nada solo: el médico lo inicia y lo termina.
 // Estado en state._ret = { acc: ms acumulados, t0: inicio del tramo en curso (ms) o 0 }, así sobrevive a redibujos y al borrador.
 var U = window.EndoUI; if (!U || !U.rapido) return;
 function st() { return U.state(); }
@@ -33621,10 +33805,10 @@ function stop() {
   r.acc = t; r.t0 = 0; r.fin = 1; U.rapido.snapshot(); zero(); // Ctrl+Z devuelve el cronómetro en pausa con su tiempo
   var s = st(); if (s.sections.col_datos) { s.sections.col_datos.v.retiro = m; }
   U.rapido.renderAll();
-  toast('Tiempo de retiro: ' + String(m).replace('.', ',') + ' min' + (m < 6 ? ' · bajo la meta de 6 min' : '') + ' · Ctrl+Z para deshacer', 4500);
+  toast('Tiempo de retiro: ' + String(m).replace('.', ',') + ' min' + (m < 6 ? ' · bajo el mínimo de 6 min' : m < 8 ? ' · la meta es un promedio ≥ 8 min' : '') + ' · Ctrl+Z para deshacer', 4500);
 }
 function reset() { var r = R(); r.acc = 0; r.t0 = 0; loop(); draw(); }
-function paint() { var e = document.querySelector('.retw .retclk'); if (e) { var t = ms(); e.textContent = fmt(t); var w = e.closest('.retw'); if (w) w.classList.toggle('low', t < 360000); } }
+function paint() { var e = document.querySelector('.retw .retclk'); if (e) { var t = ms(); e.textContent = fmt(t); var w = e.closest('.retw'); if (w) w.classList.toggle('low', t < 480000); } }
 function draw() {
   var f = document.querySelector('#sec-col_datos .fld[data-f="retiro"]');
   var old = document.querySelector('.retw');
@@ -33691,7 +33875,7 @@ function open(ex) {
   S.lv = mk('div', 'salive'); S.lv.appendChild(mk('b', null, 'Conclusión hasta ahora')); S.lvT = mk('div'); S.lv.appendChild(S.lvT); L.appendChild(S.lv);
   // derecha: reloj + mapa + hallazgo
   var R = mk('div', 'mwork saright'), tm = mk('div', 'satime'), tx = mk('div', 'satx'); S.tm = tm;
-  S.clk = mk('div', 'saclk', '0:00'); S.clk.setAttribute('role', 'timer'); S.clkS = mk('div', 'saclks'); S.bar = mk('div', 'sabar'); S.bar.appendChild(mk('i')); S.bar.title = 'Meta de calidad: 6 minutos';
+  S.clk = mk('div', 'saclk', '0:00'); S.clk.setAttribute('role', 'timer'); S.clkS = mk('div', 'saclks'); S.bar = mk('div', 'sabar'); S.bar.appendChild(mk('i')); S.bar.title = 'Meta de calidad: promedio de 8 minutos';
   tx.appendChild(S.clkS); tx.appendChild(S.bar); S.rb = btn('btn sarb', '', '', function () { var r = ret(); S.auto = false; if (r.on) U.retiro.pause(); else if (r.any) U.retiro.start(); else go('ciego'); paint(); });
   tm.appendChild(S.clk); tm.appendChild(tx); tm.appendChild(S.rb); R.appendChild(tm);
   var wb = mk('div', 'mwb'); R.appendChild(wb);
@@ -33741,10 +33925,10 @@ function onView(name, W) {
 }
 function paint() {
   if (!S || S.done) return; var r = ret(), ms = colon() ? (r.any ? U.retiro.ms() : S.retMs || 0) : Date.now() - S.t0;
-  S.tm.classList.toggle('run', !colon() || r.on); S.tm.classList.toggle('ok', colon() && ms >= 360000); S.bar.hidden = S.rb.hidden = !colon();
+  S.tm.classList.toggle('run', !colon() || r.on); S.tm.classList.toggle('ok', colon() && ms >= 480000); S.bar.hidden = S.rb.hidden = !colon();
   S.clk.textContent = clk(ms);
   S.clkS.textContent = !colon() ? 'Tiempo de examen' : r.on ? 'Retiro en curso' : S.auto ? 'Retiro en pausa: terapéutica' : r.any ? 'Retiro en pausa' : S.retMs ? 'Retiro terminado' : 'El retiro parte al llegar al ciego';
-  S.bar.firstChild.style.width = Math.min(100, ms / 3600) + '%'; S.rb.textContent = r.on ? 'Pausar' : r.any ? 'Seguir' : 'Llegué al ciego';
+  S.bar.firstChild.style.width = Math.min(100, ms / 4800) + '%'; S.rb.textContent = r.on ? 'Pausar' : r.any ? 'Seguir' : 'Llegué al ciego';
   S.tag.textContent = S.seg ? reg(S.seg).name : ''; S.tag.hidden = !S.seg;
   Array.prototype.forEach.call(S.track.children, function (b) { var id = b.getAttribute('data-s'), c = id === S.seg; b.classList.toggle('cur', c); if (c) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.classList.toggle('seen', !!S.seen[id]); });
 }
@@ -34680,7 +34864,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612250022";window.ENDO_APPVER="1.2.73";window.ENDO_WEB_URL="";</script>
+window.ENDO_VERSION="202612250142";window.ENDO_APPVER="1.2.73";window.ENDO_WEB_URL="";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */

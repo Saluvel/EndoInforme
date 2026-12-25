@@ -389,7 +389,7 @@
       { id: 'bost_t', quality: true, pin: true, show: function (v, ctx) { return !noColPrep(v) && bostSeg(v, ctx, 'bost_t'); }, label: 'Boston colon transverso', type: 'chips', default: '', options: BOSTON, hint: 'Incluye ángulos hepático y esplénico' },
       { id: 'bost_i', quality: true, pin: true, show: function (v, ctx) { return !noColPrep(v) && bostSeg(v, ctx, 'bost_i'); }, label: 'Boston colon izquierdo', type: 'chips', default: '', options: BOSTON, hint: 'Descendente, sigmoides y recto' },
       // junto a Boston: los dos indicadores de calidad que se llenan al terminar el examen
-      { id: 'retiro', quality: true, pin: true, label: 'Tiempo de retiro', type: 'num', unit: 'min', min: 1, max: 60, default: '', show: function (v) { return !noColPrep(v); }, hint: 'Indicador de calidad: ≥ 6 min en examen sin terapéutica' },
+      { id: 'retiro', quality: true, pin: true, label: 'Tiempo de retiro', type: 'num', unit: 'min', min: 1, max: 60, default: '', show: function (v) { return !noColPrep(v); }, hint: 'Meta de calidad: promedio ≥ 8 min en exámenes sin biopsias ni resección (ACG/ASGE 2024). En el informe va solo el tiempo' },
       { id: 'insp_anal', label: 'Inspección anal', type: 'multi', default: ['normal'], options: [
         { v: 'normal', label: 'Normal' },
         { v: 'hemorroides externas', label: 'Hemorroides externas' },
@@ -519,8 +519,8 @@
       else if (reach && v.ileo === 'Sí') L.push('Ileoscopia: Sí' + (has(v.ileo_cm) ? ', ' + n(v.ileo_cm) + ' cm' : ''));
       else if (reach && v.ileo === 'No') L.push('Ileoscopia: No');
       if (has(v.retro) && al !== 'reservorio' && !hartmannF(ctx)) L.push('Retrovisión rectal: ' + v.retro);
-      // el estándar ≥ 6 min se define desde el ciego en un examen completo: sin calificar si no se llegó (COLON-12)
-      if (has(v.retiro) && !noColPrep(v)) L.push('Tiempo de retiro: ' + n(v.retiro) + ' min' + (sc.alcance !== 'ciego' ? '' : Number(v.retiro) >= 6 ? ' (adecuado, ≥ 6 min)' : ' (subóptimo, < 6 min)'));
+      // solo el tiempo, sin calificarlo (Lucho, 25-12-2026): la meta de 8 min es un promedio del endoscopista, no de un examen
+      if (has(v.retiro) && !noColPrep(v)) L.push('Tiempo de retiro: ' + n(v.retiro) + ' min');
       if (has(v.insercion)) L.push('Longitud de inserción: ' + n(v.insercion) + ' cm');
       return L.join('\n');
     },

@@ -28,7 +28,7 @@ module.exports = [
     }
   },
   {
-    n: 124, nombre: 'Cronómetro de retiro: «Terminar» escribe el tiempo (medio minuto hacia abajo) y califica ≥ 6 min', run: async function (t) {
+    n: 124, nombre: 'Cronómetro de retiro: «Terminar» escribe el tiempo (medio minuto hacia abajo), sin calificarlo', run: async function (t) {
       await nuevo(t, 'colono');
       await t.page.evaluate(function () { EndoUI.retiro.start(); var r = EndoUI.state()._ret; r.t0 = Date.now() - (7 * 60 + 50) * 1000; EndoUI.retiro.stop(); });
       await t.page.waitForTimeout(300);

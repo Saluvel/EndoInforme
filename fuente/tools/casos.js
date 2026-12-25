@@ -244,7 +244,7 @@ var CASOS = [
     t.must(/Seattle/i, 'biopsias Seattle', block(x, 'BIOPSIAS') + block(x, 'ESÓFAGO'));
   } },
 
-  { n: 7, nombre: 'Metaplasia intestinal OLGIM III: vigilancia a 3 años (MAPS II)', run: async function (t) {
+  { n: 7, nombre: 'Metaplasia intestinal OLGIM III: vigilancia a 3 años (MAPS III)', run: async function (t) {
     await t.normalBtn('eda'); t.exam = 'eda';
     await t.setV('eda_datos', { indicacion: ['metaplasia'] });
     await t.setV('estomago', { kimura: 'O-2', gim_riesgo: ['olgim34'] });
@@ -253,7 +253,7 @@ var CASOS = [
     var pie = x.slice(Math.max(0, x.search(/^(RECOMENDACIONES|INDICACIONES)/m))) + '\n' + (await t.med());
     t.must(/OLGIM III-IV/, 'OLGIM III-IV al pie', pie);
     t.must(/3 años/, 'vigilancia en 3 años', pie);
-    t.must(/MAPS II/, 'cita MAPS II', pie);
+    t.must(/MAPS III 2025/, 'cita MAPS III', pie);
     t.must(/Kimura-Takemoto O-2/i, 'Kimura O-2 en el cuerpo', block(x, 'ESTÓMAGO'));
     t.must(/Sydney/, 'frascos Sydney', block(x, 'BIOPSIAS'));
   } },

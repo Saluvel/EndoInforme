@@ -47,7 +47,9 @@ fn abrir_url(url: String) -> Result<(), String> {
     let enc = (url.starts_with("https://github.com/Saluvel/EndoInforme/issues/new?") || url.starts_with("mailto:?"))
         && url.len() < 8000
         && url.chars().all(|c| c.is_ascii_alphanumeric() || "-._~:/?#@!$&()*+,;=%".contains(c));
-    let ok = rel || enc;
+    // literatura de «Metas de calidad»: solo doi.org, con los caracteres propios de un DOI
+    let doi = url.starts_with("https://doi.org/10.") && url.len() < 200 && url.chars().all(|c| c.is_ascii_alphanumeric() || "-._:/()".contains(c));
+    let ok = rel || enc || doi;
     if !ok {
         return Err("URL no permitida".into());
     }

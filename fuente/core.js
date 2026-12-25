@@ -298,7 +298,7 @@
   function ctxOf(s, ex, extra) {
     var vals = {}; Object.keys(state.sections).forEach(function (k) { vals[k] = state.sections[k].v; });
     var exams = examList(state.exam);
-    return Object.assign({ section: s.id, sectionTitle: s.title, exam: ex, exams: exams, combined: exams.length > 1, header: headerVals(ex), values: vals, sections: state.sections }, extra || {});
+    return Object.assign({ section: s.id, sectionTitle: s.title, exam: ex, exams: exams, combined: exams.length > 1, header: headerVals(ex), values: vals, sections: state.sections, edad: patient.edad }, extra || {});
   }
   // Contexto para show(v, ctx) de los campos: examen(es), sección y hallazgos presentes en ella
   function fieldCtx(s, ex, fi) {
@@ -650,6 +650,7 @@
     var inp = function (k, lab, ph, w) {
       var i = el('input', { type: 'text', value: patient[k] || '', placeholder: ph, 'aria-label': lab, autocomplete: 'off', spellcheck: 'false' });
       i.oninput = function () { patient[k] = i.value; m.classList.toggle('filled', !!(patient.nombre || patient.rut)); updPrintHdr(); if (k === 'rut' || k === 'nombre') try { document.dispatchEvent(new CustomEvent('endo:patient')); } catch (e) { } };
+      if (k === 'edad') i.onchange = function () { refresh(); }; // la vigilancia gástrica depende de la edad (> 80 años, MAPS III)
       return el('label', { class: 'mf', style: w ? 'flex:' + w : '' }, [el('span', { text: lab }), i]);
     };
     m.appendChild(el('div', { class: 'mrow' }, [inp('nombre', 'Paciente', cif ? 'Nombre (se guarda cifrado)' : 'Nombre (no se guarda)', '2 1 140px'), inp('rut', 'RUT / Ficha', '—', '1 1 84px'), inp('edad', 'Edad', '—', '0 0 44px'), inp('fecha', 'Fecha', '', '0 0 84px'), inp('nexam', 'N° examen', '—', '1 1 64px')]));
@@ -3232,12 +3233,13 @@
       if (bs.every(function (x) { return x !== ''; })) { r.bTot = bs[0] + bs[1] + bs[2]; r.bOk = r.bTot >= 6 && bs.every(function (x) { return x >= 2; }) ? 'Sí' : 'No'; } else { r.bTot = ''; r.bOk = ''; }
       var rt = get('col_datos', 'retiro'); r.retiro = h.has(rt) && !isNaN(+rt) ? +rt : '';
       r.ileo = txt('col_datos', 'ileo');
-      var nP = 0, nR = 0, ad = false, sinDato = false, infr = false, rutg = false;
+      var nP = 0, nR = 0, ad = false, sinDato = false, infr = false, rutg = false, ser = false;
       sectionsOf('colono').forEach(function (s) {
         ((state.sections[s.id] || {}).findings || []).forEach(function (fi) {
           var v = fi.v || {}, id = fi.fid, cnt = Math.max(1, parseInt(v.n, 10) || 1);
           if (id === 'col_polipo' || id === 'col_polipos_mult' || id === 'col_lst') nP += id === 'col_lst' ? 1 : cnt;
           var res = (h.has(v.reseccion) && v.reseccion !== 'no' && /asa|pinza|EMR|ESD|polipect/i.test(v.reseccion)) || (h.has(v.manejo) && v.manejo !== 'no' && /EMR|ESD|asa|resecc/i.test(v.manejo));
+          if (v.ssl && (id === 'col_polipo' || id === 'col_polipos_mult')) ser = true;
           if (res) nR += (id === 'col_polipo' || id === 'col_polipos_mult') ? cnt : 1;
           if (id === 'col_lst' || id === 'col_neoplasia' || v.nice === '2' || v.nice === '3' || ['2A', '2B', '3'].indexOf(String(v.jnet)) >= 0) ad = true;
           else if ((id === 'col_polipo' || id === 'col_polipos_mult') && !h.has(v.nice) && !h.has(v.jnet)) sinDato = true; // pólipo sin NICE/JNET: no se sabe
@@ -3249,6 +3251,7 @@
       });
       if (al === 'ciego' && rutg) r.cecal = 'n/a'; else if (al === 'ciego' && infr) r.cecal = 'No'; // (COLON-3)
       r.nPol = nP; r.nRes = nR; r.adeno = ad ? 'Sí' : (sinDato ? '' : 'No'); // sin dato: fuera del denominador de la ADR estimada
+      r.serr = ser ? 'Sí' : 'No'; if (state._serrHist === 'Sí' || state._serrHist === 'No') r.serrHist = state._serrHist; // lesión serrada sésil: aspecto y, si está, histología
       if (state._adenoHist === 'Sí' || state._adenoHist === 'No') r.adenoHist = state._adenoHist; // resultado AP ingresado (patologia.js)
       r.hallCol = labs('colono');
     }
@@ -3276,7 +3279,7 @@
       if (!state._rid) state._rid = uid() + uid();
       var r = regRecord(), L = regList(), i = -1;
       L.forEach(function (x, j) { if (x.id === r.id) i = j; });
-      if (i >= 0) { r.fecha = L[i].fecha || r.fecha; if (!r.adenoHist && L[i].adenoHist) r.adenoHist = L[i].adenoHist; L[i] = r; } else L.push(r);
+      if (i >= 0) { r.fecha = L[i].fecha || r.fecha; if (!r.adenoHist && L[i].adenoHist) r.adenoHist = L[i].adenoHist; if (!r.serrHist && L[i].serrHist) r.serrHist = L[i].serrHist; L[i] = r; } else L.push(r);
       if (L.length > 5000) L = L.slice(-5000);
       lsSet(LS_REG, L); save();
       try { document.dispatchEvent(new CustomEvent('endo:registrado', { detail: { id: r.id } })); } catch (e) { } // previo.js: historial cifrado (si está activado)
@@ -3285,7 +3288,7 @@
   var REG_COLS = [['fecha', 'Fecha'], ['examen', 'Examen'], ['indic', 'Indicaciones'], ['endo', 'Endoscopista'], ['urg', 'Urgencia / UCI'], ['asa', 'ASA'], ['hIni', 'Hora inicio'], ['hFin', 'Hora término'],
     ['sed', 'Sedación'], ['hallEda', 'Hallazgos EDA'], ['sydney', 'Biopsias Sydney'], ['ureasa', 'Test de ureasa'], ['nFr', 'N° frascos'],
     ['cecal', 'Intubación cecal'], ['alcance', 'Alcance'], ['bD', 'Boston derecho'], ['bT', 'Boston transverso'], ['bI', 'Boston izquierdo'], ['bTot', 'Boston total'], ['bOk', 'Preparación adecuada'],
-    ['retiro', 'Tiempo de retiro (min)'], ['ileo', 'Ileoscopia'], ['nPol', 'N° pólipos'], ['nRes', 'N° lesiones resecadas'], ['adeno', 'Adenoma sospechado (NICE 2 / JNET 2A-3 / LST)'], ['hallCol', 'Hallazgos colonoscopia'],
+    ['retiro', 'Tiempo de retiro (min)'], ['ileo', 'Ileoscopia'], ['nPol', 'N° pólipos'], ['nRes', 'N° lesiones resecadas'], ['adeno', 'Adenoma sospechado (NICE 2 / JNET 2A-3 / LST)'], ['serr', 'Lesión serrada sésil sospechada'], ['hallCol', 'Hallazgos colonoscopia'],
     ['fotos', 'N° fotos'], ['eventos', 'Eventos adversos'], ['rolTxt', 'Rol'], ['tutor', 'Tutor'], ['procTxt', 'Procedimientos'], ['tInf', 'Tiempo de informe (min)'], ['ver', 'Versión app']];
   function regCSV(sep) {
     var cell = function (x) {

@@ -1,7 +1,7 @@
 /* ===== calidad.js — Panel de calidad por endoscopista =====
    Lee el registro anónimo de procedimientos (localStorage 'endoinforme.v1.registro', creado por core.js al copiar o
    imprimir un informe: regRecord) y muestra los indicadores de calidad de la colonoscopia con su meta
-   ESGE 2017 / ASGE-ACG 2015, un semáforo y el n. No guarda nada nuevo del paciente (el registro no tiene nombre,
+   ACG/ASGE 2024 (y mínimos ESGE 2017), un semáforo y el n. No guarda nada nuevo del paciente (el registro no tiene nombre,
    RUT ni edad). Se abre desde la barra superior, Ajustes y la pantalla de inicio. API: window.EndoCalidad.open(). */
 var KREG = 'endoinforme.v1.registro', KPREF = 'endoinforme.v1.calidad', KSET = 'endoinforme.v1.settings';
 var MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -63,9 +63,12 @@ function stats(L) {
     var known = C.filter(function (r) { return isH(r) || n0(r.nPol) === 0; });
     S.adr = { num: known.filter(function (r) { return r.adenoHist === 'Sí'; }).length, den: known.length, hist: true, pend: C.length - known.length };
   } else { var withAd = C.filter(function (r) { return r.adeno === 'Sí' || r.adeno === 'No'; }); S.adr = { num: withAd.filter(function (r) { return r.adeno === 'Sí'; }).length, den: withAd.length, hist: false }; }
+  // lesión serrada sésil: manda la histología; si no la hay, el aspecto endoscópico. Registros antiguos con pólipos y sin el dato: fuera
+  var sv = function (r) { return r.serrHist || r.serr || (n0(r.nPol) === 0 ? 'No' : ''); }, sk = C.filter(function (r) { return sv(r); });
+  S.serr = { num: sk.filter(function (r) { return sv(r) === 'Sí'; }).length, den: sk.length };
   var rt = C.filter(function (r) { return typeof r.retiro === 'number' && r.retiro > 0; }), rtD = rt.filter(function (r) { return !(n0(r.nRes) > 0); });
   var use = rtD.length ? rtD : rt;
-  S.retiro = { med: median(use.map(function (r) { return r.retiro; })), den: use.length, ge6: use.filter(function (r) { return r.retiro >= 6; }).length, diag: !!rtD.length, all: rt.length };
+  S.retiro = { med: median(use.map(function (r) { return r.retiro; })), den: use.length, ge8: use.filter(function (r) { return r.retiro >= 8; }).length, avg: use.length ? use.reduce(function (a, r) { return a + r.retiro; }, 0) / use.length : null, diag: !!rtD.length, all: rt.length };
   var bp = C.filter(function (r) { return r.bOk === 'Sí' || r.bOk === 'No'; });
   S.prep = { num: bp.filter(function (r) { return r.bOk === 'Sí'; }).length, den: bp.length, med: median(bp.map(function (r) { return n0(r.bTot); })) };
   var ev = L.filter(function (r) { return evList(r).length; }), types = {};
@@ -128,7 +131,7 @@ function open() {
     var S = stats(mine), who = sel === ALL ? 'Todos los endoscopistas' : nameOf(sel);
     box.innerHTML = '';
     // encabezado
-    var hd = mk('div', 'calhd', '<div class="calic">' + ICO.replace(/16/g, '22') + '</div><div class="calht"><h2>Panel de calidad</h2><p>Indicadores de colonoscopia · metas ESGE 2017 y ASGE-ACG 2015</p></div>');
+    var hd = mk('div', 'calhd', '<div class="calic">' + ICO.replace(/16/g, '22') + '</div><div class="calht"><h2>Panel de calidad</h2><p>Indicadores de colonoscopia · metas ACG/ASGE 2024 y mínimos ESGE 2017</p></div>');
     var x = mk('button', 'btn ghost calx', '✕'); x.type = 'button'; x.title = 'Cerrar (Esc)'; x.setAttribute('aria-label', 'Cerrar'); x.onclick = close; hd.appendChild(x);
     box.appendChild(hd);
     if (window.EndoNumeros) box.appendChild(EndoNumeros.tabs('cal', close));
@@ -172,7 +175,7 @@ function open() {
     // resumen
     var met = 0, tot = 0;
     var kp = [
-      kpiCecal(S), kpiAdr(S), kpiPdr(S), kpiRet(S), kpiPrep(S)
+      kpiCecal(S), kpiAdr(S), kpiSerr(S), kpiRet(S), kpiPrep(S)
     ];
     kp.forEach(function (k) { if (k.lv !== 'na') { tot++; if (k.lv === 'ok') met++; } });
     var sum = mk('div', 'calsum');
@@ -184,6 +187,7 @@ function open() {
     // tarjetas
     var g = mk('div', 'calgrid');
     kp.forEach(function (k, i) { g.appendChild(card(k, i)); });
+    g.appendChild(card(kpiPdr(S), 5));
     g.appendChild(card(kpiCompl(S), 5));
     g.appendChild(card(kpiVol(S), 6));
     box.appendChild(g);
@@ -212,14 +216,15 @@ function open() {
     ch.appendChild(chart(sel === ALL ? L : L.filter(function (r) { return endoKey(r) === sel; }), cut));
     box.appendChild(ch);
     // notas
+    if (window.EndoMetas) { var mb = mk('button', 'metlink', 'Ver todas las metas de calidad de la colonoscopia'); mb.type = 'button'; mb.onclick = function () { close(); EndoMetas.open('colono'); }; box.appendChild(mb); }
     box.appendChild(mk('div', 'calnote',
       '<p><b>Cómo se calcula.</b> Registro anónimo de este dispositivo (se suma un procedimiento al copiar o imprimir un informe; sin nombre, RUT ni edad). ' +
       'Intubación cecal: ciego alcanzado sobre colonoscopias con alcance registrado (se excluyen colon operado / muñón rectal). ' +
-      'Retiro: mediana en colonoscopias sin resección (ESGE: ≥ 6 min en ≥ 90 % de los exámenes). ' +
+      'Retiro: promedio en colonoscopias sin resección (ACG/ASGE 2024: ≥ 8 min en exámenes sin biopsias ni resección; es un promedio, no una exigencia por examen). ' +
       'Preparación adecuada: Boston total ≥ 6 con cada segmento ≥ 2. ' +
       'PDR: colonoscopias con ≥ 1 pólipo registrado. ADR estimada: adenoma sospechado por diagnóstico óptico (NICE 2, JNET 2A-3 o LST) mientras la histología no se registre. ' +
-      'ADR con histología: resultado de biopsia ingresado en «Resultado AP» o marcado en «Histología pendiente» (colonoscopia sin pólipos = sin adenoma). Idealmente ADR y PDR se miden en colonoscopias de tamizaje en ≥ 50 años: usa el filtro «Tamizaje» (el registro no guarda la edad).</p>' +
-      '<p class="calref">Referencias: Kaminski MF et al. Performance measures for lower gastrointestinal endoscopy: ESGE Quality Improvement Initiative. Endoscopy 2017;49:378-97. · Rex DK et al. Quality indicators for colonoscopy (ASGE/ACG). Gastrointest Endosc 2015;81:31-53.</p>'));
+      'ADR con histología: resultado de biopsia ingresado en «Resultado AP» o marcado en «Histología pendiente» (colonoscopia sin pólipos = sin adenoma). La ADR se mide desde los 45 años en tamizaje, vigilancia y diagnóstico (el registro no guarda la edad). Lesiones serradas: histología o, si falta, aspecto endoscópico.</p>' +
+      '<p class="calref">Referencias: Kaminski MF et al. Performance measures for lower gastrointestinal endoscopy: ESGE Quality Improvement Initiative. Endoscopy 2017;49:378-97. · Rex DK et al. Quality indicators for colonoscopy (ACG/ASGE). Am J Gastroenterol 2024;119:1754-80.</p>'));
     if (anim) countUp(box);
   }
   function nameOf(k) { if (act && act.key === k) return act.name; var e = E.filter(function (x) { return x.key === k; })[0]; return e ? e.name : 'Endoscopista'; }
@@ -255,30 +260,35 @@ function fechaLarga(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); retur
 // ---------- indicadores ----------
 function frac(o, unit) { return o.den ? o.num + ' de ' + o.den + ' ' + unit : 'sin datos'; }
 function kpiCecal(S) {
-  var v = pct(S.cecal), lv = light(v, 90, 5);
-  return { id: 'cecal', t: 'Intubación cecal', v: v, txt: pctTxt(v, 90), lv: lv, scale: 100, goal: 90, ideal: 95,
-    goalTxt: 'Meta ≥ 90 % · ideal ≥ 95 %', n: frac(S.cecal, 'colonoscopias') + (S.cecal.excl ? ' · ' + S.cecal.excl + ' excluida' + (S.cecal.excl === 1 ? '' : 's') + ' (colon operado)' : ''),
-    tag: v != null && v >= 95 ? 'Ideal' : null, src: 'ESGE 2017 · ASGE-ACG 2015' };
+  var v = pct(S.cecal), lv = light(v, 95, 5);
+  return { id: 'cecal', t: 'Intubación cecal', v: v, txt: pctTxt(v, 95), lv: lv, scale: 100, goal: 95,
+    goalTxt: 'Meta ≥ 95 % · mínimo ESGE ≥ 90 %', n: frac(S.cecal, 'colonoscopias') + (S.cecal.excl ? ' · ' + S.cecal.excl + ' excluida' + (S.cecal.excl === 1 ? '' : 's') + ' (colon operado)' : ''),
+    src: 'ACG/ASGE 2024 · ESGE 2017' };
 }
 function kpiAdr(S) {
   var v = pct(S.adr), hist = S.adr.hist;
-  return { id: 'adr', t: hist ? 'ADR' : 'ADR estimada', sub: hist ? 'Tasa de detección de adenomas (histología)' : 'Sospecha endoscópica · histología pendiente', v: v, txt: pctTxt(v, 25), lv: hist && S.adr.pend ? 'na' : light(v, 25, 5), lvTxt: hist && S.adr.pend ? 'Parcial: falta histología' : '', scale: 50, goal: 25,
-    goalTxt: 'Meta ≥ 25 %', n: frac(S.adr, 'colonoscopias') + (hist && S.adr.pend ? ' · ' + S.adr.pend + ' con histología pendiente' : ''), src: 'ESGE 2017 · ASGE-ACG 2015', est: !hist };
+  return { id: 'adr', t: hist ? 'ADR' : 'ADR estimada', sub: hist ? 'Tasa de detección de adenomas (histología)' : 'Sospecha endoscópica · histología pendiente', v: v, txt: pctTxt(v, 35), lv: hist && S.adr.pend ? 'na' : light(v, 35, 10), lvTxt: hist && S.adr.pend ? 'Parcial: falta histología' : '', scale: 70, goal: 35,
+    goalTxt: 'Meta ≥ 35 % · mínimo ESGE ≥ 25 %', n: frac(S.adr, 'colonoscopias') + (hist && S.adr.pend ? ' · ' + S.adr.pend + ' con histología pendiente' : ''), src: 'ACG/ASGE 2024 · ESGE 2017', est: !hist };
 }
 function kpiPdr(S) {
   var v = pct(S.pdr);
-  return { id: 'pdr', t: 'PDR', sub: 'Detección de pólipos · proxy de ADR mientras la histología está pendiente', v: v, txt: pctTxt(v, 40), lv: light(v, 40, 5), scale: 80, goal: 40,
-    goalTxt: 'Referencia ≥ 40 % (≈ ADR 25 %)', n: frac(S.pdr, 'colonoscopias'), src: 'Proxy de ADR (sin meta formal ESGE)' };
+  return { id: 'pdr', t: 'PDR', sub: 'Detección de pólipos · orienta mientras la histología está pendiente', v: v, txt: pctTxt(v), lv: v == null ? 'na' : 'info', info: true,
+    goalTxt: 'Sin meta propia: la meta es la ADR', n: frac(S.pdr, 'colonoscopias'), src: '' };
+}
+function kpiSerr(S) {
+  var v = pct(S.serr);
+  return { id: 'serr', t: 'Lesiones serradas', sub: 'Colonoscopias con ≥ 1 lesión serrada sésil', v: v, txt: pctTxt(v, 6), lv: light(v, 6, 3), scale: 15, goal: 6,
+    goalTxt: 'Meta ≥ 6 %', n: frac(S.serr, 'colonoscopias'), src: 'ACG/ASGE 2024' };
 }
 function kpiRet(S) {
-  var R = S.retiro, v = R.med;
-  return { id: 'retiro', t: 'Tiempo de retiro', sub: 'Mediana' + (R.den ? (R.diag ? ' · colonoscopias sin resección' : ' · todas (todas con resección)') : ''), v: v, txt: v == null ? '—' : num1(v) + ' min', lv: v == null ? 'na' : v < 6 ? light(v, 6, 1) : (R.den && R.ge6 / R.den >= 0.9 ? 'ok' : 'warn'), scale: 12, goal: 6, unit: 'min',
-    goalTxt: 'Meta ≥ 6 min', n: R.den ? R.den + ' colonoscopia' + (R.den === 1 ? '' : 's') + ' · ' + Math.round(100 * R.ge6 / R.den) + ' % con ≥ 6 min' : 'sin datos', src: 'ESGE 2017 · ASGE-ACG 2015' };
+  var R = S.retiro, v = R.avg;
+  return { id: 'retiro', t: 'Tiempo de retiro', sub: 'Promedio' + (R.den ? (R.diag ? ' · colonoscopias sin resección' : ' · todas (todas con resección)') : ''), v: v, txt: v == null ? '—' : num1(v) + ' min', lv: light(v, 8, 2), scale: 14, goal: 8, unit: 'min',
+    goalTxt: 'Meta: promedio ≥ 8 min', n: R.den ? R.den + ' colonoscopia' + (R.den === 1 ? '' : 's') + ' · ' + Math.round(100 * R.ge8 / R.den) + ' % con ≥ 8 min' : 'sin datos', src: 'ACG/ASGE 2024' };
 }
 function kpiPrep(S) {
   var v = pct(S.prep);
   return { id: 'prep', t: 'Preparación adecuada', sub: 'Boston ≥ 6 y cada segmento ≥ 2', v: v, txt: pctTxt(v, 90), lv: light(v, 90, 5), scale: 100, goal: 90,
-    goalTxt: 'Meta ≥ 90 %', n: frac(S.prep, 'colonoscopias') + (S.prep.med != null ? ' · Boston mediano ' + String(S.prep.med).replace('.', ',') : ''), src: 'ESGE 2017 · ASGE-ACG 2015' };
+    goalTxt: 'Meta ≥ 90 %', n: frac(S.prep, 'colonoscopias') + (S.prep.med != null ? ' · Boston mediano ' + String(S.prep.med).replace('.', ',') : ''), src: 'ACG/ASGE 2024 · ESGE 2017' };
 }
 function kpiCompl(S) {
   var C = S.compl, v = pct(C), ty = Object.keys(C.types).sort(function (a, b) { return C.types[b] - C.types[a]; });
@@ -290,7 +300,7 @@ function kpiVol(S) {
   return { id: 'vol', t: 'Volumen', sub: 'Procedimientos del período', v: S.n, txt: String(S.n), lv: 'info', info: true, vol: true,
     goalTxt: S.nC + ' colonoscopia' + (S.nC === 1 ? '' : 's') + ' · ' + S.nE + ' EDA', n: 'Un examen combinado cuenta en EDA y en colonoscopia', src: '' };
 }
-function nb(t) { return String(t).replace(/(\d) (%|min\b)/g, '$1\u00a0$2').replace(/([≥<]) (\d)/g, '$1\u00a0$2'); } // «90 %», «≥ 6 min» sin cortar
+function nb(t) { return String(t).replace(/(\d) (%|min\b)/g, '$1\u00a0$2').replace(/([≥<]) (\d)/g, '$1\u00a0$2'); } // «90 %», «≥ 8 min» sin cortar
 function card(k, i) {
   k.goalTxt = nb(k.goalTxt); k.n = nb(k.n);
   var c = mk('div', 'calcard kpi lv-' + k.lv); c.style.setProperty('--i', i); c.setAttribute('data-kpi', k.id);
@@ -357,14 +367,14 @@ function exportCSV(Lp) {
   var E = endos(Lp), groups = E.map(function (e) { return { name: e.name, L: Lp.filter(function (r) { return endoKey(r) === e.key; }) }; });
   if (E.length > 1) groups.push({ name: 'Todos', L: Lp });
   var head = ['Endoscopista', 'Período', 'Desde', 'Hasta', 'Procedimientos', 'EDA', 'Colonoscopias',
-    'Intubación cecal (%)', 'Intubación cecal (n/N)', 'ADR estimada (%)', 'ADR (n/N)', 'ADR basada en', 'PDR (%)', 'PDR (n/N)',
-    'Retiro mediano (min)', 'Retiro ≥ 6 min (%)', 'Retiro (N)', 'Preparación adecuada (%)', 'Preparación (n/N)', 'Eventos adversos (%)', 'Eventos adversos (n/N)'];
+    'Intubación cecal (%)', 'Intubación cecal (n/N)', 'ADR estimada (%)', 'ADR (n/N)', 'ADR basada en', 'PDR (%)', 'PDR (n/N)', 'Lesiones serradas (%)', 'Lesiones serradas (n/N)',
+    'Retiro promedio (min)', 'Retiro ≥ 8 min (%)', 'Retiro (N)', 'Preparación adecuada (%)', 'Preparación (n/N)', 'Eventos adversos (%)', 'Eventos adversos (n/N)'];
   var p1 = function (o) { var v = pct(o); return v == null ? '' : num1(v); }, nn = function (o) { return o.den ? o.num + '/' + o.den : ''; };
   var rows = groups.map(function (g) {
     var S = stats(g.L), R = S.retiro;
     return [g.name, per, cut || (g.L.map(function (r) { return r.fecha || ''; }).filter(Boolean).sort()[0] || ''), iso(new Date()), S.n, S.nE, S.nC,
-      p1(S.cecal), nn(S.cecal), p1(S.adr), nn(S.adr), S.adr.hist ? 'Histología' : 'Sospecha endoscópica (NICE 2 / JNET 2A-3 / LST)', p1(S.pdr), nn(S.pdr),
-      R.med == null ? '' : num1(R.med), R.den ? num1(100 * R.ge6 / R.den) : '', R.den || '', p1(S.prep), nn(S.prep), p1(S.compl), nn(S.compl)];
+      p1(S.cecal), nn(S.cecal), p1(S.adr), nn(S.adr), S.adr.hist ? 'Histología' : 'Sospecha endoscópica (NICE 2 / JNET 2A-3 / LST)', p1(S.pdr), nn(S.pdr), p1(S.serr), nn(S.serr),
+      R.avg == null ? '' : num1(R.avg), R.den ? num1(100 * R.ge8 / R.den) : '', R.den || '', p1(S.prep), nn(S.prep), p1(S.compl), nn(S.compl)];
   });
   var csv = function (sep) {
     var cell = function (x) { var t = x == null ? '' : String(x); return /[";\n\r\t]/.test(t) || t.indexOf(sep) >= 0 ? '"' + t.replace(/"/g, '""') + '"' : t; };
