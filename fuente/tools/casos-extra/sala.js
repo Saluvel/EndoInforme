@@ -11,8 +11,8 @@ var torre = function () {
   md.getUserMedia = dar; md.getDisplayMedia = function () { window._ventana = 1; return dar(); };
   md.enumerateDevices = function () { return Promise.resolve([{ kind: 'videoinput', deviceId: 'a', label: 'USB Video HDMI' }]); };
 };
-var tocar = async function (t, reg, x, y) {
-  var c = await t.page.evaluate(function (a) { var s = document.querySelector('.mwork svg [data-reg="' + a[0] + '"]').closest('svg'), q = s.createSVGPoint(); q.x = a[1]; q.y = a[2]; var z = q.matrixTransform(s.getScreenCTM()); return [z.x, z.y]; }, [reg, x, y]);
+var tocar = async function (t, reg) {
+  var c = await t.page.evaluate(function (a) { var s = document.querySelector('.mwork svg [data-reg="' + a[0] + '"]').closest('svg'), q = s.createSVGPoint(); m = EndoUI.mapaFeature.donde(a[0]); q.x = m[0]; q.y = m[1]; var z = q.matrixTransform(s.getScreenCTM()); return [z.x, z.y]; }, [reg]);
   await t.page.mouse.click(c[0], c[1]); await t.page.waitForTimeout(150);
 };
 var ret = function (t) { return t.st(function () { var r = EndoUI.state()._ret || {}; return !!r.t0; }); };
@@ -21,9 +21,9 @@ module.exports = [
     var p = t.page; await p.locator('#home .hcard[data-home="colono"] .sahm').click(); await p.waitForTimeout(300); t.exam = 'colono';
     t.ok(await p.locator('.sala').count() === 1 && !(await p.locator('#home:not(.out)').count()), 'no abre Modo sala desde el Inicio');
     t.ok(!(await ret(t)), 'el retiro no debe partir solo'); await p.locator('.sarb').click(); t.ok(await ret(t), '«Llegué al ciego» no inicia el retiro');
-    await tocar(t, 'sigma', 88, 112); await p.locator('.mwi', { hasText: /divert/i }).first().click(); await p.waitForTimeout(100);
+    await tocar(t, 'sigma'); await p.locator('.mwi', { hasText: /divert/i }).first().click(); await p.waitForTimeout(100);
     t.ok(await ret(t), 'un hallazgo sin terapéutica no debe pausar el retiro'); await p.locator('.mwft .btn').click();
-    await tocar(t, 'asc', 29, 68); await p.locator('.mwi', { hasText: /^Pólipo(?!s)/ }).first().click(); await p.waitForTimeout(100);
+    await tocar(t, 'asc'); await p.locator('.mwi', { hasText: /^Pólipo(?!s)/ }).first().click(); await p.waitForTimeout(100);
     t.ok(!(await ret(t)), 'la polipectomía debe pausar el retiro'); await p.locator('.mwft .btn').click(); await p.waitForTimeout(100); t.ok(await ret(t), 'el retiro no sigue al volver');
     await p.locator('.mwr').first().click(); await p.waitForTimeout(100); t.ok(await ret(t), 'reabrir un hallazgo no debe pausar'); await p.locator('.mwback').click();
     await t.st(function () { EndoUI.state()._ret.acc += 450000; }); await p.locator('.sahd .primary').click(); await p.waitForTimeout(150);

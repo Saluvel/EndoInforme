@@ -222,11 +222,26 @@ button.ubtn:hover{color:var(--accent);border-color:var(--accent)}
 .mmap.arte.cristal:not(.fig) .mlab{fill:#a9d3e2;stroke:#071620}
 .mmap.arte.cristal:not(.fig) .ml0{stroke:#071620}
 .mmap.arte.cristal:not(.fig) .ml1{stroke:#ffd9b8}
+.mmap.arte.transparente:not(.fig){background:#0c141f;border-radius:14px;overflow:hidden}
+.mmap.arte.transparente:not(.fig) .mlab{fill:#b9c9da;stroke:#0c141f}
+.mmap.arte.transparente:not(.fig) .mreg.f .mlab{fill:#ffc48f}
+.mmap.arte.transparente:not(.fig) .mreg:hover .mlab,.mmap.arte.transparente:not(.fig) .mreg.hov .mlab,.mmap.arte.transparente:not(.fig) .mreg:focus-visible .mlab,.mmap.arte.transparente:not(.fig) .mreg.sel .mlab{fill:#7fe3f5}
+.mmap.arte.transparente .mreg .r-ov.f{fill:#5fd8f2!important;fill-opacity:.2;stroke:#bff4ff!important;stroke-width:.8!important}
+.mmap.arte.transparente .mreg:hover>g,.mmap.arte.transparente .mreg.hov>g,.mmap.arte.transparente .mreg:focus-visible>g,.mmap.arte.transparente .mreg.sel>g,:root[data-theme="dark"] .mmap.arte.transparente .mreg.f.sel>g{opacity:.95}
+/* «Dictar examen»: secciones normales en verde y hallazgos en ámbar */
+.dx-mf .mmap.arte.transparente .mreg.nrm>g,.dx-mf .mmap.arte.transparente .mreg.f>g{opacity:.8}
+.dx-mf .mmap.arte.transparente .mreg.nrm .r-ov.f{fill:#4fe0a0!important;stroke:#7ff0bf!important}
+.dx-mf .mmap.arte.transparente .mreg.f .r-ov.f{fill:#ffb45e!important;stroke:#ffd9a8!important}
+.mmap.arte.transparente:not(.fig) .ml0{stroke:#0c141f}
+.mmap.arte.transparente:not(.fig) .ml1{stroke:#ffe3c2}
 .mwb .mbb .mmap.arte{height:auto;border-radius:14px}
 .mmap.arte.atlas:not(.fig) .mreg.f .mlab{fill:#9a3412}
 .mmap.arte.cristal:not(.fig) .mreg.f .mlab{fill:#ffb27a}
 .mmap.arte.fig .mlab{stroke:#fff}
 .mmap.arte.fig .mreg>g{opacity:0!important}
+.amapbox .mmap.arte.transparente{border-radius:10px}
+/* los dos exámenes: un panel sobre otro, más grandes */
+@media (min-width:1001px){.mwb .mbb:has(.mfig+.mfig .transparente){flex-direction:column;gap:12px}.mwb .mbb:has(.mfig+.mfig .transparente) .mfig{flex:1 1 0;height:auto;width:100%}.mwb .mbb:has(.mfig+.mfig .transparente) .mmap{height:calc(100% - 20px);width:auto;max-width:100%}}
 .mmap.zm{overflow:hidden}
 .mmap.zm .mlab{display:none}
 .mbb .mfig.no{display:none}
@@ -239,7 +254,7 @@ button.ubtn:hover{color:var(--accent);border-color:var(--accent)}
 .modal .mest{margin:14px 0}
 .mest>b{display:block;font-size:14px;color:var(--ink)}
 .mest>small{display:block;font-size:12px;color:var(--ink3);margin-top:2px;line-height:1.4}
-.mestl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+.mestl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:10px}
 .mestl button{display:flex;flex-direction:column;gap:2px;text-align:left;padding:8px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
 .mestl button[aria-checked="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .mestl button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -249,5 +264,6 @@ button.ubtn:hover{color:var(--accent);border-color:var(--accent)}
 .mestv{overflow:hidden!important;display:block;width:100%;max-width:none;height:auto;aspect-ratio:116/92;border-radius:8px;background:var(--panel2)}
 .mestv.atlas{background:#fbf5e8}
 .mestv.cristal{background:#071620}
+.mestv.transparente{background:#0c141f}
 @media (max-width:640px){.mestl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:480px){.mestl small{display:none}}

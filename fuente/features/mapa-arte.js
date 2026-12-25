@@ -297,7 +297,9 @@ var FORMA = {
   les_adenoma_duodenal: function (v) { return P1(deParis(v.paris, 'plano'), num(v.size, 12)); }, les_spigelman: function (v) { return P1('plano', num(v.size, 6), 5); }
 };
 function forma(fid, v) { var f = FORMA[fid]; try { return f ? f(v || {}) : null; } catch (e) { return null; } }
-function sdEn(kind, x, y) { var m = Relieve.malla(kind), u = x - m.V[0], v = y - m.V[1], i = Math.floor(u), j = Math.floor(v), q = j * m.w + i, a = m.a; if (i < 0 || j < 0 || i > m.w - 2 || j > m.h - 2) return -99; u -= i; v -= j; return (a[q] * (1 - u) + a[q + 1] * u) * (1 - v) + (a[q + m.w] * (1 - u) + a[q + m.w + 1] * u) * v; }
+var T3 = window.EndoMapa3D; // Transparente: sus exámenes van como 'eda3' y 'colono3'
+function es3(kind) { return kind.slice(-1) === '3'; }
+function sdEn(kind, x, y) { var m = es3(kind) ? T3.malla(kind.slice(0, -1)) : Relieve.malla(kind), u = x - m.V[0], v = y - m.V[1], i = Math.floor(u), j = Math.floor(v), q = j * m.w + i, a = m.a; if (i < 0 || j < 0 || i > m.w - 2 || j > m.h - 2) return -99; u -= i; v -= j; return (a[q] * (1 - u) + a[q + 1] * u) * (1 - v) + (a[q + m.w] * (1 - u) + a[q + m.w + 1] * u) * v; }
 // punto más cercano que queda dentro del órgano (se puede tocar un poco afuera, o venir de la ubicación escrita)
 function meter(kind, x, y, mar) {
   if (sdEn(kind, x, y) >= mar) return [x, y];
@@ -307,7 +309,7 @@ function meter(kind, x, y, mar) {
 function r1(x) { return Math.round(x * 10) / 10; }
 // lesiones de un hallazgo en (x, y) del dibujo (ya reflejado). [] si no se dibuja
 function lesiones(kind, fid, v, x, y) {
-  var f = forma(fid, v); if (!f) return []; if (f.t === 'varices' && kind !== 'eda') return [];
+  var f = forma(fid, v); if (!f) return []; if (f.t === 'varices' && kind.indexOf('eda')) return [];
   var mm = Math.max(2.5, Math.min(f.t === 'masa' ? 60 : 70, f.mm)), r = Math.max(mm * Relieve.MM / 2, .55), c = meter(kind, x, y, f.t === 'varices' ? 0 : Math.min(3.4, r + .3)), out = [], n = f.k;
   var g = Math.max(2.6, r * 2.3);
   for (var i = 0; i < n; i++) {
@@ -321,7 +323,7 @@ function radio(l) { return l.t === 'varices' ? 1.4 : l.t === 'diverticulos' || l
 // ---------- dibujo por partes, guardado ----------
 // El órgano se calcula una sola vez por estilo, en cuadros chicos para no trabar la pantalla. Cada lesión es un recorte que se pone encima.
 var K = 6, KH = 11, KZ = 18, FONDO = [7, 22, 32], AIRE = 5; // px por unidad del mapa (KH: mapa grande en pantallas nítidas; KZ: acercado) · fondo de Cristal · margen de cálculo (unidades)
-var ESTILOS = [{ id: 'clasico', n: 'Clásico', d: 'El órgano por fuera, simple y claro' }, { id: 'relieve', n: 'Relieve', d: 'Pliegues y luz, como en la endoscopia' }, { id: 'atlas', n: 'Atlas', d: 'Tinta y acuarela, como un libro' }, { id: 'cristal', n: 'Cristal', d: 'Vidrio sobre fondo oscuro' }];
+var ESTILOS = [{ id: 'transparente', n: 'Transparente', d: 'En tres dimensiones, como un cristal' }, { id: 'clasico', n: 'Clásico', d: 'El órgano por fuera, simple y claro' }, { id: 'relieve', n: 'Relieve', d: 'Pliegues y luz, como en la endoscopia' }, { id: 'atlas', n: 'Atlas', d: 'Tinta y acuarela, como un libro' }, { id: 'cristal', n: 'Cristal', d: 'Contornos de vidrio sobre fondo oscuro' }];
 var HECHO = {}, ORDEN = [], COLA = [], rel = 0;
 function influye(l, kind) { // caja que cambia una lesión, en unidades
   if (l.t === 'varices') return [66, 0, 84, 68];
@@ -368,7 +370,7 @@ function capas(d) {
   if (d.z) { var h2 = pieza(d.k, d.e, d.p, KZ, px(d.k, KZ, [d.z[0], d.z[1], d.z[0] + d.z[2], d.z[1] + d.z[3]]), todas, false); if (h2.ok) out = '<g opacity="0">' + out + '</g>' + img(h2, 'o-det'); else ok = false; }
   return { html: out, base: b.ok, ok: ok };
 }
-function grupo(d, clasico) { var c = capas(d); return '<g class="o-arte" aria-hidden="true"' + (c.ok ? '' : ' data-falta="' + JSON.stringify(d).replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '"') + '>' + (c.base ? c.html : clasico()) + '</g>'; }
+function grupo(d, clasico) { if (d.e === 'transparente') return T3.grupo(d.k, d.p, [].concat.apply([], d.l), Relieve.MM); var c = capas(d); return '<g class="o-arte" aria-hidden="true"' + (c.ok ? '' : ' data-falta="' + JSON.stringify(d).replace(/&/g, '&amp;').replace(/"/g, '&quot;') + '"') + '>' + (c.base ? c.html : clasico()) + '</g>'; }
 function repinta() {
   Array.prototype.forEach.call(document.querySelectorAll('.o-arte[data-falta]'), function (g) {
     var c; try { c = capas(JSON.parse(g.getAttribute('data-falta'))); } catch (e) { return; }
@@ -380,13 +382,15 @@ window.addEventListener('beforeprint', function () { if (document.querySelector(
 
 // ---------- estilo elegido por cada usuario ----------
 var U = window.EndoUI;
-function estilo() { var e = ''; try { e = U.hoja.settings().mapaEstilo; } catch (x) { } return ESTILOS.some(function (o) { return o.id === e; }) ? e : 'clasico'; } // Clásico (el dibujo de mapa.js) viene de entrada: así lo pidió Lucho
-function elegir(e) { if (e === estilo()) return; U.gustos.poner('mapaEstilo', e === 'clasico' ? undefined : e); U.mapa.renderAll(); }
+var ENTRA = T3 ? 'transparente' : 'clasico'; // el que viene de entrada: Transparente (elegido por Lucho el 2026-12-25)
+if (!T3) ESTILOS.shift();
+function estilo() { var e = ''; try { e = U.hoja.settings().mapaEstilo; } catch (x) { } return ESTILOS.some(function (o) { return o.id === e; }) ? e : ENTRA; }
+function elegir(e) { if (e === estilo()) return; U.gustos.poner('mapaEstilo', e === ENTRA ? undefined : e); U.mapa.renderAll(); }
 document.addEventListener('endo:settings', function (ev) {
   var box = ev.detail && ev.detail.box; if (!box || box.querySelector('.mest')) return;
   var w = document.createElement('div'); w.className = 'mest'; w.setAttribute('role', 'radiogroup'); w.setAttribute('aria-label', 'Estilo del mapa');
   w.innerHTML = '<b>Estilo del mapa</b><small>Cambia el mapa de la pantalla y el del informe, solo en tu usuario.</small><div class="mestl">' + ESTILOS.map(function (o) {
-    return '<button type="button" role="radio" data-e="' + o.id + '">' + (o.id === 'clasico' ? U.mapaFeature.preview('eda', [], {}, { all: true, clasico: true, fig: { lab: function () { return ''; } } }).replace(/viewBox="[^"]*" class="/, 'viewBox="6 40 116 92" aria-hidden="true" class="mestv ').replace(/ role="img" aria-label="[^"]*"/, '') : '<svg class="mestv ' + o.id + '" viewBox="6 40 116 92" aria-hidden="true">' + grupo({ k: 'eda', e: o.id, p: false, l: [lesiones('eda', 'les_polipo_gastrico', { paris: '0-Ip', size: 18 }, 88, 92)] }, function () { return ''; }) + '</svg>') + '<b>' + o.n + '</b><small>' + o.d + '</small></button>';
+    return '<button type="button" role="radio" data-e="' + o.id + '">' + (o.id === 'clasico' ? U.mapaFeature.preview('eda', [], {}, { all: true, clasico: true, fig: { lab: function () { return ''; } } }).replace(/viewBox="[^"]*" class="/, 'viewBox="6 40 116 92" aria-hidden="true" class="mestv ').replace(/ role="img" aria-label="[^"]*"/, '') : '<svg class="mestv ' + o.id + '" viewBox="6 40 116 92" aria-hidden="true">' + grupo({ k: 'eda', e: o.id, p: false, l: [lesiones(o.id === 'transparente' ? 'eda3' : 'eda', 'les_polipo_gastrico', { paris: '0-Ip', size: 18 }, 88, 92)] }, function () { return ''; }) + '</svg>') + '<b>' + o.n + '</b><small>' + o.d + '</small></button>';
   }).join('') + '</div>';
   var bs = w.querySelectorAll('button'), pone = function () { Array.prototype.forEach.call(bs, function (b) { var on = b.getAttribute('data-e') === estilo(); b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }); };
   Array.prototype.forEach.call(bs, function (b, i) {

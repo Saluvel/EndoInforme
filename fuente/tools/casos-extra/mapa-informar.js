@@ -2,8 +2,7 @@
 var tap = async function (t, reg, dx, dy) {
   var c = await t.page.evaluate(function (a) {
     var s = document.querySelector('.mwork svg [data-reg="' + a[0] + '"]').closest('svg'), R = EndoUI.mapaFeature.regions.filter(function (x) { return x.id === a[0]; })[0];
-    var eda = !document.querySelector('.mwork svg [data-reg="ciego"]') || s !== document.querySelector('.mwork svg [data-reg="ciego"]').closest('svg');
-    var q = s.createSVGPoint(); q.x = (eda ? 130 - R.m[0] : R.m[0]) + (a[1] || 0); q.y = R.m[1] + (a[2] || 0); var z = q.matrixTransform(s.getScreenCTM()); return [z.x, z.y];
+    var q = s.createSVGPoint(); var m = EndoUI.mapaFeature.donde(R.id); q.x = m[0] + (a[1] || 0); q.y = m[1] + (a[2] || 0); var z = q.matrixTransform(s.getScreenCTM()); return [z.x, z.y];
   }, [reg, dx, dy]);
   await t.page.mouse.click(c[0], c[1]); await t.page.waitForTimeout(150);
 };
