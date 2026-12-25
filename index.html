@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-Qc54Fw1erNenefnItCp0caQlrT8yzx/mkQUKfxKm0is=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ymgBpTkDEKO4Z/w9hJx0AvG8G9C9dBFBP/uOnB/JKPU=' 'sha256-6Z76DHvzd6QxvxQCVSUcNWusr45AHQd6671LAUjvGVo=' 'sha256-ZkKJFrZsiPiqtIIz3NtJJn57LWx2DEex2DbK1SX6jKI=' 'sha256-UcScKkjfUcCAG+WDWrGQVL4Rqj+1s5fiM0Y6mtfFUmo=' 'sha256-kaEZk/QgtyOurlls1JEcnEsHCyRbw6CEATNLj6KU8D8=' 'sha256-YMY2oJGfS6CBkmS5XXxNLMUAKc6KGpf2nxid1hCBYL8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://api.github.com https://saluvel.github.io; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>EndoInforme</title>
 <meta name="description" content="Redacción de informes de endoscopia digestiva alta y colonoscopia en clics.">
 <meta name="theme-color" content="#0d7480">
@@ -28748,8 +28748,13 @@ var Relieve = (function () {
     } else { tubo('ile', 5); tubo('app', 6); tubo('col', 4); }
     // pliegues gástricos: lomos redondeados con surco fino. Devuelve altura, brillo, cuerpo (1) o antro (0) y trama
     var gastrica = function (x, y, d, n1) {
-      var v = leer(E, E.v, x, y), an = 1 - sm(-1, 1, (62 - x) / 9 + (y - 96) / 26), ww = ruido(x * .09 + 3, y * .09 + 8) * 1.6 + ruido(x * .22, y * .22 + 20) * .75, rg = pliegue(v * 8.2 + ww), am = (.16 + .84 * an) * (1 - .55 * sm(0, .25, .25 - v)) * sm(.2, 3.6, d) * (.62 + .76 * ruido(x * .13 + 50, y * .13 + 9));
-      return [1.7 * am * rg * (.75 + .5 * n1) * pw, am * (rg - .6) * .2, an, v * 44 + ww * 3];
+      var v = leer(E, E.v, x, y), an = 1 - sm(-1, 1, (62 - x) / 9 + (y - 96) / 26);
+      // pocos pliegues, anchos y redondos (los eligió Lucho); se apagan junto al cardias, donde se juntarían en punta
+      var on = ruido(x * .06 + 3, y * .06 + 8) - .5, o2 = ruido(x * .17, y * .17 + 20) - .5;
+      var fr = v * 6.2 + on * 1.5 + o2 * .35, u = Math.abs(fr - Math.round(fr)) * 2, rg = .5 + .5 * Math.cos(3.1416 * u);
+      var dc = Math.hypot(x - 74, y - 61), dk = Math.hypot(x - 88, y - 72);
+      var am = sm(.05, .3, v) * sm(.2, 4, d) * (.06 + .94 * an) * sm(3, 17, dc) * (1 - .8 * Math.exp(-dk * dk / 60));
+      return [1.9 * am * rg * pw, am * (rg - .5) * .16, an, v * 44 + on * 5];
     };
     var vs = papel ? null : vasos(kind, V, W, H, k, les), va = papel && les.some(function (l) { return l.t === 'angio'; }) ? vasos(kind, V, W, H, k, les) : vs;
     var h = new Float32Array(N), C = new Float32Array(N * 3), br = new Float32Array(N), tr = atlas ? new Float32Array(N) : null, lm = cris ? new Float32Array(N) : null, Lc = T.col.P.L;
@@ -33989,7 +33994,7 @@ new MutationObserver(inject).observe(document.body, { childList: true });
 inject();
 
 })();}catch(e){console.error("Feature voznativa.js",e);}
-window.ENDO_VERSION="202612250003";window.ENDO_APPVER="1.2.71";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
+window.ENDO_VERSION="202612250015";window.ENDO_APPVER="1.2.71";window.ENDO_WEB_URL="https://saluvel.github.io/EndoInforme/";</script>
 <script>
 /* Si la app no alcanza a arrancar (p. ej. un navegador o macOS antiguo que no entiende algo del código), se muestra el
    motivo en vez de dejar la ventana en blanco. Solo aparece si el arranque falló (no hay barra superior). */

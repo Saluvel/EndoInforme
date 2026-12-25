@@ -128,8 +128,13 @@ var Relieve = (function () {
     } else { tubo('ile', 5); tubo('app', 6); tubo('col', 4); }
     // pliegues gástricos: lomos redondeados con surco fino. Devuelve altura, brillo, cuerpo (1) o antro (0) y trama
     var gastrica = function (x, y, d, n1) {
-      var v = leer(E, E.v, x, y), an = 1 - sm(-1, 1, (62 - x) / 9 + (y - 96) / 26), ww = ruido(x * .09 + 3, y * .09 + 8) * 1.6 + ruido(x * .22, y * .22 + 20) * .75, rg = pliegue(v * 8.2 + ww), am = (.16 + .84 * an) * (1 - .55 * sm(0, .25, .25 - v)) * sm(.2, 3.6, d) * (.62 + .76 * ruido(x * .13 + 50, y * .13 + 9));
-      return [1.7 * am * rg * (.75 + .5 * n1) * pw, am * (rg - .6) * .2, an, v * 44 + ww * 3];
+      var v = leer(E, E.v, x, y), an = 1 - sm(-1, 1, (62 - x) / 9 + (y - 96) / 26);
+      // pocos pliegues, anchos y redondos (los eligió Lucho); se apagan junto al cardias, donde se juntarían en punta
+      var on = ruido(x * .06 + 3, y * .06 + 8) - .5, o2 = ruido(x * .17, y * .17 + 20) - .5;
+      var fr = v * 6.2 + on * 1.5 + o2 * .35, u = Math.abs(fr - Math.round(fr)) * 2, rg = .5 + .5 * Math.cos(3.1416 * u);
+      var dc = Math.hypot(x - 74, y - 61), dk = Math.hypot(x - 88, y - 72);
+      var am = sm(.05, .3, v) * sm(.2, 4, d) * (.06 + .94 * an) * sm(3, 17, dc) * (1 - .8 * Math.exp(-dk * dk / 60));
+      return [1.9 * am * rg * pw, am * (rg - .5) * .16, an, v * 44 + on * 5];
     };
     var vs = papel ? null : vasos(kind, V, W, H, k, les), va = papel && les.some(function (l) { return l.t === 'angio'; }) ? vasos(kind, V, W, H, k, les) : vs;
     var h = new Float32Array(N), C = new Float32Array(N * 3), br = new Float32Array(N), tr = atlas ? new Float32Array(N) : null, lm = cris ? new Float32Array(N) : null, Lc = T.col.P.L;
