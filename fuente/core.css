@@ -606,6 +606,10 @@ a.scl .sci{font-size:.85em;margin-left:3px;text-decoration:none;display:inline-b
 .guardm{width:min(520px,94vw)}
 .guardm .gq{font-size:13.5px;line-height:1.55;padding:7px 10px;border-radius:8px;margin:0 0 6px;background:var(--panel2);border:1px solid var(--line)}
 .guardm .gq>b{margin-right:4px}
+.guardm .gq.coh{background:var(--badSoft);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+.guardm .gq.coh>b{color:var(--bad);display:block}
+.guardm .gq.coh>a{display:block;padding:3px 0 3px 12px;text-indent:-12px}
+.guardm .gq.coh>a::before{content:'· '}
 .guardm .gq.falt{background:var(--badSoft);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
 .guardm .gq.falt>b{color:var(--bad)}
 .guardm .gq.def{background:var(--warnSoft);border-color:color-mix(in srgb,var(--warn) 30%,transparent)}

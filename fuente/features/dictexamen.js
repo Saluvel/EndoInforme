@@ -1032,13 +1032,16 @@ function joinBroken(raw) {
     if (/^(?:y |e )?(?:un[oa]|otr[oa]s?|ambos|ambas|los dos|las dos|tod[oa]s|(?:el|la) primer[oa]|perdon|no perdon)\b/.test(nb0) || /^(?:con |son |se toman )?(?:\d+|un[oa]?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez) (?:muestras?|fragmentos?)$/.test(nb0) ||
       /\b(biopsi\w*|sydney|ureasa|boston|retiro)\b/.test(nb0) || LINE_CONT.test(nb0) || CONT_NOUN.test(nb0.split(' ')[0]) || contLine(b, a)) { out.push(b); return; }
     var a0 = a.replace(/[.;,\s]+$/, ''), na = norm(a0), m = a0 + ' ' + b.replace(/^[.;,\s]+/, '');
-    if (OPEN_END.test(na)) { out[out.length - 1] = m; return; }
+    // «esofagitis grado A», «Los Ángeles A»: esa «a» es el grado, no una preposición (se comía el hallazgo siguiente)
+    if (OPEN_END.test(na) && !/\b(grado|clase|tipo|angeles|la|child|estadio) [ae]$/.test(na)) { out[out.length - 1] = m; return; }
     var qa = lineQ(a0), qb = lineQ(b), fb = !qb.okOther && fragLine(b);
     if (qa.hard || qb.hard || (!qa.n && !qa.bad) || (!qb.n && !qb.bad && !fb)) { out.push(b); return; }
     var wa = qa.weak, wb = qb.weak + (fb ? 1 : 0);
     if (!(wa + wb)) { out.push(b); return; }
     var qm = lineQ(m);
     // la cola sin sustantivo propio va siempre con la frase anterior (mejor una tarjeta ámbar que un hallazgo inventado)
+    // dos frases que nombran cada una lo suyo («estenosis esofágica distal» | «anillo de Schatzki») no se funden en una sola tarjeta
+    if (!fb && qm.n < qa.n + qb.n && headFind(LX.fillers(prep(b)).split(' ')[0]) && !fragLine(a0)) { out.push(b); return; }
     if (!qm.hard && qm.bad <= qa.bad + qb.bad && (fb ? qm.ok + qm.weak >= qa.ok + qa.weak : qm.weak < wa + wb && qm.ok >= qa.ok + qb.ok)) out[out.length - 1] = m;
     else out.push(b);
   });
@@ -1225,6 +1228,38 @@ function origWords(orig, nq) {
 
 // ================= 4) Aplicar =================
 // solo lo verde va marcado de entrada: ámbar, poco seguro y rojo esperan que el médico lo marque
+// «No lo dijiste»: valores por defecto de la app que terminan escritos en el informe sin que nadie los dictara («en bloque»,
+// «lecho limpio»). Un valor cuenta solo si el texto cambia al quitarlo. Se muestran en ámbar y un clic los quita (c.q).
+var NDM = Object.create(null), NDN = 0;
+function noDichos(r, sec) {
+  if (!r || !r.it || r.it.act || !r.it.f || !r.it.s) return [];
+  var F = r.it.f, S = r.it.s, V = r.pv && r.pv.vals || {}, R = resolver(sec), k = resKey() + '|' + S.id + '|' + F.id + '|' + JSON.stringify(V);
+  if (NDM[k]) return NDM[k];
+  if (++NDN > 400) { NDM = Object.create(null); NDN = 1; }
+  var out = [], base = '', vv = {};
+  var tx = function (v) { try { return R.texto({ it: r.it, pv: { vals: v } }); } catch (e) { return 'undefined'; } };
+  if (R.texto) base = tx(V);
+  (F.fields || []).forEach(function (f) { var d = defOf(f, S.id); if (d !== undefined) vv[f.id] = d; }); Object.assign(vv, V);
+  if (base && !/undefined/.test(base)) (F.fields || []).forEach(function (f) {
+    if (own(V, f.id)) return; var d = defOf(f, S.id); if (isEmpty(d) || f.pin) return;
+    try { if (f.show && !f.show(vv, { section: S.id, values: {}, sections: {} })) return; } catch (e) { }
+    var v = Object.assign({}, V), no = f.type === 'bool' ? false : f.type === 'multi' || f.type === 'locs' ? [] : ''; v[f.id] = no;
+    var t = tx(v); if (t === base) return;
+    var O = {}; (Array.isArray(f.options) ? f.options : []).forEach(function (o) { if (o && typeof o === 'object') O[o.v] = o.label || o.v; });
+    var lab = String(f.label || f.id).replace(/\s*\(.*?\)/g, ''), val = (Array.isArray(d) ? d : [d]).map(function (x) { return own(O, x) ? O[x] : String(x); }).join(', ');
+    out.push({ id: f.id, no: no, fijo: /undefined|NaN|\bnull\b|\[object/.test(t), t: lab + ': ' + (f.type === 'bool' ? 'sí' : val + (f.unit ? ' ' + f.unit : '')), off: lab + (f.type === 'bool' ? ': no' : '') });
+  });
+  return (NDM[k] = out);
+}
+// el hallazgo elegido en la tarjeta, sin lo que el médico quitó por no haberlo dicho
+function elegido(it, c) {
+  var r = c.alt != null && it.alts[c.alt] ? it.alts[c.alt] : it.r, q = c.q || {}, ks = Object.keys(q);
+  if (!ks.length || !r || r.it.act) return r;
+  var L = noDichos(r, it.sec).filter(function (x) { return q[x.id] && !x.fijo; }); if (!L.length) return r;
+  var pv = clonePv(r.pv) || { vals: {}, desc: [], used: {} }; if (r.pv && r.pv.cnt) pv.cnt = r.pv.cnt; L.forEach(function (x) { pv.vals[x.id] = x.no; });
+  var o = Object.assign({}, r, { pv: pv }); try { o.text = resolver(it.sec).preview(o); } catch (e) { }
+  return o;
+}
 function defOn(it) { return it.status === 'ok' && !it.low && it.kind !== 'normal' && it.kind !== 'concl' && it.kind !== 'neg' && it.kind !== 'cmd'; }
 function apply(items, choice) {
   var st = UI.state(), n = 0, notes = 0, LRN = learnGet(), lch = false;
@@ -1235,7 +1270,7 @@ function apply(items, choice) {
       if (!on) return;
       try {
         if (it.kind === 'find' || it.kind === 'act') {
-          var r = c.alt != null && it.alts[c.alt] ? it.alts[c.alt] : it.r; resolver(it.sec).apply(r); n++;
+          var r = elegido(it, c); resolver(it.sec).apply(r); n++;
           // «¿O era…?» elegido: la próxima vez esa frase va directo a ese hallazgo
           if (c.alt != null && it.lk && r.it.f && r.it.s) { LRN.pick[it.lk] = { f: r.it.f.id, s: r.it.s.id }; lch = true; }
         }
@@ -2248,14 +2283,16 @@ function open(initial, opts) {
     if (!vis.length) {
       cards.appendChild(mk('div', { class: 'dx-empty' }, [mk('div', { class: 'dx-eic', html: MIC }), mk('p', { text: 'Lo que dictes aparecerá aquí, ya interpretado y listo para revisar.' }), mk('small', { text: 'Nada se agrega al informe hasta que aprietes «Aplicar».' })]));
     }
-    var lastSec = null, nOn = 0, nWarn = 0, nBad = 0, newKeys = {};
+    var nND = 0, lastSec = null, nOn = 0, nWarn = 0, nBad = 0, newKeys = {};
     vis.forEach(function (it) {
       var gs = it.sec || '';
       if (gs !== lastSec) { cards.appendChild(mk('div', { class: 'dx-g', text: gs ? secTitle(gs) : 'Datos del examen' })); lastSec = gs; }
       var c = choice[it.key] || (choice[it.key] = it.noteDef ? { note: true, on: true } : {});
       var on = c.on != null ? c.on : defOn(it);
       var title = '', vals = '', pv = '', note = '';
-      var r = it.kind === 'find' || it.kind === 'act' ? (c.alt != null && it.alts[c.alt] ? it.alts[c.alt] : it.r) : null;
+      var r = it.kind === 'find' || it.kind === 'act' ? (c.alt != null && it.alts[c.alt] ? it.alts[c.alt] : it.r) : null, nd = r ? noDichos(r, it.sec) : [];
+      if (r) r = elegido(it, c);
+      if (on) nND += nd.filter(function (x) { return !(c.q && c.q[x.id]); }).length;
       if (r) { title = r.it.act ? r.label : r.label; vals = r.pv && r.pv.desc && r.pv.desc.length ? r.pv.desc.join(' · ') : ''; pv = r.text || ''; }
       else if (it.kind === 'normal') { title = secTitle(it.sec) + ': normal'; pv = 'Se mantiene el texto normal de la sección'; }
       else if (it.kind === 'sydney') { title = it.label; pv = 'Frascos según tu protocolo Sydney'; }
@@ -2277,6 +2314,10 @@ function open(initial, opts) {
           it.low ? mk('div', { class: 'dx-guess', text: 'Poco seguro: márcalo solo si es esto' }) : null,
           pv ? mk('div', { class: 'dx-pv', text: pv }) : null,
           mk('div', { class: 'dx-src', title: 'Lo que se dictó' }, ['«' + it.src.trim() + '»', it.drop && it.drop.length ? mk('span', { class: 'dx-drop', title: 'Palabras dictadas que no quedaron en el informe: revísalas antes de aplicar', text: '⚠ No quedó en el informe: ' + it.drop.join(', ') }) : null]),
+          nd.length ? mk('div', { class: 'dx-nd' }, [mk('span', { text: 'No lo dijiste:' })].concat(nd.map(function (x) {
+            var off = !!(c.q && c.q[x.id]) && !x.fijo;
+            return mk('button', { type: 'button', class: 'dx-ndc' + (off ? ' off' : ''), disabled: x.fijo ? 'disabled' : null, 'aria-pressed': off ? 'false' : 'true', title: x.fijo ? 'La app lo puso por defecto. Cámbialo en la tarjeta del informe' : off ? 'Quitado. Clic para volver a ponerlo' : 'La app lo puso por defecto. Clic para quitarlo; si es correcto, déjalo', text: off ? x.off : x.t + (x.fijo ? '' : ' ×'), onclick: function () { c.q = c.q || {}; if (off) delete c.q[x.id]; else c.q[x.id] = 1; draw(); } });
+          }))) : null,
           it.guess && it.guess.length ? mk('div', { class: 'dx-guess', text: 'Revisa: ' + it.guess.join(' · ') }) : null,
           it.alts && it.alts.length ? mk('div', { class: 'dx-alts' }, [mk('span', { text: '¿O era…?' })].concat(it.alts.slice(0, 2).map(function (a, ai) {
             return mk('button', { type: 'button', class: 'chip' + (c.alt === ai ? ' on' : ''), text: a.label + (a.it.s ? ' · ' + a.it.s.title : ''), onclick: function () { c.alt = c.alt === ai ? null : ai; c.on = true; draw(); } });
@@ -2290,7 +2331,7 @@ function open(initial, opts) {
     shownKeys = newKeys;
     drawMap(); drawCopilot();
     var last = cards.querySelector('.dx-c.new'); if (last && listening) last.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    sum.textContent = vis.length ? nOn + ' para aplicar' + (nWarn ? ' · ' + nWarn + ' por revisar' : '') + (nBad ? ' · ' + nBad + ' no entendido' + (nBad > 1 ? 's' : '') : '') : '';
+    sum.textContent = vis.length ? nOn + ' para aplicar' + (nWarn ? ' · ' + nWarn + ' por revisar' : '') + (nND ? ' · ' + nND + ' que no dijiste' : '') + (nBad ? ' · ' + nBad + ' no entendido' + (nBad > 1 ? 's' : '') : '') : '';
     applyB.disabled = !nOn && !(modo === 'dir' && QS.some(gHas)) && !(modo === 'proc' && (pHdr.ind || pHdr.der || pHdr.pre));
     if (modo === 'dir' && gDone) gDraw();
     if (modo === 'proc') pDraw();

@@ -2599,7 +2599,7 @@
   var PHR = [[/\bh\.?\s*pylori\b/g, 'pylori'], [/\btest (rapido )?(de )?ureasa\b/g, 'ureasa'], [/\btest rapido\b/g, 'ureasa'], [/\bparche (de )?entrada\b/g, 'inlet'],
     [/\bgastritis cronica\b/g, 'gastropatia'], [/\beritema antral\b/g, 'gastropatia antral'], [/\besofagitis (por )?reflujo\b/g, 'esofagitis erosiva'],
     [/\bpila de boton\b/g, 'pila'], [/\bvaso visible\b/g, 'forrest 2a'], [/\bcoagulo adherido\b/g, 'forrest 2b'], [/\bno granular\b/g, 'lst-ng'], [/\blst lst-ng\b/g, 'lst-ng'],
-    [/\b(?:barrett |praga |prague )+c(\d+) ?m(\d+)\b/g, 'barrett c$1m$2'], [/\bgrado ([a-d])\b/g, 'la $1'], [/\bhemorroides (?:internas )?(?:de )?grado (\d|i{1,3}|iv)\b/g, 'hemorroides goligher $1'], [/\bbackwash ileitis\b|\bileitis backwash\b/g, 'backwash'], [/\bdiseccion submucosa\b/g, 'esd'], [/\b(?:en|por) (?:varios |multiples )?(?:fragmentos|partes|trozos)\b/g, 'fragmentada'], [/\bulcera cicatrizada\b/g, 'cicatriz']];
+    [/\b(?:barr?ett? |praga |prague )+c(\d+) ?m(\d+)\b/g, 'barrett c$1m$2'], [/\bgrado ([a-d])\b/g, 'la $1'], [/\bhemorroides (?:internas )?(?:de )?grado (\d|i{1,3}|iv)\b/g, 'hemorroides goligher $1'], [/\bbackwash ileitis\b|\bileitis backwash\b/g, 'backwash'], [/\bdiseccion submucosa\b/g, 'esd'], [/\b(?:en|por) (?:varios |multiples )?(?:fragmentos|partes|trozos)\b/g, 'fragmentada'], [/\bulcera cicatrizada\b/g, 'cicatriz']];
   // Sinónimos de una palabra: basta con que el hallazgo contenga una de las alternativas
   var SYN = { sesil: ['polipo'], sesiles: ['polipo'], pediculado: ['polipo'], semipediculado: ['polipo'], pangastritis: ['gastropatia'], eritema: ['eritematosa'],
     congestiva: ['portal hipertensiva'], congestivo: ['portal hipertensiva'], ectopia: ['heterotopia', 'ectopic'], ectopica: ['heterotopia', 'ectopic'], heterotopica: ['heterotopia'],
@@ -2775,6 +2775,7 @@
       Object.assign(fi.v, clone(pv.vals)); renderAll(); flashFind(u, false);
     };
     var pick = function (it, keep) {
+      if (it.stay) { it.act(); return; }
       if (it.act) { close(); it.act(); return; }
       var pv = it.pv;
       if (!keep) { close(); applyVals(pv, it.s.id, addFinding(it.s.id, it.f.id)); return; }
@@ -2935,14 +2936,17 @@
       }
       if (qq != null) return shown; // resolver de varios comandos (features/rapido.js)
       if (q) topN = 0;
+      var nada = q && !shown.length; if (nada) shown = salidas(inp.value.trim());
       sel = Math.min(sel, Math.max(0, shown.length - 1));
       list.innerHTML = '';
       var lastG = null, frag = document.createDocumentFragment();
       // en EDA + Colono, un hallazgo que existe en ambos exámenes (tatuaje, argón…) muestra de cuál es
       var dupL = {}; if (multiEx) shown.forEach(function (it) { if (!it.act) { var k = norm(it.f.label); dupL[k] = dupL[k] || {}; dupL[k][it.ex] = 1; } });
+      if (nada) frag.appendChild(el('div', { class: 'g', role: 'presentation', text: 'Sin resultados para «' + inp.value.trim() + '»' }));
       shown.slice(0, 80).forEach(function (it, i) {
         if (it.act) {
-          var ar = el('div', { class: 'it act' + (i === sel ? ' sel' : ''), role: 'option', id: 'pal-opt-' + i, 'aria-selected': i === sel ? 'true' : 'false' }, [el('div', { style: 'flex:1;min-width:0' }, [el('div', { text: it.label })]), el('span', { class: 'w', text: it.w })]);
+          if (it.g && it.g !== lastG) { frag.appendChild(el('div', { class: 'g', role: 'presentation', text: it.g })); lastG = it.g; }
+          var ar = el('div', { class: 'it act' + (i === sel ? ' sel' : ''), role: 'option', id: 'pal-opt-' + i, 'aria-selected': i === sel ? 'true' : 'false' }, [el('div', { style: 'flex:1;min-width:0' }, [el('div', { text: it.label }), it.pv1 ? el('div', { class: 'pv1', text: it.pv1, style: 'font-size:11.5px;opacity:.68;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px' }) : null]), el('span', { class: 'w', text: it.w })]);
           ar.onclick = function () { pick(it); };
           ar.onmousemove = function (e) { if (lastMM && lastMM[0] === e.screenX && lastMM[1] === e.screenY) return; var first = !lastMM; lastMM = [e.screenX, e.screenY]; if (!first && sel !== i) setSel(i); };
           frag.appendChild(ar); return;
@@ -2962,8 +2966,30 @@
       list.appendChild(frag);
       inp.setAttribute('aria-expanded', shown.length ? 'true' : 'false');
       if (shown.length) inp.setAttribute('aria-activedescendant', 'pal-opt-' + sel); else inp.removeAttribute('aria-activedescendant');
-      if (!shown.length) list.appendChild(el('div', { class: 'empty', style: 'padding:14px', text: 'Sin resultados. Usa el texto libre de la sección para casos especiales.' }));
+      if (!shown.length) list.appendChild(el('div', { class: 'empty', style: 'padding:14px', text: 'Sin resultados.' }));
     };
+    // Sin resultados: «¿Quisiste decir…?», una palabra menos o dejarlo como texto libre (features/buscador.js)
+    function salidas(raw) {
+      var L = items.filter(function (it) { return !it.out; }), out = [];
+      var sabe = function (t) { return !!(VALSYN[t] || STOP[t] || SECW[t]) || items.some(function (it) { return tokOK(it, t); }) || acts.some(function (a) { return a.hay.indexOf(t) >= 0; }); };
+      var hits = function (q2) { var keep = shown, r = draw(q2).filter(function (x) { return !x.act || x.fvk; }); shown = keep; return r; };
+      if (window.EndoBuscar) EndoBuscar.sugiere(raw, L, sabe, hits).forEach(function (x) {
+        out.push({ stay: 1, g: x.t === 'dice' ? '¿Quisiste decir…?' : 'Con menos palabras', label: x.q, w: 'Buscar', pv1: x.r.map(function (y) { return y.act ? y.label : y.f.label; }).filter(function (y, i, a) { return a.indexOf(y) === i; }).join(' · '), act: function () { inp.value = x.q; sel = 0; draw(); if (!coarse()) inp.focus(); } });
+      });
+      // texto libre: primero la sección nombrada en lo escrito, después donde se estaba trabajando
+      var T = palQuery(raw).toks, S = [], num = {};
+      exams.forEach(function (ex) { sectionsOf(ex).forEach(function (s) { if (s.kind === 'footer' || /_datos$/.test(s.id) || (scopeSec && s.id !== scopeSec) || S.some(function (y) { return y.id === s.id; })) return; S.push(s); num[s.id] = !/_proc$/.test(s.id) && T.some(function (t) { return SECW[t] === s.id || (t.length > 3 && (norm(s.title).indexOf(t) === 0 || (s.locations || []).some(function (l) { return norm(l).split(' ').indexOf(t) >= 0; }))); }) ? 2 : s.id === cSec ? 1 : s.id === 'laringe' ? -1 : 0; }); });
+      S = S.map(function (s, i) { return [s, i]; }).sort(function (a, b) { return num[b[0].id] - num[a[0].id] || a[1] - b[1]; }).map(function (x) { return x[0]; });
+      var txt = raw.replace(/\s+/g, ' ').replace(/[.\s]+$/, ''); txt = txt.charAt(0).toUpperCase() + txt.slice(1) + '.';
+      if (/[a-záéíóúñ]{3}/i.test(raw)) S.forEach(function (s) {
+        out.push({ g: 'Escribirlo como texto libre', label: 'En ' + s.title, w: 'Texto libre', act: function () {
+          var ss = state.sections[s.id]; if (!ss) return;
+          snapshot(); ss.note = (h.has(ss.note) ? ss.note.replace(/\s*$/, '') + ' ' : '') + txt; ss._min = false; renderAll(); goSection(document.getElementById('sec-' + s.id));
+          toast('Texto agregado en ' + s.title + '. No va en la conclusión', 7000, { label: 'Agregar a la conclusión', fn: function () { snapshot(); state.conclExtra.push({ uid: uid(), text: txt, exam: EXAMS[s.exam] ? s.exam : exams[0] }); renderAll(); toast('También en la conclusión · Ctrl+Z para deshacer'); } });
+        } });
+      });
+      return out;
+    }
     // "kimura c2", "retiro 8", "boston 3 3 3", "ureasa negativo", "hill 2": campo de sección + valor → se aplica directo (UX-5)
     function fieldVals(toks) {
       if (toks.length < 2) return [];
@@ -3042,6 +3068,8 @@
     ov._endo = { inp: inp, list: list, ft: ft, info: info, close: close, draw: function () { draw(); },
       resolve: function (q) { var keep = shown, r = draw(q).slice(0, 3).map(function (it) { return { it: it, pv: it.pv, sc: it._sc, label: it.act ? it.label : it.f.label, text: it.act ? '' : preview(it) }; }); shown = keep; return r; },
       preview: function (r) { if (!r || r.it.act) return ''; var keep = r.it.pv; r.it.pv = r.pv; try { return preview(r.it); } finally { r.it.pv = keep; } }, // el texto con los valores de r (Dictar examen)
+      // redacción y conclusión enteras con los valores de r: para saber qué dato por defecto termina escrito (Dictar examen)
+      texto: function (r) { var f = r.it.f, v = Object.assign(initVals(r.it.s.id, f.id), clone(r.pv && r.pv.vals || {}), { _tag: f.numbered ? '(#n)' : '' }), c = ctxOf(r.it.s, r.it.ex); return String(call(f.text, [v, h, c], f.id + '.text')) + '\n' + String(call(f.concl, [v, h, c], f.id + '.concl')); },
       apply: function (r) { if (r.it.act) { r.it.act(); return null; } var u = addFinding(r.it.s.id, r.it.f.id, true, true); applyVals(r.pv, r.it.s.id, u); return u; } };
     if (HL) { document.removeEventListener('keydown', key, true); return ov._endo; }
     document.body.appendChild(ov); draw(); if (!coarse()) inp.focus();
@@ -3430,9 +3458,12 @@
   function guardKeys(kind) {
     var on = settings.confirmCopy !== false, ks = [];
     if (on && kind !== 'part') qualityPending().forEach(function (x) { if (x.empty) ks.push('q:' + qwKey(x)); });
+    if (on) noCalza().forEach(function (x) { ks.push('c:' + x.k); });
     if (on || kind === 'print') staleFinds().forEach(function (x) { ks.push('s:' + x.fi.uid + ':' + x.fi._at + '\n' + x.fi._ac); });
     return ks;
   }
+  function noCalza() { return window.EndoCoherencia ? EndoCoherencia.items() : []; } // contradicciones del propio informe (features/coherencia.js)
+  function goCoh(x) { if (x.uid) goFinding(x.uid); else if (x.id) goSection(document.getElementById(x.id)); else goField(x.sec, x.fid); }
   function guardNeeded(kind) {
     var ks = guardKeys(kind); if (!ks.length) return false;
     if (guardAck.rid !== state._rid) return true;
@@ -3457,7 +3488,7 @@
   function openPre(kind, go) {
     if ($('.ov.guardov')) return;
     var isP = kind === 'print', verb = isP ? 'imprimir' : 'copiar', Verb = isP ? 'Imprimir' : 'Copiar', pend = dcPending(), done = {}, avisos = guardNeeded(kind);
-    var on = settings.confirmCopy !== false, pq = avisos && on && kind !== 'part' ? qualityPending().filter(function (x) { return !(x.sec === 'eda_proc' && x.fid === 'ureasa'); }) : [], st = avisos ? staleFinds() : [];
+    var on = settings.confirmCopy !== false, pq = avisos && on && kind !== 'part' ? qualityPending().filter(function (x) { return !(x.sec === 'eda_proc' && x.fid === 'ureasa'); }) : [], st = avisos ? staleFinds() : [], nc = avisos && on ? noCalza() : [];
     var falt = pq.filter(function (x) { return x.empty; }), def = pq.filter(function (x) { return !x.empty; });
     var hoja = isP && !!(lastModel && lastModel.medrec), ck = null, gone = false;
     var ov = el('div', { class: 'ov guardov' + (pend.length ? ' dcov' : '') });
@@ -3465,7 +3496,9 @@
     var mob = function () { if (window.matchMedia && window.matchMedia('(max-width: 820px)').matches) mview('ed'); };
     var goQ = function (x) { close(); mob(); goField(x.sec, x.fid); };
     var listo = function () { return pend.every(function (k) { return done[k]; }); };
+    var goC = function (x) { close(); mob(); goCoh(x); };
     var review = function () {
+      if (nc[0]) return goC(nc[0]);
       if (falt[0]) return goQ(falt[0]);
       if (st.length) { close(); return goStale(st); }
       if (def[0] && !pend.length) return goQ(def[0]);
@@ -3478,12 +3511,12 @@
     };
     var lc = function (x) { return x.label.charAt(0).toLowerCase() + x.label.slice(1); };
     var sinTxt = falt.length > 2 ? falt.length + ' datos' : falt.map(lc).join(' ni ');
-    var bGo = el('button', { class: 'btn primary', type: 'button', text: falt.length ? Verb + ' sin ' + sinTxt : st.length ? Verb + ' igual' : Verb, title: (falt.length ? Verb + ' sin ' + sinTxt : Verb) + ' (Enter)', onclick: run });
+    var bGo = el('button', { class: 'btn primary', type: 'button', text: falt.length ? Verb + ' sin ' + sinTxt : st.length || nc.length ? Verb + ' igual' : Verb, title: (falt.length ? Verb + ' sin ' + sinTxt : Verb) + ' (Enter)', onclick: run });
     var upd = function () {
       bGo.disabled = !listo(); if (bGo.disabled) return; ov.classList.remove('dcov');
       setTimeout(function () { try { bGo.focus(); } catch (e) { } }, 0);
       // respondida la última fila y sin nada más que mostrar, sigue solo (ahorra un clic; UX-7)
-      if (pend.length && !falt.length && !st.length && !hoja) setTimeout(function () { if (ov.isConnected) run(); }, 250);
+      if (pend.length && !falt.length && !st.length && !nc.length && !hoja) setTimeout(function () { if (ov.isConnected) run(); }, 250);
     };
     var row = function (k, label, opts) {
       var r = el('div', { class: 'dcrow' }, [el('b', { text: label })]);
@@ -3517,11 +3550,12 @@
       }))]);
     };
     if (hoja) { ck = el('input', { type: 'checkbox' }); ck.checked = settings.hojaPrint !== false; ck.onchange = function () { settings.hojaPrint = ck.checked; lsSet(LS.set, settings); }; }
-    var hayAviso = falt.length || st.length;
+    var hayAviso = falt.length || st.length || nc.length;
     ov.onclick = function (e) { if (e.target === ov) close(); };
     ov.appendChild(el('div', { class: 'modal guardm dcm', role: 'alertdialog', 'aria-label': 'Antes de ' + verb }, [
       el('h2', { text: 'Antes de ' + verb }),
       pend.length ? el('div', { class: 'sub', text: 'Confirma con un clic:' }) : hayAviso ? el('div', { class: 'sub', text: 'Revisa estos datos del informe (clic en uno para ir a él):' }) : null].concat(rows, [
+      nc.length ? el('div', { class: 'gq coh' }, [el('b', { text: '⚠ No calza:' })].concat(nc.map(function (x) { return el('a', { href: '#', text: x.t, title: 'Ir a este dato', onclick: function (e) { e.preventDefault(); goC(x); } }); }))) : null,
       grp('falt', '⚠ Falta por llenar: ', falt, goQ),
       hayAviso ? grp('def', 'Por confirmar: ', def, goQ) : null,
       grp('stl', '⚠ Texto editado desactualizado: ', st.map(function (x) { return { label: x.label, x: x }; }), function () { close(); goStale(st); }),

@@ -47,6 +47,7 @@ function alarma(t) {
   });
 }
 function importante(r) { return !!r && ((r.dx || []).some(function (x) { return x === 'ca' || x === 'dag' || x === 'b_dag'; }) || alarma(r.txt)); }
+function completo(r) { return resFilled(r) && !pzFalta(r); } // pólipo por pólipo: cuenta solo cuando están todos
 function resFilled(r) { return !!r && (r.dx.length > 0 || has(r.eos) || has(r.txt)); }
 
 // ---------- frascos ----------
@@ -255,16 +256,43 @@ function srcAll(f) {
   Object.keys(J).forEach(function (k) { var r = k, seen = {}; while (J[r] && !seen[r]) { seen[r] = 1; r = J[r]; } if (r === f.src && k !== f.src) out.push(srcFinding({ src: k })); });
   return out.filter(Boolean).map(function (x) { return x.v || {}; });
 }
+// lesiones del frasco según el informe: una entrada por pólipo, con su tamaño y su sitio
+function lesDe(f) {
+  var out = []; srcAll(f).forEach(function (v) { for (var i = Math.max(1, Number(v.n) || 1); i > 0 && out.length < 50; i--) out.push({ size: Number(v.size) || Number(v.smax) || 0, loc: typeof v.loc === 'string' ? v.loc : '' }); });
+  return out;
+}
+// pólipo por pólipo (r.pz): un resultado para cada lesión del frasco. r.dx queda como la suma, para los avisos y lo demás que ya lo lee
+function pzOn(r) { return Array.isArray(r.pz) && r.pz.length > 0; }
+function pzSuma(r) { var o = []; r.pz.forEach(function (z) { (z.dx || []).forEach(function (k) { if (o.indexOf(k) < 0) o.push(k); }); }); r.dx = o; }
+function pzFalta(r) { return pzOn(r) ? r.pz.filter(function (z) { return !colTipo(z.dx || []); }).length : 0; }
+function pzLargo(f, r) { // ajusta la lista al n.º de lesiones, sin perder un resultado ya marcado
+  var n = lesN(f, r); while (r.pz.length < n) r.pz.push({ dx: [], mm: '' });
+  while (r.pz.length > n && r.pz.length && !(r.pz[r.pz.length - 1].dx || []).length) r.pz.pop();
+}
 function lesN(f, r) { if (has(r.les)) return Math.max(1, parseInt(r.les, 10) || 1); return Math.max(1, srcAll(f).reduce(function (a, v) { return a + Math.max(1, Number(v.n) || 1); }, 0)); }
 function lesSize(f) { return srcAll(f).reduce(function (a, v) { return Math.max(a, Number(v.size) || Number(v.smax) || 0); }, 0); }
-function colItem(f, r) {
-  var d = r.dx, t = ['at', 'atv', 'av', 'ssl0', 'ssl1', 'hp', 'ca', 'nl'].filter(function (k) { return d.indexOf(k) >= 0; })[0];
-  var dag = d.indexOf('dag') >= 0, dbg = d.indexOf('dbg') >= 0;
-  if (!t && (dag || dbg)) t = 'at';
+function colTipo(d) {
+  var t = ['at', 'atv', 'av', 'ssl0', 'ssl1', 'hp', 'ca', 'nl'].filter(function (k) { return d.indexOf(k) >= 0; })[0];
+  return t || (d.indexOf('dag') >= 0 || d.indexOf('dbg') >= 0 ? 'at' : '');
+}
+function colUno(f, d, n, size) {
+  var t = colTipo(d), dag = d.indexOf('dag') >= 0, dbg = d.indexOf('dbg') >= 0;
   if (!t) return null;
-  var n = lesN(f, r), cls = /^a/.test(t) ? 'adeno' : /^ssl/.test(t) ? 'ssl' : t === 'hp' ? 'hp' : t === 'ca' ? 'ca' : 'normal';
+  var cls = /^a/.test(t) ? 'adeno' : /^ssl/.test(t) ? 'ssl' : t === 'hp' ? 'hp' : t === 'ca' ? 'ca' : 'normal';
   var desc = t === 'nl' ? 'sin neoplasia' : (n > 1 && t !== 'ca' ? n + ' ' + COLD[t][1] : COLD[t][0]) + (cls === 'adeno' && (dag || dbg) ? ' con displasia de ' + (dag ? 'alto' : 'bajo') + ' grado' : '');
-  return { cls: cls, n: n, size: lesSize(f), vill: t === 'atv' || t === 'av', dag: dag, ssld: t === 'ssl1', desc: desc, insitu: !!srcFinding(f) && !resecado(f) };
+  return { cls: cls, n: n, size: size, vill: t === 'atv' || t === 'av', dag: dag, ssld: t === 'ssl1', desc: desc, insitu: !!srcFinding(f) && !resecado(f) };
+}
+// resultado de un frasco de colon: un grupo por tipo (uno solo si todas las lesiones son iguales)
+function colItems(f, r) {
+  if (!pzOn(r)) { var u = colUno(f, r.dx, lesN(f, r), lesSize(f)); return u ? [u] : []; }
+  var L = lesDe(f), G = [], ix = {};
+  r.pz.forEach(function (z, i) {
+    var d = z.dx || [], t = colTipo(d); if (!t) return;
+    var k = t + (d.indexOf('dag') >= 0 ? '+dag' : d.indexOf('dbg') >= 0 ? '+dbg' : ''), mm = Number(z.mm) || (L[i] ? L[i].size : 0) || lesSize(f);
+    if (!ix[k]) G.push(ix[k] = { d: d, n: 0, size: 0 });
+    ix[k].n++; ix[k].size = Math.max(ix[k].size, mm);
+  });
+  return G.map(function (g) { return colUno(f, g.d, g.n, g.size); });
 }
 var MORD = ['m0', 'm1', 'm2', 'm3a', 'm3b', 'm3c'];
 // Resumen que lee modules/terapeutica.js (intervalo definitivo) y la carta
@@ -274,7 +302,7 @@ function summaryAll() {
   frascos().forEach(function (f) {
     var r = p.fr[f.uid]; if (!resFilled(r)) { if (orgOf(f) === 'col') colPend = true; return; }
     var o = orgOf(f), d = r.dx;
-    if (o === 'col') { var it = colItem(f, r); if (it) { col.items.push(it); any = true; } return; }
+    if (o === 'col') { if (pzFalta(r)) colPend = true; colItems(f, r).forEach(function (it) { col.items.push(it); any = true; }); return; }
     if (o === 'eso') {
       if (has(r.eos) && !isNaN(Number(r.eos))) { eda.eos = Math.max(eda.eos == null ? 0 : eda.eos, Number(r.eos)); anyE = true; }
       var b = d.indexOf('b_dag') >= 0 ? 'dag' : d.indexOf('b_dbg') >= 0 ? 'dbg' : d.indexOf('b_sin') >= 0 ? 'sin' : '';
@@ -298,7 +326,7 @@ function summary() {
   var col = S.colPend ? null : S.col;
   return col || S.eda ? { col: col, eda: S.eda } : null;
 }
-function nRes() { var p = cur(); return frascos().filter(function (f) { return resFilled(p.fr[f.uid]); }).length; }
+function nRes() { var p = cur(); return frascos().filter(function (f) { return completo(p.fr[f.uid]); }).length; }
 
 var refT = 0;
 function changed(prev) {
@@ -314,7 +342,7 @@ function adenoReg() {
   var s = st(), p = CTX ? CTX.p : P; if (!s || !p || p.rid !== s._rid || !s._rid) return;
   var F = frascos().filter(function (f) { return orgOf(f) === 'col'; }); if (!F.length) return;
   var ad = false, pend = false;
-  F.forEach(function (f) { var r = p.fr[f.uid]; if (!resFilled(r)) { pend = true; return; } var it = colItem(f, r); if (it && (it.cls === 'adeno' || it.cls === 'ca')) ad = true; });
+  F.forEach(function (f) { var r = p.fr[f.uid]; if (!resFilled(r)) { pend = true; return; } if (pzFalta(r)) pend = true; if (colItems(f, r).some(function (it) { return it.cls === 'adeno' || it.cls === 'ca'; })) ad = true; });
   var v = ad ? 'Sí' : pend ? '' : 'No';
   s._adenoHist = v;
   try {
@@ -361,10 +389,31 @@ function openResultado() {
     Object.keys(ORG).forEach(function (k) { var op = mk('option', null, ORG[k]); op.value = k; sel.appendChild(op); });
     sel.value = orgOf(f); hd.appendChild(sel); card.appendChild(hd);
     var body = mk('div', 'apfrb'); card.appendChild(body);
+    function pzList() {
+      var w = mk('div', 'appzl'), L = lesDe(f);
+      r.pz.forEach(function (z, i) {
+        var row = mk('div', 'appzr' + (colTipo(z.dx) ? ' ok' : '')), hd = mk('div', 'appzh'), l = L[i] || { size: 0, loc: '' };
+        hd.appendChild(mk('b', null, 'Pólipo ' + (i + 1))); if (l.loc) hd.appendChild(mk('span', null, l.loc));
+        var mm = mk('input'); mm.type = 'number'; mm.min = '1'; mm.max = '100'; mm.inputMode = 'numeric'; mm.value = z.mm || ''; mm.placeholder = l.size ? String(l.size) : '—'; mm.setAttribute('aria-label', 'Tamaño del pólipo ' + (i + 1) + ' en mm');
+        mm.oninput = function () { z.mm = mm.value; changed(drawPrev); };
+        var lm = mk('label', 'apeos'); lm.appendChild(mm); lm.appendChild(mk('span', null, 'mm')); hd.appendChild(lm); row.appendChild(hd);
+        var ch = mk('div', 'apchips');
+        CH.col.forEach(function (c, j) {
+          if (j && c[0] !== CH.col[j - 1][0]) ch.appendChild(mk('span', 'apsep'));
+          var on = z.dx.indexOf(c[1]) >= 0, b = btn('apchip' + (on ? ' on' : ''), '', null, function () { toggle(z, 'col', c[1]); pzSuma(r); drawBody(); changed(drawPrev); });
+          b.textContent = c[2]; b.setAttribute('aria-pressed', on ? 'true' : 'false'); ch.appendChild(b);
+        });
+        row.appendChild(ch); w.appendChild(row);
+      });
+      var q = pzFalta(r); if (q) w.appendChild(mk('p', 'appzf', q === r.pz.length ? 'Marca el resultado de cada pólipo.' : (q > 1 ? 'Faltan ' + q + ' pólipos' : 'Falta 1 pólipo') + ' por marcar: el control sigue provisorio.'));
+      return w;
+    }
     function drawBody() {
       body.innerHTML = ''; var org = orgOf(f);
       var chips = mk('div', 'apchips');
-      (CH[org] || []).forEach(function (c, i) {
+      if (org !== 'col' && r.pz) delete r.pz;
+      var pz = pzOn(r); if (pz) pzLargo(f, r);
+      if (!pz) (CH[org] || []).forEach(function (c, i) {
         if (i && c[0] !== CH[org][i - 1][0]) chips.appendChild(mk('span', 'apsep'));
         var b = btn('apchip' + (r.dx.indexOf(c[1]) >= 0 ? ' on' : ''), '', null, function () { toggle(r, org, c[1]); drawBody(); changed(drawPrev); });
         b.textContent = c[2]; b.setAttribute('aria-pressed', r.dx.indexOf(c[1]) >= 0 ? 'true' : 'false'); chips.appendChild(b);
@@ -373,23 +422,30 @@ function openResultado() {
         var lb = mk('label', 'apeos'); lb.appendChild(mk('span', null, 'Eosinófilos/campo (pico)'));
         var ni = mk('input'); ni.type = 'number'; ni.min = '0'; ni.max = '500'; ni.inputMode = 'numeric'; ni.value = r.eos; ni.placeholder = '—';
         var tag = mk('b', 'apeost'); var upd = function () { var v = Number(r.eos); tag.textContent = has(r.eos) ? (v >= 15 ? '≥ 15: EoE' : '< 15') : ''; tag.className = 'apeost' + (has(r.eos) && v >= 15 ? ' hi' : ''); };
-        ni.oninput = function () { r.eos = ni.value; upd(); card.classList.toggle('done', resFilled(r)); changed(drawPrev); }; upd();
+        ni.oninput = function () { r.eos = ni.value; upd(); card.classList.toggle('done', completo(r)); changed(drawPrev); }; upd();
         lb.appendChild(ni); lb.appendChild(tag); chips.insertBefore(lb, chips.firstChild);
       }
       if (org === 'col') {
         var ll = mk('label', 'apeos'); ll.appendChild(mk('span', null, 'N° de lesiones'));
         var li = mk('input'); li.type = 'number'; li.min = '1'; li.max = '50'; li.inputMode = 'numeric'; li.value = r.les; li.placeholder = String(lesN(f, { les: '' }));
-        li.oninput = function () { r.les = li.value; changed(drawPrev); };
-        ll.appendChild(li); chips.appendChild(mk('span', 'apsep')); chips.appendChild(ll);
+        li.oninput = function () { r.les = li.value; if (pzOn(r)) pzLargo(f, r); changed(drawPrev); };
+        li.onchange = function () { drawBody(); };
+        ll.appendChild(li); if (!pz) chips.appendChild(mk('span', 'apsep')); chips.appendChild(ll);
+        // un frasco con varias lesiones puede traer resultados distintos («dos hiperplásicos y un adenoma»)
+        if (pz || lesN(f, r) > 1) chips.appendChild(btn('btn sm ghost appz', pz ? '↺ Un resultado para todos' : 'No son iguales: pólipo por pólipo', pz ? 'Volver a un solo resultado para el frasco (borra lo marcado en cada pólipo)' : 'Marcar el resultado de cada pólipo del frasco', function () {
+          if (pz) { delete r.pz; r.dx = []; } else { var d0 = r.dx.slice(); r.pz = []; pzLargo(f, r); if (r.pz[0]) r.pz[0].dx = d0; pzSuma(r); }
+          drawBody(); changed(drawPrev);
+        }));
       }
       body.appendChild(chips);
+      if (pz) body.appendChild(pzList());
       var tx = mk('textarea', 'aptxt'); tx.rows = 2; tx.placeholder = 'Texto libre del informe de patología (opcional)'; tx.value = r.txt;
-      tx.oninput = function () { r.txt = tx.value; card.classList.toggle('done', resFilled(r)); changed(drawPrev); };
+      tx.oninput = function () { r.txt = tx.value; card.classList.toggle('done', completo(r)); changed(drawPrev); };
       body.appendChild(tx);
       try { var es = window.EndoEspejo && EndoEspejo.linea(cur().rid, itemOf(f)); if (es) body.appendChild(es); } catch (e) { console.error('espejo', e); }
-      card.classList.toggle('done', resFilled(r));
+      card.classList.toggle('done', completo(r));
     }
-    sel.onchange = function () { r.org = sel.value; r.dx = []; drawBody(); changed(drawPrev); };
+    sel.onchange = function () { r.org = sel.value; r.dx = []; delete r.pz; drawBody(); changed(drawPrev); };
     drawBody(); list.appendChild(card);
   });
   box.appendChild(list); box.appendChild(prev); drawPrev();
@@ -405,7 +461,7 @@ function plainResults() {
     var A = cls('adeno'), Sx = cls('ssl'), Hp = cls('hp');
     var nA = A.reduce(function (a, x) { return a + x.n; }, 0), nS = Sx.reduce(function (a, x) { return a + x.n; }, 0);
     var quedo = A.some(function (x) { return x.insitu; }); // solo se tomó biopsia: no se dice que se sacó
-    if (nA) out.push((nA > 1 ? 'Los ' + nA + ' pólipos que le ' + (quedo ? 'estudiamos' : 'sacamos') + ' eran adenomas' : 'El pólipo que le ' + (quedo ? 'estudiamos' : 'sacamos') + ' era un adenoma') + ': un tipo de pólipo benigno (no es cáncer), pero que con los años podría transformarse en uno.' + (quedo ? '' : ' Por eso fue muy bueno retirarlo' + (nA > 1 ? 's' : '') + '.') + (A.some(function (x) { return x.dag || x.vill; }) ? ' Tenía' + (nA > 1 ? 'n' : '') + ' algunas características de mayor riesgo, por lo que es importante no faltar a su próximo control.' : ''));
+    if (nA) out.push((nA > 1 ? (nS || Hp.length ? nA + ' de los' : 'Los ' + nA) + ' pólipos que le ' + (quedo ? 'estudiamos' : 'sacamos') + ' eran adenomas' : (nS || Hp.length ? 'Uno de los pólipos' : 'El pólipo') + ' que le ' + (quedo ? 'estudiamos' : 'sacamos') + ' era un adenoma') + ': un tipo de pólipo benigno (no es cáncer), pero que con los años podría transformarse en uno.' + (quedo ? '' : ' Por eso fue muy bueno retirarlo' + (nA > 1 ? 's' : '') + '.') + (A.some(function (x) { return x.dag || x.vill; }) ? ' Tenía' + (nA > 1 ? 'n' : '') + ' algunas características de mayor riesgo, por lo que es importante no faltar a su próximo control.' : ''));
     if (nS) out.push((nS > 1 ? (nA ? 'Además, ' + nS + ' pólipos eran' : 'Los ' + nS + ' pólipos eran') : (nA ? 'Además, un pólipo era' : 'El pólipo era')) + ' de tipo "serrado": también benigno, pero conviene vigilarlo con controles.');
     var nH = Hp.reduce(function (a, x) { return a + x.n; }, 0);
     if (nH && !nA && !nS) out.push((nH > 1 ? 'Los ' + nH + ' pólipos eran hiperplásicos: pólipos benignos' : 'El pólipo era hiperplásico: un pólipo benigno') + ', sin riesgo relevante de transformarse en cáncer.');
@@ -533,8 +589,8 @@ function place(force) {
 
 // Un frasco con su hallazgo de origen y su histología (espejo.js)
 function itemOf(f) {
-  var r = cur().fr[f.uid] || { dx: [], eos: '', les: '', txt: '' }, s = srcFinding(f), o = orgOf(f), it = o === 'col' ? colItem(f, r) : null;
-  return { org: o, src: f.src ? String(f.src).split('#')[0] : '', fid: s ? s.fid : '', sec: s ? s.sec : '', v: s ? s.v : {}, n: lesN(f, r), cls: it ? it.cls : '', desc: it ? it.desc : '', dx: r.dx.slice(), filled: resFilled(r) };
+  var r = cur().fr[f.uid] || { dx: [], eos: '', les: '', txt: '' }, s = srcFinding(f), o = orgOf(f), L = o === 'col' ? colItems(f, r) : [];
+  return { org: o, src: f.src ? String(f.src).split('#')[0] : '', fid: s ? s.fid : '', sec: s ? s.sec : '', v: s ? s.v : {}, n: lesN(f, r), cls: L.length === 1 && !pzFalta(r) ? L[0].cls : '', desc: L.map(function (it) { return it.desc; }).join('; ') + (L.length && pzFalta(r) ? ' (falta ' + pzFalta(r) + ')' : ''), dx: r.dx.slice(), filled: completo(r) };
 }
 // Resultado, pasos y controles en palabras simples del informe en pantalla (pelicula.js)
 // malo: algún frasco con cáncer o displasia de alto grado escrito a mano
@@ -550,7 +606,7 @@ function peek(c, fn) { return withCtx(c, fn); }
 window.EndoPAT = {
   openSaved: openSaved, shut: function () { if (CTX) { try { CTX.save(); } catch (e) { } CTX.back = null; closeAll(); } }, // al bloquear la app: guarda y no vuelve a la lista
   savedCtl: function (c) { return peek(c, function () { var L = ctlLines(); return [].concat(L.eda || [], L.col ? [L.col] : []); }); },
-  importante: importante, alarma: alarma, filled: resFilled, frascosOf: function (c) { return peek(c, frascos); }, items: function (c) { return peek(c, function () { return frascos().map(itemOf); }); }, plain: plain, dropLive: function (rid) { if (P && P.rid === rid) P = null; },
+  importante: importante, alarma: alarma, filled: completo, frascosOf: function (c) { return peek(c, frascos); }, items: function (c) { return peek(c, function () { return frascos().map(itemOf); }); }, plain: plain, dropLive: function (rid) { if (P && P.rid === rid) P = null; },
   summary: function () { return inCtl ? summary() : live(summary); }, solicitud: openSolicitud, resultado: openResultado, carta: openCarta, close: closeAll, _printPrep: printPrep, _printDone: printDone, _mem: function () { return live(cur); } };
 
 var tmr = 0;
