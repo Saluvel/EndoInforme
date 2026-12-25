@@ -3338,6 +3338,7 @@
   function salir() {
     try { flushSave(); if (state && state._rid && regList().some(function (r) { return r.id === state._rid; })) { localStorage.removeItem(LS.draft); localStorage.removeItem(LS.draft + 'T'); } } catch (e) { } // ya copiado/impreso: no queda en el equipo
     try { if (window.EndoDisco) window.EndoDisco.save(); } catch (e) { }
+    if (window.EndoNube && window.EndoNube.visita && window.EndoNube.visita()) { window.EndoNube.salir(); return; } // box compartido: salir cierra la sesión y no deja nada
     var A = window.EndoUI && window.EndoUI.acceso;
     if (A && typeof A.lock === 'function') { A.lock(); return; }
     toast('No hay clave configurada para bloquear');

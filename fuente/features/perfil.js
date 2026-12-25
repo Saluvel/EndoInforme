@@ -164,7 +164,7 @@ function section(m) {
     s.innerHTML = ''; var p = active();
     s.classList.toggle('none', !p);
     var hd = mk('div', 'perfh'); hd.appendChild(mk('b', null, 'Mi usuario'));
-    hd.appendChild(mk('small', null, 'Tu nombre, especialidad, registro y firma para el informe impreso. Se guardan solo en este computador.'));
+    hd.appendChild(mk('small', null, 'Tu nombre, especialidad, registro y firma para el informe impreso. ' + (window.EndoNube && window.EndoNube.activa && window.EndoNube.activa() ? 'Se guardan en tu cuenta, cifrados.' : 'Se guardan solo en este computador.')));
     s.appendChild(hd);
     if (!p) {
       var c = mk('button', 'btn sm primary', '+ Crear mi usuario'); c.type = 'button';
@@ -299,7 +299,9 @@ function menu(anchor) {
     m.appendChild(b);
   });
   var sep = mk('div', 'usrsep'); m.appendChild(sep);
-  var a = mk('button', 'usrit act', '+ Añadir usuario'); a.type = 'button'; a.onclick = function () { m.remove(); addUser(); }; m.appendChild(a);
+  var Nb = window.EndoNube, vis = Nb && Nb.visita && Nb.visita();
+  if (Nb && Nb.activa && (vis || !Nb.activa())) { var nb = mk('button', 'usrit act', vis ? 'Cerrar mi sesión en este box' : 'Entrar con mi cuenta'); nb.type = 'button'; nb.onclick = function () { m.remove(); if (vis) Nb.salir(); else Nb.entrar(); }; m.appendChild(nb); }
+  var a = mk('button', 'usrit act', '+ Añadir usuario'); a.hidden = !!vis; a.type = 'button'; a.onclick = function () { m.remove(); addUser(); }; m.appendChild(a);
   var e = mk('button', 'usrit act', 'Editar mi usuario y firma'); e.type = 'button'; e.onclick = function () { m.remove(); openPerfil(); }; m.appendChild(e);
   document.body.appendChild(m);
   var r = anchor.getBoundingClientRect(); m.style.top = (r.bottom + 6) + 'px'; m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 268)) + 'px';

@@ -7,9 +7,12 @@ const root = path.join(__dirname, '..'), dist = path.join(root, 'dist');
 fs.mkdirSync(dist, { recursive: true });
 const rd = f => fs.readFileSync(path.join(root, f), 'utf8');
 const mods = fs.readdirSync(path.join(root, 'modules')).filter(f => f.endsWith('.js') && !f.startsWith('_') && (!process.env.MODS || process.env.MODS.split(',').includes(f))).sort();
+// servicio de cuentas (nube/, features/nube.js): sin NUBE_URL la función queda apagada y no se conecta a nada
+const NUBE = (process.env.NUBE_URL || '').replace(/\/$/, '');
+if (NUBE && !/^https:\/\/[a-z0-9.-]+$/.test(NUBE)) throw new Error('build: NUBE_URL debe ser https://dominio');
 const js = [process.env.DESKTOP ? 'window.ENDO_DESKTOP=true;' : '', rd('helpers.js'), rd('registry.js')]
   .concat(mods.map(m => '/* ===== ' + m + ' ===== */\ntry{(function(){\n' + rd('modules/' + m) + '\n})();}catch(e){console.error("Módulo ' + m + '",e);}'))
-  .concat([fs.existsSync(path.join(root, 'assets', 'atlas.js')) ? (process.env.PUBLIC ? rd('assets/atlas.js').replace(/data:image\/[^"']+/g, '') + "\n;['emura','kimura','eggim'].forEach(function(k){var a=EndoAtlas[k];if(!a)return;a.figs=(a.figs||[]).filter(function(f){return f.src;});if(a.rows)a.rows=a.rows.map(function(r){return [r[0],r[1],''];});});" : rd('assets/atlas.js')) : '', rd('assets/diagrams.js') + (process.env.PUBLIC && fs.existsSync(path.join(root, 'assets', 'diagrams2.js')) ? '\n;\n' + rd('assets/diagrams2.js') : ''), rd('scales.js'), rd('core.js')].concat(fs.readdirSync(path.join(root,'features')).filter(f=>f.endsWith('.js')).sort().map(f=>'/* ===== feature '+f+' ===== */\ntry{(function(){\n'+rd('features/'+f)+'\n})();}catch(e){console.error("Feature '+f+'",e);}'))).join('\n;\n').replace(/<\/script/gi, '<\\/script');
+  .concat([fs.existsSync(path.join(root, 'assets', 'atlas.js')) ? (process.env.PUBLIC ? rd('assets/atlas.js').replace(/data:image\/[^"']+/g, '') + "\n;['emura','kimura','eggim'].forEach(function(k){var a=EndoAtlas[k];if(!a)return;a.figs=(a.figs||[]).filter(function(f){return f.src;});if(a.rows)a.rows=a.rows.map(function(r){return [r[0],r[1],''];});});" : rd('assets/atlas.js')) : '', rd('assets/diagrams.js') + (process.env.PUBLIC && fs.existsSync(path.join(root, 'assets', 'diagrams2.js')) ? '\n;\n' + rd('assets/diagrams2.js') : ''), rd('scales.js'), 'window.ENDO_NUBE_URL=' + JSON.stringify(NUBE) + ';', rd('nube0.js'), rd('core.js')].concat(fs.readdirSync(path.join(root,'features')).filter(f=>f.endsWith('.js')).sort().map(f=>'/* ===== feature '+f+' ===== */\ntry{(function(){\n'+rd('features/'+f)+'\n})();}catch(e){console.error("Feature '+f+'",e);}'))).join('\n;\n').replace(/<\/script/gi, '<\\/script');
 const ver = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
 // versión visible (x.y.z): APP_VER=1.2.46 al construir; si no, se toma de ../desktop/package.json cuando existe (v1.2.46)
 // (v1.2.48: también ../../desktop/package.json, para construir desde la carpeta fuente/ del repositorio publicado)
@@ -32,7 +35,7 @@ if (!process.env.DESKTOP) {
     return m;
   });
   const CSP = ["default-src 'self'", "script-src 'self' " + hashes.join(' '), "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "font-src 'self' data:",
-    "media-src 'self' data: blob:", "connect-src 'self' https://api.github.com https://saluvel.github.io", "worker-src 'self'", "manifest-src 'self'",
+    "media-src 'self' data: blob:", "connect-src 'self' https://api.github.com https://saluvel.github.io" + (NUBE ? ' ' + NUBE : ''), "worker-src 'self'", "manifest-src 'self'",
     "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-src 'none'"].join('; ');
   html = html.replace(/(<meta name="viewport"[^>]*>)/, function (m) { return m + '\n<meta http-equiv="Content-Security-Policy" content="' + CSP + '">'; });
   if (html.indexOf('http-equiv="Content-Security-Policy"') < 0) throw new Error('build: no se pudo insertar la CSP');

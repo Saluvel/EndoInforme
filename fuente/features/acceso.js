@@ -82,7 +82,7 @@ function toast(m) { try { window.EndoUI.rapido.toast(m); } catch (e) { } }
 
 // ---------- pantalla completa reutilizable (bloqueo, crear clave, verificar) ----------
 var curKey = null;
-window.addEventListener('keydown', function (e) { if (curKey && document.querySelector('.acclock')) { curKey(e); e.stopPropagation(); } }, true);
+window.addEventListener('keydown', function (e) { if (curKey && document.querySelector('.acclock') && !document.querySelector('.nubov')) { curKey(e); e.stopPropagation(); } }, true);
 // mientras está bloqueado, nada de la app detrás puede recibir foco ni copiarse (Tab, Ctrl+A/C): se marca inert
 function syncInert() {
   if (!document.body) return;
@@ -251,7 +251,10 @@ function tryGate(ui, ok) {
   wSave();
   return false;
 }
-function lock() {
+// cuenta en la nube (nube.js): «Entrar con mi cuenta» bajo el teclado
+function nubePie(f) { try { window.EndoNube.pie(f); } catch (e) { } return f; }
+function lock() { bloquea(); try { window.EndoNube.pregunta(); } catch (e) { } } // nube.js: «¿Ya tienes tu cuenta?»
+function bloquea() {
   try { if (window.EndoPrevio) window.EndoPrevio.lock(); } catch (e) { } // la llave del historial no queda en memoria al salir
   if (document.querySelector('.acclock.acclk')) return;
   var m = mode();
@@ -261,7 +264,7 @@ function lock() {
   // Sin claves personales (instalación nueva o usuarios sin clave): se pide la clave maestra de instalación
   if (m !== 'users') {
     var nuevo = !usuarios().list.length;
-    padView(sc.box, { title: nuevo ? 'Bienvenido a EndoInforme' : 'EndoInforme', sub: nuevo ? 'Primera vez en este equipo: ingresa la <b>clave maestra</b> de instalación.' : 'Ingresa la clave maestra de acceso', auto: function (v) { return check(v); }, onEnter: function (v, ui) { if (tryGate(ui, check(v))) finishUnlock(sc, ''); } });
+    padView(sc.box, { title: nuevo ? 'Bienvenido a EndoInforme' : 'EndoInforme', sub: nuevo ? 'Primera vez en este equipo: ingresa la <b>clave maestra</b> de instalación.' : 'Ingresa la clave maestra de acceso', auto: function (v) { return check(v); }, onEnter: function (v, ui) { if (tryGate(ui, check(v))) finishUnlock(sc, ''); }, foot: nubePie(h('div', 'accfoot')) });
     return;
   }
   var U = pinUsers(), act = usuarios().active, sel = U.filter(function (u) { return u.id === act; })[0] || U[0];
@@ -275,7 +278,7 @@ function lock() {
         top.appendChild(b);
       });
     }
-    var foot = h('div', 'accfoot'); foot.appendChild(linkBtn('¿Olvidaste tu clave?', function () { recoverFlow(sc, sel.id, view, function () { finishUnlock(sc, sel.id); }); }));
+    var foot = h('div', 'accfoot'); foot.appendChild(linkBtn('¿Olvidaste tu clave?', function () { recoverFlow(sc, sel.id, view, function () { finishUnlock(sc, sel.id); }); })); nubePie(foot);
     padView(sc.box, {
       title: U.length > 1 ? 'EndoInforme' : 'Hola, ' + (sel.nombre || 'EndoInforme'), sub: U.length > 1 ? 'Elige tu usuario e ingresa tu clave' : 'Ingresa tu clave de acceso', top: top, foot: foot,
       auto: function (v) { return checkUser(sel.id, v); },
@@ -360,7 +363,7 @@ function openMaster() {
 function inject() {
   document.querySelectorAll('.modal').forEach(function (m) {
     var t = m.querySelector('h2'); if (!t || t.textContent !== 'Ajustes') return;
-    var old = m.querySelector('.accset:not(.updset)'), id = activeId(), sig = id + '|' + hasPin(id) + '|' + nameOf(id);
+    var old = m.querySelector('.accset:not(.updset):not(.nubset)'), id = activeId(), sig = id + '|' + hasPin(id) + '|' + nameOf(id);
     if (old && old.dataset.sig === sig) return;
     var sec = h('div', 'accset');
     sec.dataset.sig = sig;
