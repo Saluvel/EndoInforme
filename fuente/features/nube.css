@@ -1,0 +1,23 @@
+/* Mi cuenta (nube.js) */
+.nubov{z-index:20010;overflow:auto}
+.nubox{width:min(400px,100%);align-items:stretch;gap:12px;margin:auto}
+.nubox>.acclogo,.nubox>.accfoot,.nubox>.btn.sm{align-self:center}
+.nubox h2,.nubox .accsub{text-align:center}
+.nubf{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink2);text-align:left}
+.nubf>span:first-child{font-weight:600}
+.nubf small,.nubck small{color:var(--ink3);font-size:12px}
+.nubi{position:relative;display:flex}
+.nubi input{flex:1;min-width:0;height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2,var(--panel));color:var(--ink);font-size:16px}
+.nubi input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.nubi input:not(:last-child){padding-right:76px}
+.nubtapa{-webkit-text-security:disc}
+.nubver{position:absolute;right:4px;top:4px;height:36px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--accent);font-weight:600;cursor:pointer}
+.nubck{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--ink);text-align:left;cursor:pointer}
+.nubck input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--accent)}
+.nubck span{display:flex;flex-direction:column;gap:1px}
+.nubck b{font-weight:600}
+.nubnota{margin:0;padding:10px 12px;border-radius:10px;background:var(--accentSoft);color:var(--ink2);font-size:12.5px;line-height:1.45;text-align:left}
+.nubcod{text-align:center;font-size:19px;letter-spacing:.04em}
+.nubox .accfoot{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.nubset .accbtns{flex-wrap:wrap}
+.nubest{font-weight:600;color:var(--ink2)!important}

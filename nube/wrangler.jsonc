@@ -1,0 +1,9 @@
+{
+  "name": "endoinforme-cuentas",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "triggers": { "crons": ["17 7 * * *"] },
+  // La base ya existe en la cuenta de Cloudflare de Lucho (el id no es secreto). MAX_CUENTAS: tope de cuentas del piloto.
+  "d1_databases": [{ "binding": "DB", "database_name": "endoinforme-cuentas", "database_id": "0c76e926-f9bf-4891-a20a-1157c78d7de8" }],
+  "vars": { "MAX_CUENTAS": "200" }
+}
