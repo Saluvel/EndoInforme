@@ -2,7 +2,7 @@
    Datos del propio médico (nombre, especialidad, RUT / N° registro, imagen de la firma): se guardan solo en este
    computador (localStorage 'endoinforme.v1.medicos'). Varios perfiles + "Médico que informa" (preparado para un
    futuro inicio de sesión; hoy sin clave). Los datos del PACIENTE siguen sin guardarse nunca.
-   - Ajustes: sección "Perfil del médico" (subir imagen o dibujar la firma con mouse / dedo).
+   - Ajustes: sección "Mi usuario" (subir imagen o dibujar la firma con mouse / dedo).
    - Informe impreso: bloque de firma = imagen de la firma, línea, nombre, especialidad y RUT / registro.
    - Texto copiado: si hay perfil activo, la línea de firma pasa a ser "Nombre · Especialidad" (mismo lugar que
      la antigua "Firma al final del informe"); sin perfil, todo queda como antes. */
@@ -57,7 +57,7 @@ function decorate(force) {
 // sin perfil: acceso para crearlo (solo pantalla). Con perfil no se repite el nombre: la firma se toca para cambiarla
 // y quién informa se elige en la barra superior o en Ajustes.
 function addLink() {
-  var w = mk('div', 'sigsw'), a = mk('button', 'sigadd', '+ Perfil y firma del médico'); a.type = 'button'; a.title = 'Guarda tu nombre, especialidad, registro y firma (Ajustes)';
+  var w = mk('div', 'sigsw'), a = mk('button', 'sigadd', '+ Mi usuario y firma'); a.type = 'button'; a.title = 'Guarda tu nombre, especialidad, registro y firma (Ajustes)';
   a.onclick = function (e) { e.stopPropagation(); openPerfil(); }; w.appendChild(a); return w;
 }
 function tapFirma(im, p) {
@@ -67,7 +67,7 @@ function tapFirma(im, p) {
   im.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openPerfil(true); } };
 }
 function openPerfil(aFirma) {
-  var b = $('#memb .mcfg'); if (b) b.click();
+  window.EndoUI.openSettings('usr');
   setTimeout(function () {
     var s = $('.modal .perf'); if (!s) return;
     var f = aFirma === true && s.querySelector('.perffirma');
@@ -163,11 +163,11 @@ function section(m) {
   function draw() {
     s.innerHTML = ''; var p = active();
     s.classList.toggle('none', !p);
-    var hd = mk('div', 'perfh'); hd.appendChild(mk('b', null, 'Perfil del médico'));
+    var hd = mk('div', 'perfh'); hd.appendChild(mk('b', null, 'Mi usuario'));
     hd.appendChild(mk('small', null, 'Tu nombre, especialidad, registro y firma para el informe impreso. Se guardan solo en este computador.'));
     s.appendChild(hd);
     if (!p) {
-      var c = mk('button', 'btn sm primary', '+ Crear mi perfil'); c.type = 'button';
+      var c = mk('button', 'btn sm primary', '+ Crear mi usuario'); c.type = 'button';
       c.onclick = function () { var n = { id: uid(), nombre: '', esp: 'Gastroenterología', reg: '', firma: '' }; var old = (H.settings().firma || '').split(/\s[·—–-]\s/); if (has(old[0])) n.nombre = old[0].trim(); if (has(old[1])) n.esp = old[1].trim(); store.list.push(n); store.active = n.id; syncFirma(); draw(); var i = s.querySelector('input'); if (i) i.focus(); };
       s.appendChild(c); return;
     }
@@ -176,12 +176,12 @@ function section(m) {
     var sel = mk('select'); store.list.forEach(function (x) { var o = mk('option', null, x.nombre || 'Sin nombre'); o.value = x.id; o.selected = x.id === p.id; sel.appendChild(o); });
     sel.onchange = function () { var tg = sel.value; draw(); var go = function () { store.active = tg; syncFirma(); draw(); }; if (window.EndoAcceso && tg !== store.active) window.EndoAcceso.cambiarA(tg, go); else go(); };
     lab.appendChild(sel); row.appendChild(lab);
-    var bN = mk('button', 'btn sm ghost', '+ Nuevo perfil'); bN.type = 'button';
+    var bN = mk('button', 'btn sm ghost', '+ Nuevo usuario'); bN.type = 'button';
     bN.onclick = function () { var n = { id: uid(), nombre: '', esp: p.esp || '', reg: '', firma: '' }; store.list.push(n); store.active = n.id; syncFirma(); draw(); var i = s.querySelector('.perfgrid input'); if (i) i.focus(); };
-    var bD = mk('button', 'btn sm ghost perfdel', 'Eliminar'); bD.type = 'button'; bD.title = 'Eliminar este perfil';
+    var bD = mk('button', 'btn sm ghost perfdel', 'Eliminar'); bD.type = 'button'; bD.title = 'Eliminar este usuario';
     bD.onclick = function () {
-      if (bD.dataset.sure !== '1') { bD.dataset.sure = '1'; bD.textContent = '¿Eliminar ' + (p.nombre || 'perfil') + '?'; setTimeout(function () { if (bD.isConnected) { bD.dataset.sure = ''; bD.textContent = 'Eliminar'; } }, 3500); return; }
-      store.list = store.list.filter(function (x) { return x.id !== p.id; }); store.active = store.list[0] ? store.list[0].id : ''; syncFirma(); draw(); toast('Perfil eliminado');
+      if (bD.dataset.sure !== '1') { bD.dataset.sure = '1'; bD.textContent = '¿Eliminar ' + (p.nombre || 'este usuario') + '?'; setTimeout(function () { if (bD.isConnected) { bD.dataset.sure = ''; bD.textContent = 'Eliminar'; } }, 3500); return; }
+      store.list = store.list.filter(function (x) { return x.id !== p.id; }); store.active = store.list[0] ? store.list[0].id : ''; syncFirma(); draw(); toast('Usuario eliminado');
       // con claves personales, pasar a otro usuario siempre pide su clave (no se hereda su firma sin ella)
       if (window.EndoAcceso && window.EndoAcceso.mode() === 'users') window.EndoAcceso.lock();
     };
@@ -280,11 +280,11 @@ function chip() {
   spots.forEach(function (sp) {
     var host = sp[0]; if (!host) return;
     var c = host.querySelector(':scope > .usrchip');
-    // barra superior: solo con usuario creado ("Crear usuario" queda en el inicio y en Ajustes)
+    // barra superior: solo con usuario creado ("Crear mi usuario" queda en el inicio y en Ajustes)
     if (!p && sp[1] === 'usrchip') { if (c) c.remove(); return; }
     if (!c) { c = mk('button', sp[1]); c.type = 'button'; c.onclick = function (e) { e.stopPropagation(); menu(c); }; host.insertBefore(c, host.firstChild); }
-    c.title = p ? 'Usuario: ' + (p.nombre || 'Sin nombre') + ' · cambiar o añadir usuario' : 'Crear usuario';
-    var html = p ? '<i>' + esc2(initials(p.nombre)) + '</i><span>' + esc2(p.nombre || 'Sin nombre') + '</span><b>▾</b>' : '<i>+</i><span>Crear usuario</span>';
+    c.title = p ? 'Usuario: ' + (p.nombre || 'Sin nombre') + ' · cambiar o añadir usuario' : 'Crear mi usuario';
+    var html = p ? '<i>' + esc2(initials(p.nombre)) + '</i><span>' + esc2(p.nombre || 'Sin nombre') + '</span><b>▾</b>' : '<i>+</i><span>Mi usuario</span>';
     if (c._html !== html) { c.innerHTML = html; c._html = html; }
   });
 }
@@ -300,7 +300,7 @@ function menu(anchor) {
   });
   var sep = mk('div', 'usrsep'); m.appendChild(sep);
   var a = mk('button', 'usrit act', '+ Añadir usuario'); a.type = 'button'; a.onclick = function () { m.remove(); addUser(); }; m.appendChild(a);
-  var e = mk('button', 'usrit act', 'Editar perfil y firma'); e.type = 'button'; e.onclick = function () { m.remove(); openPerfil(); }; m.appendChild(e);
+  var e = mk('button', 'usrit act', 'Editar mi usuario y firma'); e.type = 'button'; e.onclick = function () { m.remove(); openPerfil(); }; m.appendChild(e);
   document.body.appendChild(m);
   var r = anchor.getBoundingClientRect(); m.style.top = (r.bottom + 6) + 'px'; m.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 268)) + 'px';
   setTimeout(function () { document.addEventListener('mousedown', function off(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener('mousedown', off); } }); }, 0);

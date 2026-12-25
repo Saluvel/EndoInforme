@@ -21,7 +21,7 @@ module.exports = [
     var p = t.page, es = function () { return t.st(function () { return (document.querySelector('#paper .mapblk svg').getAttribute('class').match(/relieve|atlas|cristal/) || ['clasico'])[0]; }); };
     var med = function (a) { return t.st(function (a) { localStorage.setItem('endoinforme.v1.medicos', JSON.stringify({ active: a, list: [{ id: 'a', nombre: 'A' }, { id: 'b', nombre: 'B' }] })); EndoUI.gustos.usuario(); }, a); };
     await med('a'); await t.normal('eda'); t.ok(await es() === 'clasico' && await p.locator('#paper .mapblk .o-3d').count() === 1, 'Clásico no viene de entrada');
-    await t.st(function () { EndoUI.openSettings(); }); t.ok(await p.locator('.mest [role=radio]').count() === 4 && await p.locator('.mest [aria-checked=true]').getAttribute('data-e') === 'clasico', 'faltan los cuatro estilos');
+    await t.st(function () { EndoUI.openSettings('inf'); }); t.ok(await p.locator('.mest [role=radio]').count() === 4 && await p.locator('.mest [aria-checked=true]').getAttribute('data-e') === 'clasico', 'faltan los cuatro estilos');
     await p.locator('.mest [data-e=relieve]').click(); await p.waitForTimeout(100); t.ok(await es() === 'relieve', 'Relieve no se puede elegir');
     await p.locator('.mest [data-e=atlas]').click(); await p.waitForTimeout(100); t.ok(await es() === 'atlas', 'el informe no cambia'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(100); t.ok(await es() === 'cristal' && await p.locator('.mest [aria-checked=true]').getAttribute('data-e') === 'cristal', 'flechas');
     await listo(t); t.ok(await p.locator('.mestv image').count() >= 6, 'las muestras no se dibujan');

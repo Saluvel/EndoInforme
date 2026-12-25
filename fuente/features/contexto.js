@@ -308,6 +308,7 @@ function apply(x, o, auto) {
       var s = st();
       if (done(a)) return;
       if (a.on) { s.sections[a.on].on = true; rec.on.push(a.on); return; }
+      if (a.frasco && s.bxOn === false && s._qc && s._qc['dc|bx']) return; // el médico ya contestó «Biopsias: No»
       if (a.frasco) { s.frascos.push({ uid: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), sitio: a.frasco.sitio, n: a.frasco.n, ex: a.frasco.ex }); if (s.bxOn === false) s.bxOn = true; rec.frascos.push(a.frasco.sitio); return; }
       if (a.set) { Object.keys(a.v).forEach(function (k) { if (free(a.set, k)) { rec.sets.push([a.set, k, clone(s.sections[a.set].v[k]), clone(a.v[k])]); s.sections[a.set].v[k] = clone(a.v[k]); } else skipped++; }); return; }
       var u = API.addFinding(a.sec, a.fid, true, true); if (!u) return;
@@ -403,8 +404,8 @@ function draw(force) {
     inSig = isig; clearTimeout(autoT);
     var one = L.filter(function (x) { return x.opts.length === 1; })[0];
     if (one && blank()) autoT = setTimeout(function () {
-      autoT = null; if (JSON.stringify(input()) !== inSig || !blank()) return;
-      var y = active().filter(function (z) { return z.r.id === one.r.id && z.opts.length === 1; })[0]; if (y) apply(y, y.opts[0], true);
+      autoT = null; if (JSON.stringify(input()) !== inSig || !blank()) return draw(true);
+      var y = active().filter(function (z) { return z.r.id === one.r.id && z.opts.length === 1; })[0]; if (y) apply(y, y.opts[0], true); else draw(true);
     }, 900);
   }
   var sig = s.exam + '|' + JSON.stringify(L.map(function (x) { return [x.r.id, x.opts.map(function (o) { return o.label; })]; })) + '|' + JSON.stringify(Object.keys(mineAll()));
@@ -413,7 +414,7 @@ function draw(force) {
   if (!force && cur && cur.isConnected && sig === lastSig && host && host.contains(cur)) return;
   if (cur) cur.remove();
   lastSig = sig;
-  if (!L.length || !host) return;
+  if (!L.length || !host || autoT) return; // se va a aplicar sola en un momento: no se pregunta lo que se contesta solo
   var bd = host.querySelector('.bd') || host, mine = mineAll();
   var anchor = bd.querySelector('.fld[data-f="indicacion_otra"]') || bd.querySelector('.fld[data-f="indic_txt"]');
   var box = el('div', 'ctxsug');

@@ -32,9 +32,15 @@
   // ubicaciones por defecto que solo existen en una sección: en otra sección se ignoran (el chip tampoco aparece marcado)
   var LOC_SEC = { 'bulbo cara anterior': 'duodeno', 'tercio superior del cuerpo': 'estomago' };
   function locOf(v, ctx) { var l = v.loc; return ctx && ctx.section && LOC_SEC[l] && LOC_SEC[l] !== ctx.section ? '' : l; }
+  // úlcera marginal: siempre en la anastomosis (gastroduodenal en Billroth I)
+  function anastDe(ctx) {
+    var S = (ctx && ctx.sections) || {}, bi = ((S.estomago || {}).findings || []).some(function (x) { return x && x.fid === 'est_billroth' && x.v && x.v.tipo === 'I'; });
+    return 'anastomosis ' + (bi ? 'gastroduodenal' : 'gastroyeyunal');
+  }
   function donde(v, ctx) { // "la curvatura menor del antro"
+    if (v.etiol === 'marginal') return 'la ' + anastDe(ctx);
     var p = paredOf(v, ctx), l = locOf(v, ctx);
-    if (hs(l) && /^bulbo cara/.test(l)) p = '';
+    if (hs(l) && (/^bulbo cara/.test(l) || l === p)) p = '';
     if (hs(p) && hs(l)) return art(p) + ' ' + de(art(l));
     return hs(l) ? art(l) : (hs(p) ? art(p) : '');
   }
@@ -85,7 +91,7 @@
     apc: { label: 'APC', hint: 'Coagulación con argón plasma (sin contacto)' },
     banda: { label: 'Ligadura con banda', hint: 'Ligadura elástica (útil en Dieulafoy, divertículo o recto)' },
   };
-  var TXNAME = { adrenalina: 'adrenalina', bipolar: 'termocoagulación bipolar', coagrasp: 'Coagrasper', polvo: 'polvo hemostático', otsc: 'OTSC', apc: 'APC', banda: 'ligadura con banda' };
+  var TXNAME = { adrenalina: 'adrenalina', bipolar: 'termocoagulación bipolar', coagrasp: 'Coagrasper', polvo: 'polvo hemostático', otsc: 'OTSC', apc: 'APC', banda: 'ligadura elástica' };
   var RES = [
     o('hemostasia', 'Hemostasia lograda', 'Cese del sangrado / estigma tratado al final del procedimiento'),
     o('parcial', 'Hemostasia parcial', 'Disminución del sangrado sin cese completo'),
@@ -135,7 +141,7 @@
     var order = ['adrenalina', 'bipolar', 'coagrasp', 'clips', 'otsc', 'banda', 'apc', 'polvo'];
     var names = order.filter(function (k) { return inc(tx, k); }).map(function (k) {
       if (k === 'clips') return hs(v.clips_n) ? n2(h, v.clips_n) + (Number(v.clips_n) === 1 ? ' hemoclip' : ' hemoclips') : 'hemoclips';
-      if (k === 'banda' && hs(v.bandas_tx) && Number(v.bandas_tx) > 1) return 'ligadura con ' + n2(h, v.bandas_tx) + ' bandas';
+      if (k === 'banda' && hs(v.bandas_tx) && Number(v.bandas_tx) > 1) return 'ligadura elástica (' + n2(h, v.bandas_tx) + ' bandas)';
       return TXNAME[k];
     });
     var pre = { hemostasia: 'hemostasia endoscópica con ', parcial: 'hemostasia parcial con ', persiste: 'sangrado persistente pese a terapia con ' }[v.tx_res] || 'terapia endoscópica con ';
@@ -249,8 +255,8 @@
       { id: 'sakita', label: 'Estadio Sakita-Miwa', type: 'chips', default: '', show: function (v) { return lowRisk(v); }, options: SAKITA },
       { id: 'coag', label: 'Remoción del coágulo', type: 'chips', default: '', show: function (v) { return v.forrest === 'IIb'; },
         options: [o('vaso', 'Removido: vaso visible'), o('activo', 'Removido: sangrado activo'), o('plano', 'Removido: base plana'), o('no', 'No removido')] },
-      { id: 'loc', label: 'Ubicación', type: 'loc', default: 'bulbo cara anterior', defaultIn: { estomago: 'antro' }, hint: 'En duodeno parte marcada la cara anterior del bulbo; en estómago, el antro (localizaciones más frecuentes)' },
-    ].concat(paredFields('Cara / pared', function (v) { return !/^bulbo cara/.test(v.loc || ''); }).map(function (f) { return f.id === 'pared_g' ? Object.assign({}, f, { defaultIn: { estomago: 'curvatura menor' } }) : f; }), [
+      { id: 'loc', label: 'Ubicación', type: 'loc', default: 'bulbo cara anterior', defaultIn: { estomago: 'antro' }, show: function (v) { return v.etiol !== 'marginal'; }, hint: 'En duodeno parte marcada la cara anterior del bulbo; en estómago, el antro (localizaciones más frecuentes)' },
+    ].concat(paredFields('Cara / pared', function (v) { return v.etiol !== 'marginal' && !/^bulbo cara/.test(v.loc || ''); }).map(function (f) { return f.id === 'pared_g' ? Object.assign({}, f, { defaultIn: { estomago: 'curvatura menor' } }) : f; }), [
       { id: 'size', label: 'Tamaño', type: 'size' },
       { id: 'numero', label: 'Número', type: 'chips', default: 'unica', options: [o('unica', 'Única'), o('2', '2'), o('3', '3'), o('multiples', 'Múltiples')] },
       { id: 'prof', label: 'Profundidad', type: 'chips', default: '', options: [
@@ -262,7 +268,7 @@
         o('sobreelevados', 'Sobreelevados', 'Bordes elevados/nodulares: sospecha de malignidad, biopsiar')] },
       { id: 'etiol', label: 'Contexto', type: 'chips', default: 'peptica', options: [
         o('peptica', 'Péptica'), o('aine', 'Por AINE'), o('estres', 'De estrés', 'Paciente crítico; habitualmente múltiples, en fondo y cuerpo'),
-        o('marginal', 'Marginal', 'Úlcera anastomótica (post gastrectomía / bypass)')] },
+        o('marginal', 'Marginal', 'Úlcera anastomótica (post gastrectomía / bypass): la ubicación pasa a ser la anastomosis')] },
       { id: 'bx', label: 'Biopsias de bordes', type: 'bool', default: false },
     ].concat(txFields({ def: [], clips: 2, res: '' }).map(function (f) {
       // Forrest IIc/III: bajo riesgo, sin terapia (los campos se ocultan y se ignoran)
@@ -281,7 +287,7 @@
         var col = v.sakita === 'S1' ? (plural ? 'rojas' : 'roja') : (plural ? 'blancas' : 'blanca');
         noun = ({ unica: 'una cicatriz', '2': 'dos cicatrices', '3': 'tres cicatrices', multiples: 'múltiples cicatrices' }[v.numero] || 'una cicatriz') + ' ' + col + ' de úlcera (Sakita-Miwa ' + v.sakita + ')';
       }
-      if (v.etiol === 'marginal') noun += plural ? ' marginales (anastomóticas)' : ' marginal (anastomótica)';
+      if (v.etiol === 'marginal') noun += plural ? ' marginales' : ' marginal';
       var size = hs(v.size) ? (plural ? 'la mayor de ' : 'de ') + h.mm(v.size) : '';
       var prof = hs(v.prof) ? (plural ? v.prof + 's' : v.prof) : '';
       var rest = [plural ? size : '', prof].filter(hs);
@@ -345,7 +351,7 @@
       var d = donde(v, ctx), pl = hs(v.numero) && v.numero !== 'unica';
       if (lowRisk(v) && (v.sakita === 'S1' || v.sakita === 'S2')) return (pl ? 'cicatrices de úlceras ' : 'cicatriz de úlcera ') + organAdj(ctx.section, pl) + (d ? ' ' + de(d) : '');
       // úlcera gástrica: ≥ 4 biopsias de bordes para descartar neoplasia (splitLabel toma el n.º)
-      return (pl ? 'Bordes de úlceras ' : 'Bordes de úlcera ') + organAdj(ctx.section, pl) + (d ? ' ' + de(d) : '') + (ctx.section === 'estomago' ? ' (4 muestras)' : '');
+      return (pl ? 'Bordes de úlceras ' : 'Bordes de úlcera ') + (v.etiol === 'marginal' ? (pl ? 'marginales' : 'marginal') : organAdj(ctx.section, pl)) + (d ? ' ' + de(d) : '') + (ctx.section === 'estomago' ? ' (4 muestras)' : '');
     },
   });
 
@@ -903,6 +909,15 @@
   // =====================================================================
   var SEGS = [o('recto'), o('colon sigmoides', 'sigmoides'), o('colon descendente', 'descendente'), o('ángulo esplénico'), o('colon transverso', 'transverso'), o('ángulo hepático'), o('colon ascendente', 'ascendente'), o('ciego')];
   var RC_SUG = [o('capsula', 'Estudio de intestino delgado', 'Cápsula endoscópica / enteroscopia'), o('angio', 'AngioTC'), o('repetir', 'Repetir colonoscopia')];
+  // la fuente ya está descrita en otro hallazgo del colon con sangrado o estigma: no se escribe «no se identifica fuente»
+  function fuenteCol(v, ctx) {
+    if (v.fuente !== 'no') return false;
+    var S = (ctx && ctx.sections) || {};
+    return !['ileon', 'colon', 'recto'].some(function (k) { return ((S[k] && S[k].findings) || []).some(function (f) {
+      var w = (f && f.v) || {}; if (!f || !/^hem_/.test(f.fid) || f.fid === 'hem_restos_colon') return false;
+      return /^(jet|napa|vaso|coagulo)$/.test(w.estado || '') || w.sangrado === 'napa' || w.sangrado === 'jet';
+    }); });
+  }
   EndoApp.finding({
     id: 'hem_restos_colon', label: 'Restos hemáticos (colon)', group: G, where: ['colon', 'recto', 'ileon'],
     keywords: 'sangre restos hematicos colon hemorragia digestiva baja hdb hematoquecia melena coagulos fuente',
@@ -931,15 +946,15 @@
       var s2 = { adecuada: 'Se realiza lavado y aspiración, logrando visualización adecuada de la mucosa', parcial: 'Se realiza lavado y aspiración, logrando visualización parcial de la mucosa',
         limitada: 'Pese al lavado, el contenido hemático limita significativamente la evaluación de la mucosa' }[v.lavado] || '';
       var s3 = { limpio: 'Íleon terminal sin restos hemáticos', sangre: 'Se observa contenido hemático proveniente del íleon terminal, lo que sugiere origen proximal', no: '' }[v.ileon] || '';
-      var s4 = v.fuente === 'no' ? 'No se identifica fuente de sangrado en el trayecto explorado' : '';
+      var s4 = fuenteCol(v, ctx) ? 'No se identifica fuente de sangrado en el trayecto explorado' : '';
       var s5 = { eda: 'Se sugiere complementar con endoscopia digestiva alta', capsula: 'Se sugiere estudio de intestino delgado (cápsula endoscópica o enteroscopia)',
         angio: 'Se sugiere complementar estudio con angioTC', repetir: 'Se sugiere repetir colonoscopia con preparación adecuada' }[ctx && ctx.combined ? v.sug_c : v.sug] || '';
       return h.join(s1, h.sent(s2), h.sent(s3), h.sent(s4), h.sent(s5));
     },
-    concl: function (v, h) {
+    concl: function (v, h, ctx) {
       var cont = v.tipo === 'roja' ? 'sangre fresca' : (v.tipo === 'melena' ? 'contenido melénico' : 'restos hemáticos');
       var tramo = hs(v.desde) && hs(v.hasta) && v.desde !== v.hasta ? ' desde ' + v.desde + ' hasta ' + v.hasta : '';
-      var tail = v.fuente === 'no' ? ', sin fuente de sangrado identificable' : '';
+      var tail = fuenteCol(v, ctx) ? ', sin fuente de sangrado identificable' : '';
       var il = v.ileon === 'sangre' ? '. Sangre en íleon terminal, sugerente de origen proximal' : '';
       return cont + tramo + tail + il;
     },

@@ -81,7 +81,7 @@ module.exports = [
   { n: 155, nombre: 'Guardar versión propia conserva lo que se pide y no arrastra confirmaciones', run: async function (t) {
     var row = t.page.locator('#home .hqrow').filter({ hasText: /^Sangrado variceal esofágico/ }).first();
     if (!(await row.isVisible())) await t.page.locator('#home .hqmore').first().click();
-    await row.locator('.hqe').first().click(); await t.page.waitForTimeout(250);
+    await row.locator('.hqe').first().click(); await t.page.locator('.hqmenu button', { hasText: 'Editar plantilla' }).click(); await t.page.waitForTimeout(250);
     await t.page.getByRole('button', { name: /^Guardar/ }).first().click(); await t.page.waitForTimeout(250);
     var ask = await t.page.evaluate(function () { var L = JSON.parse(localStorage.getItem('endoinforme.v1.templates') || localStorage.getItem('endoinforme.v1.tpl') || '[]'); var f = L.length && L[0].state.sections.esofago.findings[0]; return f ? JSON.stringify(f.ask) : 'sin plantilla'; });
     t.must(/^\[.*"bandas".*\]$/, 'ask guardado como lista', ask);

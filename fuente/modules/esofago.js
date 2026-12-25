@@ -299,7 +299,8 @@
     // (EDA-1) obstáculos gástricos: no se alcanza o no se franquea el píloro / la anastomosis (pre: el píloro no se evalúa)
     F('estomago').some(function (x) {
       var v = x.v || {};
-      if (x.fid === 'les_neo_gastrica_avanzada' && v.estenosis === 'infranqueable') r = { seg: 'estomago', por: 'la lesión tumoral gástrica', loc: '', fid: x.fid, pre: true, pil: v.piloro === true };
+      if (dil && x.fid !== 'x_volvulo_gastrico') r = null; // dilatada con paso
+      else if (x.fid === 'les_neo_gastrica_avanzada' && v.estenosis === 'infranqueable') r = { seg: 'estomago', por: 'la lesión tumoral gástrica', loc: '', fid: x.fid, pre: true, pil: v.piloro === true };
       else if (x.fid === 'x_volvulo_gastrico' && v.manejo !== 'reducido' && !v.piloro) r = { seg: 'estomago', por: 'el vólvulo gástrico', loc: '', fid: x.fid, pre: true, alc: true };
       else if (x.fid === 'est_billroth' && v.tipo === 'I' && v.permeable === false) r = { seg: 'estomago', por: 'la anastomosis gastroduodenal', loc: '', fid: x.fid };
       return !!r;
@@ -311,7 +312,7 @@
       return F(k).some(function (x) {
         var v = x.v || {};
         if (x.fid === 'duo_limitacion' && v.hasta === 'antro') r = { seg: 'estomago', por: 'el píloro', loc: '', fid: x.fid };
-        else if (x.fid === 'duo_estenosis' && v.paso === 'no franqueable') {
+        else if (x.fid === 'duo_estenosis' && v.paso === 'no franqueable' && !dil) {
           var sit = v.sitio || (k === 'piloro' ? 'pilórica' : 'bulbar');
           r = /p[ií]l[oó]r/.test(sit) ? { seg: 'estomago', por: 'la estenosis ' + sit, loc: '', fid: x.fid } : { seg: 'bulbo', por: 'la estenosis ' + sit, loc: '', fid: x.fid };
         }
@@ -340,6 +341,7 @@
       n0++;
       var v = fi.v || {}, t = [];
       if (fi.fid === 'eso_inlet_patch') { hit.superior = 1; return; }
+      if (fi.fid === 'x_eso_negro') { hit.inferior = 1; if (v.ext === 'medio_inf' || v.ext === 'difuso') hit.medio = 1; if (v.ext === 'difuso') hit.superior = 1; return; }
       if (INF_E.indexOf(fi.fid) >= 0) { hit.inferior = 1; return; }
       ['loc', 'locs', 'hasta', 'ext'].forEach(function (k) { var x = v[k]; if (Array.isArray(x)) t = t.concat(x); else if (typeof x === 'string') t.push(x); });
       var tt = t.join(' | ').toLowerCase(), any = false;
@@ -755,7 +757,7 @@
     },
     concl: function (v) {
       var tot = ['edema', 'anillos', 'exudados', 'surcos', 'estenosis'].reduce(function (a, k) { return a + (parseInt(v[k], 10) || 0); }, 0);
-      return tot ? 'Hallazgos sugerentes de esofagitis eosinofílica (EREFS ' + tot + '/9)' : 'Esófago sin signos endoscópicos de esofagitis eosinofílica (EREFS 0/9)';
+      return tot ? 'Hallazgos sugerentes de esofagitis eosinofílica (EREFS ' + tot + '/9)' + (v.anillos === '3' ? ', con anillos infranqueables' : '') : 'Esófago sin signos endoscópicos de esofagitis eosinofílica (EREFS 0/9)';
     },
     biopsy: function () { return 'esófago distal (3 muestras); esófago medio y proximal (3 muestras)'; },
   });

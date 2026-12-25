@@ -219,3 +219,15 @@ span.dx-ck.i:not(:empty){background:var(--panel3);color:var(--ink3)}
 .dx-prhint{font-size:12px;color:var(--ink3);margin-left:auto}
 @media (prefers-reduced-motion:reduce){.dx-prmic.on,.dx-prr li.fresh{animation:none}}
 .dx-mo.dx-rec small{color:var(--accent)}.dx-mo.dx-rec b::after{content:" ★";color:var(--accent)}
+
+/* «No lo dijiste»: valores por defecto que quedarían escritos */
+.dx-nd{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:7px;font-size:12px;color:var(--warn);font-weight:700}
+.dx-ndc{font:inherit;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);background:var(--warnSoft);color:var(--warn);cursor:pointer;min-height:26px}
+.dx-ndc:hover{border-color:var(--warn)}
+.dx-ndc.off{background:none;border-style:dashed;color:var(--ink3);text-decoration:line-through}
+.dx-ndc:disabled{cursor:default}
+@media (max-width:600px){
+  .dx-f,.dx-h{flex-wrap:wrap}
+  .dx-sum{flex:1 1 100%;white-space:normal}
+  .dx-f .dx-apply{flex:1}
+}

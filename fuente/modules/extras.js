@@ -138,7 +138,7 @@
     concl: function (v, h) {
       var est = arr(v.signos).indexOf('estenosis') >= 0;
       return 'Esofagitis actínica' + (v.fase === 'cronica' ? ' crónica' : v.fase === 'aguda' ? ' aguda' : '') +
-        (has(v.locs) ? ' ' + ('de ' + artList(v.locs)).replace(/^de el /, 'del ') : '') + (est ? ' con estenosis' : '');
+        (has(v.locs) ? ' ' + ('de ' + artList(v.locs)).replace(/^de el /, 'del ') : '') + (est ? ' con estenosis' + (v.paso === 'no' ? ' infranqueable' : '') : '');
     },
     biopsy: function (v) { return 'Esofagitis actínica' + (has(v.locs) ? ' de ' + sinArt(v.locs) : ''); },
   });

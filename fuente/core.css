@@ -606,6 +606,10 @@ a.scl .sci{font-size:.85em;margin-left:3px;text-decoration:none;display:inline-b
 .guardm{width:min(520px,94vw)}
 .guardm .gq{font-size:13.5px;line-height:1.55;padding:7px 10px;border-radius:8px;margin:0 0 6px;background:var(--panel2);border:1px solid var(--line)}
 .guardm .gq>b{margin-right:4px}
+.guardm .gq.coh{background:var(--badSoft);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+.guardm .gq.coh>b{color:var(--bad);display:block}
+.guardm .gq.coh>a{display:block;padding:3px 0 3px 12px;text-indent:-12px}
+.guardm .gq.coh>a::before{content:'· '}
 .guardm .gq.falt{background:var(--badSoft);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
 .guardm .gq.falt>b{color:var(--bad)}
 .guardm .gq.def{background:var(--warnSoft);border-color:color-mix(in srgb,var(--warn) 30%,transparent)}
@@ -632,7 +636,6 @@ a.scl .sci{font-size:.85em;margin-left:3px;text-decoration:none;display:inline-b
 .home .hq.all .hqrow.hqx{display:inline-flex}
 .home .hq .hqmore{font:inherit;font-size:12px;font-weight:700;color:var(--accentInk);background:none;border:1px dashed color-mix(in srgb,var(--accent) 55%,transparent);border-radius:999px;padding:4px 10px;cursor:pointer}
 .home .hq .hqmore:hover{background:var(--accentSoft)}
-.home .hqn{font-size:11px;font-weight:700;letter-spacing:.02em}
 .home .hqin{font:inherit;font-size:12.5px;padding:4px 8px;border:1px solid var(--accent);border-radius:8px;min-width:200px;flex:1;background:var(--panel,#fff);color:var(--ink)}
 .home .hqrow:has(.hqin){display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:0;padding:2px 0}
 
@@ -710,7 +713,7 @@ a.scl .sci{font-size:.85em;margin-left:3px;text-decoration:none;display:inline-b
 }
 @media screen{
   .kbd,.brand small,.rail .cnt,.rail .sep,.rail .tips,.badge,.hintline,.find .fh .tag,.find .fh .grp,details.params>summary,.stat,
-  .pal .g,.pal .it .w,.pal .ft,.home .hql,.home .hqn,.memb .minst small,.memb .mf span,.qual .qring b,.qual .qc,.bss,.btot small,
+  .pal .g,.pal .it .w,.pal .ft,.home .hql,.memb .minst small,.memb .mf span,.qual .qring b,.qual .qc,.bss,.btot small,
   .crow .cl small,.cres span,.fld .calcb,.scpop .scimg figcaption,.find .live .lvb,.find .live .lvh,.find .live .lvl,.find .live .lvwarn,
   .find .fh .stb,.pal .it .xt,.guardm .gsm,.regn,.regt span,.egtot em,.tour .tn,.sestbl tr:first-child th,.btn.sm,.numrow .u{font-size:12px}
 }

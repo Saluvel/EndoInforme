@@ -385,7 +385,10 @@
         else if (v.margen === 'STSC') mg = 'se realiza coagulación de los márgenes con punta de asa (STSC)';
         else if (v.margen === 'APC') mg = 'se realiza ablación con argón plasma (APC) de tejido residual';
         else if (v.margen === 'residual') mg = 'persiste tejido residual en los márgenes';
-        if (v.lecho === 'limpio' && v.margen === 'sin lesión residual') s5 = h.sent(pl ? 'Lechos limpios, sin sangrado ni lesión residual a la revisión' : 'Lecho limpio, sin sangrado ni lesión residual a la revisión');
+        var sgr = ((ctx && ctx.sections && ctx.sections.col_proc && ctx.sections.col_proc.findings) || []).some(function (f) { return f && f.fid === 'proc_complicacion' && (f.v || {}).tipo === 'sangrado'; });
+        // complicación de sangrado registrada: no se afirma «lecho limpio, sin sangrado»
+        if (sgr && v.lecho === 'limpio') s5 = h.sent(mg ? mg + ' a la revisión' : '');
+        else if (v.lecho === 'limpio' && v.margen === 'sin lesión residual') s5 = h.sent(pl ? 'Lechos limpios, sin sangrado ni lesión residual a la revisión' : 'Lecho limpio, sin sangrado ni lesión residual a la revisión');
         else s5 = h.sent([lecho, mg].filter(has).join('; '));
         if (cw) {
           if (v.lecho === 'diana' || v.lecho === 'fibras musculares expuestas') s6 = h.sent('Se realiza cierre del defecto con ' + cw);
@@ -553,6 +556,7 @@
     where: ['colon', 'recto'],
     keywords: 'lst lateral spreading granular no granular smsa emr esd tatuaje',
     numbered: true,
+    warn: function (v) { return v.tipo === '' ? [{ text: 'Subtipo LST', field: 'tipo' }] : []; },
     fields: [
       { id: 'loc', label: 'Ubicación', type: 'loc' },
       { id: 'tipo', label: 'Subtipo LST', type: 'chips', options: LST, default: 'LST-G-H' },
@@ -687,6 +691,7 @@
     group: 'Pólipos y neoplasia',
     where: ['colon', 'recto'],
     keywords: 'cancer neoplasia tumor carcinoma adenocarcinoma estenosante vegetante ulcerada tatuaje',
+    warn: function (v) { return v.esten === '' ? [{ text: 'Estenosis: ¿permite el paso?', field: 'esten' }] : []; },
     numbered: true,
     fields: [
       { id: 'loc', label: 'Ubicación', type: 'loc' },
@@ -720,7 +725,7 @@
       if (v.esten === 'pasa') s2 = 'Es estenosante, pero permite el paso del equipo.';
       else if (v.esten === 'no pasa') s2 = 'Es estenosante y no permite el paso del equipo, por lo que no es posible evaluar el colon proximal a la lesión.';
       else if (v.esten === 'no') s2 = 'No es estenosante; permite el paso del equipo sin dificultad.';
-      var s3 = v.biopsias ? h.sent('Se toman biopsias' + (has(v.nb) ? ' (' + n2s(v.nb) + ' muestras)' : '')) : '';
+      var s3 = v.biopsias ? h.sent('Se toman biopsias' + (has(v.nb) ? ' (' + n2s(v.nb) + (Number(v.nb) === 1 ? ' muestra)' : ' muestras)') : '')) : '';
       return h.join(s1, s2, s3, tatTxt(v, h));
     },
     concl: function (v, h, ctx) {

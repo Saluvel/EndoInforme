@@ -90,12 +90,12 @@ module.exports = [
     await t.add('estomago', 'est_gastropatia', {});
     await t.st(function () { EndoUI.state().sections.esofago.note = 'NOTA REAL'; EndoUI.rapido.renderAll(); EndoUI.showHome(); });
     await t.page.waitForTimeout(250);
-    await t.page.locator('#home .hqn').first().click(); await t.page.waitForTimeout(150);
+    await t.page.locator('#home .hqe').first().click(); await t.page.locator('.hqmenu button', { hasText: 'Cambiar el nombre' }).click(); await t.page.waitForTimeout(150);
     await t.page.keyboard.type(' 2'); await t.page.waitForTimeout(250);
     var st = await t.st(function () { return { home: !!document.getElementById('home'), exam: EndoUI.state().exam }; });
     t.ok(st.home && st.exam === 'eda', 'la tecla «2» en el campo no cambió de informe: ' + JSON.stringify(st));
     await t.page.keyboard.press('Escape'); await t.page.waitForTimeout(250);
-    await t.page.locator('#home .hqe:not(.hqn)').first().click(); await t.page.waitForTimeout(300);
+    await t.page.locator('#home .hqe').first().click(); await t.page.locator('.hqmenu button', { hasText: 'Editar plantilla' }).click(); await t.page.waitForTimeout(300);
     await t.page.locator('#tplbar .tplt').click(); await t.page.keyboard.press('Control+z'); await t.page.waitForTimeout(200);
     var note = await t.st(function () { return EndoUI.state().sections.esofago.note; });
     t.ok(note !== 'NOTA REAL', 'Ctrl+Z en la edición de plantilla trajo el informe del paciente');

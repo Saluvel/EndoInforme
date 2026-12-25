@@ -394,7 +394,7 @@ function draw(force) {
   var foot = mk('div', 'xpft');
   if (L.length && window.EndoLinea) foot.appendChild(btn('xplv', 'Línea de vida', 'Recorre los exámenes de este paciente en el mapa, año por año', function () { EndoLinea.open(); }));
   foot.appendChild(btn('ghost', '📋 Pegar informe anterior', 'De este u otro centro: la app lee las medidas y propone la comparación (no se guarda)', openPaste));
-  if (!on && id) foot.appendChild(btn('ghost', 'Recordar exámenes en este equipo…', 'Activa el historial cifrado con tu clave (Ajustes)', function () { try { U.openSettings(); setTimeout(function () { var s = document.querySelector('.xpset'); if (s) s.scrollIntoView({ block: 'center' }); }, 200); } catch (e) { } }));
+  if (!on && id) foot.appendChild(btn('ghost', 'Recordar exámenes en este equipo…', 'Activa el historial cifrado con tu clave (Ajustes)', function () { try { U.openSettings('num'); setTimeout(function () { var s = document.querySelector('.xpset'); if (s) s.scrollIntoView({ block: 'center' }); }, 200); } catch (e) { } }));
   bar.appendChild(foot);
   var after = ed.querySelector('.ctxbar'); ed.insertBefore(bar, after ? after.nextSibling : ed.firstChild);
 }
@@ -410,7 +410,7 @@ function settingsSec() {
     var t = m.querySelector('h2'); if (!t || t.textContent !== 'Ajustes' || m.querySelector('.xpset')) return;
     var s = mk('div', 'xpset'); fillSet(s);
     var cal = m.querySelector('.calset'), reg = m.querySelector('.regp');
-    if (cal) m.insertBefore(s, cal); else if (reg) m.insertBefore(s, reg); else m.appendChild(s);
+    if (cal) m.insertBefore(s, cal); else if (reg) m.insertBefore(s, reg); else { var rows = m.querySelectorAll(':scope > .row'), last = rows[rows.length - 1]; m.insertBefore(s, last || null); }
   });
 }
 function fillSet(s) {
