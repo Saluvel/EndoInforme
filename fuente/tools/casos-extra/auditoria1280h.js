@@ -49,7 +49,18 @@ var DIC = [
   ['eda', 'hernia hiatal de tres centímetros con cameron', /cameron/i, NADA],
   ['colono', 'a los 15 cm del margen anal, pólipo de 4 mm', /15cm[^\n]*4mm|4mm[^\n]*15cm/, NADA],
   ['eda', 'bezoar en fondo gástrico', /bezoar/i, /divert[íi]culo/i],
-  ['eda', 'acalasia con esófago dilatado', /acalasia/i, /post.?miotom/i]
+  ['eda', 'acalasia con esófago dilatado', /acalasia/i, /post.?miotom/i],
+  // sexta ronda
+  ['eda', '3 cordones varicosos grandes con puntos rojos en tercio distal', /tercio inferior[^\n]*3 cordones/i, /ses[ií][óo]n/i],
+  ['eda', 'várices esofágicas grandes en los tres tercios', /v[áa]rices esof[áa]gicas grandes[^\n]*tres tercios/i, /sesi[óo]n/i],
+  ['eda', 'várices esofágicas pequeñas, tercera sesión de ligadura con 3 bandas', /sesi[óo]n n° 3/i, NADA],
+  ['eda', 'pólipo sésil en antro (3)', /cantidad o son mil[ií]metros/, /3mm/],
+  ['colono', 'no hay divertículos pero sí angiectasias en ciego (3)', /tres angiectasias/i, /divert[ií]culos en/i],
+  ['colono', 'Pólipos en sigmoides (3), resecados con asa fría', /tres|3 p[óo]lipos/i, /3mm/],
+  ['colono', 'Pólipo de 12 mm en sigmoides, asa caliente, clip x2', /2 (?:hemo)?clips|dos (?:hemo)?clips/i, /1 (?:hemo)?clip\b|un (?:hemo)?clip\b/i],
+  ['colono', 'Divertículos de sigmoides a ascendente', /sigmoides[^\n]*(?:descendente|transverso)|(?:descendente|transverso)[^\n]*sigmoides/i, NADA],
+  ['colono', 'divertículos en sigmoides, hasta ciego', /hasta ciego/i, /divert[ií]culos en[^\n.]*ciego/i],
+  ['colono', 'restos hemáticos en colon izquierdo', /hem[áa]tic/i, NADA],
 ];
 // Traer mi informe: [texto, lo que tiene que quedar en la hoja o entre lo que pregunta, lo que la hoja no puede decir]
 var TRAE = [
@@ -76,10 +87,20 @@ var TRAE = [
   ['EDA\nEsófago, estómago y duodeno normales.\nBiopsias según protocolo de Sydney (5 muestras).', /Frasco 1: Protocolo Sydney[^\n]*5 muestras/, /Frasco 2|por confirmar/],
   ['EDA\nEsófago: sin alteraciones\nEstómago: sin alteraciones\nDuodeno: sin alteraciones\nBiopsias: antro 2, cuerpo 2 (OLGA)', /Frasco 1: Antro, 2 muestras[^]*Frasco 2: Cuerpo g[áa]strico, 2 muestras/, NADA],
   ['Colonoscopía hasta ciego. Lesión excrecente ulcerada de 4 cm en ciego, friable, se toman 8 biopsias. Resto sin lesiones.', /Frasco 1: Ciego, 8 muestras[^]*pregunta: [^\n]*excrecente/, NADA],
-  ['EDA de urgencia por melena. Se observa úlcera de 15 mm en curvatura menor, tercio medio del cuerpo, con vaso visible no sangrante (Forrest IIa). Se inyectan 8 ml de adrenalina 1:10.000 y se colocan 2 hemoclips con hemostasia. Bulbo normal.', /FORREST IIa\. HEMOSTASIA ENDOSC[ÓO]PICA CON ADRENALINA Y 2 HEMOCLIPS[^]*pregunta: $/, /[ÚU]LCERA G[ÁA]STRICA[^]*[ÚU]LCERA G[ÁA]STRICA/],
+  ['EDA de urgencia por melena. Se observa úlcera de 15 mm en curvatura menor, tercio medio del cuerpo, con vaso visible no sangrante (Forrest IIa). Se inyectan 8 ml de adrenalina 1:10.000 y se colocan 2 hemoclips con hemostasia. Bulbo normal.', /FORREST IIa\. HEMOSTASIA ENDOSC[ÓO]PICA CON ADRENALINA Y 2 HEMOCLIPS[^]*pregunta: (?:tercio medio del cuerpo)?$/, /[ÚU]LCERA G[ÁA]STRICA[^]*[ÚU]LCERA G[ÁA]STRICA/],
   ['Colonoscopia. Anastomosis ileocólica permeable sin recidiva.', /sin recidiva/i, /hasta ciego/i],
   ['Colonoscopia. Se llega a ciego. Anastomosis colorrectal a 10 cm del margen anal, permeable, de aspecto normal.', /A 10cm del margen anal se identifica anastomosis colorrectal permeable, de aspecto normal/, /SIN HALLAZGOS PATOL/],
-  ['Colonoscopia. Se llega a ciego e íleon. Mucosa normal. Se toman biopsias de colon derecho por 4 y recto por 2.', /Colon derecho, 4 muestras[^]*Recto[^\n]*2 muestras/, /Frasco 3/]
+  ['Colonoscopia. Se llega a ciego e íleon. Mucosa normal. Se toman biopsias de colon derecho por 4 y recto por 2.', /Colon derecho, 4 muestras[^]*Recto[^\n]*2 muestras/, /Frasco 3/],
+  // sexta ronda
+  ['COLONOSCOPIA\nIndicación: control de pólipos, Eduvigis Tranamil 74a\nHasta ciego. Boston 9. Colon y recto normales.', /Boston 3\+3\+3 = 9/, /Eduvigis|Tranamil|74|Indicaci[óo]n:[^\n]*Hasta ciego/i],
+  ['EDA\nEstómago: no hay úlceras pero sí erosiones planas en antro (3).', /pregunta:[^\n]*3 erosiones/i, /3 [úu]lceras/i],
+  ['EDA\nÚlcera de 1 cm en antro. Pólipo de 4 mm en fondo. Biopsias de la úlcera x6', /Frasco 1:[^\n]*antro[^\n]*6 muestras/i, /Frasco 1:[^\n]*fondo[^\n]*6 muestras/i],
+  ['Colonoscopia\nNeoplasia estenosante de recto a 6 cm del margen anal. Pólipo de 5 mm en ascendente resecado con asa fría. Biopsias de la neoplasia x8.', /Frasco \d:[^\n]*(?:recto|neoplasia)[^\n]*8 muestras/i, /Frasco \d:[^\n]*ascendente[^\n]*8 muestras/i],
+  ['EDA\nGastrectomía subtotal. Biopsias de muñón x3 y de boca anastomótica x2', /mu[ñn][óo]n[^\n]*3 muestras[^]*anastom[^\n]*2 muestras/i, NADA],
+  ['Colonoscopia\nColon normal. Biopsias: ciego x2, sigma x2', /Ciego, 2 muestras[^]*sigmoides, 2 muestras/i, NADA],
+  ['EDA\nEsófago normal. Bx esófago distal x2, medio x2, proximal x2', /distal, 2 muestras[^]*medio, 2 muestras[^]*proximal, 2 muestras/i, NADA],
+  ['EDA\nBarrett C1M3. Mucosa de aspecto fúndico en bulbo. Se toman biopsias de bulbo x2', /Bulbo(?: duodenal)?, 2 muestras[^]*pregunta:[^\n]*f[úu]ndico/i, /Fondo[^\n]*2 muestras/i],
+  ['Colonoscopia\nPólipo plano de 12 mm en colon transverso, se eleva con suero y se reseca con asa fría en bloque. No se recupera.', /no se (?:logra )?recuper/i, NADA],
 ];
 var PARSE = function (L) { return L.map(function (x) { EndoUI.rapido.newReport(x[0]); var I = EndoUI.dictexamen.parse(x[1]).items, c = {}; I.forEach(function (i) { if (i.status === 'warn' && !i.low) c[i.key] = { on: true }; }); EndoUI.dictexamen.apply(I.filter(function (i) { return !i.low && i.kind !== 'cmd'; }), c); EndoUI.mapa.renderAll(); return { q: I.map(function (i) { return (i.kind === 'bad' ? 'bad' : i.status) + ' ' + i.src + ' ' + (i.guess || []).join('; '); }).join(' ¦ '), x: EndoUI.toText().split('\nRECOMENDACIONES')[0] }; }); };
 var CLIC = function (t, re) { return t.page.evaluate(function (re) { var r = new RegExp(re), b = [].filter.call(document.querySelectorAll('.sala button'), function (b) { return b.getClientRects().length && r.test(b.textContent); })[0]; if (b) b.click(); return !!b; }, re); };

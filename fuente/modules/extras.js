@@ -379,8 +379,9 @@
       { id: 'biopsia', label: 'Se toman biopsias', type: 'bool', default: false },
     ],
     text: function (v, h) {
-      var m = v.n !== 'unico';
+      var m = has(v.n) && v.n !== 'unico', nn = !has(v.n); // sin decir cuántos no se inventan «múltiples nódulos»
       var ubic = en(v.loc) || 'en el bulbo duodenal';
+      if (nn) return h.join(h.sent(h.cap(ubic), 'se observa mucosa sin patrón velloso' + (v.imp === 'metaplasia' ? ', aplanada y blanquecina' : ', con patrón mucoso de tipo gástrico') + (has(v.size) ? ', de aprox. ' + h.mm(v.size) : '') + ', sugerente de', v.imp === 'metaplasia' ? 'metaplasia gástrica foveolar' : 'heterotopia gástrica'), v.biopsia ? h.sent('Se toman biopsias') : '');
       var noun = v.imp === 'metaplasia' ? (m ? 'múltiples placas aplanadas y blanquecinas' : 'una placa aplanada y blanquecina') : (m ? 'múltiples nódulos sésiles' : 'un nódulo sésil');
       var sz = has(v.size) ? (m ? (v.imp === 'metaplasia' ? ', la mayor de aprox. ' : ', el mayor de aprox. ') : ', de aprox. ') + h.mm(v.size) : '';
       var desc = v.imp === 'metaplasia' ? ', sin patrón velloso, en contexto de mucosa bulbar eritematosa' : ', de superficie lisa, sin patrón velloso y con patrón mucoso de tipo gástrico';
@@ -389,11 +390,11 @@
         v.biopsia ? h.sent('Se toman biopsias') : '');
     },
     concl: function (v, h) {
-      var m = v.n !== 'unico';
+      var m = v.n !== 'unico'; if (!has(v.n)) return 'Mucosa bulbar sugerente de ' + (v.imp === 'metaplasia' ? 'metaplasia gástrica foveolar' : 'heterotopia gástrica');
       return (v.imp === 'metaplasia' ? (m ? 'Placas bulbares' : 'Placa bulbar') + ' sugerente' + (m ? 's' : '') + ' de metaplasia gástrica foveolar' :
         (m ? 'Nódulos bulbares' : 'Nódulo bulbar') + ' sugerente' + (m ? 's' : '') + ' de heterotopia gástrica');
     },
-    biopsy: function (v) { return (v.imp === 'metaplasia' ? 'Placas bulbares' : 'Nódulos bulbares') + (has(v.loc) ? ' de ' + sinArt(v.loc) : ''); },
+    biopsy: function (v) { return (!has(v.n) ? 'Mucosa bulbar' : v.imp === 'metaplasia' ? 'Placas bulbares' : 'Nódulos bulbares') + (has(v.loc) && !/^bulbo(?: duodenal)?$/.test(v.loc) ? ' de ' + sinArt(v.loc) : ''); },
   });
 
   // =====================================================================
