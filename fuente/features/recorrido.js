@@ -76,12 +76,17 @@ function abre(o) {
   el.appendChild(org); el.appendChild(lado); document.body.appendChild(el); lugar(el);
   CARD = { el: el, key: function (e) { if (e.key === 'Escape' && !document.querySelector('.ov')) { e.preventDefault(); e.stopPropagation(); cierra(); } }, out: function (e) { if (!el.contains(e.target)) cierra(); } }; document.addEventListener('keydown', CARD.key, true); document.addEventListener('pointerdown', CARD.out, true);
   void el.offsetWidth; el.classList.add('si'); var yo = CARD, n = U.mov ? U.mov.paso('recorrido') : 2;
-  yo.r = monta(org, { ms: quieto() ? 0 : (n === 2 ? 1900 : 1250) * (dos ? .72 : 1), toca: ficha, nace: function (m) { if (LI[m.uid]) LI[m.uid].classList.add('ve'); }, fin: function () { el.classList.add('listo'); } }); org.addEventListener('click', function () { if (yo.r) yo.r.salta(); });
+  yo.r = monta(org, { ms: quieto() ? 0 : (n === 2 ? 1900 : 1250) * (dos ? .72 : 1), toca: ficha, nace: function (m) { if (LI[m.uid]) LI[m.uid].classList.add('ve'); }, fin: function () { el.classList.add('listo'); } }); cabe(el); org.addEventListener('click', function () { if (yo.r) yo.r.salta(); });
   // si nadie la toca se va sola; con el mouse o el foco encima, se queda
   var reloj = function (ms) { clearTimeout(yo.t); yo.t = setTimeout(function () { if (CARD === yo) { if (el.matches(':hover') || el.contains(document.activeElement)) reloj(4000); else cierra(); } }, ms); }; reloj(o.fija ? 6e5 : 11000 + 500 * F.length);
 }
 // sobre la hoja en pantalla ancha; abajo en el teléfono
 function lugar(el) { var c = document.querySelector('.pv .sheetcv'), r = c && c.offsetParent ? c.getBoundingClientRect() : null; if (window.innerWidth <= 820 || !r || r.width < 300) { el.classList.add('abajo'); return; } var w = Math.min(560, r.width - 24); el.style.width = w + 'px'; el.style.left = r.left + (r.width - w) / 2 + 'px'; if (w < 440) el.classList.add('angosta'); var A = window.innerHeight; el.style.maxHeight = A - 16 + 'px'; var y = Math.max(8, r.top + 14), h = el.offsetHeight; el.style.top = Math.max(8, Math.min(y, A - 8 - h)) + 'px'; } // si no cabe bajo el borde de la hoja, sube
+// ya con el órgano dibujado: si la tarjeta no cabe en la ventana, se achica el dibujo; los botones quedan siempre a la vista
+function cabe(el) {
+  if (el.classList.contains('abajo')) return; var R = el.querySelectorAll('.rco'), A = window.innerHeight - 16, w = R[0] ? R[0].offsetWidth : 0;
+  while (w > 96 && el.scrollHeight > A) { w -= 12; for (var i = 0; i < R.length; i++) R[i].style.maxWidth = w + 'px'; } if (el.scrollHeight > A) el.classList.add('justa'); lugar(el);
+}
 function auto() {
   var s = U.state(); if (!s || VISTO[s._rid] || s._rec || (U.campo.plantilla && U.campo.plantilla()) || !U.gustos.on('recorrido')) return; if (document.querySelector('.sala,.ov:not(.rvov),.acclock,.vivo')) return; VISTO[s._rid] = 1; s._rec = 1; try { abre(); } catch (e) { console.error('recorrido', e); }
 }

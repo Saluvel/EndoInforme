@@ -305,6 +305,7 @@
     if (fi.fid === 'x_pliegues_gigantes' && v.distr === 'cuerpo' && r.indexOf('fondo') < 0) r.push('fondo'); // (EDA-2) «en cuerpo y fondo»
     return r;
   }
+  if (typeof window !== 'undefined') window.EndoAlcance = Object.assign(window.EndoAlcance || {}, { gastricas: regionsOf }); // sala.js: qué regiones nombra un hallazgo
   // tumor gástrico infranqueable: última región gástrica alcanzada (-1 = cardias, nada del estómago); 9 = sin tope
   function neoTope(ctx) {
     var st = noAvanzaInfo(ctx);

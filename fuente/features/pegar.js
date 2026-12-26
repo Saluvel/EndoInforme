@@ -392,17 +392,17 @@ function parrafos(lines) {
 function joinSent(lines) { return lines.map(function (l) { l = l.trim(); l = l.charAt(0).toUpperCase() + l.slice(1); return /[.:;]$/.test(l) ? l : l + '.'; }).join(' ').replace(/:\s*\./g, ':').replace(/\s+/g, ' ').trim(); }
 
 // «no se administra propofol», «sin anestesiólogo»: lo que no se usó no se informa como usado (v1.2.80)
-var DROG = '(?:midazolam|fentan\\w+|propofol|lidoca\\w+|xiloca\\w+|ketamina|dexmedetomidina|anestesi\\w+)', SEDNO = new RegExp('\\b(?:sin|no se (?:administr|us|utiliz|requ|neces|indic|emple)\\w*|no (?:requ|recib|us|neces)\\w*|ni)(?: (?:uso|apoyo|presencia|necesidad|administracion|ayuda))?(?: de)?(?: (?:un|una|medico))? ' + DROG + '(?:(?:,| y| ni| o) ' + DROG + ')*', 'g');
+var DROG = '(?:midazolam|fentan\\w+|propofol|lidoca\\w+|xiloca\\w+|ketamina|dexmedetomidina|anestesi\\w+)', SEDNO = new RegExp('\\b(?:sin|no se (?:administr|us|utiliz|requ|neces|indic|emple)\\w*|no (?:requ|recib|us|neces)\\w*|ni)(?: (?:uso|apoyo|presencia|necesidad|administracion|ayuda))?(?: de)?(?: (?:un|una|medico))? ' + DROG + '(?:(?: y| ni| o|,(?=[^.;]* ni\\b)) ' + DROG + '(?! ?(?:ev |iv )?\\d))*', 'g');
 function sinUso(t) { return nrm(t).replace(SEDNO, ' '); }
 function sedVals(t, ex) {
   var n = sinUso(t), v = [];
   if (ex === 'eda') {
     if (/lidoca|xiloca/.test(n)) v.push('lidocaina'); if (/midazol/.test(n)) v.push('midazolam'); if (/fentan/.test(n)) v.push('fentanilo');
     if (/propofol/.test(n)) v.push('propofol'); if (/anestesi/.test(n)) v.push('anestesista'); if (/simetic/.test(n)) v.push('simeticona');
-    if (/sin sedac/.test(n)) v = ['sin'];
+    if (/sin sedac/.test(n)) v = v.filter(function (x) { return /^(?:lidocaina|simeticona)$/.test(x); }).concat('sin'); // la lidocaína tópica no es sedación
   } else {
     if (/lidoca|xiloca/.test(n)) v.push('Lidocaína gel'); if (/midazol/.test(n)) v.push('Midazolam'); if (/fentan/.test(n)) v.push('Fentanilo'); if (/propofol/.test(n)) v.push('Propofol');
-    if (/sin sedac/.test(n)) v = ['Sin sedación'];
+    if (/sin sedac/.test(n)) v = v.filter(function (x) { return /^Lidoca/.test(x); }).concat('Sin sedación');
   }
   return v;
 }

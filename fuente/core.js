@@ -282,6 +282,7 @@
   // Pre-notas abiertas en edición: se guardan solas (como "Listo") antes de cualquier cambio o redibujo
   var openEdits = {};
   function commitEdits() { Object.keys(openEdits).forEach(function (u) { var f = openEdits[u]; delete openEdits[u]; try { f(true, true); } catch (e) { console.error(e); } }); }
+  function foto1(c) { if (!c._snap) { snapshot(); c._snap = 1; } } // Ctrl+Z tras escribir en un cuadro deshace lo escrito, no el paso anterior
   function snapshot() { commitEdits(); undoStack.push(JSON.stringify({ s: state, p: patient })); if (undoStack.length > 60) undoStack.shift(); }
   // cronómetro de retiro: Ctrl+Z no lo borra ni lo retrocede; solo deshacer «Terminar» devuelve el tiempo (en pausa)
   function retUndo(s) {
@@ -294,7 +295,7 @@
   function undo() { try { if (window.EndoUI.tinta) window.EndoUI.tinta.cierra(); } catch (e) { } if (!undoStack.length) return toast('Nada que deshacer'); if (tplEdit && undoStack.length <= (tplEdit.u0 || 0)) return toast('Nada que deshacer en la plantilla');
     var sal = null, ea = null, dn = null; try { var pk = popUndo(true, true); if (isObj(pk) && pk._rid !== state._rid) { ea = estSaca(pk._rid); sal = estacionar(); } } catch (e) { } // vuelve a otro informe: el que estaba en la mesa queda estacionado
     var cp0 = state._cp, r0 = state._rid; state = ensure(popUndo()); if (cp0 && state._rid === r0) state._cp = cp0; /* lo último copiado sigue siendo lo último copiado */ ea = ea || estSaca(state._rid);
-    if (state._rid !== r0) { dn = draftNuevo(state._rid, Math.max(DRT, ea ? ea.t : 0)); if (dn) state = ensure(dn); else if (ea && ea.aj) state = ensure(ea.s); /* la otra ventana lo siguió escribiendo: vale lo último */ try { document.dispatchEvent(new CustomEvent('endo:newreport', { detail: { undo: 1 } })); } catch (e) { } } renderAll(); if (ea) estFotos(ea); toast(sal ? 'Deshecho · ' + estNombre(sal).exam + ' quedó estacionada' : 'Deshecho'); }
+    if (state._rid !== r0) { dn = draftNuevo(state._rid, Math.max(DRT, ea ? ea.t : 0)); if (dn) state = ensure(dn); else if (ea && ea.aj) state = ensure(ea.s); /* la otra ventana lo siguió escribiendo: vale lo último */ if (dn || ea && ea.aj) { sinPasos(state._rid); VF = { r: state._rid, f: estFirma(state) }; } try { document.dispatchEvent(new CustomEvent('endo:newreport', { detail: { undo: 1 } })); } catch (e) { } } renderAll(); if (ea) estFotos(ea); toast(sal ? 'Deshecho · ' + estNombre(sal).exam + ' quedó estacionada' : 'Deshecho'); }
   // Con «Informe vivo» o «El primer minuto» abiertos, los atajos de la app no actúan detrás (auditoría 1.2.80)
   window.addEventListener('keydown', function (e) {
     if (document.querySelector('.tutov')) { e.stopImmediatePropagation(); window.EndoUI.tutor.tecla(e); return; } // «Ver cómo funciona» va encima de todo: sus teclas son solo suyas
@@ -304,7 +305,7 @@
     if (z && /^[acvxzy+\-0r]$/.test(k) && !(k === 'z' && !campo) && !(k === 'c' && e.shiftKey)) { if (!campo && k !== 'c' && k !== 'r') e.stopImmediatePropagation(); else if (campo) e.stopPropagation(); return; }
     if (z || /^f([2-46-9]|10)$/.test(k) || (e.altKey && !gr) || (!campo && /^[\/?]$/.test(k))) { e.stopImmediatePropagation(); if (z || !campo) e.preventDefault(); }
   }, true);
-  var DRAFT_MAX = 24 * 3600e3; function putDraft() { estAjeno(); lsSet(LS.draft, state); try { localStorage.setItem(LS.draft + 'R', DRR = state && state._rid || ''); } catch (e) { } try { localStorage.setItem(LS.draft + 'T', String(DRT = Date.now())); } catch (e) { } } // el borrador vence a las 24 h (Lucho, 2026-12-13)
+  var DRAFT_MAX = 24 * 3600e3; function putDraft() { estAjeno(); anota(state); lsSet(LS.draft, state); try { localStorage.setItem(LS.draft + 'R', DRR = state && state._rid || ''); } catch (e) { } try { localStorage.setItem(LS.draft + 'T', String(DRT = Date.now())); } catch (e) { } } // el borrador vence a las 24 h (Lucho, 2026-12-13)
   var saveT; function save() { clearTimeout(saveT); saveT = setTimeout(function () { saveT = null; if (!(tplEdit && tplEdit.keep)) putDraft(); }, 250); }
   // al cerrar u ocultar la pestaña, guardar lo pendiente de inmediato (no perder el último clic)
   function flushSave() { if (saveT) { clearTimeout(saveT); saveT = null; if (!(tplEdit && tplEdit.keep)) putDraft(); } }
@@ -695,6 +696,10 @@
     var t = ''; try { t = JSON.stringify([st.exam, Object.keys(st.sections).sort().map(function (k) { return [k, st.sections[k]]; }), st.frascos || [], st.conclExtra || [], st.conclOv || {}, st.conclNormOv || {}, st.conclHidden || {}, st.conclOrder || {}], function (k, v) { return k.charAt(0) === '_' || k === 'uid' || k === 'src' ? undefined : v; }); } catch (e) { return ''; }
     return estHash(t);
   }
+  // quién siguió escribiendo el mismo informe en dos ventanas: cada una cuenta sus cambios (_vv) y se sabe si una versión ya incluye a la otra
+  var YO = uid(), CNT = 0, VF = {};
+  function anota(s) { if (!isObj(s) || !s._rid) return; var f = estFirma(s); if (VF.r !== s._rid) { VF = { r: s._rid, f: f}; return; } if (VF.f === f) return; VF.f = f; s._vv = Object.assign({}, isObj(s._vv) ? s._vv : {}); s._vv[YO] = ++CNT; }
+  function incluye(a, b) { var A = isObj(a._vv) ? a._vv : {}, B = isObj(b._vv) ? b._vv : {}; return Object.keys(B).every(function (k) { return (A[k] || 0) >= B[k]; }); } // a ya trae todo lo de b
   function estHash(t) { var a = 5381, b = 52711; for (var i = 0; i < t.length; i++) { var c = t.charCodeAt(i); a = (a * 33 ^ c) >>> 0; b = (b * 31 + c) >>> 0; } return a.toString(36) + b.toString(36); }
   function estExtra() { var f = ''; try { f = window.EndoUI.fotos.ed.list().map(function (p) { return JSON.stringify([p.id, p.cap || '', p.site || '', p.txt || '', p.fuid || '', p.inf ? 1 : 0, p.big ? 1 : 0, p.rot || 0, p.ed || 0]); }).join(); if (f) f = estHash(f); } catch (e) { } return f + '|' + (h.has(patient.nombre) ? 1 : 0) + (h.has(patient.rut) ? 1 : 0); } // fotos y si hay nombre (nunca cuál)
   function estIni() { INI = { r: state._rid, f: estFirma(state) }; }
@@ -704,7 +709,8 @@
     if (!vie && state._cop && state._cop === estFirma(state) && (state._copx == null || state._copx === exx || exx === '|00')) { ESTX[state._rid] = 1; if (lsGet(LS.est, null)) { estL(); estSave(); } return null; } // ya copiado o impreso, sin cambios después (al recargar no quedan nombre ni fotos)
     var hayP = h.has(patient.nombre) || h.has(patient.rut), ft = 0, vi = 0; try { ft = window.EndoUI.fotos.count(); vi = window.EndoUI.fotos.viene(); } catch (e) { }
     if (!hayP && !ft && !vi && (!draftInfo(state) || (INI.r === state._rid && INI.f === estFirma(state)))) return null;
-    var x = { s: clone(state), p: clone(patient), t: Date.now(), f: null }, otra = lsGet(LS.est, []); otra = (Array.isArray(otra) ? otra : []).filter(function (y) { return isObj(y) && isObj(y.s) && isObj(y.s.sections) && y.s._rid === state._rid && y.t > DRT; })[0] || (function (d) { return d && { s: d }; })(draftNuevo(state._rid, DRT)); if (otra && estFirma(otra.s) !== estFirma(state)) x.s = clone(otra.s); // la otra ventana lo siguió escribiendo después: vale lo suyo
+    var x = { s: clone(state), p: clone(patient), t: Date.now(), f: null }, otra = lsGet(LS.est, []); otra = (Array.isArray(otra) ? otra : []).filter(function (y) { return isObj(y) && isObj(y.s) && isObj(y.s.sections) && y.s._rid === state._rid && y.t > DRT; })[0] || (function (d) { return d && { s: d }; })(draftNuevo(state._rid, DRT)); anota(state); x.s._vv = state._vv;
+    if (otra && estFirma(otra.s) !== estFirma(state)) { if (incluye(state, otra.s) && !incluye(otra.s, state)) { } else if (incluye(otra.s, state)) x.s = clone(otra.s); /* la otra ventana lo siguió escribiendo después: vale lo suyo */ else { x.s._rid = uid() + uid(); delete x.s._cop; var ex2 = EXAMS[state.exam] || 'El informe'; setTimeout(function () { toast(ex2 + ' cambió en las dos ventanas: quedaron las dos versiones entre los informes a medias', 9000); }, 700); } }
     if (x.s._ret && x.s._ret.t0) x.s._ret = { acc: (x.s._ret.acc || 0) + Date.now() - x.s._ret.t0, t0: 0 }; // el reloj de retiro queda en pausa
     // qué le faltaba (v1.2.80): lo dice su ficha en la franja de estacionados y ahí se parte al volver
     try { x.fal = faltaL().map(function (y) { return { sec: y.sec, fid: y.fid, uid: y.uid, t: y.label }; }).slice(0, 8); if (dcPending().length && x.fal.length < 8) x.fal.push({ t: 'confirmar ' + dcPending().map(function (k) { return k === 'bx' ? 'biopsias' : 'ureasa'; }).join(' y ') }); } catch (e) { x.fal = []; }
@@ -722,14 +728,15 @@
   function estRetoma(rid) {
     try { document.dispatchEvent(new CustomEvent('endo:retoma', { detail: { rid: rid } })); } catch (e) { }
     var x = estSaca(rid); if (!x) return; if (tplEdit) endTplEdit(); var dn = draftNuevo(rid, x.t); if (dn) x.s = dn;
-    snapshot(); resetPatient(); state = ensure(x.s); if (isObj(x.p)) patient = x.p; renderMemb(); INI = { r: '', f: '' };
+    snapshot(); resetPatient(); state = ensure(x.s); if (isObj(x.p)) patient = x.p; renderMemb(); INI = { r: '', f: '' }; VF = { r: state._rid, f: estFirma(state) };
     if ($('#home')) hideHome(); renderAll(); estFotos(x); window.scrollTo({ top: 0 }); toast('Sigues en ' + estNombre(x).exam + ' donde lo dejaste');
     var q = (x.fal || []).filter(function (y) { return y.sec && y.fid && qualityPending().some(function (z) { return z.empty && z.sec === y.sec && z.fid === y.fid; }); })[0]; if (q && window.EndoUI.mesa) setTimeout(function () { goField(q.sec, q.fid, q.uid); }, 420);
   }
   // aviso tras empezar otro: dice dónde quedó el anterior y deja volver con un toque
   function estAviso(x, m) { if (!x || window.EndoUI.mesa) return false; // con la franja de estacionados (features/mesa.js) ya se ve dónde quedó
     toast(m + ' · ' + estNombre(x).exam + ' a medias: quedó en Inicio', 8000, { label: 'Volver', fn: function () { estRetoma(x.s._rid); } }); return true; }
-  function alDia() { var d = draftNuevo(state._rid, DRT); if (!d) return; undoStack = undoStack.filter(function (t) { try { var x = JSON.parse(t); return (x.s || x)._rid !== d._rid; } catch (e) { return false; } }); /* los pasos de antes eran de la versión vieja */ state = ensure(d); DRT = Date.now(); } // «Continuar» con la app en dos ventanas: lo último que se escribió
+  function sinPasos(rid) { undoStack = undoStack.filter(function (t) { try { var x = JSON.parse(t); return (x.s || x)._rid !== rid; } catch (e) { return false; } }); } // los pasos de antes eran de la versión vieja
+  function alDia() { var d = draftNuevo(state._rid, DRT); if (!d) return; sinPasos(d._rid); state = ensure(d); DRT = Date.now(); VF = { r: state._rid, f: estFirma(state) }; } // «Continuar» con la app en dos ventanas: lo último que se escribió
   var estUlt = null;
   function resetPatient() { estUlt = estacionar(); fechaAuto = todayStr(); patient = { nombre: '', rut: '', edad: '', fecha: todayStr(), nexam: '' }; renderMemb(); try { document.dispatchEvent(new CustomEvent('endo:newreport')); } catch (e) { } }
   function renderMemb() {
@@ -1344,7 +1351,7 @@
     } else {
       var fsAvail = findingsFor(s.id);
       // "Normal" solo cuando hay algo que volver a normal (hallazgos, datos cambiados o nota); se actualiza en refresh()
-      var nrm = el('button', { class: 'btn sm nrmbtn', type: 'button', html: SVG.reset + 'Normal', title: 'Quitar hallazgos y volver a valores normales', onclick: function () { snapshot(); ss.findings = []; ss.v = secDefaults(s, state.exam); ss.note = ''; renderAll(); toast(s.title + ': normal'); } });
+      var nrm = el('button', { class: 'btn sm nrmbtn', type: 'button', html: SVG.reset + 'Normal', title: 'Quitar hallazgos y volver a valores normales', onclick: function () { snapshot(); ss.findings = []; ss.v = secDefaults(s, state.exam); ss.note = ''; try { if (ss.nx) window.EndoUI.sala.olvida(s.id); } catch (e) { } renderAll(); toast(s.title + ': normal'); } }); // también deja de decir que no se exploró, aquí y en la conclusión
       nrm.style.display = secChanged(s, ss) ? '' : 'none'; hd.appendChild(nrm);
       if (fsAvail.length) hd.appendChild(el('button', { class: 'btn primary sm', type: 'button', html: SVG.plus + 'Hallazgo', onclick: function () { openPalette(s.id); } }));
     }
@@ -1422,7 +1429,7 @@
       }
     }
     var note = el('textarea', { class: 'note', placeholder: isFoot ? 'Indicación adicional (texto libre)…' : 'Texto libre adicional para ' + s.title.toLowerCase() + '…', rows: 1 });
-    note.value = ss.note || ''; note.oninput = function () { ss.note = note.value; lazy(refresh); };
+    note.value = ss.note || ''; note.onfocus = function () { note._snap = 0; }; note.oninput = function () { foto1(note); ss.note = note.value; lazy(refresh); };
     // en el cierre ya está «Otra…»: el segundo texto libre solo se muestra si un informe o plantilla anterior lo trae escrito
     if (!isFoot || h.has(ss.note) || !(s.fields || []).some(function (f) { return f.id === 'otra'; })) bd.appendChild(note);
     if (ss.nHall && h.has(ss.note)) bd.appendChild(el('p', { class: 'muted notah' }, [document.createTextNode('Este texto también va en la conclusión. '), el('button', { class: 'btn ghost sm', type: 'button', text: 'Quitarlo de ahí', onclick: function () { snapshot(); delete ss.nHall; renderAll(); } })]));
@@ -1654,12 +1661,12 @@
     }
     state.frascos.forEach(function (f, i) {
       var inp = el('input', { class: 's', type: 'text', value: f.sitio || '', placeholder: 'Sitio del frasco' });
-      inp.oninput = function () { f.sitio = inp.value; f.manual = true; refresh(); renumFr(); openFrDD(inp, f); var c = document.querySelector('#sec-frascos .bd'); if (c && c._updHints) c._updHints(); };
-      inp.onfocus = function () { openFrDD(inp, f); }; inp.onclick = function () { if (!frDD) openFrDD(inp, f); }; inp.onblur = function () { inp._ddAll = false; setTimeout(closeFrDD, 120); };
+      inp.oninput = function () { foto1(inp); f.sitio = inp.value; f.manual = true; refresh(); renumFr(); openFrDD(inp, f); var c = document.querySelector('#sec-frascos .bd'); if (c && c._updHints) c._updHints(); };
+      inp.onfocus = function () { inp._snap = 0; openFrDD(inp, f); }; inp.onclick = function () { if (!frDD) openFrDD(inp, f); }; inp.onblur = function () { inp._ddAll = false; setTimeout(closeFrDD, 120); };
       inp.onkeydown = function (e) { if (e.key === 'Escape') closeFrDD(); else navFrDD(e); };
       var n = el('input', { type: 'number', inputmode: 'numeric', pattern: '[0-9]*', value: f.n, min: 0, style: 'width:46px;text-align:center', title: 'Nº de muestras' });
-      n.oninput = function () { var x = parseInt(n.value, 10); f.n = n.value === '' || isNaN(x) ? n.value : Math.max(0, x); if (String(f.n) !== n.value) n.value = f.n; f.manualN = true; refresh(); var c = document.querySelector('#sec-frascos .bd'); if (c && c._updHints) c._updHints(); };
-      var bump = function (d) { var x = Math.max(0, Math.min(99, (parseInt(f.n, 10) || 0) + d)); f.n = x; f.manualN = true; n.value = x; refresh(); var c = document.querySelector('#sec-frascos .bd'); if (c && c._updHints) c._updHints(); };
+      n.onfocus = function () { n._snap = 0; }; n.oninput = function () { foto1(n); var x = parseInt(n.value, 10); f.n = n.value === '' || isNaN(x) ? n.value : Math.max(0, x); if (String(f.n) !== n.value) n.value = f.n; f.manualN = true; refresh(); var c = document.querySelector('#sec-frascos .bd'); if (c && c._updHints) c._updHints(); };
+      var bump = function (d) { if (Date.now() - (n._bt || 0) > 1500) snapshot(); n._bt = Date.now(); var x = Math.max(0, Math.min(99, (parseInt(f.n, 10) || 0) + d)); f.n = x; f.manualN = true; n.value = x; refresh(); var c = document.querySelector('#sec-frascos .bd'); if (c && c._updHints) c._updHints(); };
       bd.appendChild(el('div', { class: 'fr', id: 'fr-' + f.uid }, [el('span', { class: 'n', text: h.has(f.sitio) ? 'Frasco ' + (state.frascos.slice(0, i).filter(function (x) { return h.has(x.sitio); }).length + 1) : 'Nuevo frasco' }), inp, el('span', { class: 'row numrow', style: 'gap:3px;flex-wrap:nowrap' }, [
         el('button', { class: 'step', type: 'button', text: '−', title: 'Una muestra menos', onclick: function () { bump(-1); } }), n,
         el('button', { class: 'step', type: 'button', text: '+', title: 'Una muestra más', onclick: function () { bump(1); } }),
@@ -2458,7 +2465,7 @@
   window.addEventListener('beforeprint', function () { flushRefresh(); });
   function refresh(rebuildConcl) {
     if (lazyR) { clearTimeout(rT); rT = setTimeout(function () { rT = null; refresh(rebuildConcl); }, 120); save(); return; }
-    if (rT) { clearTimeout(rT); rT = null; } sinVerOk();
+    if (rT) { clearTimeout(rT); rT = null; } sinVerOk(1);
     var m = build();
     if (syncAutoFrascos()) { var oc = $('#sec-frascos'); if (oc) oc.replaceWith(frascosCard()); m = build(); }
     var bxc = $('#sec-frascos'); if (bxc && bxc.classList.contains('bxoff') === frOn()) { bxc.replaceWith(frascosCard()); m = build(); }
@@ -2703,7 +2710,12 @@
     }, { rootMargin: '-80px 0px -65% 0px' });
     Array.prototype.forEach.call(document.querySelectorAll('.sec'), function (s) { io.observe(s); });
   }
-  function sinVerOk() { try { if (window.EndoUI.sala) window.EndoUI.sala.concuerda(); } catch (e) { } } // lo que se dio por no explorado, de acuerdo con los hallazgos de ahora
+  function sinVerOk(pon) {
+    var K = ['esofago', 'estomago', 'piloro', 'duodeno'], ve = function (k) { var s = state.sections[k] || {}; return [s.ovNormal || '', (s.findings || []).map(function (f) { return f.uid; }).join(), (s.v || {}).alcance || '']; }, a = pon ? K.map(ve) : 0;
+    try { if (window.EndoUI.sala) window.EndoUI.sala.concuerda(); } catch (e) { }
+    if (pon) K.forEach(function (k, i) { var E = secEls[k], s = state.sections[k], t; if (!E || !E.card || !E.card.isConnected || !s) return; // la ficha dice lo mismo que el informe
+      if (ve(k).join('|') !== a[i].join('|')) { try { var c = sectionCard(SEC[k], 'eda'); E.card.replaceWith(c); } catch (e) { } } else if ((t = E.card.querySelector('textarea.note')) && t.value !== (s.note || '')) t.value = s.note || ''; });
+  } // lo que se dio por no explorado, de acuerdo con los hallazgos de ahora
   function renderAll() {
     commitEdits(); sinVerOk();
     Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function (b) { b.classList.toggle('on', b.getAttribute('data-ex') === state.exam); });
@@ -3287,6 +3299,9 @@
   // ---------- templates ----------
   function templates() { var T = lsGet(LS.tpl, []); return Array.isArray(T) ? T.filter(function (t) { return isObj(t) && isObj(t.state); }) : []; }
   function stripState(st) { var c = clone(st); delete c._fab; delete c._rid; delete c._mapa; delete c._qc; delete c._ctx; delete c._fr; delete c._frOff; delete c._falta; delete c._cop; delete c._copx; delete c._copb; delete c._cp; delete c._cta; delete c._pgx; Object.keys(c.sections).forEach(function (k) { delete c.sections[k]._min; if (SEC[k] && SEC[k].kind === 'footer' && c.sections[k].on === false && !gusOn(footKey(SEC[k]))) delete c.sections[k].on; /* apagada por gusto del usuario, no por la plantilla */ (c.sections[k].findings || []).forEach(function (f) { delete f._tag; delete f._min; delete f._s; if (isObj(f.ask)) f.ask = Object.keys(f.ask); }); });
+    // ni lo que en este paciente no se exploró
+    delete c._sno; delete c._vv; ['esofago', 'estomago', 'piloro'].forEach(function (k) { var s = c.sections[k], a = s && s.nx; if (!a) return; if (h.has(a.no) && h.has(s.note)) s.note = String(s.note).replace(a.no, '').replace(/\s+/g, ' ').trim(); if (h.has(a.ov) && s.ovNormal === a.ov) delete s.ovNormal; delete s.nx; });
+    if (h.has(c._nxc)) { c.conclExtra = (c.conclExtra || []).filter(function (x) { return x.text !== c._nxc; }); if (isObj(c.conclNormOv) && c.conclNormOv.eda === c._nxc) delete c.conclNormOv.eda; } delete c._nxc;
     // lo escrito a mano sobre este paciente no viaja a los siguientes (al editar una plantilla sí se guarda: ahí es intencional)
     if (!tplEdit) [['eda_datos', ['indicacion_otra', 'derivante']], ['col_datos', ['indic_txt', 'derivante']]].forEach(function (x) { var sv = c.sections[x[0]] && c.sections[x[0]].v; if (sv) x[1].forEach(function (k) { if (sv[k]) sv[k] = ''; }); });
     return c; }

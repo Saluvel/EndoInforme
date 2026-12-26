@@ -615,7 +615,7 @@
   EndoApp.finding({
     id: 'eso_barrett', label: 'Esófago de Barrett (Praga)', group: 'Unión esofagogástrica', where: W,
     keywords: 'barrett praga seattle metaplasia columnar salmon',
-    warn: function (v) { var m = parseFloat(v.m), c = parseFloat(v.c); return isNaN(m) ? '' : isNaN(c) && m >= 1 ? { text: 'Praga C (extensión circunferencial)', field: 'c' } : ''; },
+    warn: function (v) { var m = parseFloat(v.m), c = parseFloat(v.c); return isNaN(m) ? (c > 0 ? { text: 'Praga M (extensión máxima)', field: 'm' } : '') : isNaN(c) && m >= 1 ? { text: 'Praga C (extensión circunferencial)', field: 'c' } : ''; },
     fields: [
       { id: 'c', label: 'Praga C (circunferencial)', type: 'num', unit: 'cm', min: 0, max: 20, step: 1, default: 0, hint: 'Extensión circunferencial sobre el fin de los pliegues gástricos' },
       { id: 'm', label: 'Praga M (máxima)', type: 'num', unit: 'cm', min: 0, max: 20, step: 1, default: 2, hint: 'Extensión máxima (incluye lengüetas) sobre el fin de los pliegues gástricos' },

@@ -160,7 +160,7 @@ function persigue() { // el borde alcanza al dedo sin saltos
   if (B.seg) return; var b = B, p = function () { if (B !== b) return; var d = B.tMeta - B.t; B.t += Math.abs(d) < .01 ? d : d * .38; B.rieles += ((B.tomando ? 1 : 0) - B.rieles) * .18; B.tFin = B.t; escribe(); cuadro(); B.seg = B.tomando || Math.abs(B.tMeta - B.t) > .01 ? requestAnimationFrame(p) : 0; }; B.seg = requestAnimationFrame(p);
 }
 function fijaB(q, n, g) { g = g || B.d; n = lim(0, 20, n); return q === 'c' ? [n, Math.max(n, g.m)] : [Math.min(g.c, n), n]; } // g: C y M de cuando se tomó el borde (pasarse y volver no cambia el otro)
-function pasoB(q, d) { B.q = q; var r = fijaB(q, (q === 'c' ? B.d.c : B.d.m) + d); B.gesto = false; ponB(r[0], r[1]); irB(r[0], r[1]); }
+function pasoB(q, d) { B.q = q; if (!B.d.hm && B.d.hc && q === 'm') B.d.m = Math.max(B.d.m, B.d.c); /* M sin escribir: parte de C, nunca la baja */ var r = fijaB(q, (q === 'c' ? B.d.c : B.d.m) + d); B.gesto = false; ponB(r[0], r[1]); irB(r[0], r[1]); }
 function modoA(m, seco) { // a Barrett se llega volando hasta el esófago
   B.modo = m; B.ult = ''; controles(); escribe(); var a = B.cam, b = m === 'barrett' ? 1 : 0; if (a === b) return cuadro(); B.pc.style.opacity = B.pm.style.opacity = 0; mover(seco ? 0 : 420, function (e) { B.cam = a + (b - a) * e; }, null, function () { if (B) B.pc.style.opacity = B.pm.style.opacity = 1; });
 }

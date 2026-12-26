@@ -218,7 +218,7 @@ function marca(k, on) { hoja.classList.toggle('dzfoco', on); spans(k).forEach(fu
 function ubica() {
   if (!abierta || !globo) return; var e = spans(abierta.k)[abierta.i] || spans(abierta.k)[0]; if (!e || !e.offsetParent) return cierra();
   var R = e.getClientRects(), r = R[R.length - 1], r0 = R[0], vw = document.documentElement.clientWidth, vh = window.innerHeight, W = globo.offsetWidth, A = globo.offsetHeight, cx = r.left + Math.min(r.width, 160) / 2;
-  if (r.bottom < 40 || r0.top > vh - 10) return cierra();
+  var tp = document.querySelector('.top'), tr = tp && tp.getBoundingClientRect(); if (r.bottom < Math.max(4, tr && tr.height && tr.top > -tr.height / 2 ? tr.bottom : 0) || r0.top > vh - 10) return cierra(); // bajo 820 px la barra se va con la página
   var techo = (document.querySelector('.top') || { offsetHeight: 0 }).offsetHeight, bar = document.getElementById('mtabs'), br = bar && bar.getBoundingClientRect(), piso = br && br.height && br.top > vh / 2 ? br.top : vh, hay = piso - 8 - r.bottom - 10, sobre = r0.top - 10 - techo, c = globo.querySelector('.dzc');
   // del lado con más espacio, y si no cabe entero se achica la lista: «Listo» queda siempre a la vista
   var yy = c ? c.scrollTop : 0; if (c) { c.style.maxHeight = ''; A = globo.offsetHeight; } var abajo = hay >= A || hay >= sobre, cabe = abajo ? hay : sobre; if (c && A > cabe) { c.style.maxHeight = Math.max(84, c.offsetHeight - (A - cabe)) + 'px'; A = globo.offsetHeight; } if (yy) c.scrollTop = yy;

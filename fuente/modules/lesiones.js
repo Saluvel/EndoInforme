@@ -521,7 +521,7 @@
     fields: [
       { id: 'borrmann', label: 'Borrmann', type: 'chips', options: BORRMANN, default: 'III', wide: true },
       fLoc(LOC_G, 'cuerpo bajo', 'Desde'),
-      { id: 'hasta', label: 'Hasta', type: 'loc', options: LOC_G, default: 'antro' },
+      { id: 'hasta', label: 'Hasta', type: 'loc', options: LOC_G, default: '', hint: 'Solo si compromete más de una región' },
       fPared(PARED_G.concat(['circunferencial']), 'curvatura menor'),
       fSize('', 'Tamaño (mm)'),
       { id: 'circ', label: 'Circunferencia', type: 'chips', options: CIRC, default: 'entre 25 y 50%' },

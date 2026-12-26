@@ -75,6 +75,7 @@ function eda(s, S, vals, out) {
   } else {
     var lim = D.concat(Pi).filter(function (f) { return f.fid === 'duo_limitacion'; })[0];
     var h = r && r.seg === 'bulbo' ? 'bulbo' : lim ? (lim.v || {}).hasta : (vals.duodeno || {}).alcance === 'bulbo' ? 'bulbo' : '';
+    if (lim && !has((lim.v || {}).hasta) && !r) { D.forEach(function (f) { if (!sinD.test(f.fid) && f.fid !== 'hem_riesgo') add(f, locs(f)[0] || '', 'el informe dice que no se evaluó el duodeno'); }); fr(DUO, 'el informe dice que no se evaluó el duodeno'); }
     if (h === 'bulbo' || h === 'rodilla') {
       var pq = 'el examen llegó solo hasta ' + (h === 'bulbo' ? 'el bulbo' : 'la rodilla duodenal');
       D.forEach(function (f) { var x = sinD.test(f.fid) ? '' : locs(f).filter(function (l) { return LEJ.test(l) || (h === 'bulbo' && /rodilla/.test(l)); })[0]; if (x) add(f, x, pq); });

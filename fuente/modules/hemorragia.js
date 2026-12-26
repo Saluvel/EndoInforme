@@ -198,7 +198,7 @@
   // ¿el informe ya cuenta una terapia en otra parte (una nota, otro hallazgo)? Entonces la conclusión no dice «sin terapia» (v1.2.80)
   function otraTx(ctx) {
     var S = (ctx && ctx.sections) || {}, re = /adrenalin|epinefrin|clip|arg[oó]n|\bapc\b|hemospray|polvo hemost|coagulaci|coagrasp|termocoag|electrocoag|gold probe|ligadura|\bbandas?\b|cianoacril|ovesco|terapia (?:dual|combinada|endosc)|hemostasia|etanolamina|esclero/i;
-    return Object.keys(S).some(function (k) { var s = S[k] || {}; return re.test(String(s.note || '').replace(/\b(?:sin|no)\b[^.,;]*/gi, ' ')) || (s.findings || []).some(function (f) { return /^tx_/.test(f.fid) || re.test(String((f.v || {}).nota || '')); }); });
+    return EDA_SECS.some(function (k) { var s = S[k] || {}; return re.test(String(s.note || '').replace(/\b(?:sin|no)\b[^.,;]*/gi, ' ')) || (s.findings || []).some(function (f) { return /^tx_(?:apc|clip|ovesco|hemo|adren|ligad|esclero|coag|polvo|ciano)/.test(f.fid) || re.test(String((f.v || {}).nota || '')); }); });
   }
   function ulcV(v) { return lowRisk(v) ? Object.assign({}, v, { tx: [] }) : v; }
   var G = 'Hemorragia digestiva';

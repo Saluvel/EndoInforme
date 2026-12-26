@@ -57,7 +57,7 @@ function vuela(de, a, o) {
   var q = g.animate(L, { duration: o.ms || 400, easing: 'cubic-bezier(.4,0,.2,1)' }), z = function () { g.remove(); if (o.fin) { var f = o.fin; o.fin = null; f(); } }; q.onfinish = q.oncancel = z; setTimeout(z, (o.ms || 400) + 200);
 }
 document.addEventListener('endo:copied', function (e) {
-  if (e.detail && e.detail.part) return; var s = U.state(); if (!s) return; s._cp = MEM[s._rid] = { t: Date.now(), h: huella(), lz: lapiz() }; U.hoja.guarda();
+  var s = U.state(), cb = s && s._copb; if (!s || e.detail && e.detail.part && !(cb && cb.body && cb.body === cb.concl && s._cop === cb.body)) return; /* cuerpo y conclusión copiados por separado también es haberlo copiado */ s._cp = MEM[s._rid] = { t: Date.now(), h: huella(), lz: lapiz() }; U.hoja.guarda();
   var b = U.hoja.boton && U.hoja.boton(), sh = document.querySelector('.sheet'), primera = VUELO !== s._rid; VUELO = s._rid;
   if (b && !document.querySelector('.rvov')) { b.classList.add('toma'); setTimeout(function () { b.classList.remove('toma'); }, 480); if (primera && sh && sh.offsetParent && b._sabe) { var i = b.querySelector('.bqi'); if (i) { var r = sh.getBoundingClientRect(), t = document.querySelector('.sheetcv'), c = t && t.getBoundingClientRect(); vuela(c ? { left: r.left, width: r.width, top: Math.max(r.top, c.top), height: Math.min(r.bottom, c.bottom) - Math.max(r.top, c.top) } : r, i.getBoundingClientRect()); } } }
   pinta();

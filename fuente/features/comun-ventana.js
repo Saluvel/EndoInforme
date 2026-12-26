@@ -58,7 +58,8 @@ function puerta(bx, o, win) {
 // las ventanas de siempre (Ajustes, Ctrl+K, fotos, Modo sala): el tabulador no se sale a la hoja de atrás
 window.addEventListener('keydown', function (e) {
   if (e.key !== 'Tab' || e.ctrlKey || e.altKey || pila.length || document.querySelector('.vivo,.prim,.rec,.acclock,.nubov')) return;
-  var L = document.querySelectorAll('.ov,.fotov'), o = L[L.length - 1]; if (!o || !o.getClientRects().length) return;
+  var L = document.querySelectorAll('.ov,.fotov,.fotlb,.rspov'), o = L[L.length - 1], ae = document.activeElement, d = ae && ae.closest && ae.closest('[role=dialog]'); if (!o || !o.getClientRects().length || o.matches('.bdov,.edov,.guardov')) return; // Praga, Kimura, «Entre dos» y «Antes de copiar» dan la vuelta por su cuenta
+  if (d && !o.contains(d) && !d.contains(o)) return; // hay otra ventana encima (editor de fotos, licencias): el tabulador es suyo
   var F = Array.prototype.filter.call(o.querySelectorAll('button,select,input,textarea,summary,a[href],[tabindex="0"]'), function (x) { return !x.disabled && x.tabIndex >= 0 && x.getClientRects().length; }), i = F.indexOf(document.activeElement);
   if (F.length && (!o.contains(document.activeElement) || (e.shiftKey ? i === 0 : i === F.length - 1))) { e.preventDefault(); F[e.shiftKey ? F.length - 1 : 0].focus(); }
 }, true);
