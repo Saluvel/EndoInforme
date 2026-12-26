@@ -180,6 +180,8 @@ function leer(u) {
   var cat = ks.map(function (k) { return O[k]; }).filter(function (o) { return tipo(o, 'Catalog'); }).pop(); if (cat) baja(cat['/Pages'], null, 0);
   if (!pg.length) ks.forEach(function (k) { if (tipo(O[k], 'Page')) pg.push([O[k], R(O[k]['/Resources']) || {}]); });
   if (!pg.length) throw E('No pude abrir este PDF. Ábrelo, elige Imprimir › Guardar como PDF y prueba con esa copia.', 'roto');
+  // «Informe vivo» (vivo.js): el código de la hoja va también como enlace del PDF
+  var vivo = ''; pg.forEach(function (p) { (R(p[0]['/Annots']) || []).forEach(function (a) { a = R(a); var x = a && R(a['/A']), l = x && R(x['/URI']); if (!vivo && l && /#v1\d{14,}$/.test(l.s || '')) vivo = l.s; }); });
   var P = pg.slice(0, 60).map(function (p) {
     var c = R(p[0]['/Contents']), t = (c instanceof Array ? c.map(R) : [c]).map(function (x) { try { return x && x.d ? LE.bin(D.data(x)) : ''; } catch (e) { console.warn(e); return ''; } }).join('\n'), it = [];
     correr(D, t, p[1], [1, 0, 0, 1, 0, 0], it, S, 0);
@@ -188,7 +190,7 @@ function leer(u) {
     var LI = lineas(it), mb = (R(p[0]['/MediaBox']) || []).map(R); LI.W = mb.length === 4 ? Math.abs(mb[2] - mb[0]) : 595; return LI;
   });
   var tot = 0; P.forEach(function (L) { L.forEach(function (l) { tot += l.t.replace(/\W/g, '').length; }); });
-  if (tot < 20) throw S.mal > 20 ? E('Este PDF usa letras que no se pueden traducir a texto. Ábrelo en Word, guárdalo como .docx y tráelo.', 'letras') : E('El PDF es una foto o un escaneo: no trae texto adentro. ' + LE.COMO, 'imagen');
+  if (tot < 20 && !vivo) throw S.mal > 20 ? E('Este PDF usa letras que no se pueden traducir a texto. Ábrelo en Word, guárdalo como .docx y tráelo.', 'letras') : E('El PDF es una foto o un escaneo: no trae texto adentro. ' + LE.COMO, 'imagen');
   // encabezado y pie que se repiten en todas las páginas
   // (misma línea y misma altura en la hoja: «Mucosa normal.» repetido en otra parte no es un encabezado)
   if (P.length > 1) {
@@ -198,6 +200,6 @@ function leer(u) {
     P = P.map(function (L) { var i = 0, j = L.length; while (i < j && rep(L[i])) i++; while (j > i && rep(L[j - 1])) j--; var L2 = L.slice(i, j); L2.W = L.W; return L2; }); // solo desde el borde hacia adentro
   }
   var av = []; if (S.mal > S.n * 0.05) av.push('Algunas letras del PDF no se pudieron leer: revisa bien el texto.'); if (pg.length > 60) av.push('Leí solo las primeras 60 páginas.');
-  return { tipo: 'PDF', texto: P.map(function (L) { return parrafos(L, L.W).join('\n'); }).reduce(function (a, b) { return a + (/[a-záéíóúñ,]\s*$/.test(a) && /^[a-záéíóúñ]/.test(b) ? ' ' : '\n\n') + b; }, '').replace(/^P[áa]gina \d+( de \d+)?$/gim, ''), avisos: av };
+  return { tipo: 'PDF', texto: P.map(function (L) { return parrafos(L, L.W).join('\n'); }).reduce(function (a, b) { return a + (/[a-záéíóúñ,]\s*$/.test(a) && /^[a-záéíóúñ]/.test(b) ? ' ' : '\n\n') + b; }, '').replace(/^P[áa]gina \d+( de \d+)?$/gim, ''), avisos: av, vivo: vivo };
 }
 window.EndoPDF = { leer: leer };

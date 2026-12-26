@@ -2,6 +2,7 @@
 .xpbar{background:var(--panel);border:1px solid var(--line);border-radius:var(--r2,12px);padding:10px 14px;margin:0 0 12px;box-shadow:var(--shadow)}
 .xphd{display:flex;align-items:center;gap:6px;font-size:13.5px}
 .xpbd{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.xprowx>.btn{align-self:flex-start}
 .xprowx{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:10px;background:var(--panel2)}
 .xpt{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:13px}
 .xpm{color:var(--ink2)}

@@ -31,3 +31,5 @@
 .mwlive .lgv{float:right;margin:0 0 0 8px;cursor:default}
 @media (max-width:820px){.lgw{display:none}}
 @media print{.lgw,.lgn{display:none!important}}
+/* imprimir en pleno vuelo (Ctrl+P justo después de agregar): la frase sale siempre completa y en su sitio */
+@media print{.paper p,.paper p span,.paper h1,.paper h3,.paper .cc,.paper .endblk{opacity:1!important;transform:none!important;filter:none!important}}

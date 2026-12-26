@@ -89,11 +89,11 @@ function syncInert() {
   var on = document.documentElement.classList.contains('acc-locked');
   Array.prototype.forEach.call(document.body.children, function (c) {
     // la animación de entrada (#intro) no lleva datos y debe poder saltarse con un toque aunque esté la pantalla de clave
-    if (c.classList.contains('acclock') || c.id === 'intro') { if (c.dataset.accInert) { c.inert = false; delete c.dataset.accInert; } return; }
+    if (c.classList.contains('acclock') || c.id === 'intro' || c.hasAttribute('data-libre')) { if (c.dataset.accInert) { c.inert = false; delete c.dataset.accInert; } return; }
     if (on) { if (!c.inert) { c.inert = true; c.setAttribute('aria-hidden', 'true'); c.dataset.accInert = '1'; } }
     else if (c.dataset.accInert) { c.inert = false; c.removeAttribute('aria-hidden'); delete c.dataset.accInert; }
   });
-  if (on) { var ae = document.activeElement; if (ae && ae !== document.body && !(ae.closest && ae.closest('.acclock')) && ae.blur) ae.blur(); try { var sel = window.getSelection(); if (sel && sel.rangeCount && !(sel.anchorNode && sel.anchorNode.parentElement && sel.anchorNode.parentElement.closest('.acclock'))) sel.removeAllRanges(); } catch (e) { } }
+  if (on) { var ae = document.activeElement; if (ae && ae !== document.body && !(ae.closest && ae.closest('.acclock,[data-libre]')) && ae.blur) ae.blur(); try { var sel = window.getSelection(); if (sel && sel.rangeCount && !(sel.anchorNode && sel.anchorNode.parentElement && sel.anchorNode.parentElement.closest('.acclock,[data-libre]'))) sel.removeAllRanges(); } catch (e) { } }
 }
 try {
   new MutationObserver(syncInert).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
@@ -101,7 +101,7 @@ try {
   if (document.body) bodyObs(); else document.addEventListener('DOMContentLoaded', bodyObs);
 } catch (e) { }
 // Ctrl+C con la app bloqueada no copia nada de lo que está detrás
-document.addEventListener('copy', function (e) { if (document.documentElement.classList.contains('acc-locked')) { var ae = document.activeElement; if (!(ae && ae.closest && ae.closest('.acclock'))) { e.preventDefault(); } } }, true);
+document.addEventListener('copy', function (e) { if (document.documentElement.classList.contains('acc-locked')) { var ae = document.activeElement; if (!(ae && ae.closest && ae.closest('.acclock,[data-libre]'))) { e.preventDefault(); } } }, true);
 function screen(opts) {
   // opts: { cls, lockApp } → { ov, box, close(ok) }
   var ov = h('div', 'acclock' + (opts.cls ? ' ' + opts.cls : '')), box = h('div', 'accbox');

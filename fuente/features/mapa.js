@@ -380,6 +380,7 @@ function svgFor(kind, big, fig, z) {
       zona(r) +
       (big ? '<text class="mlab" x="' + fx(lr(r)[0]) + '" y="' + lr(r)[1] + '" text-anchor="' + fa(lr(r)[2]) + '">' + esc(r.s) + (k ? ' · ' + k : '') + '</text>' : '') + '</g>');
   });
+  if (!fig && !SRC) p.push(previas(regs, kind, T3, FL)); // examen anterior traído (previo.js): marcas punteadas, debajo de las de hoy
   mks.forEach(function (mk) {
     var R = f2(4.6 * (mk.les.length ? .9 : 1) * fz), X = f2(mk.les.length ? mk.nx : mk.x), Y = f2(mk.les.length ? mk.ny : mk.y), T = ' x="' + X + '" y="' + f2(+Y + 2.1 * fz) + '"' + (z ? ' style="font-size:' + f2(5.6 * fz) + 'px"' : ''), ln = '', D = ' cx="' + X + '" cy="' + Y + '" r="' + R + '"' + (z ? ' style="r:' + R + 'px;stroke-width:' + f2(1.3 * fz) + '"' : '');
     if (mk.les.length) { // línea fina del número a la lesión, sin taparla
@@ -394,6 +395,14 @@ function svgFor(kind, big, fig, z) {
   });
   p.push('</svg>');
   return p.join('');
+}
+function previas(regs, kind, T3, FL) {
+  var L = window.EndoPrevio && EndoPrevio.marcas ? EndoPrevio.marcas() : [], per = {}; if (!L.length) return '';
+  var h = L.map(function (x) {
+    var r = regs.filter(function (z) { return z.id === x.r; })[0]; if (!r) return ''; var k = x.p ? 0 : (per[r.id] = (per[r.id] || 0) + 1) - 1, o = x.p ? [0, 0] : OFF[k % OFF.length], X = x.p ? x.p[0] : r.m[0], Y = x.p ? x.p[1] : r.m[1], q;
+    if (T3) { q = x.p ? T3.de(r.id, FL || kind === 'eda' ? 130 - X : X, Y) : T3.marca(r.id); q = [q[0] + o[0], q[1] + o[1]]; } else { q = [X + o[0], Y + o[1]]; if (FL) q[0] = 130 - q[0]; }
+    return '<g class="mant"><title>Examen anterior: ' + esc(x.t) + '</title><circle class="mantb" cx="' + f2(q[0]) + '" cy="' + f2(q[1]) + '" r="5.4"/><circle cx="' + f2(q[0]) + '" cy="' + f2(q[1]) + '" r="5.4"/></g>';
+  }).join(''); return h ? '<g class="mants">' + h + '</g>' : '';
 }
 var VBX = { eda: [-36, -2, 180, 154], colono: [-20, -2, 182, 154] }; // con relieve: algo más de aire a los lados para los rótulos
 function mapHTML(big, z) { // z: { k: examen, c: caja } = acercado
@@ -839,6 +848,13 @@ function ruta(kind) {
   return kind === 'eda' ? out : out.reverse();
 }
 function lugar(regId) { var r = BYID[regId], e = EDA.indexOf(r) >= 0; return r ? { x: e ? 130 - r.m[0] : r.m[0], y: r.m[1], kind: e ? 'eda' : 'colono', name: r.name } : null; }
+// el mismo camino en el dibujo que se está viendo, con el ancho del órgano: [x, y, medio ancho] desde la entrada (recorrido.js, vivo.js)
+function caminoVisto(k) {
+  var T = window.EndoArte && EndoArte.estilo() === 'transparente' && window.EndoMapa3D, P = [];
+  if (T) { (k === 'eda' ? EDA : COL.slice(1).reverse()).forEach(function (r) { var a = T.eje(r.id).slice(); if (k !== 'eda') a.reverse(); P = P.concat(P.length ? a.slice(1) : a); }); }
+  else { var R = ruta(k), n = R.length; P = R.map(function (p, i) { return [p.x, p.y, k !== 'eda' ? 6.6 : p.y < 58 && i < n * .3 ? 3.4 : i > n * .74 ? 4.6 : 10]; }); }
+  for (var o = [], i = 0; i + 1 < P.length; i++) { var u = P[i], v = P[i + 1], m = Math.max(1, Math.round(Math.hypot(v[0] - u[0], v[1] - u[1]))); for (var j = 0; j < m; j++) o.push([u[0] + (v[0] - u[0]) * j / m, u[1] + (v[1] - u[1]) * j / m, u[2] + (v[2] - u[2]) * j / m]); } if (P.length) o.push(P[P.length - 1]); return o;
+}
 // dónde queda la marca de una región en el dibujo que se está viendo
 function donde(id) { var T = window.EndoArte && EndoArte.estilo() === 'transparente' && window.EndoMapa3D, l = lugar(id); return T ? T.marca(id).slice(0, 2) : [l.x, l.y]; }
 // los hallazgos informados, en las coordenadas del dibujo «Transparente» (hilos.js, recorrido.js)
@@ -846,4 +862,4 @@ function puntos3(k) {
   var T3 = window.EndoMapa3D; if (!T3) return [];
   return markers(k === 'eda' ? EDA : COL).map(function (m) { var q = m.mp ? m.mp.t || T3.de(m.r, k === 'eda' ? 130 - m.mp.x : m.mp.x, m.mp.y) : T3.marca(m.r).slice(0, 2); return { uid: m.uid, fid: m.fid, r: m.r, n: m.n, label: m.label, x: q[0] + (m.mp ? 0 : m.o[0]), y: q[1] + (m.mp ? 0 : m.o[1]) }; });
 }
-UI.mapaFeature = { puntos3: puntos3, rango: rangeOf, donde: donde, ruta: ruta, lugar: lugar, geo: GEO, workspace: workspace, finds: mapFinds, sum: sumOf, miss: missOf, addAt: addAt, sinSitio: sinSitio, regionOf: regionFor, regions: ALL, openBig: openBig, segments: segments, preview: preview, kimura: kimuraD };
+UI.mapaFeature = { puntos3: puntos3, rango: rangeOf, donde: donde, ruta: ruta, caminoVisto: caminoVisto, lugar: lugar, geo: GEO, workspace: workspace, finds: mapFinds, sum: sumOf, miss: missOf, addAt: addAt, sinSitio: sinSitio, regionOf: regionFor, regions: ALL, openBig: openBig, segments: segments, preview: preview, kimura: kimuraD };

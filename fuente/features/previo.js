@@ -301,7 +301,7 @@ function parse(t) {
 function openPaste() {
   var ov = mk('div', 'xpov'), box = mk('div', 'xpbox'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Pegar informe anterior');
   box.appendChild(mk('h3', null, 'Pegar el informe anterior'));
-  box.appendChild(mk('p', 'xpsub', 'Pega el texto del informe previo (de este u otro centro). La app lee Praga, Kimura-Takemoto, EGGIM, várices, Mayo, Rutgeerts y pólipos y propone la comparación. El texto no se guarda.'));
+  box.appendChild(mk('p', 'xpsub', 'Pega el texto del informe previo (de este u otro centro) o el enlace de su código. La app lee Praga, Kimura-Takemoto, EGGIM, várices, Mayo, Rutgeerts y pólipos y propone la comparación. El texto no se guarda.'));
   var ta = mk('textarea', 'xpta'); ta.rows = 9; ta.placeholder = 'Pega aquí el informe anterior (Ctrl+V)'; box.appendChild(ta);
   var res = mk('div', 'xpres'); box.appendChild(res);
   var row = mk('div', 'xprow'), ok = btn('primary', 'Usar para comparar', '', function () { if (!res._p) return; PASTED = res._p; PASTED.rid = st()._rid; close(); draw(true); });
@@ -310,9 +310,17 @@ function openPaste() {
   var esc = function (e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
   ta.addEventListener('input', function () {
     var p = has(ta.value) ? parse(ta.value) : null, t = p ? measTxt(p.m) : '';
+    var vd = window.EndoVivo && EndoVivo.deTexto(ta.value); if (vd) { close(); EndoVivo.ver(vd); return; } // enlace de un «Informe vivo»: viene entero
     res._p = p && t ? p : null; ok.disabled = !res._p;
     res.textContent = !p ? '' : t ? 'Encontrado: ' + t + (p.f ? ' · fecha ' + fecha(p.f) : '') : 'No encontré medidas comparables en ese texto.';
   });
+  // un PDF hecho con EndoInforme trae el examen entero en su código; de cualquier otro se lee el texto
+  var ar = mk('input'); ar.type = 'file'; ar.accept = '.pdf,application/pdf,.docx,.txt'; ar.hidden = true; var lee = function (fl) {
+    if (!fl) return; res.textContent = 'Leyendo el archivo…';
+    window.EndoLeer.leer(fl).then(function (r) { var d = window.EndoVivo && EndoVivo.deTexto(r.vivo || r.texto); if (d) { close(); EndoVivo.ver(d); return; } ta.value = r.texto || ''; ta.dispatchEvent(new Event('input')); }).catch(function (e) { res.textContent = e && e.message ? e.message : 'No pude leer ese archivo.'; });
+  };
+  ar.addEventListener('change', function () { lee(ar.files[0]); ar.value = ''; });
+  if (window.EndoLeer) { box.appendChild(ar); row.appendChild(btn('ghost xpar', 'Elegir PDF o Word', 'También puedes soltar el archivo aquí', function () { ar.click(); })); box.addEventListener('dragover', function (e) { e.preventDefault(); box.classList.add('sobre'); }); box.addEventListener('dragleave', function () { box.classList.remove('sobre'); }); box.addEventListener('drop', function (e) { e.preventDefault(); e.stopPropagation(); box.classList.remove('sobre'); lee(e.dataTransfer && e.dataTransfer.files[0]); }); }
   row.appendChild(btn('ghost', 'Cancelar', '', close)); row.appendChild(ok); box.appendChild(row);
   ov.appendChild(box); ov.addEventListener('mousedown', function (e) { if (e.target === ov) close(); });
   document.body.appendChild(ov); document.addEventListener('keydown', esc, true);
@@ -388,7 +396,8 @@ function draw(force) {
       var d = mk('details', 'xpdet'); d.appendChild(mk('summary', null, 'Ver conclusión de ese examen'));
       var ul = mk('ul'); arr(e.c).forEach(function (x) { ul.appendChild(mk('li', null, x)); }); d.appendChild(ul); row.appendChild(d);
     }
-    if (e === PASTED) row.appendChild(btn('ghost', 'Quitar', 'Olvidar el informe pegado', function () { PASTED = null; draw(true); }));
+    if (e === PASTED && arr(e.h).length) row.appendChild(mk('span', 'xpm', 'Sus hallazgos van punteados en el mapa.'));
+    if (e === PASTED) row.appendChild(btn('ghost', 'Quitar', 'Olvidar el informe pegado', function () { var h = arr(e.h).length; PASTED = null; draw(true); if (h) mapaYa(); }));
     body.appendChild(row);
   });
   if (rk && open && !L.length) body.appendChild(mk('div', 'xpnone', 'Sin exámenes anteriores de este RUT en este equipo.'));
@@ -440,5 +449,9 @@ function fillSet(s) {
 }
 try { new MutationObserver(settingsSec).observe(document.body, { childList: true }); } catch (e) { }
 
-window.EndoPrevio = { _pin: _pin, _rekey: _rekey, isOn: isOn, isOpen: isOpen, enable: enable, open: openWith, disable: disable, measures: measures, parse: parse, compare: compare, saveCurrent: saveCurrent, pastePanel: openPaste, unlock: unlock, data: function () { return isOpen() ? M.data : null; }, prevList: prevList, measTxt: measTxt,
+// examen exacto leído de un código (vivo.js): { f, x, m, c, h, src }
+function trae(e) { PASTED = e; PASTED.rid = st()._rid; draw(true); mapaYa(); }
+function marcas() { return PASTED && PASTED.rid === st()._rid ? arr(PASTED.h) : []; }
+function mapaYa() { try { U.mapa.renderAll(); } catch (x) { } }
+window.EndoPrevio = { trae: trae, marcas: marcas, _pin: _pin, _rekey: _rekey, isOn: isOn, isOpen: isOpen, enable: enable, open: openWith, disable: disable, measures: measures, parse: parse, compare: compare, saveCurrent: saveCurrent, pastePanel: openPaste, unlock: unlock, data: function () { return isOpen() ? M.data : null; }, prevList: prevList, measTxt: measTxt,
   cifrar: function (u8) { return isOpen() ? enc(M.key, u8) : Promise.reject(new Error('cerrado')); }, descifrar: function (o) { return isOpen() ? dec(M.key, o) : Promise.reject(new Error('cerrado')); }, persist: persist, lock: function () { try { if (window.EndoPend) EndoPend.close(); } catch (e) { } try { if (U.ventana) U.ventana.cerrarTodo(); } catch (e) { } M = null; OLDK = false; PASTED = null; try { draw(true); } catch (e) { } } };

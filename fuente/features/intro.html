@@ -65,7 +65,7 @@ try{seen=sessionStorage.getItem('endoinforme.intro')==='1'}catch(e){}
 var off=false;try{off=localStorage.getItem('endoinforme.v1.intro')==='off'}catch(e){}
 var v=forced||(off?'off':s.intro)||'%%DEF%%';
 var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(!V[v]||window.ENDO_INTRO_DEMO||(!forced&&(seen||calm||window.ENDO_ARTIFACT))){el.parentNode.removeChild(el);return}
+if(!V[v]||window.ENDO_INTRO_DEMO||/^#v1\d/.test(location.hash)||(!forced&&(seen||calm||window.ENDO_ARTIFACT))){el.parentNode.removeChild(el);return}
 try{sessionStorage.setItem('endoinforme.intro','1')}catch(e){}
 play(el,v);
 })();</script>

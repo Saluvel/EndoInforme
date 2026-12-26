@@ -172,7 +172,7 @@
   // LS.gus = { 'u:<id>' | '-' (sin perfil): { set: {…}, esq: esquema habitual } } y se ponen los del que entra.
   // Solo presentación y partes opcionales: NUNCA hallazgos, datos del paciente ni valores clínicos (nada debe faltar sin que se note).
   // Institución y logo son del equipo; la firma sigue al perfil (perfil.js).
-  var GUS = ['mapa', 'mapaEstilo', 'altaDefault', 'medDefault', 'conclNum', 'titles', 'rich', 'confirmCopy', 'hojaPrint', 'theme', 'units', 'sydney', 'autoFrasco', 'allOpen', 'fullCards', 'tipsOpen', 'polFr', 'mov'];
+  var GUS = ['mapa', 'mapaEstilo', 'altaDefault', 'medDefault', 'conclNum', 'titles', 'rich', 'confirmCopy', 'hojaPrint', 'theme', 'units', 'sydney', 'autoFrasco', 'allOpen', 'fullCards', 'tipsOpen', 'polFr', 'mov', 'vivo'];
   var GUS0 = { altaDefault: true, conclNum: false, titles: true, rich: true, confirmCopy: true, theme: '' };
   function gusUsers() { var m = lsGet('endoinforme.v1.medicos', {}), l = (isObj(m) && Array.isArray(m.list) ? m.list : []).filter(function (p) { return isObj(p) && p.id; }), a = l.filter(function (p) { return p.id === m.active; })[0] || l[0]; return { yo: a ? 'u:' + a.id : '-', all: l.map(function (p) { return 'u:' + p.id; }) }; }
   function gusAll() { var g = lsGet(LS.gus, {}); return isObj(g) ? g : {}; }
@@ -208,12 +208,13 @@
   // Ajustes: lista de lo recordado, cada cosa se olvida con un clic
   function gusList() {
     var L = [], off = function (k, t) { if (!gusOn(k)) L.push([t, function () { if (k in GUS0) settings[k] = true; else delete settings[k]; }]); };
-    off('mapa', 'Informes sin mapa de hallazgos'); off('altaDefault', 'Informes sin indicaciones al alta'); off('medDefault', 'Sin hoja aparte para el médico');
+    off('mapa', 'Informes sin mapa de hallazgos'); off('vivo', 'Informes sin código QR'); off('altaDefault', 'Informes sin indicaciones al alta'); off('medDefault', 'Sin hoja aparte para el médico');
     if (Object.keys(prefAll()).some(function (k) { return isObj(prefAll()[k]) && Object.keys(prefAll()[k]).length; })) L.push(['Tu esquema habitual de fármacos y dosis', function () { lsSet(LS.pref, {}); }]);
     if (settings.sydney) L.push(['Sydney en ' + settings.sydney + (String(settings.sydney) === '1' ? ' frasco' : ' frascos'), function () { delete settings.sydney; }]);
     var u = isObj(settings.units) ? Object.keys(settings.units).filter(function (f) { return UNIT_FAM[f] && unitName(f) !== UNIT_FAM[f][0][0]; }) : [];
     if (u.length) L.push(['Unidades: ' + u.map(unitName).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', '), function () { delete settings.units; }]);
     if (Array.isArray(settings.polFr)) L.push(['Tus franjas de técnica en el tablero de pólipos', function () { delete settings.polFr; }]);
+    if (settings.mov === 'min') L.push(['Movimiento reducido', function () { delete settings.mov; }]);
     if (settings.theme === 'dark') L.push(['Tema oscuro', function () { settings.theme = ''; }]);
     return L;
   }
@@ -1395,7 +1396,7 @@
   // lista y la leyenda del mapa cada número necesita su propia línea
   function soloConcl(secId, fi) {
     var def = FIND[fi.fid], s = SEC[secId], t = String(fi.oc != null ? ovTag(fi.oc, fi._tag, fi.ob) : fi._ac || '');
-    if (def && s && fi.oc == null && def.numbered && (!t || /\(#\d+(,| y)/.test(t))) {
+    if (def && s && fi.oc == null && def.numbered && (!t || /\(#\d+(,| y|-)/.test(t))) {
       var ex = s.exam === 'both' ? examList(state.exam)[0] : s.exam, one = {}; one[secId] = Object.assign({}, state.sections[secId], { findings: [fi] });
       t = String(call(def.concl, [Object.assign({}, fi.v, { _tag: fi._tag || '' }), h, ctxOf(s, ex, { sections: one })], def.id + '.concl'));
     }
