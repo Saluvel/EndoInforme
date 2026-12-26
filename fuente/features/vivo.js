@@ -125,7 +125,7 @@ window.addEventListener('beforeprint', function () { try { sync(); } catch (e) {
 
 // ---------- de vuelta: el examen leído, con las palabras de la app ----------
 function lab(f, v, S) { if (v === true) return ''; var L = []; try { L = U.campo.opts(f, (S && S.locations) || []); } catch (e) { } var uno = function (x) { var o = L.filter(function (z) { return String(z.v) === String(x); })[0]; return String(o ? o.label : x); }; return Array.isArray(v) ? v.map(uno).join(', ') : uno(v) + (typeof v === 'number' && f.unit ? (f.unit === 'mm' || f.unit === 'cm' ? '' : ' ') + f.unit : ''); }
-function fila(def, S, ex, v, fi) { return visibles(def, S, ex, v, fi).filter(function (f) { return OK[f.type]; }).map(function (f) { return { id: f.id, l: f.label || f.id, t: lab(f, v[f.id], S) }; }); }
+function fila(def, S, ex, v, fi) { return visibles(def, S, ex, v, fi).filter(function (f) { return OK[f.type] && v[f.id] !== 'auto'; }).map(function (f) { return { id: f.id, l: f.label || f.id, t: lab(f, v[f.id], S) }; }); }
 function arma(o) { // carga el examen en un informe de prueba (el tuyo no se toca) y saca frases, medidas y lugares
   return U.probar(o.x, function (s) {
     var M = {}, i = 0, raro = false; o.sec.forEach(function (x) { var ss = s.sections[x.s]; if (ss && ss.v) ss.v[x.f] = x.v; });

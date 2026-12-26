@@ -540,7 +540,7 @@
           : /estenos|obstructiva/.test(sc.motivo) ? 'se sugiere completar estudio del colon proximal con colonografía por TC'
           : 'se sugiere completar estudio con colonografía por TC o nueva colonoscopia';
         var inPie = /repetir/.test(sug) ? /Repetir colonoscop/.test(pie) : /colonograf/.test(pie);
-        out.push('Colonoscopia incompleta' + (has(sc.hasta) ? ', hasta ' + sc.hasta : '') + (has(sc.motivo) ? ', por ' + sc.motivo : '') + (inPie ? '' : '; ' + sug));
+        out.push('Colonoscopia incompleta' + (has(sc.hasta) ? ', hasta ' + sc.hasta : has(v.insercion) && v.insercion <= 60 ? ', hasta los ' + n(v.insercion) + ' cm del margen anal' : '') + (has(sc.motivo) ? ', por ' + sc.motivo : '') + (inPie ? '' : '; ' + sug));
       }
       // al final de la conclusión, tras los diagnósticos: «Estudio realizado bajo tratamiento con: …» (EII, v1.2.44)
       var tto = eiiConcl(v, ctx); if (tto) out.push(tto);
@@ -746,7 +746,7 @@
       // lesión infranqueable en el recto: no se entró al colon (no describir mucosa que no se vio; COLON-1)
       if (al === 'incompleto' && /^recto/.test(sc.hasta || '') && !focal) return h.sent('No se logra progresar al colon', sc.derived ? ': ' + sc.motivo.replace(/^(\S+)/, function (m) { return 'una ' + m; }) + ' en el recto impide el paso del equipo' : '');
       if (al === 'incompleto') {
-        s1 = h.sent(via + (sc.hasta ? ' hasta ' + art(sc.hasta) : ''), sc.derived ? ', donde una ' + sc.motivo + ' impide el paso del equipo, sin lograr intubación cecal' : ', sin lograr intubación cecal' + h.opt(sc.motivo, ', por '));
+        s1 = h.sent(via + (sc.hasta ? ' hasta ' + art(sc.hasta) : has(H.insercion) && H.insercion <= 60 ? ' hasta los ' + n(H.insercion) + ' cm del margen anal' : ''), sc.derived ? ', donde una ' + sc.motivo + ' impide el paso del equipo, sin lograr intubación cecal' : ', sin lograr intubación cecal' + h.opt(sc.motivo, ', por '));
         region = 'de los segmentos explorados';
       } else if (al === 'anastomosis') {
         var at = sc.anast || d(H, 'anast_tipo', '');
