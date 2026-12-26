@@ -158,7 +158,7 @@ function bloques(t) {
   var co = [], pl = [], d = 0, m, fin = function (b, res) { var f = t.length, r = t.slice(b); res.forEach(function (re) { var s = re.exec(r); if (s && b + s.index < f) f = b + s.index; }); r.split('\n').reduce(function (p, l, i) { if (i && b + p < f && tituloB(l) && r.length - p - l.length > 25) f = b + p; return p + l.length + 1; }, 0); return f; };
   while ((m = CONC.exec(t.slice(d)))) { var a = d + m.index + m[1].length, b = a + m[2].length, z = fin(b, [SIGUE, PLAN, /\n\s*(?:conclusi[oó]n(?:es)?|impresi[oó]n)\b[^\n:]{0,30}:/i]); co.push([a, z]); if (z <= d) break; d = z; }
   d = 0; var dentro = function (i) { return co.some(function (c) { return i >= c[0] && i < c[1]; }); };
-  while ((m = PLAN.exec(t.slice(d)))) { var a2 = d + m.index + m[1].length, b2 = d + m.index + m[0].length; if (b2 <= d) break; if (dentro(a2) || !t.slice(0, a2).split('\n').some(function (l) { return l.trim() && !TITU.test(l) && l.trim().length > 12; })) { d = b2; continue; } var z2 = fin(b2, [/\n\s*(?:es[oó]fago|est[oó]mago|duodeno|colon|recto|[ií]leon|biopsias?|test de ureasa|ureasa|conclusi[oó]n(?:es)?|impresi[oó]n)\b[^\n:]{0,30}:/i]); pl.push([a2, z2]); d = z2; }
+  while ((m = PLAN.exec(t.slice(d)))) { var a2 = d + m.index + m[1].length, b2 = d + m.index + m[0].length; if (b2 <= d) break; if (dentro(a2) || !t.slice(0, a2).split('\n').some(function (l) { return l.trim() && !TITU.test(l) && l.trim().length > 12; })) { d = b2; continue; } var z2 = fin(b2, [/\n\s*(?:es[oó]fago|est[oó]mago|duodeno|colon|recto|[ií]leon|biopsias?|test de ureasa|ureasa|conclusi[oó]n(?:es)?|impresi[oó]n)\b[^\n:]{0,30}:/i, RE_TITL]); pl.push([a2, z2]); d = z2; }
   ACONS.lastIndex = 0; while ((m = ACONS.exec(t))) { var a3 = m.index + m[1].length; if (!pl.some(function (p) { return a3 >= p[0] && a3 < p[1]; })) pl.push([a3, a3 + m[2].length]); ACONS.lastIndex = a3 + m[2].length; }
   return { co: co.filter(function (c) { return c[1] > c[0]; }), pl: pl.sort(function (x, y) { return x[0] - y[0]; }) };
 }
@@ -179,9 +179,12 @@ function quitaId(l) {
   return o.length ? o.join(' ').replace(/,$/, '.') : null;
 }
 // dos exámenes escritos de corrido, «Indicación: …» en mitad del renglón y «sin sedación hasta sigmoides»: cada cosa, su renglón o su frase (v1.2.80)
+var TITX = '(?:informe (?:de )?)?(?:(?:v[ií]deo)?(?:ileo)?colonoscop[ií]a|(?:v[ií]deo)?endoscop[ií]a (?:digestiva )?(?:alta|baja)|endoscop[ií]a digestiva|gastroscop[ií]a|eda|edb)', EXAV = '(?=[^]{0,160}?(?:ciego|boston|preparaci[oó]n|mucosa|recto|sigmoides|transverso|ascendente|descendente|[ií]leon|es[oó]fago|esof[aá]gic|est[oó]mago|g[aá]stric|antro|cuerpo|incisura|duoden|bulbo|se (?:llega|progresa|avanza|introduce)|hemorroid|proctitis|colitis|angiectasia|angiodisplasia|p[oó]lipo|v[aá]rices|barrett|hernia)(?![a-záéíóúñ]*cop))';
+var RE_TITX = new RegExp('([.;])[ \\t]+(?=' + TITX + '[ \\t]*(?:\\.|\\n)[ \\t\\n]*(?!en |a los |cada )' + EXAV + ')', 'gi'), RE_TITL = new RegExp('\\n[ \\t]*' + TITX + '[ \\t]*[.:\\n][ \\t\\n]*(?!en |a los |cada )' + EXAV, 'i'); // el segundo examen, escrito después de las indicaciones del primero (v1.2.80)
 function renglones(t) {
+  t = t.replace(RE_TITX, '$1\n').replace(/([.;])[ \t]+(?=(?:recomendaciones|sugerencias|plan|conductas?)[ \t]*:)/gi, '$1\n');
   return t.replace(/([.;])[ \t]+(?=(?:informe (?:de )?)?(?:(?:v[ií]deo)?(?:ileo)?colonoscop[ií]a|(?:v[ií]deo)?endoscop[ií]a (?:digestiva )?(?:alta|baja)|eda|edb)[ \t]*:)/gi, '$1\n')
-    .replace(/([.;])[ \t]+((?:indicaci[oó]n(?:es)?|motivo)(?: del? (?:examen|estudio|procedimiento|consulta))?[ \t]*:[ \t]*[^.\n]{2,120}\.)[ \t]+(?=\S)/gi, '$1\n$2\n')
+    .replace(/([.;])[ \t]+((?:indicaci[oó]n(?:es)?|motivo)(?: del? (?:examen|estudio|procedimiento|consulta))?[ \t]*:[ \t]*[^.\n]{2,120}(?:\.(?=\s|$)|(?=\n|$)))[ \t]*(\n|$)?/gi, '$1\n$2\n')
     .replace(/\b((?:sin|bajo|con) (?:sedaci[oó]n|anestesia)(?: (?:consciente|profunda|moderada|superficial|general))?),?[ \t]+(?=(?:hasta|se (?:llega|logra|avanza|progresa|alcanza|explora|introduce))\b)/gi, '$1. ');
 }
 function prepara(raw) {

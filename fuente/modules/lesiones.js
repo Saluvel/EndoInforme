@@ -628,7 +628,7 @@
       var f = v.forma && FORMA_TXT[v.forma] ? ' ' + FORMA_TXT[v.forma][1] : '';
       var r = has(v.cmd) && has(v.cmh) ? num(v.cmd) + '-' + num(v.cmh) + ' cm de la arcada dentaria' : (has(v.cmd) ? 'desde ' + num(v.cmd) + ' cm de la arcada dentaria' : '');
       var lc = comma(v.loc, r);
-      return comma('Lesión tumoral' + (/esófago/.test(lc) ? '' : ' esofágica') + f + (v._cc ? ' circunferencial' : '') + (lc ? ' en ' + lc : '') + (h.tag(v) ? ' ' + h.tag(v) : ''), 'de aspecto neoplásico avanzado', v.ueg === true ? 'con compromiso de la unión esofagogástrica' + (has(v.siewert) ? ' (Siewert ' + v.siewert + ')' : '') : '', estenC(v), txConcl(v));
+      return comma('Lesión tumoral' + (/esófago/.test(lc) ? '' : ' esofágica') + f + (v._cc ? ' circunferencial' : '') + (lc ? (v.loc ? ' en ' : /^desde/.test(lc) ? ' ' : ' a ') + lc : '') + (h.tag(v) ? ' ' + h.tag(v) : ''), 'de aspecto neoplásico avanzado', v.ueg === true ? 'con compromiso de la unión esofagogástrica' + (has(v.siewert) ? ' (Siewert ' + v.siewert + ')' : '') : '', estenC(v), txConcl(v));
     },
     biopsy: function (v, h) {
       // "del tercio medio del esófago" ya dice esofágica: no repetir
