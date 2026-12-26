@@ -85,7 +85,7 @@ function abre(dig) { // → { x, f, mano, mas, sec, h } · 'cortado' · 'nuevo'
 }
 function base() { return (window.ENDO_WEB_URL || 'https://saluvel.github.io/EndoInforme/').replace(/#.*$/, ''); }
 // lo que dice el papel en el cuerpo y la conclusión: si al leer el código no sale lo mismo, el código lo avisa
-function papel() { return JSON.stringify(U.build().blocks.map(function (b) { return [b.exam, b.body.map(function (x) { return x.id + ':' + x.text; }), b.header.concat(b.post || []).filter(function (l) { return /^(Inspección anal|Tacto rectal|Eventos adversos)/.test(l); }), b.concl.filter(function (c) { return !c.off && !c.blank; }).map(function (c) { return c.text; })]; })).replace(/\s*\(#\d+\)/g, ''); }
+function papel() { return JSON.stringify(U.build().blocks.map(function (b) { return [b.exam, b.body.map(function (x) { return x.id + ':' + x.text; }), b.header.concat(b.post || []).filter(function (l) { return /^(Inspección anal|Tacto rectal|Eventos adversos)/.test(l); }), b.concl.filter(function (c) { return !c.off && !c.blank; }).map(function (c) { return c.text; }), b.ureasa && b.ureasa !== 'NO' ? b.ureasa : '']; })).replace(/\s*\(#\d+\)/g, ''); }
 var NOVA = ''; // por qué este informe no lleva código
 function codigo() {
   var o = examen(), q = null, d = ''; NOVA = ''; if (o.d < 0) { NOVA = 'Sin código: revisa la fecha del examen'; return null; }

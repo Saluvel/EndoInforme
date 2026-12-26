@@ -81,6 +81,7 @@ html.prim-on,html.prim-on body{overflow:hidden}
 .prno{margin:14px 0 0;font-size:13.5px;line-height:1.5;color:var(--ink2)}
 .prno a{color:var(--accentInk)}
 .prot{margin-top:8px}
+@media (max-width:380px){.prhd .prlg b{display:none}}
 @media (max-width:820px){
   .prhd{padding-left:16px;padding-right:16px;gap:8px}
   .prhd nav{gap:14px}

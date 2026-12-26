@@ -43,8 +43,8 @@ html.vivo-on,html.vivo-on body{overflow:hidden}
 .vivms{position:relative;margin:10px -6px 0;display:grid;gap:4px}
 .vivms.dos{grid-template-columns:1fr 1fr}
 .vivm .mmap{display:block;width:100%;max-width:none;height:auto;max-height:46vh}
-.vivms .mreg{pointer-events:none}
-.vivms .mmk{cursor:pointer;transition:opacity .2s}
+.vivms .mmap,.vivms .mreg,.vivms .s-rim{pointer-events:none} /* el recuadro invisible del mapa sobresale: tapaba la × y la lista */
+.vivms .mmk{pointer-events:auto;cursor:pointer;transition:opacity .2s}
 .vivms .mmk.no{opacity:.32}
 .vivms .mmk.on .mdot{stroke:var(--accent);stroke-width:2.2}
 .vivcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

@@ -34,7 +34,7 @@ var AS = 0;
 function asoma() { if (!AS) AS = requestAnimationFrame(asoma1); } // una vez por cuadro: medir la hoja en cada refresco costaba el doble
 function asoma1() { // se esconde cuando la conclusión de la hoja se está viendo
   AS = 0; if (!W) return; var cv = $('.pv .sheetcv'), c = $('#paper .endblk .cc'); if (!cv || !c || !cv.offsetParent) return; var a = cv.getBoundingClientRect(), b = c.getBoundingClientRect(), v = b.top + Math.min(b.height, 34) < a.bottom - 4 && b.bottom > a.top + 20;
-  if (cv.scrollHeight <= cv.clientHeight + 4) v = true; W.classList.toggle('no', v);
+  if (cv.scrollHeight <= cv.clientHeight + 4 || cv.clientHeight < 230) v = true; /* con la hoja baja, la franja taparía lo que queda */ W.classList.toggle('no', v);
 }
 function sync() {
   if (!arma()) return; var P = [].slice.call(document.querySelectorAll('#paper .endblk .cc > p')), F = st().frascos.filter(function (f) { return String(f.sitio || '').trim(); }), s = P.map(function (p) { return p.innerHTML; }).join('|') + '||' + F.map(function (f) { return f.sitio; }).join('|');

@@ -235,7 +235,7 @@ function cierra(foco) {
 }
 function abre(e, paseo) {
   var k = e.getAttribute('data-h'), q = k.split('|'), fi = q[1] ? hallazgo(q[0], q[1]) : null, i = spans(k).indexOf(e); if (abierta && abierta.k === k && !paseo) return cierra();
-  cierra(); if (q[1] && !fi) return false;
+  cierra(); if (q[1] && !fi) return false; if (av) av.remove(); var tq = document.getElementById('toast'); if (tq && tq.querySelector('button')) tq.classList.remove('show'); // un aviso anterior no tapa este globito
   var lz = e.classList.contains('lz'), a = { k: k, i: i, sucio: false, paseo: !!paseo }, uno = true;
   globo = mk('div', 'dzg'); globo.setAttribute('role', 'dialog'); globo.setAttribute('aria-label', 'Cambiar ' + nombre(k));
   var cuerpo = mk('div', 'dzc'), f = C.un(cuerpo, q[0], fi, q[2], function () {
