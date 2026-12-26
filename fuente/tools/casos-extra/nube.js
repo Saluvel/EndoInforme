@@ -113,5 +113,14 @@ module.exports = [
     var d = lucho(); d.open = false; d.ip = '4.4.4.4'; var e = await box(t, sv, d); await e.locator('.nubox .btn', { hasText: 'Soy nuevo' }).click();
     await e.evaluate(function () { sessionStorage.setItem('endoinforme.v1.desbloqueo', '1'); document.querySelector('.acclk').remove(); document.documentElement.classList.remove('acc-locked'); }); await e.waitForSelector('.nubox', { timeout: 8000 });
     t.ok(/Crear mi cuenta/.test(await hay(e)), 'no siguió con crear la cuenta: ' + await hay(e)); await e.fin();
-  } }
+  } },
+  { n: 421, nombre: 'Primer minuto con «Mi cuenta»: en un equipo nuevo se trae un informe, se entra con la cuenta y al recargar el informe está ahí igual', run: async function (t) {
+    var sv = await servicio(), a = await box(t, sv, lucho()); await crear(a, 'prueba9', true); await a.fin(); var b = await box(t, sv, { d: {}, ip: '3.3.3.3' });
+    await b.locator('.prim').waitFor({ timeout: 6000 }); await b.locator('.prac .btn', { hasText: 'Prueba con este' }).click(); await b.locator('.prsh').waitFor({ timeout: 8000 }); await b.waitForTimeout(900);
+    for (var i = 0; i < 30 && !await b.locator('.prfin').count(); i++) { var s = b.locator('.prq').first().locator('button', { hasText: /^Saltar$/ }), q = b.locator('.prq').first().locator('button', { hasText: 'Agregar tal cual' }); if (await q.count()) await q.first().click({ timeout: 1500 }).catch(function () { }); else await s.first().click({ timeout: 1500 }).catch(function () { }); await b.waitForTimeout(250); }
+    var antes = await b.evaluate(function () { return EndoUI.toText(); }); await b.locator('.prfin .btn.primary', { hasText: 'Copiar' }).click(); await b.locator('.prfin .btn', { hasText: 'Entrar con mi cuenta' }).click(); await b.locator('.nubox input').nth(0).fill('prueba9'); await b.locator('.nubox input').nth(1).fill(PASS); var w = b.waitForEvent('load', { timeout: 20000 }); await b.keyboard.press('Enter'); await w; await b.waitForTimeout(1800);
+    var r = await b.evaluate(function () { return { t: EndoUI.toText(), l: document.querySelectorAll('.acclock').length, p: document.querySelectorAll('.prim').length, k: sessionStorage.getItem('endoinforme.v1.primerEx'), h: !!(document.querySelector('#home') && document.querySelector('#home').offsetParent), u: EndoAcceso.activeId && EndoAcceso.activeId() }; });
+    var qs = function (x) { return x.replace(/^Dr\. Prueba Uno.*$/gm, '') /* al entrar aparece su nombre al pie */.replace(/\s+/g, ' ').trim(); }; t.ok(qs(r.t) === qs(antes), 'el informe no llegó igual: ' + (function (a, b) { for (var i = 0; i < a.length && a[i] === b[i]; i++); return a.slice(Math.max(0, i - 40), i + 80) + ' <> ' + b.slice(Math.max(0, i - 40), i + 80); })(qs(r.t), qs(antes))); t.ok(!r.l && !r.p && !r.h && r.k === null, 'algo quedó abierto o guardado: ' + JSON.stringify([r.l, r.p, r.h, r.k])); t.ok(r.u === 'lu', 'no entró su usuario: ' + r.u);
+    await b.fin(); await t.normal('eda');
+  } },
 ];
