@@ -933,13 +933,14 @@
       var fap = v.fap === true ? 'En contexto de poliposis adenomatosa familiar.' : '';
       return h.join(s1, fap, txText(h, v), altaCtrl(ctx) ? '' : AD_REC(v));
     },
-    recPie: function (v, h) { return pieLine(isAmp(v) ? 'Lesión ampular' : 'Lesión duodenal', v, h, AD_REC(v)); },
+    recPie: function (v, h) { return pieLine(isAmp(v) ? 'Lesión ampular' : v.imp === 'pol' ? 'Pólipo duodenal' : 'Lesión duodenal', v, h, AD_REC(v)); },
     concl: function (v, h, ctx) {
       var amp = isAmp(v);
       var head = amp ? 'Lesión ampular' : (v.imp === 'pol' ? 'Pólipo duodenal' : 'Lesión duodenal') + (has(v.paris) ? ' París ' + v.paris : '');
       var lc = amp ? '' : locC(v);
       var rk = recD(v);
       var rec = isRes(v) ? txConcl(v) : altaCtrl(ctx) ? '' : { emr: 'candidata a resección endoscópica', eus: 'se sugiere EUS/CPRE', qx: 'se sugiere etapificación', none: '' }[rk];
+      if (!amp && v.imp === 'pol') rec = String(rec || '').replace(/\b(resecad|candidat|tratad|extirpad)a\b/g, '$1o');
       return comma(head + (sizeC(v) ? ' ' + sizeC(v) : '') + (lc ? ' ' + lc : '') + (h.tag(v) ? ' ' + h.tag(v) : ''), amp ? (v.amp === 'aden' ? 'sugerente de adenoma' : 'sugerente de ampuloma') : v.imp === 'pol' || v.imp === 'les' ? '' : 'sugerente de adenoma', rec);
     },
     biopsy: function (v, h) { return (isAmp(v) ? 'Lesión de papila mayor' : (v.imp === 'pol' ? 'Pólipo duodenal' : 'Lesión duodenal') + (v.loc ? ' de ' + v.loc : '')) + (h.tag(v) ? ' ' + h.tag(v) : ''); }
