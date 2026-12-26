@@ -1164,6 +1164,7 @@ function checkRid() {
   if (fresh && (!loadFlag || homeFlag) && (P.length || viene())) clearAll();
   ridSeen[r] = 1; curRid = r; loadFlag = false; homeFlag = document.body.classList.contains('at-home');
 }
+document.addEventListener('endo:otroid', function (e) { var d = e.detail || {}; if (d.de === curRid) { curRid = d.a; ridSeen[d.a] = 1; } }); // es el mismo informe con otro número: las fotos siguen siendo suyas
 document.addEventListener('endo:newreport', function () {
   var had = P.length; if (had || viene()) clearAll(); curRid = rid(); if (curRid) ridSeen[curRid] = 1;
   // el aviso de core dice "Ctrl+Z para recuperar": aclarar que las fotos no vuelven

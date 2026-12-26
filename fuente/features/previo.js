@@ -255,6 +255,7 @@ function addLines(L) {
 }
 
 // ---------- pegar informe anterior (no se guarda nada) ----------
+document.addEventListener('endo:otroid', function (e) { var d = e.detail || {}; if (PASTED && PASTED.rid === d.de) PASTED.rid = d.a; }); // el examen previo pegado sigue a su informe
 var PASTED = null; // { f, x, m, src } solo en memoria, atado al informe actual
 // Boston total: «total 8», «= 8», «2-3-3», «derecho 2, transverso 3, izquierdo 3» o «Boston 8»; un solo segmento no es el total
 function boston(n) {

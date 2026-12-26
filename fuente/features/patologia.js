@@ -32,6 +32,7 @@ function cur() {
   return P;
 }
 document.addEventListener('endo:newreport', function () { P = null; if (!CTX) closeAll(); });
+document.addEventListener('endo:otroid', function (e) { var d = e.detail || {}; if (P && P.rid === d.de) P.rid = d.a; }); // sigue a su informe
 function frRes(f) { var p = cur(); return p.fr[f.uid] || (p.fr[f.uid] = { org: '', dx: [], eos: '', les: '', txt: '' }); }
 // Texto libre que nombra un cáncer, displasia de alto grado o su sospecha. Ante la duda avisa: un aviso de más es
 // inofensivo, uno de menos no. La negación («sin», «negativo para»…) vale solo si va antes y en la misma frase.

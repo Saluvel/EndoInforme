@@ -305,7 +305,7 @@
     if (z && /^[acvxzy+\-0r]$/.test(k) && !(k === 'z' && !campo) && !(k === 'c' && e.shiftKey)) { if (!campo && k !== 'c' && k !== 'r') e.stopImmediatePropagation(); else if (campo) e.stopPropagation(); return; }
     if (z || /^f([2-46-9]|10)$/.test(k) || (e.altKey && !gr) || (!campo && /^[\/?]$/.test(k))) { e.stopImmediatePropagation(); if (z || !campo) e.preventDefault(); }
   }, true);
-  var DRAFT_MAX = 24 * 3600e3; function putDraft() { estAjeno(); anota(state); lsSet(LS.draft, state); try { localStorage.setItem(LS.draft + 'R', DRR = state && state._rid || ''); } catch (e) { } try { localStorage.setItem(LS.draft + 'T', String(DRT = Date.now())); } catch (e) { } } // el borrador vence a las 24 h (Lucho, 2026-12-13)
+  var DRAFT_MAX = 24 * 3600e3; function putDraft() { anota(state); if (estAjeno() === false) { DRR = state._rid; return; } lsSet(LS.draft, state); try { localStorage.setItem(LS.draft + 'R', DRR = state && state._rid || ''); } catch (e) { } try { localStorage.setItem(LS.draft + 'T', String(DRT = Date.now())); } catch (e) { } } // el borrador vence a las 24 h (Lucho, 2026-12-13)
   var saveT; function save() { clearTimeout(saveT); saveT = setTimeout(function () { saveT = null; if (!(tplEdit && tplEdit.keep)) putDraft(); }, 250); }
   // al cerrar u ocultar la pestaña, guardar lo pendiente de inmediato (no perder el último clic)
   function flushSave() { if (saveT) { clearTimeout(saveT); saveT = null; if (!(tplEdit && tplEdit.keep)) putDraft(); } }
@@ -675,12 +675,18 @@
   var DRR = null, DRT = 0, ESTX = {};
   function estAjeno() { // el borrador que hay en el disco lo escribió otra ventana: queda estacionado antes de poner el de aquí
     var r = null, t = 0, d; try { r = localStorage.getItem(LS.draft + 'R'); t = +localStorage.getItem(LS.draft + 'T') || 0; } catch (e) { } if (DRR === null) { DRR = r; return; }
-    if (!r || r === DRR || (state && r === state._rid)) return; d = lsGet(LS.draft, null); if (!isObj(d) || !isObj(d.sections) || d._rid !== r || !draftInfo(d) || Date.now() - t > DRAFT_MAX || (d._cop && d._cop === estFirma(d))) return; // lo que la otra ya copió no queda a medias
+    if (r && state && r === state._rid) { // el mismo informe abierto en las dos ventanas: si cada una escribió lo suyo, quedan las dos versiones (v1.2.80)
+      if (t === DRT) return; d = draftNuevo(r, 0); var q = d && draftInfo(d) ? quien(state, d) : 'a'; if (q === 'b') return false; // la otra ya trae todo lo de aquí y algo más: no se pisa
+      if (q === 'ab') { cambiaId(); pon2({ s: d, t: t }); estSave(); avisaDos(state.exam); } return;
+    }
+    if (!r || r === DRR) return; d = lsGet(LS.draft, null); if (!isObj(d) || !isObj(d.sections) || d._rid !== r || !draftInfo(d) || Date.now() - t > DRAFT_MAX || (d._cop && d._cop === estFirma(d))) return; // lo que la otra ya copió no queda a medias
     estL(); var y = EST.filter(function (x) { return x.s._rid === r; })[0]; if (y) mezcla(y, d, t); else EST.push({ s: d, t: t, fal: [], aj: 1, p: ESTP[r] }); estSave();
   }
   // Dos versiones del mismo informe: a = la primera ya trae todo lo de la segunda; b = al revés; ab = cada una tiene lo suyo; '' = no se sabe
   function quien(a, b) { if (!b || estFirma(a) === estFirma(b)) return 'a'; var x = incluye(a, b), y = incluye(b, a); return x && y ? '' : x ? 'a' : y ? 'b' : 'ab'; }
-  function otroId(s) { s._r0 = s._r0 || s._rid; s._rid = uid() + uid(); delete s._cop; return s; }
+  function otroId(s) { var de = s._rid; s._r0 = s._r0 || s._rid; s._rid = uid() + uid(); delete s._cop; if (s === state) try { document.dispatchEvent(new CustomEvent('endo:otroid', { detail: { de: de, a: s._rid } })); } catch (e) { } return s; } // sus fotos, su revisión y su rol siguen con él
+  // el informe en pantalla pasa a ser «la versión de aquí»: sus pasos de Deshacer siguen siendo suyos
+  function cambiaId() { var de = '"_rid":"' + state._rid + '"'; otroId(state); undoStack = undoStack.map(function (u) { return typeof u === 'string' ? u.split(de).join('"_rid":"' + state._rid + '"') : u; }); VF = { r: state._rid, f: estFirma(state) }; }
   function avisaDos(ex) { setTimeout(function () { toast((EXAMS[ex] || 'El informe') + ' cambió en las dos ventanas: quedaron las dos versiones entre los informes a medias', 9000); }, 700); }
   // lo que hay en el disco del mismo informe: s = la versión que vale; L = las que chocan con ella
   function otras(mia, t) {
@@ -756,7 +762,7 @@
   function estAviso(x, m) { if (!x || window.EndoUI.mesa) return false; // con la franja de estacionados (features/mesa.js) ya se ve dónde quedó
     toast(m + ' · ' + estNombre(x).exam + ' a medias: quedó en Inicio', 8000, { label: 'Volver', fn: function () { estRetoma(x.s._rid); } }); return true; }
   function sinPasos(rid) { undoStack = undoStack.filter(function (t) { try { var x = JSON.parse(t); return (x.s || x)._rid !== rid; } catch (e) { return false; } }); } // los pasos de antes eran de la versión vieja
-  function alDia() { anota(state); var V = otras(state, DRT); if (V.L.length) { sinPasos(state._rid); otroId(state); V.L.forEach(function (y) { pon2(y); }); estSave(); avisaDos(state.exam); } if (V.s === state) { if (V.L.length) VF = { r: state._rid, f: estFirma(state) }; return; } sinPasos(V.s._rid); state = ensure(V.s); DRT = Date.now(); VF = { r: state._rid, f: estFirma(state) }; } // «Continuar» con la app en dos ventanas: lo último que se escribió
+  function alDia() { anota(state); var V = otras(state, DRT), cam = V.s !== state; if (!cam && !V.L.length) return; if (cam) { sinPasos(V.s._rid); state = ensure(V.s); DRT = Date.now(); } if (V.L.length) { cambiaId(); V.L.forEach(function (y) { pon2(y); }); estSave(); avisaDos(state.exam); } VF = { r: state._rid, f: estFirma(state) }; } // «Continuar» con la app en dos ventanas: lo último que se escribió
   var estUlt = null;
   function resetPatient() { estUlt = estacionar(); fechaAuto = todayStr(); patient = { nombre: '', rut: '', edad: '', fecha: todayStr(), nexam: '' }; renderMemb(); try { document.dispatchEvent(new CustomEvent('endo:newreport')); } catch (e) { } }
   function renderMemb() {
@@ -2115,7 +2121,7 @@
   // ¿Ya hay un frasco (manual o de otro origen) con el mismo contenido?
   // live = los frascos automáticos ya decididos en esta pasada: dos hallazgos con el mismo rótulo dejan uno, no se tapan entre sí hasta quedar sin ninguno
   function coveredBy(lab, src, seattle, live) {
-    var yo = src.split('#')[0], L = state.frascos.filter(function (f) { var d = String(f.src || '').split('#')[0]; return d !== yo && (!f.src || f.manual || f.manualN || f.btn || f.join); }).concat(Object.keys(live).filter(function (k) { return k.split('#')[0] !== yo; }).map(function (k) { return { sitio: live[k].lab }; }));
+    var yo = src.split('#')[0], L = state.frascos.filter(function (f) { var d = String(f.src || '').split('#')[0]; return d !== yo && (!f.src || f.manual || f.manualN && !f.join || f.btn); /* el juntado trae los dos rótulos: no «cubre» al segundo, es el segundo (v1.2.80) */ }).concat(Object.keys(live).filter(function (k) { return k.split('#')[0] !== yo; }).map(function (k) { return { sitio: live[k].lab }; }));
     // la muestra de una lesión numerada (#n) nunca queda cubierta por el frasco del segmento
     if (/\(#\d+\)/.test(lab) && !seattle) return L.some(function (f) { return normLab(f.sitio) === normLab(lab); });
     var k = normLab(lab);
@@ -2185,7 +2191,7 @@
       (state.sections[sid].findings || []).forEach(function (fi) { vis[fi.uid] = 1; });
       (state.sections[sid].findings || []).forEach(function (fi) {
         var def = FIND[fi.fid];
-        if (def && typeof def.frascos === 'function') { var fl = call(def.frascos, [fi.v, h, fieldCtx(s, ex, fi)], fi.fid + '.frascos'); (Array.isArray(fl) ? fl : []).forEach(function (x, j) { if (!Array.isArray(x) || !h.has(x[0])) return; var key = fi.uid + '#fr' + j, dup = findFrasco(String(x[0])), nl = normLab(String(x[0])); if (dup >= 0 && String(state.frascos[dup].src || '').split('#')[0] !== fi.uid || Object.keys(live).some(function (k) { return k.split('#')[0] !== fi.uid && normLab(live[k].lab) === nl; })) return; /* repetido solo si es de otro: al quitar un frasco de la lista, los que siguen se corren un lugar */ live[key] = { lab: String(x[0]), n: x[1], ex: ex }; }); }
+        if (def && typeof def.frascos === 'function') { var fl = call(def.frascos, [fi.v, h, fieldCtx(s, ex, fi)], fi.fid + '.frascos'); (Array.isArray(fl) ? fl : []).forEach(function (x, j) { if (!Array.isArray(x) || !h.has(x[0])) return; var key = fi.uid + '#fr' + normLab(String(x[0]).replace(/\s*\(.*$/, '')).replace(/#/g, ''), vie = fi.uid + '#fr' + j; if (live[key]) key += '~' + j; state.frascos.forEach(function (f) { if (f.src === vie) f.src = key; }); /* la clave es el segmento, no su lugar en la lista: al cambiar «Ileoscopia» lo quitado, contado o juntado sigue en el suyo (v1.2.80) */ var dup = findFrasco(String(x[0])), nl = normLab(String(x[0])); if (dup >= 0 && String(state.frascos[dup].src || '').split('#')[0] !== fi.uid || Object.keys(live).some(function (k) { return k.split('#')[0] !== fi.uid && normLab(live[k].lab) === nl; })) return; /* repetido solo si es de otro: al quitar un frasco de la lista, los que siguen se corren un lugar */ live[key] = { lab: String(x[0]), n: x[1], ex: ex }; }); }
         var w = def && autoWants(def, fi.v, fieldCtx(s, ex, fi)); if (!w) return;
         var lab = frascoLabel(s, fi, ex), rv = fi.v;
         if (w.kind === 'pieza') {
@@ -3330,7 +3336,8 @@
     delete c._sno; delete c._vv; delete c._r0; ['esofago', 'estomago', 'piloro'].forEach(function (k) { var s = c.sections[k], a = s && s.nx; if (!a) return; if (h.has(a.no) && h.has(s.note)) s.note = String(s.note).replace(a.no, '').replace(/\s+/g, ' ').trim(); if (h.has(a.ov) && s.ovNormal === a.ov) delete s.ovNormal; delete s.nx; });
     if (h.has(c._nxc)) { c.conclExtra = (c.conclExtra || []).filter(function (x) { return x.text !== c._nxc; }); if (isObj(c.conclNormOv) && c.conclNormOv.eda === c._nxc) delete c.conclNormOv.eda; } delete c._nxc;
     // lo escrito a mano sobre este paciente no viaja a los siguientes (al editar una plantilla sí se guarda: ahí es intencional)
-    if (!tplEdit) [['eda_datos', ['indicacion_otra', 'derivante']], ['col_datos', ['indic_txt', 'derivante']]].forEach(function (x) { var sv = c.sections[x[0]] && c.sections[x[0]].v; if (sv) x[1].forEach(function (k) { if (sv[k]) sv[k] = ''; }); });
+    // …ni lo medido en él: horas, tiempos, dosis, Boston, calprotectina, biológico, HBI y eventos adversos (v1.2.80)
+    if (!tplEdit) [['eda_datos', ['indicacion_otra', 'derivante', 'midazolam_mg', 'fentanilo_ug', 'propofol_mg', 'h_ini', 'h_fin', 'eventos', 'eventos_txt']], ['col_datos', ['indic_txt', 'derivante', 'calpro', 'calpro_f', 'tb', 'tb_otro', 'tb_dosis', 'tb_frec', 'tb_frec_otra', 'tconv', 'tconv_det', 'hbi_bien', 'hbi_dolor', 'hbi_dep', 'hbi_masa', 'hbi_comp', 'midaz', 'fenta', 'propo', 'bost_d', 'bost_t', 'bost_i', 'retiro', 'insercion', 'tacto_cm', 'ileo_cm', 'h_ini', 'h_fin', 'eventos', 'eventos_txt']]].forEach(function (x) { var sv = c.sections[x[0]] && c.sections[x[0]].v; if (sv) x[1].forEach(function (k) { if (h.has(sv[k])) sv[k] = Array.isArray(sv[k]) ? [] : ''; }); });
     return c; }
   function loadState(st, label) {
     snapshot(); var ea = estUlt; estUlt = null;
@@ -4043,7 +4050,7 @@
     var keep = tplEdit && tplEdit.keep, kf = tplEdit && tplEdit.kf, ku = tplEdit && tplEdit.ku; tplEdit = null; if (ku) undoStack = ku; // Ctrl+Z no vuelve a meter al médico en la plantilla
     var b = $('#tplbar'); if (b) b.remove();
     // al terminar de editar una plantilla vuelve el informe que estaba en curso (con sus datos de paciente)
-    if (keep) { try { var k = JSON.parse(keep); state = ensure(k.s); if (isObj(k.p)) { patient = k.p; renderMemb(); } lsSet(LS.draft, state); renderAll(); window.EndoUI.fotos.pon(kf || { P: [], notes: {} }); } catch (e) { } }
+    if (keep) { try { var k = JSON.parse(keep); state = ensure(k.s); if (isObj(k.p)) { patient = k.p; renderMemb(); } EST = estL().filter(function (y) { return y.s._rid !== state._rid; }); /* si la otra ventana lo dejó a medias, ya está aquí */ VF = { r: state._rid, f: estFirma(state) }; putDraft(); estSave(); renderAll(); window.EndoUI.fotos.pon(kf || { P: [], notes: {} }); } catch (e) { } }
   }
   // editar (✎) una plantilla desde el Inicio sin perder el informe en curso
   var tplOpen = false; // abriendo una plantilla para editarla: se ve tal como está guardada, sin los gustos del usuario

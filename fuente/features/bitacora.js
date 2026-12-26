@@ -24,6 +24,7 @@ function save(d) { ['rec', 't', 'sala'].forEach(function (k) { var K = Object.ke
 function uid() { try { return (window.EndoAcceso && window.EndoAcceso.activeId()) || 'local'; } catch (e) { return 'local'; } }
 function me(d) { var id = uid(); if (!d.u[id]) d.u[id] = { on: false, rol: 'sup', tutor: '' }; return d.u[id]; }
 function rid() { var s = U.state(); return s ? s._rid : ''; }
+document.addEventListener('endo:otroid', function (e) { var x = e.detail || {}, d = load(); ['rec', 't', 'sala'].forEach(function (k) { if (d[k][x.de] !== undefined) d[k][x.a] = d[k][x.de]; }); save(d); });
 function reg() { try { var a = JSON.parse(localStorage.getItem(KREG) || '[]'); return Array.isArray(a) ? a.filter(function (r) { return r && typeof r === 'object' && !Array.isArray(r); }) : []; } catch (e) { return []; } }
 function setReg(id, fn) { var a = reg(), ok = false; a.forEach(function (r) { if (r.id === id) { fn(r); ok = true; } }); if (ok) try { localStorage.setItem(KREG, JSON.stringify(a)); } catch (e) { } return ok; }
 

@@ -13,6 +13,7 @@ function btn(cls, txt, title, fn) { var b = mk('button', 'btn sm' + (cls ? ' ' +
 function st() { return U.state(); }
 function has(v) { return !(v == null || v === '' || (Array.isArray(v) && !v.length)); }
 function rid() { var s = st(); return s ? s._rid : ''; }
+document.addEventListener('endo:otroid', function (e) { var d = e.detail || {}; [REV, HECHO].forEach(function (M) { if (M[d.de]) { M[d.a] = M[d.de]; delete M[d.de]; } }); if (FIN && FIN.rid === d.de) FIN.rid = d.a; }); // la revisión abierta sigue a su informe
 function uid() { try { return (window.EndoAcceso && window.EndoAcceso.activeId()) || ''; } catch (e) { return ''; } }
 function sup() { var B = window.EndoBitacora; return !!(B && B.on() && B.rol() === 'sup'); }
 function clon(x) { return JSON.parse(JSON.stringify(x == null ? null : x)); }

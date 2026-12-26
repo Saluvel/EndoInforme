@@ -77,7 +77,7 @@ function desconocidas(t) {
 }
 // nombres que el texto ya mostró, o que van tras «señora» o antes de la edad: se borran en todas partes
 function sinNombres(t) {
-  var N = {}, bajo = {}, n = 0, V = '[A-ZÁÉÍÓÚÜÑ][a-záéíóúüñ]+', mete = function (x) { x.split(/\s+/).forEach(function (w) { w = nrm(w); if (w.length > 2 && !/^(del|las|los|don|dona|paciente|rut|run|edad|sexo|ficha|fecha)$/.test(w) && !MEDICA.test(w) && (!conoce(w) || NOMC[w] && !lexico()[w])) N[w] = 1; }); }, ID = identidades(t, mete); t = ID.t; n = ID.n;
+  var L0 = String(t).split('\n'), N = {}, bajo = {}, n = 0, V = '[A-ZÁÉÍÓÚÜÑ][a-záéíóúüñ]+', mete = function (x) { x.split(/\s+/).forEach(function (w) { w = nrm(w); if (w.length > 2 && !/^(del|las|los|don|dona|paciente|rut|run|edad|sexo|ficha|fecha)$/.test(w) && !MEDICA.test(w) && (!conoce(w) || NOMC[w] && !lexico()[w])) N[w] = 1; }); }, ID = identidades(t, mete); t = ID.t; n = ID.n;
   // «Nombre: Rosa Blanca Cuerpo Moreno»: tras el rótulo todo es el nombre, aunque sus apellidos parezcan de informe
   t = t.replace(/^([ \t]*(?:nombres?(?: y apellidos?)?(?: del? paciente)?(?: completo)?|apellidos?(?: y nombres?)?)[ \t]*:[ \t]*)([a-záéíóúüñ'\-]+(?:,?[ \t]+[a-záéíóúüñ'\-]+){1,6}?)(?=[ \t]*(?:$|[\/|;,.(]|\d|\b(?:rut|run|dni|edad|ficha|sexo|fecha|nac)))/gim, function (m, a, b) { if (/scop|\b(?:eda|edb|informe|examen|procedimiento|biopsia|hospital|clinica)\b/.test(nrm(b))) return m; mete(b); n++; return a; });
   t = t.replace(/^([^|\n]{2,40}?)[ \t]*\|[ \t]*/gm, '$1: ').replace(/[ \t]*\|[ \t]*/g, ' '); // tabla pegada: «Nombre paciente|…»
@@ -98,10 +98,11 @@ function sinNombres(t) {
   });
   if (Object.keys(bajo).length) t = t.replace(/[a-záéíóúüñ]+/g, function (w) { return bajo[nrm(w)] && !MEDICA.test(nrm(w)) ? ' ' : w; });
   if (Object.keys(N).length) t = t.replace(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g, function (w) { if (!N[nrm(w)] || !/^[A-ZÁÉÍÓÚÜÑ]/.test(w)) return w; n++; return ' '; });
-  var DE = desconocidas(t); t = DE.t; n += DE.n;
+  var DE = desconocidas(t); t = DE.t; n += DE.n; /* si el nombre o la edad cerraban el renglón, su coma se va con ellos: pegaba «Hasta ciego. Boston 9» a la indicación (v1.2.80) */
   if (n) t = t.replace(/(^|[.;\n][ \t]*)(?:(?:informe|examen|procedimiento|estudio)[ \t]+)?(?:derivad|enviad|referid|solicitad|realizad|informad|efectuad|validad|firmad|revisad)[oa]s?(?:[ \t]+(?:por|desde|del?|a|en))?[ \t]*(?=[.;\n]|$)/gi, '$1');
   t = t.replace(/\bedad[ \t]*:?[ \t]*\d{1,3}\b(?:[ \t]*a[ñn]os)?|[ \t]\d{2,3}[ \t]?a(?=[ \t]*(?:[.,;]|\n|$))|\b(?:paciente|nombre|rut|edad|fecha)[ \t]*:[ \t]*(?=(?:(?:edad|rut|fecha|sexo|ficha|es[oó]fago|est[oó]mago|colon|recto)\b|\n|$))/gi, ' ');
   t = t.replace(/(hace |desde hace |por |durante )?(?:,\s*)?(?:\b(?:de|edad)\s+)?\b\d{1,3}\s*a[ñn]os\b(?: de edad)?/gi, function (m, h) { return h ? m : ' '; }).replace(/ {2,}(?=(?:con|en|de|por|que|y|se)\b)/g, ' ');
+  var L1 = t.split('\n'); if (L1.length === L0.length) t = L1.map(function (l, i) { return l !== L0[i] && /[,;(]\s*$/.test(l) && !/[,;(]\s*$/.test(L0[i]) ? l.replace(/[\s,;(]+$/, '') : l; }).join('\n');
   return { t: t.replace(/([:\n]|^)[ \t]*[,;]+[ \t]*/g, '$1 ').replace(/(?:[ \t]*,){2,}/g, ','), n: n ? 1 : 0 };
 }
 var TITU0 = /^\s*(informe( de)?\s+)?((video)?(colonoscop[ií]a|endoscop[ií]a|esofagogastroduodenoscop[ií]a|gastroscop[ií]a|rectosigmoidoscop[ií]a)|eda|edb)\b[^.:]{0,50}[.:]?\s*$/i;

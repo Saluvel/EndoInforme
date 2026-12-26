@@ -20,6 +20,7 @@ function ret() { var r = U.state()._ret || {}; return { on: !!r.t0, any: !!(r.t0
 // los segmentos ya vistos de este informe: salir de la sala (o recargar) y volver no los borra
 var KV = 'endoinforme.v1.salaVistos', VI = null; // { informe: { segmento: 1 } }, los últimos 6
 function VIS() { var r = U.state()._rid; if (!VI) try { VI = JSON.parse(sessionStorage.getItem(KV) || 'null'); } catch (e) { } if (!VI || VI.s && VI.r) VI = {}; return VI[r] = VI[r] || {}; }
+document.addEventListener('endo:otroid', function (e) { var d = e.detail || {}; if (!VI) return; if (VI[d.de]) VI[d.a] = VI[d.de]; }); // el mismo examen con otro número
 function guardaVistos() { if (S && VI) { var r = U.state()._rid; delete VI[r]; VI[r] = S.seen; Object.keys(VI).slice(0, -6).forEach(function (k) { delete VI[k]; }); try { sessionStorage.setItem(KV, JSON.stringify(VI)); } catch (e) { } } }
 function open(ex) {
   if (S) return;
