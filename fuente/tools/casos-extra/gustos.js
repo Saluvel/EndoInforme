@@ -17,7 +17,7 @@ module.exports = [
     await pie(t, 'alta').click(); await t.normal('eda'); t.ok(await on(t, 'alta') === true, 'volver a ponerlas no se recuerda');
   } },
   { n: 281, nombre: 'Gustos: «Solo en este» no cambia los próximos informes (alta y mapa)', run: async function (t) {
-    var p = t.page, mapa = function () { return p.locator('#paper .mapblk svg').count(); };
+    var p = t.page, mapa = function () { return p.locator('#paper .mapblk .mapd svg').count(); };
     await t.normal('eda'); await pie(t, 'alta').click(); await p.locator('#toast .tbtn').click();
     t.ok(await on(t, 'alta') === false, 'este informe debía seguir sin alta'); await t.normal('eda'); t.ok(await on(t, 'alta') === true, '«Solo en este» cambió el siguiente (alta)');
     await p.locator('#paper .mapsw').click(); await p.locator('#toast .tbtn').click(); await p.waitForTimeout(80);
@@ -46,7 +46,7 @@ module.exports = [
     await t.st(function () { document.querySelectorAll('.accov, .acclock').forEach(function (x) { x.remove(); }); EndoUI.openSettings('usr'); }); await p.waitForTimeout(100);
     t.ok(await p.locator('.gusi').count() === 2, 'la lista no muestra las dos cosas quitadas: ' + await p.locator('.gus').innerText());
     await t.st(function () { document.querySelector('.gusi button').click(); }); await p.waitForTimeout(80);
-    t.ok(await p.locator('.gusi').count() === 1 && await p.locator('#paper .mapblk svg').count() === 1, 'olvidar no devuelve el mapa');
+    t.ok(await p.locator('.gusi').count() === 1 && await p.locator('#paper .mapblk .mapd svg').count() === 1, 'olvidar no devuelve el mapa');
     await t.st(function () { document.querySelector('.gusi button').click(); }); t.ok(await p.locator('.gusi').count() === 0, 'olvidar no vacía la lista');
     t.ok(await t.st(function () { return EndoUI.hoja.settings().altaDefault; }) === true, 'olvidar no devuelve las indicaciones');
     // plantillas: editarla no enseña nada, y con el gusto apagado se ve y se guarda como estaba

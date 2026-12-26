@@ -99,7 +99,7 @@ function sync() {
       a.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); ver(c.d, { hoja: true }); }); n.appendChild(a);
       var t = mk('div', 'vivtx'); t.appendChild(mk('b', null, 'Este examen, completo')); t.appendChild(mk('span', null, 'Apunta la cámara del teléfono: se abre con su mapa y sus medidas. No lleva nombre ni RUT.')); n.appendChild(t);
     }
-    if (!si || c) n.appendChild(btn('mapsw vivsw', si ? 'Quitar código' : 'Poner código', function (e) { e.stopPropagation(); var s = U.state(); delete s._vivo; if (on() === si && !U.gustos.set('vivo', !si, 'Tus próximos informes vuelven a llevar el código', 'Lo recuerdo: tus próximos informes van sin código', function () { s._vivo = !si; sync(); })) s._vivo = !si; sync(); }));
+    if (!si || c) n.appendChild(btn('vivsw', si ? 'Quitar código' : 'Poner código', function (e) { e.stopPropagation(); var s = U.state(); delete s._vivo; if (on() === si && !U.gustos.set('vivo', !si, 'Tus próximos informes vuelven a llevar el código', 'Lo recuerdo: tus próximos informes van sin código', function () { s._vivo = !si; sync(); })) s._vivo = !si; sync(); }));
     n.addEventListener('click', function (e) { e.stopPropagation(); }); if (blk && blk.parentNode) blk.parentNode.replaceChild(n, blk); blk = n; ult = sg;
   }
   coloca(P);

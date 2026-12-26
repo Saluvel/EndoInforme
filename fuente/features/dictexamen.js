@@ -609,8 +609,9 @@ function exactAndCounts(top, res) {
     if (!toks.some(function (t) { return t.length >= 5 && st.indexOf(t.slice(0, 5)) >= 0; })) return;
     pv.vals[f.id] = ''; if (res.guess) res.guess.push((f.label || f.id) + ': dicho, pero sin detalle (revisa la opción)');
   });
+  if (pv.vals.hemostasia === 'clips' && / (?:sin|no)(?: [a-z]+){0,3} (?:hemo)?clips? /.test(txt)) delete pv.vals.hemostasia; // «sin necesidad de clips»
   // «resecado con asa caliente y un clip», sin sangrado: es un clip profiláctico, no la hemostasia de un sangrado (quedaba guardado y sin escribirse, v1.2.80)
-  if (/ (?:hemo)?clips? /.test(txt) && !/ (?:sangr|hemorrag|hemostasia)/.test(txt) && pv.vals.hemostasia === 'clips' && pv.vals.reseccion && F.some(function (f) { return f.id === 'clips'; })) {
+  if (/ (?:hemo)?clips? /.test(txt) && !/ (?:sangr|hemorrag|hemostasia)| (?:sin|no)(?: [a-z]+){0,3} (?:hemo)?clips? /.test(txt) && (!pv.vals.hemostasia || pv.vals.hemostasia === 'clips') && pv.vals.reseccion && F.some(function (f) { return f.id === 'clips'; })) {
     delete pv.vals.hemostasia; pv.desc = pv.desc.filter(function (d) { return norm(d) !== 'clips'; });
     if (pv.vals.clips == null || pv.vals.clips === '') { if (/ (?:hemo)?clip /.test(txt)) { pv.vals.clips = 1; pv.desc.push('1 clip'); } else if (res.guess) res.guess.push('Clips: falta decir cuántos'); }
   }

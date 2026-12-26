@@ -103,3 +103,5 @@ module.exports = [
     var p = t.page; for (var a of [['.eshome', '.esov'], ['.lvhome', '.lvov']]) { await p.waitForSelector('#home ' + a[0]); t.ok(await p.locator('#home ' + a[0]).count() === 1 && /ver un ejemplo/.test(await p.locator(a[0]).textContent()), 'botón ' + a[0]); await p.click('#home ' + a[0]); await p.waitForSelector(a[1]); t.ok(/inventado/.test(await p.locator(a[1]).textContent()), 'ejemplo ' + a[1]); await p.keyboard.press('Escape'); await p.waitForTimeout(200); t.ok(await p.locator(a[1]).count() === 0, 'Esc ' + a[1]); }
   } }
 ];
+
+module.exports.usuario = usuario; module.exports.copia = copia; // las usan otros archivos de casos
