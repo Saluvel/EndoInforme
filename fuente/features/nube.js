@@ -162,9 +162,9 @@ function traer() {
 var borr = '';
 function guardaBorr() {
   var n = N0(); if (!n || n.m !== 'visita' || !Z) return Promise.resolve();
-  var d = L.getItem(P + 'draft') || ''; if (d === borr) return Promise.resolve(); borr = d;
-  if (!d) { del('nubeBorr'); return Promise.resolve(); }
-  return cifra(unb64(Z.dek), { d: d, t: L.getItem(P + 'draftT') || '' }, n.id + '|borr').then(function (e) { if (N0()) try { put('nubeBorr', { id: n.id, t: Date.now(), e: e }); } catch (x) { } });
+  var d = L.getItem(P + 'draft') || '', a = L.getItem(P + 'aparte') || ''; if (d + a === borr) return Promise.resolve(); borr = d + a;
+  if (!d && !a) { del('nubeBorr'); return Promise.resolve(); }
+  return cifra(unb64(Z.dek), { d: d, t: L.getItem(P + 'draftT') || '', a: a }, n.id + '|borr').then(function (e) { if (N0()) try { put('nubeBorr', { id: n.id, t: Date.now(), e: e }); } catch (x) { } });
 }
 
 // ---------- entrar y salir ----------
@@ -174,9 +174,10 @@ function instalar(n, ses, o, extra) {
   if (n.m === 'visita') {
     var casa = previo && previo.m === 'visita' ? N.get('nubeCasa') : antes; V = valores(o, null);
     if (extra && extra.d && !V.draft) { V.draft = extra.d; V.draftT = extra.t; }
+    if (extra && extra.a && !V.aparte) V.aparte = extra.a;
     if (!previo || previo.m !== 'visita') { delete casa.draft; delete casa.draftT; } // el informe del anterior no se guarda aparte
     nuevo.nubeCasa = casa;
-  } else { V = valores(o, perfiles().list); ['uso', 'lastloc', 'draft', 'draftT', 'sinMapa'].forEach(function (k) { if (antes[k] != null) V[k] = antes[k]; }); }
+  } else { V = valores(o, perfiles().list); ['uso', 'lastloc', 'draft', 'draftT', 'aparte', 'sinMapa'].forEach(function (k) { if (antes[k] != null) V[k] = antes[k]; }); }
   try {
     if (nuevo.nubeCasa) put('nubeCasa', nuevo.nubeCasa); put('nubeVivo', String(Date.now())); N.poner(V); put('nube', n);
     (n.m === 'propio' ? L : S).setItem(P + 'nubeSes', JSON.stringify(ses));
@@ -249,6 +250,7 @@ function nuevaClave(user, sec, pass) {
 }
 // un informe con contenido que no se ha copiado ni impreso
 function sinCopiar() {
+  try { if (U.est && U.est.lista().length) return true; } catch (e) { } // los que quedaron a medias en la mesa
   try { var s = U.state(); if (!s || document.body.classList.contains('at-home')) return false; var R = N.get('registro'); return !(Array.isArray(R) && R.some(function (r) { return r && r.id === s._rid; })); } catch (e) { return false; }
 }
 function salir() {

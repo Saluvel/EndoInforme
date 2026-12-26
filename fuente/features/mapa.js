@@ -27,11 +27,11 @@ var EDA = [
   { id: 'eso_inf', sec: 'esofago', org: 'eso', z: '0,43 130,43 130,56 0,56', name: 'Esófago, tercio inferior', s: 'Tercio inferior', l: [44, 50, 'end'], m: [53, 49.5], pref: ['tercio inferior', 'tercio inferior del esófago'], re: /inferior/ },
   { id: 'ueg', sec: 'esofago', org: 'eso', z: '0,56 130,56 130,70 0,70', name: 'Unión esofagogástrica', s: 'UEG', l: [66, 59, 'start'], m: [55.6, 59.5], pref: ['unión esofagogástrica'], re: /uni[oó]n|ueg|cardias|esofagog/ },
   { id: 'fondo', sec: 'estomago', org: 'sto', z: '0,0 130,0 130,70 0,70', name: 'Fondo gástrico', s: 'Fondo', l: [19, 63, 'end'], m: [37, 63], pref: ['fondo gástrico (fórnix)', 'fondo gástrico', 'fondo'], re: /fondo|f[oó]rnix|cardias|retrovisi/ },
-  { id: 'cuerpo', sec: 'estomago', org: 'sto', z: '0,70 70,70 58,96 46,150 0,150', name: 'Cuerpo gástrico', s: 'Cuerpo', l: [15, 92, 'end'], m: [33, 92], pref: ['tercio medio del cuerpo', 'cuerpo gástrico', 'cuerpo'], re: /cuerpo|curvatura|pared/ },
+  { id: 'cuerpo', sec: 'estomago', org: 'sto', z: '0,70 70,70 58,96 46,150 0,150', name: 'Cuerpo gástrico', s: 'Cuerpo', l: [15, 92, 'end'], m: [33, 92], pref: ['cuerpo gástrico', 'cuerpo', 'tercio medio del cuerpo'], re: /cuerpo|curvatura|pared/ },
   { id: 'angulo', sec: 'estomago', org: 'sto', z: '58,96 70,70 74,70 74,150 46,150', name: 'Ángulo (incisura)', s: 'Ángulo', l: [60, 139, 'middle'], m: [61, 116], pref: ['ángulo (incisura angularis)', 'ángulo', 'incisura'], re: /[aá]ngulo|incisura/ },
   { id: 'antro', sec: 'estomago', org: 'sto', z: '74,60 97.6,60 97.6,150 74,150', name: 'Antro', s: 'Antro', l: [88, 128, 'middle'], m: [84, 111], pref: ['antro', 'antro gástrico', 'región prepilórica'], re: /antr|prepil/ },
   { id: 'piloro', sec: 'piloro', org: 'pil', name: 'Píloro', s: 'Píloro', l: [94, 89, 'end'], m: [100, 100], pref: ['píloro', 'canal pilórico'], re: /p[ií]lor/ },
-  { id: 'bulbo', sec: 'duodeno', org: 'duo', z: '101.2,0 130,0 130,107 101.2,107', name: 'Bulbo duodenal', s: 'Bulbo', l: [109, 88, 'middle'], m: [109, 98], pref: ['bulbo cara anterior', 'bulbo duodenal', 'bulbo'], re: /bulbo/ },
+  { id: 'bulbo', sec: 'duodeno', org: 'duo', z: '101.2,0 130,0 130,107 101.2,107', name: 'Bulbo duodenal', s: 'Bulbo', l: [109, 88, 'middle'], m: [109, 98], pref: ['bulbo duodenal', 'bulbo', 'bulbo cara anterior'], re: /bulbo/ },
   { id: 'd2', sec: 'duodeno', org: 'duo', z: '60,107 130,107 130,150 60,150', name: 'Segunda porción duodenal', s: 'Segunda porción', l: [123, 121, 'start'], m: [116, 120], pref: ['segunda porción', 'segunda porción duodenal'], re: /segunda|papila|rodilla|tercera|porci/ }
 ];
 var COL = [
@@ -468,6 +468,7 @@ function sinSitio(def, v) {
 }
 // agrega el hallazgo en la sección con la ubicación de la región ya marcada
 // q (desde «Informar en el mapa»): sin avisos ni mover el foco a la tarjeta; q.mp = punto tocado; q.like = hallazgo que se repite
+var AFINA = /\b(?:cara|pared|curvatura|tercio|anterior|posterior|proximal|distal)\b/;
 function addAt(r, fid, q) {
   var def = M.FIND[fid], s = M.SEC[r.sec]; if (!def || !s) return;
   var uid = q ? UI.addFinding(r.sec, fid, true, true) : UI.addFinding(r.sec, fid);
@@ -484,7 +485,8 @@ function addAt(r, fid, q) {
       if (!val && r.id !== 'recto' && r.id !== 'ileon') val = ch.filter(function (c) { return r.re.test(M.norm(c)) || r.re.test(String(c).toLowerCase()); })[0] || '';
       if (val) {
         if (f.type === 'locs') fi.v[f.id] = [val]; else fi.v[f.id] = val;
-        UI.campo.dicho(uid, f.id); M.renderAll();
+        // «Bulbo» tocado y la lista solo ofrece «bulbo cara anterior»: la cara no la dijo nadie, queda en gris por confirmar
+        if (AFINA.test(M.norm(val).replace(new RegExp(M.norm(r.name).replace(/[^a-z ]/g, '.'), 'g'), ' '))) { if (fi._s) fi._s[f.id] = JSON.stringify(fi.v[f.id]); } else UI.campo.dicho(uid, f.id); M.renderAll();
       }
     }
     var warn = false;

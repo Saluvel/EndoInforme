@@ -73,6 +73,8 @@
 .tbdato{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;font-weight:700;margin-bottom:7px}
 .tbdato i{font-style:normal;color:var(--accentInk);background:var(--accentSoft);border-radius:6px;padding:1px 6px}
 .tbdato em{font-style:normal;font-size:12.5px;color:var(--warn)}
+.tbviejo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--warn);margin:0 0 7px}
+.tbviejo span{flex:1 1 220px}
 .tbmm{display:inline-flex;align-items:center;gap:3px;font-weight:600;color:var(--ink2)}
 .tbmm input{width:44px;padding:4px 6px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .tbac{margin-left:auto;display:flex;gap:2px}

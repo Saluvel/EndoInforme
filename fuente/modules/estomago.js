@@ -319,23 +319,26 @@
     });
     return top;
   }
+  // regiones que el médico dijo que no exploró (Modo sala): no se describen
+  function sinVer(ctx) { var e = (ctx && ctx.sections && ctx.sections.estomago) || {}; return (e.nx && e.nx.ids || []).map(function (x) { return x === 'angulo' ? 'ángulo' : x; }); }
   function mucosaConHallazgos(h, ctx, operado, nodular) {
+    var nx = sinVer(ctx), RES = '\u0001Resto de la mucosa gástrica ' + (nx.length ? 'explorada ' : '') + 'de color y relieve conservados.';
     var fs = (ctx.sections && ctx.sections.estomago && ctx.sections.estomago.findings) || [];
     var muc = fs.filter(function (fi) { return NO_MUC.indexOf(fi.fid) < 0; });
     if (operado) {
       // la cirugía se describe en su hallazgo; la mucosa va después (\u0001) y sin duplicar "Muñón gástrico de mucosa normal"
       var otros = muc.filter(function (fi) { return fi.fid !== 'est_billroth' && fi.fid !== 'est_manga'; });
       var bill = fs.some(function (fi) { return fi.fid === 'est_billroth'; });
-      if (otros.length) return '\u0001' + h.sent('Resto de la mucosa gástrica de color y relieve conservados');
+      if (otros.length) return RES;
       return bill ? '' : '\u0001' + h.sent('Mucosa gástrica de color y relieve conservados');
     }
-    if (ctx.nHall) return neoTope(ctx) < 9 ? '' : '\u0001Resto de la mucosa gástrica de color y relieve conservados.'; // el hallazgo viene en el texto libre: no se sabe qué región compromete
-    if (!muc.length) return nodular ? 'Mucosa de fondo, cuerpo y ángulo de color y relieve conservados.' : 'Mucosa de fondo, cuerpo, ángulo y antro de color y relieve conservados.';
+    if (ctx.nHall) return neoTope(ctx) < 9 ? '' : RES; // el hallazgo viene en el texto libre: no se sabe qué región compromete
+    if (!muc.length && !nx.length) return nodular ? 'Mucosa de fondo, cuerpo y ángulo de color y relieve conservados.' : 'Mucosa de fondo, cuerpo, ángulo y antro de color y relieve conservados.';
     var hit = {}, unknown = false;
     muc.forEach(function (fi) { var r = regionsOf(fi); if (!r.length) unknown = true; r.forEach(function (x) { hit[x] = 1; }); });
-    if (nodular) hit.antro = 1;
+    if (nodular) hit.antro = 1; nx.forEach(function (x) { hit[x] = 1; });
     // ubicación no precisada: la mucosa sana se describe después de los hallazgos (\u0001)
-    if (unknown) return neoTope(ctx) < 9 ? '' : '\u0001Resto de la mucosa gástrica de color y relieve conservados.';
+    if (unknown) return neoTope(ctx) < 9 ? '' : RES;
     // tumor que no deja pasar el equipo: lo distal no se vio (el propio hallazgo lo dice)
     var tope = neoTope(ctx);
     var ok = REG.filter(function (x, i) { return !hit[x] && i <= tope; });
@@ -495,11 +498,12 @@
       // urgencia / UCI / pabellón: no se escriben por defecto las frases de tamizaje (Hill I, Kimura C-0)
       var urg = ['urgencia', 'UCI', 'pabellón'].indexOf(((ctx && ctx.values && ctx.values.eda_datos) || {}).contexto) >= 0;
       var sinCardias = fids.indexOf('est_funduplicatura') >= 0 || efs.some(function (fi) { return fi && fi.fid === 'eso_anastomosis'; }); // funduplicatura o esofagectomía: Hill no aplica
+      if (v.hill === 'I' && sinVer(ctx).indexOf('fondo') >= 0) sinCardias = true; // fondo no explorado: tampoco la retrovisión
       if (neoTope(ctx) < 2) sinCardias = true; // tumor alto infranqueable: no hay retrovisión
       if (v.hill === 'I' && fids.indexOf('est_manga') >= 0) sinCardias = true; // manga: la retrovisión no se da por hecha
       if (HILL[v.hill] && !sinCardias && !(conHernia && v.hill === 'I') && !(urg && v.hill === 'I')) out.push(retroF ? h.sent(h.cap(HILL[v.hill])) : h.sent('En retrovisión,', HILL[v.hill]));
       // Hill omitido por la hernia hiatal descrita en Esófago: la retrovisión no desaparece del informe
-      else if (conHernia && v.hill === 'I' && !retroF && efs.some(function (fi) { return fi && fi.fid === 'eso_hernia_hiatal'; })) out.push('En retrovisión, se aprecia el saco herniario descrito.');
+      else if (conHernia && v.hill === 'I' && !retroF && sinVer(ctx).indexOf('fondo') < 0 && efs.some(function (fi) { return fi && fi.fid === 'eso_hernia_hiatal'; })) out.push('En retrovisión, se aprecia el saco herniario descrito.');
       // esofagectomía con ascenso gástrico: el estómago es la plastia (sin fondo ni Kimura por defecto)
       var plastia = efs.some(function (fi) { return fi && fi.fid === 'eso_anastomosis' && fi.v && fi.v.tipo === 'esofagogástrica'; });
       // mucosa / atrofia

@@ -163,8 +163,8 @@ function vacia(R) {
 }
 function ajeno(R, x) { var s = x.sec, n = nrm(oracion(R, x.a, x.z).t), re = s === 'ileon' ? /ile(?:on|al|itis)|ileocec|ileoc/ : (ORG[s] || [])[1], o = organo(n, R.ex); return !!(re && o && o !== s && !(/colon|recto/.test(o) && s === 'recto' && /^eii_/.test((x.it.r && x.it.r.it.f || {}).id)) && !re.test(n) && !(x.it.r && re.test(nrm(x.it.r.label)))); }
 function pone(R) {
-  var antes = U.state()._rid; U.rapido.newReport(R.ex); if (miio() && miio() === antes && U.est) U.est.descarta(antes); // el que esta misma pantalla armó antes no queda estacionado
-  var st = U.state(), its = DX.parse(R.limpio).items, prev = {}, luz = [], desde = 0; miio(st._rid); U.primer.hizo = true;
+  var antes = U.state()._rid; U.rapido.newReport(R.ex); if (miio() && miio() === antes && U.est && OV && (OV.locked || OV.mio === antes)) U.est.descarta(antes); // el que esta misma pantalla armó antes no queda estacionado
+  var st = U.state(), its = DX.parse(R.limpio).items, prev = {}, luz = [], desde = 0; miio(st._rid); if (OV) OV.mio = st._rid; U.primer.hizo = true;
   if (U.contexto) { st._ctx = st._ctx || {}; st._ctx.no = st._ctx.no || {}; U.contexto.rules.forEach(function (r) { st._ctx.no[r.id] = 1; }); } // la indicación traída no cambia lo que su texto dice
   vacia(R); if (R.ex !== 'eda' && /\bno (?:se )?(?:logra|alcanza|llega|puede|pudo|consigue|intuba|progresa|avanza)|\bsin (?:lograr|alcanzar|llegar|intuba)|incomplet|rectosigmoidosc/.test(nrm(R.limpio + ' ' + R.t.split('\n')[0]))) st.sections.col_datos.v.alcance = st.sections.col_datos.v.ileo = ''; // si no se llegó, lo dice su frase
   Object.keys(st.sections).forEach(function (k) { (st.sections[k].findings || []).forEach(function (f) { prev[f.uid] = 1; }); });

@@ -6,7 +6,7 @@
 var PFX = 'endoinforme.v1.', FMT = 1, APP = 'EndoInforme';
 var KEYRE = /^endoinforme\.v1\.[A-Za-z0-9_-]+$/;
 // nunca se exportan ni se importan: borrador/paciente, desbloqueo, estados de sesión y de este equipo
-var EXCL = { draft: 1, desbloqueo: 1, clavePend: 1, updcheck: 1, respaldoPrevio: 1, respaldoAviso: 1, accesoEspera: 1 };
+var EXCL = { draft: 1, aparte: 1, desbloqueo: 1, clavePend: 1, updcheck: 1, respaldoPrevio: 1, respaldoAviso: 1, accesoEspera: 1 };
 var EXCLRE = /^nube|draft|borrador|paciente|patient|desbloq/i;
 var SECRET = { claves: 1, acceso: 1 };
 var KPREV = PFX + 'respaldoPrevio', KAVISO = PFX + 'respaldoAviso';

@@ -417,7 +417,7 @@
         { v: 'reservorio', label: 'Reservorio (pouch)', hint: 'Proctocolectomía total con reservorio ileoanal: se exploran anastomosis, cuff, reservorio y asa aferente (agregar hallazgo "Reservorio ileoanal")' }
       ] },
       { id: 'anast_tipo', label: 'Anastomosis', type: 'chips', default: 'ileocólica', options: ['ileocólica', 'ileorrectal'], show: function (v) { return v.alcance === 'anastomosis'; } },
-      { id: 'hasta', label: 'Hasta', type: 'select', default: 'colon transverso', options: HASTA, show: function (v) { return v.alcance === 'incompleto'; } },
+      { id: 'hasta', label: 'Hasta', type: 'select', default: '', qualityIf: function (v, ctx) { if (v.alcance !== 'incompleto') return false; if (has(v.hasta)) return true; try { return !has(scope(v, ctx).hasta); } catch (e) { return true; } }, options: HASTA, show: function (v) { return v.alcance === 'incompleto'; } },
       { id: 'motivo', label: 'Motivo examen incompleto', type: 'chips', default: '', options: [
         { v: 'preparación inadecuada', label: 'Preparación inadecuada' },
         { v: 'angulación fija', label: 'Angulación fija' },

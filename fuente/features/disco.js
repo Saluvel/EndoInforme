@@ -6,7 +6,7 @@ if (!T || typeof T.invoke !== 'function') return;
 var timer = 0, last = '';
 function snapshot() {
   var o = {};
-  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^endoinforme\./.test(k) && k !== 'endoinforme.v1.desbloqueo' && k !== 'endoinforme.v1.draft') o[k] = localStorage.getItem(k); } } catch (e) { }
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^endoinforme\./.test(k) && k !== 'endoinforme.v1.desbloqueo' && !/^endoinforme\.v1\.(?:draft|aparte$)/.test(k)) o[k] = localStorage.getItem(k); } } catch (e) { }
   return JSON.stringify(o);
 }
 function save() {

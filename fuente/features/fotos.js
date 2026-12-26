@@ -56,7 +56,7 @@ function nid() { return 'f' + (++seq).toString(36) + Math.random().toString(36).
 function nInf() { var n = 0; P.forEach(function (p) { if (p.inf) n++; }); return n; }
 function freeP(p) { try { if (p.url) URL.revokeObjectURL(p.url); if (p.turl) URL.revokeObjectURL(p.turl); } catch (e) { } p.base = null; p.url = p.turl = ''; }
 function clearAll(silent) {
-  var had = P.length; P.forEach(freeP); P = []; manual = false; notes = {}; IMPORT.gen++;
+  var had = P.length; P.forEach(freeP); P = []; manual = false; notes = {}; IMPORT.gen++; Object.keys(IMPORT.para).forEach(function (g) { if (IMPORT.para[g].en) delete IMPORT.para[g]; });
   if (U.fotoed) U.fotoed.close(true); closeLB(); closePick();
   if (G) renderGal(); updBtn(); syncBlock();
   if (had && !silent) toast('Fotos del examen borradas (' + had + ')');
@@ -500,7 +500,7 @@ function decodeFile(f) {
 function seqP(arr, fn) { var out = []; return arr.reduce(function (pr, x, i) { return pr.then(function () { return fn(x, i).then(function (r) { out.push(r); }); }); }, Promise.resolve()).then(function () { return out; }); }
 
 // ---------- importar ----------
-var IMPORT = { gen: 0, busy: 0, total: 0, done: 0 };
+var IMPORT = { para: {}, gen: 0, busy: 0, total: 0, done: 0 };
 function cmpP(a, b) {
   var ad = a.date != null, bd = b.date != null;
   if (ad !== bd) return ad ? -1 : 1;
@@ -524,7 +524,7 @@ function importFiles(files, opts) {
   function one() {
     var f = q.shift(); if (!f) return Promise.resolve();
     return decodeFile(f).then(function (ps) {
-      if (gen !== IMPORT.gen) { ps.forEach(freeP); return; }
+      if (gen !== IMPORT.gen) { var dn = IMPORT.para[gen]; if (!dn || (!dn.en && !dn.P)) { ps.forEach(freeP); return; } ps.forEach(function (p) { if (opts.site) p.site = opts.site; if (opts.txt) p.txt = opts.txt; (dn.en ? P : dn.P).push(p); }); if (dn.en) liveUpdate(); else dn.n = dn.P.length; return; } // su informe quedó a medias mientras llegaban: van con él
       ps.forEach(function (p) { if (opts.site) p.site = opts.site; if (opts.txt) p.txt = opts.txt; added.push(p); P.push(p); });
       if (!manual) sortAll();
       liveUpdate();
@@ -1193,8 +1193,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 // solo para pruebas / integración (no expone imágenes a almacenamiento alguno)
 window.EndoUI.fotos = { open: openGal, edit: startEdit, isOn: function () { return ON; }, close: closeGal, importFiles: importFiles, clear: clearAll, count: function () { return P.length; },
   // informe que queda a medias (core.js, estacionar): sus fotos se apartan con él, solo en memoria, y vuelven al retomarlo
-  guarda: function () { if (!P.length) return null; var x = { P: P, notes: notes, manual: manual, n: P.length }; P = []; notes = {}; manual = false; IMPORT.gen++; if (U.fotoed) U.fotoed.close(true); closeLB(); closePick(); if (G) renderGal(); updBtn(); syncBlock(); return x; },
-  pon: function (x) { if (!x || !x.P) return; P.forEach(freeP); P = x.P; notes = x.notes || {}; manual = !!x.manual; curRid = rid(); if (curRid) ridSeen[curRid] = 1; if (G) renderGal(); updBtn(); syncBlock(); },
+  viene: function () { return IMPORT.busy > 0 && !IMPORT.para[IMPORT.gen]; }, guarda: function () { var vi = IMPORT.busy > 0; if (!P.length && !vi) return null; var x = { P: P, notes: notes, manual: manual, n: P.length }; P = []; notes = {}; manual = false; Object.keys(IMPORT.para).forEach(function (g) { if (IMPORT.para[g].en) IMPORT.para[g] = x; }); if (vi) IMPORT.para[IMPORT.gen] = x; IMPORT.gen++; if (U.fotoed) U.fotoed.close(true); closeLB(); closePick(); if (G) renderGal(); updBtn(); syncBlock(); return x; },
+  pon: function (x) { if (!x || !x.P) return; P.forEach(freeP); P = x.P; x.en = 1; notes = x.notes || {}; manual = !!x.manual; curRid = rid(); if (curRid) ridSeen[curRid] = 1; if (G) renderGal(); updBtn(); syncBlock(); },
   suelta: function (x) { if (x && x.P) { x.P.forEach(freeP); x.P = null; } }, lastImportMs: function () { return IMPORT.last; }, setOn: setOn, setLabels: setLab, _decode: { dicom: dcmDecode, tiff: tiffDecode, sniff: sniff } };
 // para el editor (fotoeditor.js): misma lista, misma imagen, misma leyenda
 window.EndoUI.fotos.ed = {

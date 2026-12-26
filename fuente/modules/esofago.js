@@ -369,9 +369,10 @@
       // (\u0001: el motor escribe lo que sigue después de los hallazgos)
       return h.join(pre, nos ? '\u0001' + nos : '');
     }
-    if (!n0) return ceTxt === 'post' ? '' : 'Mucosa de los tres tercios de aspecto normal.'; // la revisión tras la extracción la describe el hallazgo
+    var nx = sinVer(ctx); nx.forEach(function (x) { hit[x] = 1; }); // lo que no exploró no se describe
+    if (!n0 && !nx.length) return ceTxt === 'post' ? '' : 'Mucosa de los tres tercios de aspecto normal.'; // la revisión tras la extracción la describe el hallazgo
     // ubicación no precisada: la mucosa sana se describe después de los hallazgos (\u0001)
-    if (unknown) return '\u0001Resto de la mucosa esofágica de aspecto normal.';
+    if (unknown) return '\u0001Resto de la mucosa esofágica ' + (nx.length ? 'explorada ' : '') + 'de aspecto normal.';
     var ok = ['superior', 'medio', 'inferior'].filter(function (x) { return !hit[x]; });
     if (!ok.length) return '';
     return ok.length === 1 ? 'Mucosa del tercio ' + ok[0] + ' de aspecto normal.' : 'Mucosa de los tercios ' + yList(h, ok) + ' de aspecto normal.';
@@ -387,6 +388,7 @@
       return false;
     });
   }
+  function sinVer(ctx) { var e = (ctx && ctx.sections && ctx.sections.esofago) || {}; return (e.nx && e.nx.ids || []).map(function (x) { return { eso_sup: 'superior', eso_med: 'medio', eso_inf: 'inferior' }[x] || x; }); }
   function findsIn(ctx, secs) {
     var S = (ctx && ctx.sections) || {}, out = [];
     secs.forEach(function (k) { ((S[k] && S[k].findings) || []).forEach(function (fi) { if (fi && fi.fid) out.push(fi); }); });
@@ -464,7 +466,8 @@
       var z = '';
       var stopE = noAvanza(ctx) === 'esofago';
       var gTot = (((ctx && ctx.sections && ctx.sections.estomago && ctx.sections.estomago.findings) || []).some(function (x) { return x && x.fid === 'est_gastrectomia_total'; }));
-      if (stopE) z = ''; // sin paso del equipo no se evalúa la unión esofagogástrica
+      if (ctx && ctx.hasFindings && sinVer(ctx).indexOf('ueg') >= 0) z = ''; // unión no explorada
+      else if (stopE) z = ''; // sin paso del equipo no se evalúa la unión esofagogástrica
       else if (gTot || fids.indexOf('eso_anastomosis') >= 0) z = ''; // gastrectomía total o esofagectomía: no hay unión esofagogástrica nativa
       else if (distalLesion(ctx)) {
         // esofagitis LA C/D, cáustica o necrosis distal: no afirmar línea Z regular ni relación normal con la UEG

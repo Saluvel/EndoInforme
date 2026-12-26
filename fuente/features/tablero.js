@@ -126,6 +126,10 @@ function ficha(P) {
   if (falta && p.s >= 0) h.appendChild(mk('em', '', 'falta el tamaño'));
   var ac = mk('div', 'tbac'), ot = mk('button', 'btn ghost sm', 'Otro igual'), qu = mk('button', 'btn ghost sm danger', 'Quitar'), ta = mk('button', 'btn ghost sm', 'Tarjeta completa ›'); ta.title = 'NICE, JNET, Kudo, inyección, clips, lecho y márgenes';
   ot.title = 'Otro con el mismo lugar, tamaño, forma y técnica'; ot.onclick = function () { otro(p.u); }; qu.onclick = function () { quita(p.u); }; ta.onclick = function () { cierra(p.u); }; ac.appendChild(ot); ac.appendChild(qu); ac.appendChild(ta); h.appendChild(ac); F.appendChild(h);
+  if (C.viejo(p.fi)) { // su texto escrito a mano no sigue estos cambios
+    var av = mk('div', 'tbviejo'), us = mk('button', 'btn sm', 'Usar el texto nuevo'), mio = mk('button', 'btn ghost sm', 'Mantener el mío'); av.setAttribute('role', 'status'); av.appendChild(mk('span', '', 'Editaste a mano el texto de este pólipo: no siguió el cambio.'));
+    us.onclick = function () { cambia(p.u, function (fi) { delete fi.ot; delete fi.oc; delete fi.ob; }); }; mio.onclick = function () { cambia(p.u, function (fi) { fi.ob = fi._at + '\n' + fi._ac; }); }; av.appendChild(us); av.appendChild(mio); F.appendChild(av);
+  }
   var D = M.FIND[FID].fields, op = function (id) { return D.filter(function (f) { return f.id === id; })[0].options; };
   var r1 = mk('div', 'tbf'); FOR.forEach(function (f) { var b = mk('button', 'chip fo' + (p.fo === f ? ' on' : '')); b.innerHTML = forma(f, 22); b.appendChild(mk('span', '', f)); b.setAttribute('aria-pressed', p.fo === f); b.title = (op('paris').filter(function (o) { return o.v === f; })[0] || {}).hint || ''; b.onclick = function () { cambia(p.u, function (fi) { di(fi, 'paris', f); }); }; r1.appendChild(b); });
   r1.appendChild(otros(op('paris'), p.fo, FOR, 'Otra forma de París', function (v) { cambia(p.u, function (fi) { di(fi, 'paris', v); }); })); F.appendChild(r1);
@@ -151,18 +155,24 @@ function gesto() {
   var muestra = function (s, mm) { var w = W() / 8, q = g.p, te = q && !C.enLapiz(q.fi, 'reseccion') && !propia() ? q.te : tecDe(mm); B.mi.style.transform = 'translate(' + (s + .5) * w + 'px,' + yDe(mm) + 'px)'; B.mi.classList.toggle('on', !q || !B.pol[q.u]); lupa(s, mmT(mm), (s + .5) * w, yDe(mm), SEG[s].n, TN[te] || ''); };
   var mueve = function (x, y, ini) {
     if (!g) return; if (!ini && !g.fino) { if (Math.hypot(x - g.x, y - g.y) < 6) return; g.fino = true; }
-    var s = colDe(x), mm = g.fino ? mmDe(y) : filaDe(y); g.s = s; g.mm = mm; if (g.p && B.pol[g.p.u]) { var e = B.pol[g.p.u]; e.classList.add('va'); e.style.transform = 'translate(' + (s + .5) * W() / 8 + 'px,' + yDe(mm) + 'px)'; e.style.zIndex = 4; } muestra(s, mm);
+    var s = colDe(x), mm = medida(g, y); g.s = s; g.mm = mm; if (g.p && B.pol[g.p.u]) { var e = B.pol[g.p.u]; e.classList.add('va'); e.style.transform = 'translate(' + (s + .5) * W() / 8 + 'px,' + yDe(mm) + 'px)'; e.style.zIndex = 4; } muestra(s, mm);
+  };
+  // el pólipo se toma por donde esté: cuenta lo que se mueve el dedo, no dónde lo tocó. Si solo se va de lado, conserva su tamaño exacto
+  var medida = function (k, y) {
+    if (k.suelto && k.p.mm) return k.p.mm; if (!k.p || k.suelto) return k.fino ? mmDe(y) : filaDe(y);
+    var a = k.p.mm, d = y - k.y; if (Math.abs(d) < 12) return a; var n = mmDe(yDe(a) + d + (d < 0 ? 12 : -12)); return d < 0 ? Math.max(a, n) : Math.min(a, n);
   };
   var fin = function (vale, x, y) {
     if (!g) return; if (vale && (x < -14 || x > W() + 14 || y < -26 || y > H() + 26)) vale = false; // soltar fuera del tablero no escribe nada
     clearTimeout(g.t); var k = g; g = null; sinLupa(); if (k.p && B.pol[k.p.u]) B.pol[k.p.u].classList.remove('va'); if (!vale) { pinta(); return; }
     if (k.p && !k.suelto) { if (k.fino) { B.sel = k.p.u; if (k.s === k.p.s && k.mm === k.p.mm) pinta(); else situa(k.p, k.s, k.mm); } else { B.sel = B.sel === k.p.u ? '' : k.p.u; pinta(); } return; }
-    var s = colDe(x), mm = k.fino ? mmDe(y) : filaDe(y); if (k.suelto) { situa(k.p, s, k.fino || !k.p.mm ? mm : k.p.mm); return; } pon(s, mm);
+    var s = colDe(x), mm = medida(k, y); if (k.suelto) { situa(k.p, s, mm); return; } pon(s, mm);
   };
   tab.addEventListener('pointerdown', function (e) {
     if (e.button || !e.isPrimary || e.target.closest('.tbasa')) return; if (g) return fin(false); e.preventDefault(); tab.focus({ preventScroll: true }); try { tab.setPointerCapture(e.pointerId); } catch (x) { }
     var q = loc(e), P = lista().filter(function (p) { return p.s >= 0 && p.mm; }), c = P.map(function (p) { var z = lugar(p, P); return [Math.hypot(z[0] - q[0], z[1] - q[1]), p]; }).sort(function (a, b) { return a[0] - b[0]; })[0], s = B.sel && de(B.sel);
-    g = { id: e.pointerId, x: q[0], y: q[1], fino: false, p: c && c[0] < 18 ? c[1] : null }; if (!g.p && s && (s.s < 0 || !s.mm)) { g.p = s; g.suelto = true; } if (!g.p || g.suelto) g.t = setTimeout(function () { if (g) mueve(g.x, g.y, true); }, e.pointerType === 'mouse' ? 0 : 90);
+    g = { id: e.pointerId, x: q[0], y: q[1], fino: false, p: c && c[0] < 18 ? c[1] : null }; if (!g.p && s && (s.s < 0 || !s.mm && s.s === colDe(q[0]))) { g.p = s; g.suelto = true; } // el que ya tiene lugar solo espera su tamaño: otra columna es otro pólipo
+    if (!g.p || g.suelto) g.t = setTimeout(function () { if (g) mueve(g.x, g.y, true); }, e.pointerType === 'mouse' ? 0 : 90);
   });
   tab.addEventListener('pointermove', function (e) { if (!g || g.id !== e.pointerId) return; var q = loc(e); mueve(q[0], q[1]); });
   tab.addEventListener('pointerup', function (e) { if (!g || g.id !== e.pointerId) return; var q = loc(e); fin(true, q[0], q[1]); });
@@ -189,7 +199,7 @@ function teclas(e) {
   if (inp || z || e.altKey) { if (e.key === 'Enter' && t.tagName === 'INPUT') t.blur(); return; }
   var enTab = !t || t === document.body || t === B.m || t === B.tab, d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
   if (d && enTab) { e.preventDefault(); e.stopPropagation(); cur = cur ? [Math.max(0, Math.min(7, cur[0] + d[0])), Math.max(0, Math.min(N - 1, cur[1] + d[1]))] : [1, 1]; var mm = TAM[cur[1]], x = (cur[0] + .5) * W() / 8; B.mi.style.transform = 'translate(' + x + 'px,' + yDe(mm) + 'px)'; B.mi.classList.add('on'); lupa(cur[0], mmT(mm), x, yDe(mm), SEG[cur[0]].n, TN[tecDe(mm)]); }
-  else if (e.key === 'Enter' && enTab) { e.preventDefault(); e.stopPropagation(); if (cur) { var s = B.sel && de(B.sel), c = cur; sinLupa(); if (s && (s.s < 0 || !s.mm)) situa(s, c[0], s.mm || TAM[c[1]]); else pon(c[0], TAM[c[1]]); } else cierra(); }
+  else if (e.key === 'Enter' && enTab) { e.preventDefault(); e.stopPropagation(); if (cur) { var s = B.sel && de(B.sel), c = cur; sinLupa(); if (s && (s.s < 0 || !s.mm && s.s === c[0])) situa(s, c[0], s.mm || TAM[c[1]]); else pon(c[0], TAM[c[1]]); } else cierra(); }
   else if ((e.key === 'Delete' || e.key === 'Backspace') && B.sel) { e.preventDefault(); e.stopPropagation(); quita(B.sel); }
   else if (/^\d$/.test(e.key) && B.sel) { e.preventDefault(); e.stopPropagation(); clearTimeout(digT); dig += e.key; digT = setTimeout(function () { dig = ''; }, 900); var v = +dig; if (v > 0 && v < 200) cambia(B.sel, function (fi) { di(fi, 'size', v); }, dig.length > 1); }
   else if (!enTab && (e.key === 'Enter' || e.key === ' ' || e.key === 'Tab')) return; else e.stopPropagation();
