@@ -107,7 +107,7 @@ var PHR = [
   [/\b(?:lesion(?:es)? )?(?:de )?extension lateral\b/g, 'lst'], [/\bgranular homogene[oa]s?\b/g, 'lst-g-h'], [/\bgranular nodular(?: mixt[oa])?\b/g, 'lst-g-nm'],
   [/\bno granular (?:pseudo ?deprimid[oa]?|pseudodeprimid[oa]?)\b/g, 'lst-ng-pd'], [/\bno granular (?:plan[oa] )?elevad[oa]?\b/g, 'lst-ng-fe'],
   // «lesión antral de aspecto subepitelial», «pólipo corporal»: el adjetivo de sitio es el sitio (Lucho, dictado)
-  [/\b(lesion(?:es)?|polipos?|ulceras?|nodulos?|xantomas?|erosion(?:es)?|lipomas?|tumor(?:es)?|masas?) (antral(?:es)?|corporal(?:es)?|fundic[oa]s?)\b/g, function (m, a, b) { return a + ' en ' + (/^antral/.test(b) ? 'antro' : /^corporal/.test(b) ? 'cuerpo' : 'fondo gastrico'); }]
+  [/\b(lesion(?:es)?|polipos?|ulceras?|nodulos?|xantomas?|erosion(?:es)?|lipomas?|tumor(?:es)?|masas?|angiectasias?|angiodisplasias?|pancreas (?:ectopico|aberrante)|cicatri(?:z|ces)(?: ulcerosas?)?|leiomiomas?|gist|adenomas?) (antral(?:es)?|corporal(?:es)?|fundic[oa]s?)\b/g, function (m, a, b) { return a + ' en ' + (/^antral/.test(b) ? 'antro' : /^corporal/.test(b) ? 'cuerpo' : 'fondo gastrico'); }]
 ];
 // «un clip», «una banda», «un cc»: el artículo antes de una unidad es 1; «se ligan 4» son cuatro bandas (v1.2.80)
 function unoes1(q) { return q.replace(/\bun[ao]? (?=(?:hemo|endo)?clips?\b|banda\b|cc\b|ml\b|mililitro\b|watts?\b)/g, '1 ').replace(/\b((?:se )?lig(?:an|aron|ad[ao]s|amos|a|o)) (?:con )?(\d{1,2})\b(?! ?(?:mm|cm|band|sesi|[.,]\d))/g, '$1 con $2 bandas'); }

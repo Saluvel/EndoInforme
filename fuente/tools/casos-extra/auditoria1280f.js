@@ -34,7 +34,8 @@ var NOM = [
   ['COLONOSCOPIA\nPaciente: Rosalba Flores Blanco. RUT 7.654.321-K\nHasta ciego. Manchas rojas en recto. Boston 9. Se explica a Rosalba.', /Rosalba|Flores|Blanco|7\.654/i, /manchas rojas/i],
   ['EDA DE EDUVIGIS PEREDA SOTO, 56 AÑOS. ESOFAGO CON VARICES GRANDES CON MANCHAS ROJAS. ESTOMAGO Y DUODENO NORMALES.', /EDUVIGIS|PEREDA|SOTO/i, /v[áa]rices/i],
   ['Informe EDA paciente eduvigis tranamil huenchul 45 años. esofago normal. estomago normal. duodeno normal.', /eduvigis|tranamil|huenchul/i, /ES[ÓO]FAGO/],
-  ['EDA. Esófago, estómago y duodeno normales. Atte. Fidelmo Ancapichún Pineda, Gastroenterólogo.', /Fidelmo|Ancapich|Pineda/i, /ES[ÓO]FAGO/]
+  ['EDA. Esófago, estómago y duodeno normales. Atte. Fidelmo Ancapichún Pineda, Gastroenterólogo.', /Fidelmo|Ancapich|Pineda/i, /ES[ÓO]FAGO/],
+  ['COLONOSCOPIA\nPACIENTE: MARIA INVENTADA FALSA\nRUT: 9.876.543-2 EDAD: 67\nSE LLEGA A CIEGO. COLON Y RECTO NORMALES.', /MARIA|INVENTADA|FALSA/i, /hasta ciego/i]
 ];
 var PARSE = function (L) { return L.map(function (x) { EndoUI.rapido.newReport(x[0]); var I = EndoUI.dictexamen.parse(x[1]).items, c = {}; I.forEach(function (i) { if (i.status === 'warn' && !i.low) c[i.key] = { on: true }; }); EndoUI.dictexamen.apply(I.filter(function (i) { return !i.low && i.kind !== 'cmd'; }), c); EndoUI.mapa.renderAll(); return { q: I.map(function (i) { return (i.kind === 'bad' ? 'bad' : i.status) + ' ' + i.src + ' ' + (i.guess || []).join('; '); }).join(' ¦ '), b: I.filter(function (i) { return i.kind === 'bad'; }).map(function (i) { return i.src; }), x: EndoUI.toText().split('\nRECOMENDACIONES')[0] }; }); };
 module.exports = [
