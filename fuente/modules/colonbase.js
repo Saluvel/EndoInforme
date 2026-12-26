@@ -1188,11 +1188,11 @@
       var sg = arr(v.signos).map(function (x) { return x === 'telangiectasias' && has(v.tel_ext) ? 'telangiectasias ' + v.tel_ext : x; });
       return h.join(
         h.sent(ctx && ctx.section === 'colon' ? 'En el colon sigmoides distal se observan' : 'En el recto se observan', sg.length ? h.list(sg) : 'cambios mucosos', has(v.hasta) ? ', que se extienden hasta ' + n(v.hasta) + ' cm del margen anal' : '',
-          ', sin sangrado activo ni estigmas de sangrado reciente'),
-        h.sent('Hallazgos compatibles con proctitis actínica crónica', has(v.vrs) ? '(Vienna Rectoscopy Score ' + v.vrs + ')' : '')
+          v._tal ? '' : ', sin sangrado activo ni estigmas de sangrado reciente'),
+        h.sent('Hallazgos compatibles con proctitis actínica' + (v._tal && !v._cro ? '' : ' crónica'), has(v.vrs) ? '(Vienna Rectoscopy Score ' + v.vrs + ')' : '')
       );
     },
-    concl: function (v) { return 'Proctitis actínica crónica' + (has(v.vrs) ? ' (VRS ' + v.vrs + ')' : ''); }
+    concl: function (v) { return 'Proctitis actínica' + (v._tal && !v._cro ? '' : ' crónica') + (has(v.vrs) ? ' (VRS ' + v.vrs + ')' : ''); }
   });
 
   // ---- Úlcera rectal solitaria ----

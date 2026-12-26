@@ -918,14 +918,14 @@
     ].concat(txFields({ def: ['apc'], res: 'sin_inc', opts: ['apc', 'bipolar', 'polvo'] })),
     text: function (v, h, ctx) {
       var tel = { escasas: 'escasas telangiectasias', multiples: 'múltiples telangiectasias', confluentes: 'telangiectasias confluentes' }[v.telang] || 'telangiectasias';
-      var seg = ctx.section === 'colon' ? 'En el colon sigmoides distal' : 'En el recto';
-      var s1 = h.sent(seg + (hs(v.ext) ? ', hasta ' + h.cm(v.ext) + ' del margen anal,' : '') + ' se observan ' + cl([tel, v.friab ? 'con friabilidad mucosa' : '', arr(v.otros).length ? h.list(arr(v.otros)) : '', v.sangrado === 'napa' ? 'con sangrado activo en napa' : 'sin sangrado activo']) + ', compatible con proctopatía actínica');
+      var seg = ctx.section === 'colon' ? 'En el colon sigmoides distal' : 'En el recto', nad = v._tal && !v.telang; /* un informe pegado que solo dice «proctopatía actínica» no nombró telangiectasias (v1.2.80) */
+      var s1 = nad ? h.sent(seg + (hs(v.ext) ? ', hasta ' + h.cm(v.ext) + ' del margen anal,' : '') + ' se observa proctopatía actínica' + (v.friab || arr(v.otros).length || v.sangrado === 'napa' ? ', ' + cl([v.friab ? 'con friabilidad mucosa' : '', arr(v.otros).length ? h.list(arr(v.otros)) : '', v.sangrado === 'napa' ? 'con sangrado activo en napa' : '']) : '')) : h.sent(seg + (hs(v.ext) ? ', hasta ' + h.cm(v.ext) + ' del margen anal,' : '') + ' se observan ' + cl([tel, v.friab ? 'con friabilidad mucosa' : '', arr(v.otros).length ? h.list(arr(v.otros)) : '', v.sangrado === 'napa' ? 'con sangrado activo en napa' : v._tal ? '' : 'sin sangrado activo']) + ', compatible con proctopatía actínica');
       var s2 = txText(v, h);
       if (s2 && hs(v.sesion)) s2 = s2.replace(/\.$/, '') + ' (sesión nº ' + n2(h, v.sesion) + ').';
       return h.join(s1, s2);
     },
     concl: function (v, h) {
-      var main = 'proctopatía actínica con ' + ({ escasas: 'escasas telangiectasias', multiples: 'múltiples telangiectasias', confluentes: 'telangiectasias confluentes' }[v.telang] || 'telangiectasias') + (v.sangrado === 'napa' ? ', con sangrado activo' : '');
+      var main = 'proctopatía actínica' + (v._tal && !v.telang ? '' : ' con ' + ({ escasas: 'escasas telangiectasias', multiples: 'múltiples telangiectasias', confluentes: 'telangiectasias confluentes' }[v.telang] || 'telangiectasias')) + (v.sangrado === 'napa' ? ', con sangrado activo' : '');
       var tx = txConcl(v, h);
       if (tx && hs(v.sesion)) tx += ' (sesión nº ' + n2(h, v.sesion) + ')';
       return joinConcl(h, main, tx);

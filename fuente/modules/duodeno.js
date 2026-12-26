@@ -333,7 +333,7 @@
         : 'mucosa eritematosa y edematosa';
       return h.join(
         h.sent(h.cap(extPhrase(v.ext)), 'se observa', base + h.opt(v.patron, ', de distribución '),
-          ', sin estigmas de sangrado reciente'),
+          v._tal ? '' : ', sin estigmas de sangrado reciente'),
         h.sent('Hallazgo compatible con duodenitis', v.tipo || '', v.grado || ''));
     },
     concl: function (v, h) {

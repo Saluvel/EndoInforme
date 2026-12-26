@@ -54,7 +54,7 @@
       return false;
     }
   }
-  function optsOf(f) { return (f.options || []).map(function (o) { return typeof o === 'object' ? { v: String(o.v), label: o.label || String(o.v), hint: o.hint, short: o.short } : { v: String(o), label: String(o) }; }); }
+  function optsOf(f) { return (f.options || []).map(function (o) { return typeof o === 'object' ? { v: String(o.v), label: o.label || String(o.v), hint: o.hint, short: o.short, raro: o.raro } : { v: String(o), label: String(o) }; }); }
   function emptyVal(f) { return (f.type === 'multi' || f.type === 'locs') ? [] : (f.type === 'bool' ? false : ''); }
   function defaults(fields) { var v = {}; (fields || []).forEach(function (f) { v[f.id] = f.default !== undefined ? clone(f.default) : emptyVal(f); }); return v; }
   // Preferencias propias del médico (campos con f.pref, p. ej. su esquema de sedación con dosis): { secId: { fid: valor } }.
@@ -1126,7 +1126,7 @@
       if (egOK && /^eg_(ama|inc|cme|cma)$/.test(f.id)) return;
       if (egOK && f.id === 'eg_ame') { var eb = eggimBox(fields, v, onChange); items.push({ f: f, box: eb }); grid.appendChild(eb); return; }
       if (bostOK && f.id === 'bost_d') { var bb = bostonBox(fields, v, onChange); items.push({ f: f, box: bb }); grid.appendChild(bb); return; }
-      var box = el('div', { 'data-f': f.id, class: 'fld' + (f.desc ? ' fdesc' : '') + (f.wide || f.desc || f.type === 'multi' || f.type === 'locs' || ((f.type === 'chips' || f.type === 'loc') && (optsOrLocs(f, locs).length > 6)) ? ' wide' : '') });
+      var box = el('div', { 'data-f': f.id, class: 'fld' + (f.desc ? ' fdesc' : '') + (f.wide || f.desc || f.type === 'multi' || f.type === 'locs' || ((f.type === 'chips' || f.type === 'loc') && (optsOrLocs(f, locs).filter(function (o) { return !o.raro; }).length > 6)) ? ' wide' : '') });
       box._fd = f; box._v = v; // a qué dato y a qué lesión pertenece (corrigen.js)
       if (f.label) box.appendChild(scaleLabel(f, locs, { f: f, v: v, box: box }));
       if (!boxed && window.EndoUI && window.EndoUI.borde) window.EndoUI.borde.boton(box.firstChild, f, ids);
@@ -1143,9 +1143,9 @@
       };
       var t = f.type;
       if (t === 'chips' || t === 'loc' || t === 'multi' || t === 'locs') {
-        var many = t === 'multi' || t === 'locs', nOp = optsOrLocs(f, locs).length, wrap = el('div', { class: 'chips' + (f.desc ? ' desc' + (nOp <= 5 ? ' dn' + nOp : '') : '') });
+        var many = t === 'multi' || t === 'locs', nOp = optsOrLocs(f, locs).filter(function (o) { return !o.raro; }).length, wrap = el('div', { class: 'chips' + (f.desc ? ' desc' + (nOp <= 5 ? ' dn' + nOp : '') : '') });
         optsOrLocs(f, locs).forEach(function (o) {
-          var on = many ? (v[f.id] || []).indexOf(o.v) >= 0 : String(v[f.id]) === o.v;
+          var on = many ? (v[f.id] || []).indexOf(o.v) >= 0 : String(v[f.id]) === o.v; if (o.raro && !on) return;
           // f.desc (escalas EII, v1.2.50): cada opción muestra su criterio debajo del puntaje, sin abrir ⓘ
           var b = f.desc ? el('button', { class: 'chip dchip' + (on ? ' on' : ''), title: o.hint || '', type: 'button' }, [el('b', { text: o.label }), el('span', { text: o.short || o.hint || '' })])
             : el('button', { class: 'chip' + (on ? ' on' : ''), title: o.hint || '', text: o.label, type: 'button' });

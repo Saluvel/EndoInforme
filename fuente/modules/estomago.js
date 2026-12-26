@@ -877,6 +877,7 @@
       { id: 'sangrado', label: 'Sangrado activo en napa', type: 'bool', default: false, show: function (v) { return v.sev === 'grave'; } },
     ],
     text: function (v, h) {
+      if (v._tal && v.sev === 'grave' && !v.sangrado) return h.sent(enArt(h, v.locs, true), 'se observa gastropatía portal hipertensiva grave'); // traído de un texto que solo dijo «severa»: ni manchas ni «sin sangrado» (v1.2.80)
       var base = v.sev === 'grave'
         ? 'patrón en mosaico con manchas rojas y rojo cereza superpuestas' + (v.sangrado ? ', con sangrado activo en napa' : ', sin sangrado activo')
         : 'patrón en mosaico' + (v.sev ? ', sin signos rojos' : ''); // sin severidad elegida no se afirma nada de los signos rojos

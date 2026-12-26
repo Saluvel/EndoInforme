@@ -34,10 +34,11 @@
   ];
   var N_OPTS = [
     { v: '1', label: '1' }, { v: '2', label: '2' }, { v: '3', label: '3' }, { v: '4', label: '4' }, { v: '5', label: '5' },
+    { v: '6', label: '6', raro: 1 }, { v: '7', label: '7', raro: 1 }, { v: '8', label: '8', raro: 1 }, { v: '9', label: '9', raro: 1 }, { v: '10', label: '10', raro: 1 }, // solo se ven si se dictó ese número (v1.2.80)
     { v: 'múltiples', label: 'Múltiples (>5)' }, { v: 'numerosos', label: 'Numerosos (>20)' }
   ];
-  var NW = { '1': 'una', '2': 'dos', '3': 'tres', '4': 'cuatro', '5': 'cinco', 'múltiples': 'múltiples', 'numerosos': 'numerosas' };
-  var NWM = { '1': 'un', '2': 'dos', '3': 'tres', '4': 'cuatro', '5': 'cinco', 'múltiples': 'múltiples', 'numerosos': 'numerosos' };
+  var NW = { '1': 'una', '2': 'dos', '3': 'tres', '4': 'cuatro', '5': 'cinco', '6': 'seis', '7': 'siete', '8': 'ocho', '9': 'nueve', '10': 'diez', 'múltiples': 'múltiples', 'numerosos': 'numerosas' };
+  var NWM = { '1': 'un', '2': 'dos', '3': 'tres', '4': 'cuatro', '5': 'cinco', '6': 'seis', '7': 'siete', '8': 'ocho', '9': 'nueve', '10': 'diez', 'múltiples': 'múltiples', 'numerosos': 'numerosos' };
 
   // ---------------------------------------------------------------- utilidades
   function has(x) {
@@ -175,10 +176,10 @@
         var hemo = listY(arr(v.hemo));
         if (v.lecho === 'limpio') out.push(h.sent('lecho limpio, sin sangrado ni lesión residual'));
         else if (v.lecho === 'autolimitado') out.push(h.sent('sangrado leve inmediato del lecho, autolimitado; sin lesión residual visible'));
-        else if (v.lecho === 'tratado') { out.push(h.sent('sangrado inmediato del lecho, que se controla', hemo ? 'mediante ' + hemo : '')); hemo = ''; }
+        else if (v.lecho === 'tratado') { var nCl = has(v.clips) && +v.clips > 0 && v._hcl ? (+v.clips === 1 ? '1 clip' : num(v.clips) + ' clips') : ''; out.push(h.sent('sangrado inmediato del lecho, que se controla', hemo || nCl ? 'mediante ' + [nCl, hemo].filter(Boolean).join(' y ') : '')); hemo = ''; }
         else if (v.lecho === 'residual') out.push(h.sent('se aprecia tejido residual en los márgenes del lecho'));
         if (hemo) out.push(h.sent('se complementa con', hemo));
-        if (has(v.clips) && Number(v.clips) > 0) out.push(Number(v.clips) === 1 ? 'Se coloca 1 clip sobre el defecto.' : 'Se colocan ' + num(v.clips) + ' clips para cierre del defecto.');
+        if (has(v.clips) && Number(v.clips) > 0 && !(v._hcl && v.lecho === 'tratado')) out.push(Number(v.clips) === 1 ? 'Se coloca 1 clip sobre el defecto.' : 'Se colocan ' + num(v.clips) + ' clips para cierre del defecto.');
         if (v.recup === true) out.push(h.sent(v.tx === 'pinza' ? 'se recupera el material' : P(v, 'se recupera la pieza', 'se recuperan las piezas'), 'para estudio histológico'));
         else if (v.recup === false) out.push(h.sent('no se logra recuperar', P(v, 'la pieza', 'las piezas')));
       }
