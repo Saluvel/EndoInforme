@@ -76,9 +76,10 @@ function eda(s, S, vals, out) {
     var lim = D.concat(Pi).filter(function (f) { return f.fid === 'duo_limitacion'; })[0];
     var h = r && r.seg === 'bulbo' ? 'bulbo' : lim ? (lim.v || {}).hasta : (vals.duodeno || {}).alcance === 'bulbo' ? 'bulbo' : '';
     if (lim && !has((lim.v || {}).hasta) && !r) { D.forEach(function (f) { if (!sinD.test(f.fid) && f.fid !== 'hem_riesgo') add(f, locs(f)[0] || '', 'el informe dice que no se evaluó el duodeno'); }); fr(DUO, 'el informe dice que no se evaluó el duodeno'); }
+    var PAP = /^(?:duo_papil|les_spigelman$)/, peri = function (f) { return PAP.test(f.fid) || f.fid === 'duo_diverticulo' && (f.v || {}).tipo !== 'bulbo'; }; // la papila está en la segunda porción
     if (h === 'bulbo' || h === 'rodilla') {
       var pq = 'el examen llegó solo hasta ' + (h === 'bulbo' ? 'el bulbo' : 'la rodilla duodenal');
-      D.forEach(function (f) { var x = sinD.test(f.fid) ? '' : locs(f).filter(function (l) { return LEJ.test(l) || (h === 'bulbo' && /rodilla/.test(l)); })[0]; if (x) add(f, x, pq); });
+      D.forEach(function (f) { var x = sinD.test(f.fid) ? '' : locs(f).filter(function (l) { return LEJ.test(l) || (h === 'bulbo' && /rodilla/.test(l)); })[0]; if (x || !sinD.test(f.fid) && peri(f)) add(f, x || '', pq); });
       fr(LEJ, pq, /esofag|gastr|antr|cuerpo/);
     }
   }

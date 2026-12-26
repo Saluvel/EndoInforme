@@ -69,6 +69,7 @@ var PHR = [
   [/\bno (?:fue |es |ha sido )?(?:posible )?(?:evaluad[oa]s?|explorad[oa]s?|evaluar(?:lo|la)?|explorar(?:lo|la)?|se evalua|se explora|se logra (?:evaluar|explorar|visualizar))\b/g, ' noeval '],
   [/\b(?:no (?:se )?(?:logra|logro|logramos|pudo|puede|pudimos|consigue|consiguio)(?: (?:la )?(?:llegar|intubar|intubacion|alcanzar|progresar|progresion|avanzar|pasar|completar|canular|acceder|continuar|seguir)|(?= (?:a|al|hasta|el|la|del)? ?(?:ciego|polo cecal|cecal)\b)|(?= ?(?:$|[,.;]|(?:por|debido)\b)))|no (?:siendo|es|fue|ha sido) posible (?:llegar|intubar|alcanzar|progresar|avanzar|pasar|completar|continuar|seguir)|sin (?:lograr|poder) (?:llegar|alcanzar|progresar|avanzar|pasar|completar|continuar)|no se (?:llega|alcanza|intuba|progresa|avanza)|examen incompleto|colonoscopia incompleta|sin (?:lograr )?intuba(?:r|cion)(?: cecal)?)(?: (?:a|al|hasta|el|la|del))*(?: (?:ciego|polo cecal|fondo cecal|valvula ileocecal|ileon(?: terminal)?))?\b(?! valvula)/g, ' incompleto '],
   [/\bincompleto\s+(?:hasta\s+)?(?:a\s+|pasar\s+)?mas alla del?\s+(?:el |la )?/g, 'incompleto hasta '],
+  [/\bincompleto\s+del?\s+(?:el |la )?(?=(?:colon )?(?:recto|rectosigmoides|sigmoides|descendente|angulo (?:esplenico|hepatico)|transverso|ascendente)\b)/g, 'incompleto hasta '], // «no se logra pasar de sigmoides» (v1.2.80)
   [/\b(?:que )?no (?:permite|deja|permitio)(?: el)? (?:paso|pasar|progresar|avanzar)(?: (?:del|el) (?:equipo|endoscopio|colonoscopio|gastroscopio))?|\b(?:que |lo que |y )?(?:impiden?|impidio|impidiendo|imposibilitan?|sin permitir)(?: el| la| su)? (?:paso|avance|progresion|pasar|avanzar|progresar|franqueo)(?: (?:del|al|el|de los) (?:equipo|endoscopio|colonoscopio|gastroscopio|examen))?|\b(?:in|no )franqueable\b|\bno se (?:logra )?franquea(?:r)?\b/g, ' infranqueable '],
   [/\b(?:no (?:se )?(?:resecad[oa]s?|reseca(?:n|mos)?|extirpa(?:n|mos)?|extirpad[oa]s?|realiza (?:la )?(?:polipectomia|reseccion))|se deja(?:n)?(?: in situ| sin resecar| para [a-z]+)?|no resecable)\b/g, ' noresec '],
   // "lesión ulcerada de bordes irregulares de 3 cm en antro sospechosa de neoplasia": una sola lesión, neoplásica
@@ -80,14 +81,17 @@ var PHR = [
   [/\bno se (?:exploraron|exploran|evaluaron|evaluan|visualizaron|visualizan|examinaron|examinan)\b/g, ' noeval '],
   [/\b(?:y )?(?:el |la )?resto (?:del |de la |de los |de )?(?:colon|examen|mucosa|estomago|esofago|duodeno|recto)?(?: y (?:el )?recto)?(?: (?:es|de aspecto|se ve))? ?(?:normal(?:es)?|sin (?:otras )?(?:lesiones|alteraciones|hallazgos))\b/g, ' '],
   [/\bmanchas? (?:rojo )?cereza\b|\brojo cereza\b/g, 'cherry red spots'],
-  [/\bse biopsian?\b/g, 'se toman biopsias'], [/\bse tatu(?:a|an)\b|\btatuamos\b|\bse (?:realiza|marca con) (?:un )?(?:tatuaje|tinta(?: china)?)\b/g, 'tatuajenuevo'], [/\btatuaje(?= (?:a )?(?:\d+ ?cm )?(?:inmediatamente )?(?:distal|proximal)\b)/g, 'tatuajenuevo'],
+  [/\b(?:mucosa gastrica (?:ectopica|heterotopica)|(?:ectopia|heterotopia) (?:de )?(?:la )?(?:mucosa )?gastrica)\b/g, 'heterotopia gastrica'], // «ectopia gástrica en tercio superior» daba páncreas ectópico (v1.2.80)
+  [/\bno (?:se )?biopsi(?:an?|aron|ad[oa]s?|o)\b/g, 'sin biopsias'], [/\bse biopsian?\b/g, 'se toman biopsias'], [/\bse tatu(?:a|an)\b|\btatuamos\b|\bse (?:realiza|marca con) (?:un )?(?:tatuaje|tinta(?: china)?)\b/g, 'tatuajenuevo'], [/\btatuaje(?= (?:a )?(?:\d+ ?cm )?(?:inmediatamente )?(?:distal|proximal)\b)/g, 'tatuajenuevo'],
   [/\bhiato (?:diafragmatico )?a\b|\bpinzamiento(?: diafragmatico| hiatal)? a\b/g, 'pinzamiento'],
   [/\b(\d+(?:,\d+)?)mm de diametro\b/g, '$1mm'],
   [/\bf (\d)\b/g, 'f$1'],
   [/\besofagitis(?: erosiva| por reflujo)?(?: grado| clase)?(?: (?:de )?(?:los angeles|la))?(?: grado)? [abcd] ?(?:-|\/|a|y|o) ?(?:grado )?[abcd]\b/g, 'esofagitis erosiva'], // «grado A-B»: dos grados, no se elige uno (v1.2.80)
   [/\b(esofagitis(?: [a-z]+){0,4}?),? (?:de )?(?:grado |clase )?la ?-?(?:grado )?([abcd])(?= |,|$)(?! \d)/g, '$1 los angeles $2'], // «esofagitis LA A», «esofagitis distal LA B»
   [/\besofagitis( erosiva| por reflujo)?(?: grado| clase| tipo)? ([abcd])\b/g, 'esofagitis los angeles $2'], [/\blos angeles grado ([abcd])\b/g, 'los angeles $1'],
-  [/\bh pylori\b/g, 'pylori'],
+  [/\bgastritis\b(?= *(?:$|[,.]| (?:(?:cronica|leve|moderada|severa|intensa|aguda) )?(?:(?:antral|corporal|pangastrica|difusa|leve|moderada|severa|intensa|aguda)\b|(?:de |del |en )?(?:el )?(?:antro|cuerpo|fondo)\b)))/g, 'gastropatia'], // «gastritis antral» se lee como la gastropatía del Sydney, no como nodular ni autoinmune (v1.2.80)
+  [/\bherpetic[oa]s?\b/g, 'herpes'],
+  [/\bh pylori\b/g, 'pylori'], [/\bestenosis (?:de|en|a nivel de) (?:la )?anastomosis\b/g, 'estenosis anastomotica'],
   [/\beritema(?:tos)? (?:en |del |de )?(?:el |la )?(antro|antral|cuerpo|corporal|fondo|difuso|parcelar)(?: (?:y (?:en )?|del |de )?(?:el )?(cuerpo|antro))?\b/g, function (m, a, b) { var D = { antro: 'antral', antral: 'antral', cuerpo: 'corporal', corporal: 'corporal', fondo: 'corporal', difuso: 'pangastritis', parcelar: '' }; var d = b && D[b] && D[b] !== D[a] ? 'pangastritis' : D[a]; return 'gastropatia eritematosa' + (d ? ' ' + d : ''); }],
   [/\b(?:de|desde) (?:la )?arcada(?: dentaria| dental)?\b/g, ' '], [/\b(?:de|desde) (?:los )?incisivos\b/g, ' '], [/\bpreparacion (?:de )?(?:escala )?(?:de )?boston\b/g, 'boston'],
   [/\bgastropatia (?:de )?(?:aspecto |tipo )?(erosiv|eritematos|nodular|atrofic|congestiv|hemorragic)[oa]?s?\b/g, function (m, a) { return 'gastropatia ' + (a === 'nodular' ? a : a + 'a'); }],
@@ -128,7 +132,7 @@ var SEC_W = [
   [/^(colon|marco colonico)\b/, 'colon', 1], [/^(ciego|colon ascendente|ascendente|colon transverso|transverso|colon descendente|descendente|sigmoides|colon sigmoides|angulo hepatico|angulo esplenico)\b/, 'colon', 0],
   [/^(recto|canal anal|ano)\b/, 'recto', 1]
 ];
-var NORMAL = /^(es |se ve |de aspecto |con |sin |y )?(mucosa |aspecto |de aspecto )?(normal(es)?|sin (lesiones|hallazgos|alteraciones|particularidades)( patologicas| significativas)?|aspecto normal|de caracteristicas normales|indemne|sin hallazgos patologicos)$/;
+var NORMAL = /^(es |se ve |de aspecto |con |sin |y )?(mucosa |aspecto |de aspecto )?(normal(es)?|sin (lesiones|hallazgos|alteraciones|particularidades)( patologicas| significativas)?|aspecto normal|de caracteristicas normales|indemne|respetad[oa]s?|sin hallazgos patologicos)$/;
 var MID_SEC = /\s(?=(esofago|estomago|piloro|duodeno|laringe|ileon|colon|recto)\b)/g; // sin "punto": cortar antes de un órgano nombrado como título
 // el reconocedor de voz casi nunca pone puntos: se corta también antes de las palabras con que empieza un hallazgo o una escala de campo
 var START_W = ['volviendo', 'regresando', 'de vuelta', 'retomando', 'hernia', 'esofagitis', 'linea z', 'eritema', 'erosion', 'erosiones', 'polipos?', 'polito', 'kimura', 'quimura', 'atrofia kimura',
@@ -151,7 +155,7 @@ var LOCS = null, LOCW = null;
 var SYMPT = /^(?:(?:sintomas de |cuadro de |estudio de |por )?(?:reflujo|pirosis|regurgitacion|dispepsia|disfagia|odinofagia|anemia(?: ferropenica)?|vomitos?|nauseas|diarrea(?: cronica)?|rectorragia|melena|hematemesis|hematoquecia|dolor(?: abdominal| epigastrico)?|baja de peso|epigastralgia|constipacion|tamizaje|screening|control|sangre oculta(?: en deposiciones)?|test de sangre oculta positivo)(?: (?:y|e|,) )?)+$/;
 var TRACT = { ileon: 'b', colon: 'b', recto: 'b', esofago: 'a', estomago: 'a', duodeno: 'a' };
 var NEGB = /(?:^| )(?:no|sin|ni|descarta|descartan|descartad[oa]s?|ausencia)(?: (?:se|ve|ven|observa|observan|aprecia|aprecian|evidencia|evidencian|impresiona|presenta|presentan|hay|identifica|identifican|visualiza|visualizan|de|la|el|los|las|una|un|unas|unos|signos))*$/;
-var CNT_W = /^(\d+|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|varios|varias|multiples|numerosos|numerosas|escasos|escasas|algunos|algunas)$/;
+var CNT_W = /^(\d+|cien|doscientos|mil|once|doce|quince|veinte|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|varios|varias|multiples|numerosos|numerosas|escasos|escasas|algunos|algunas)$/;
 function locsInit() {
   if (LOCS) return;
   LOCS = Object.create(null); LOCW = Object.create(null);
@@ -182,12 +186,14 @@ function cutAt(s, re, back) {
   while ((m = re.exec(n))) {
     var wi = pos.indexOf(m.index + 1); if (wi <= 0) continue;
     var j = wi;
-    if (back && j > 0 && /s$/.test(w[wi]) && CNT_W.test(w[j - 1])) j--; // "dos pólipos", "6 biopsias" (cuenta pegada al sustantivo)
+    if (back && /^polipos/.test(w[wi]) && w.slice(0, wi).indexOf('poliposis') >= 0) continue; // «poliposis con más de cien pólipos» es una sola cosa (v1.2.80)
+    if (back && j > 0 && /s[,:]?$/.test(w[wi]) && CNT_W.test(w[j - 1])) { j--; while (j > 1 && (/^(?:a|o|y)$/.test(w[j - 1]) && CNT_W.test(w[j - 2]))) j -= 2; if (j > 1 && w[j - 1] === 'de' && /^(?:mas|menos|cerca|alrededor)$/.test(w[j - 2])) j -= 2; if (j > 0 && w[j - 1] === 'entre') j--; } // "dos pólipos", "6 biopsias" (cuenta pegada al sustantivo)
     if (back) while (j > 0 && BACK.test(w[j - 1])) j--;
     // "esofagitis grado c con hernia hiatal…": otro hallazgo mayor tras "con" empieza otra frase
     if (back && j > 1 && w[j - 1] === 'con' && MAJOR.test(w[wi]) && MAJOR.test(w.slice(0, j - 1).join(' '))) { if (cuts.indexOf(pos[j]) < 0) cuts.push(pos[j]); continue; }
     if (j <= 0 || PREP.test(w[j - 1].replace(/[,:]$/, ''))) continue;
     if (!back && /^(?:y|e|ni)$/.test(w[j - 1]) && /^\S+(?:$| (?:de )?\d)/.test(w.slice(wi).join(' ')) && ENSIT.test(w.slice(Math.max(0, j - 7), j).join(' '))) continue; // «sangre en sigmoides y recto»: el segundo sitio es del mismo hallazgo (v1.2.80)
+    if (!back && /^(?:compromet[a-z]*|compromiso|respeta(?:ndo)?|afecta(?:ndo)?|involucra(?:ndo)?|abarca(?:ndo)?)$/.test(w[j - 1])) continue; // «compromete recto» (v1.2.80)
     if (!back && NOVERB.test(w[j - 1]) && /\b(?:no|sin|ni|imposible)\b/.test(w.slice(Math.max(0, j - 5), j).join(' '))) continue; // «no se explora duodeno»: el verbo va con su órgano (v1.2.80)
     // "no se ve úlcera", "se descarta úlcera", "sin várices": la negación va con su sustantivo (no se corta entre ambos)
     if (back && NEGB.test(w.slice(Math.max(0, j - 4), j).join(' '))) continue;
@@ -259,7 +265,8 @@ var RE_BX_URE = new RegExp('\\b' + V_NO + ' ' + BX_W + ' (?:ni|y tampoco|tampoco
 var RE_URE = [new RegExp('\\b' + V_NO + ' ' + URE_W + NEG_TAIL, 'gi'), new RegExp('\\bsin (?:toma de |realizar |realizaci[oó]n de )?' + URE_W, 'gi'),
   new RegExp('\\b' + URE_W + ' no (?:se )?(?:tom[oóa]|realiz[oóa]|hizo|efectu[oó]|realizad[oa]|tomad[oa])' + NEG_TAIL, 'gi')];
 var RE_BX = [new RegExp('\\b' + V_NO + ' ' + BX_W + NEG_TAIL, 'gi'), new RegExp('\\bsin (?:toma de |tomar |obtenci[oó]n de )?' + BX_W + NEG_TAIL, 'gi'),
-  new RegExp('\\b(?:las )?biopsias? no (?:se )?(?:tomaron|tom[oó]|hicieron|realizaron|tomadas|realizadas|fueron necesarias)' + NEG_TAIL, 'gi')];
+  new RegExp('\\b(?:las? )?(?:biopsias?|muestras?) no (?:se )?(?:tomadas|realizadas|fueron necesarias|tomaron|toman|toma|tom[oó]|hicieron|hacen|hace|hizo|realizaron|realizan|realiza|realiz[oó]|obtienen|obtuvieron|requiere)(?![a-záéíóúñ])' + NEG_TAIL, 'gi'),
+  new RegExp('\\bno (?:se )?(?:(?:logra |pudo |puede |requiere )?biopsiar|biopsiamos|biopsiaron|biopsian|biopsia|biopsi[oó])(?![a-záéíóúñ])' + NEG_TAIL, 'gi'), /\bno (?:fue(?:ron)? )?biopsiad[oa]s?(?![a-záéíóúñ])/gi]; // «…, no se biopsia» (v1.2.80)
 function negBxUre(line) {
   var U = '. test de ureasa no realizado. ', B = '. sin biopsias. ';
   line = line.replace(RE_URE_BX, U + B).replace(RE_BX_URE, B + U);
@@ -326,8 +333,28 @@ var RE_NINI = new RegExp('(^|[.;\\n,]\\s*)ni (' + ORGINV + '(?: ni ' + ORGINV + 
 var GUION = /[ \t]+[-–—]+[ \t]+(?=(?:(?:el |la |en )?(?:es[oó]fago|est[oó]mago|duodeno|bulbo|[ií]leon|colon|ciego|recto|ano|canal anal|[aá]ngulo|antro|cuerpo|fondo|p[ií]loro|(?:colon )?(?:ascendente|transverso|descendente|sigmoides)|biopsias?|test de ureasa|ureasa|conclusi[oó]n(?:es)?|procedimientos?)(?: [a-záéíóúñ]+){0,2}[ \t]*:|boston\b|bbps\b|(?:se )?(?:llega|progresa|avanza|intuba|introduce|observan?|aprecian?|visualiza|realiza|toman?)\b|hasta (?:el )?(?:ciego|[ií]leon)|(?:buena |mala |regular )?preparaci[oó]n\b|retro(?:visi|flexi|versi)))/gi;
 function guiones(t) { return String(t || '').replace(/^([ \t]*(?:video)?(?:ileo)?(?:colonoscop[ií]a|endoscop[ií]a(?: digestiva)?(?: alta)?|eda|edb))[ \t]*[-–—]+[ \t]+(?=\S)/gim, '$1. ').replace(GUION, '. '); }
 // «Pólipos:» y debajo un renglón por pólipo («1) ciego 3 mm pinza»): cada renglón es un pólipo con lo suyo (v1.2.80)
+// lista escrita de corrido: «4 pólipos: 2 en transverso de 4 y 5 mm, 1 en descendente de 6 mm y 1 en recto de 8 mm, todos con asa fría» (v1.2.80)
+var NUW = '(?:\\d{1,2}|un[oa]?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)', NUV = { un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12 };
+var RE_LISN = new RegExp('(^|[.;\\n][ \\t]*)((?:se\\s+)?(?:observan|identifican|resecan|encuentran|extraen|aprecian|visualizan|evidencian)\\s+)?(' + NUW + ')\\s+p[oó]lipos((?:\\s+(?:s[eé]siles|planos|pediculados|semipediculados|peque[ñn]os|resecados|extra[ií]dos))*)\\s*[:,(]\\s*(' + NUW + '\\s+[^.;\\n]*(?:\\.\\d[^.;\\n]*)*)', 'gi');
+function listaN(t) {
+  var val = function (w) { w = w.toLowerCase(); return NUV[w] || +w; }, SINGU = { sésiles: 'sésil', sesiles: 'sesil', planos: 'plano', pediculados: 'pediculado', semipediculados: 'semipediculado', pequeños: 'pequeño', resecados: 'resecado', extraídos: 'extraído', extraidos: 'extraido' };
+  return t.replace(RE_LISN, function (m, ini, ver, tot, adj, cu) {
+    var co = '', b = cu.replace(/\)?\s*$/, '').replace(/[,)]?\s*(?:(?:todos|ambos)\s+(?:(?:fueron|son|se)\s+)?((?:(?:resecad|extra[ií]d|extirpad|resecan|extraen)\w*|con|mediante)\s[^,;]*)|((?:resecad|extra[ií]d|extirpad)[oa]s\s[^,;]*|(?:con|mediante)\s+(?:asa|pinza|t[eé]cnica)[^,;]*))$/i, function (x, p, q) { co = (p || q).trim(); return ''; });
+    var P = b.split(new RegExp('\\s*,\\s*(?:y\\s+|e\\s+)?(?=' + NUW + '\\s+(?:de|en|s[eé]sil|plan|pedic|semip))|\\s+y\\s+(?=' + NUW + '\\s+(?:de|en|s[eé]sil|plan|pedic|semip)[a-z]*\\s)', 'i')), suma = 0, o = [];
+    if (P.length < 2) return m;
+    var ok = P.every(function (p) { var x = new RegExp('^(' + NUW + ')\\s+(.+)$', 'i').exec(p.trim()), n = x && val(x[1]); if (!n || !RE_SIT1.test(x[2])) return false; suma += n; o.push([n, x[2]]); return true; });
+    if (!ok || suma !== val(tot)) return m; var tec = co ? co.replace(/^(?:con|mediante)\b/i, function (w) { return 'resecados ' + w.toLowerCase(); }).replace(/^resecan\b/i, 'resecados').replace(/^extraen\b/i, 'extraídos') : /reseca|extrae/i.test(ver || '') ? 'resecados' : '';
+    return ini + o.map(function (x) { var uno = function (s) { return x[0] === 1 ? s.replace(/[a-záéíóúñ]+/gi, function (w) { return SINGU[w.toLowerCase()] || w; }) : s; }; return (x[0] === 1 ? 'Pólipo' : x[0] + ' pólipos') + uno(adj || '') + ' ' + x[1].trim() + (tec ? ', ' + uno(tec) : ''); }).join('. ');
+  });
+}
+function reescribe(t) {
+  return listaN(t).replace(/\b(v)([aá])rices f[uú]ndicas(?=[^.;\n]{0,12}\b(?:GOV ?2|IGV ?1))/gi, '$1$2rices gástricas').replace(/\b(v)([aá])rices (?=f[uú]ndicas|subcardiales)/gi, '$1$2rices gástricas ').replace(/\bhemorroides mixtas((?:,? (?:de )?(?:grado|goligher|tipo) (?:i{1,3}v?|iv|[1-4]))?)/gi, function (m, g) { return (m.charAt(0) === 'H' ? 'H' : 'h') + 'emorroides internas' + g + ' y hemorroides externas'; }).replace(/\bnecrosis esof[aá]gica(?: aguda)?\s*(?:,|\(|\bo\b|[-–/])\s*(?:s[ií]ndrome de )?(?=es[oó]fago negro\b)/gi, function (m) { return m.charAt(0) === 'N' ? 'QQE' : ''; }).replace(/QQEes[oó]fago/g, 'Esófago').replace(/QQE/g, '')
+    .replace(/((?:v[aá]rices (?:g[aá]stricas|f[uú]ndicas|subcardiales)|\bGOV ?[12]|\bIGV ?[12])[^\n]*?)[.;,]\s*(?:se realiza (?:la )?)?ligadura (?:el[aá]stica |endosc[oó]pica )*de (?:las )?v[aá]rices esof[aá]gicas/gi, function (m, a) { return /esof[aá]gic/i.test(a) ? m : a + '. Várices esofágicas con ligadura'; })
+    .replace(/(\banastomosis[^.;\n]{0,45}?),?\s+con (?:una )?(?=[uú]lcera (?:marginal|anastom[oó]tica))/gi, '$1. Se observa ')
+    .replace(/((?:heterotop[ií]a|ectopia) (?:de mucosa )?g[aá]strica(?: de \d+ ?mm)?) (en (?:el )?tercio (?:superior|proximal|medio))(?! del? es[oó]f)/gi, '$1 $2 del esófago');
+}
 function listaPol(t) {
-  return String(t || '').replace(/(^|[\n.;][ \t]*)((?:se\s+(?:observan|identifican|resecan|encuentran)\s+)?(?:(?:\d+|dos|tres|cuatro|cinco|seis)\s+)?p[oó]lipos)[ \t]*:[ \t]*\n((?:[^\n]*(?:\n|$))+)/gi, function (m, a, h, L) {
+  return reescribe(String(t || '')).replace(/(^|[\n.;][ \t]*)((?:se\s+(?:observan|identifican|resecan|encuentran)\s+)?(?:(?:\d+|dos|tres|cuatro|cinco|seis)\s+)?p[oó]lipos)[ \t]*:[ \t]*\n((?:[^\n]*(?:\n|$))+)/gi, function (m, a, h, L) {
     var R = L.split('\n'), k = 0, uno = function (l) { return l.replace(/^[ \t]*(?:[-•*·–]|#?\d{1,2}[ \t]*[.)°º:-]+)?[ \t]*(?:(?:el\s+)?(?:primero|segundo|tercero|cuarto|quinto|uno|otro)\s*[:,]?\s+)?/i, ''); }; while (k < R.length && RE_MED1.test(R[k]) && RE_SIT1.test(R[k]) && !/^[ \t]*(?:[-•*·]|\d{1,2}[.)])?[ \t]*(?:p[oó]lipo|[A-Za-zÁÉÍÓÚÑáéíóúñ ]{3,30}:)/i.test(R[k])) k++; if (!k) return m;
     return a + R.slice(0, k).map(function (l) { l = uno(l); return 'Pólipo ' + (/^\d/.test(l) ? 'de ' : /^en\b/i.test(l) ? '' : 'en ') + l.replace(/[ \t.]*$/, '') + '.'; }).join('\n') + (k < R.length ? '\n' + R.slice(k).join('\n') : '');
   });
@@ -335,7 +362,7 @@ function listaPol(t) {
 // «Bx antro #4», «biopsias de antro x2 y cuerpo (3)»: el número es la cantidad de muestras (v1.2.80)
 function bxNum(t) {
   return String(t || '').replace(/[^.;\n]*\b(?:biopsias?|bx)\b[^;\n]*/gi, function (f) {
-    return f.replace(/\bbx\b\.?(?=\s*[:a-záéíóúñ\d#(])/gi, 'biopsias').replace(/(\bbiopsias?\b)([^.]*)/i, function (m, b, r) { return b + r.replace(/\s*(?:\bx\s*|#\s*|\(\s*(?:x\s*|#\s*)?)(\d{1,2})(?![\da-záéíóúñ])(?!\s*(?:mm|cm)\b|[.,]\d)(?:\s*\))?/gi, ' $1 muestras'); });
+    return f.replace(/\bbx\b\.?(?=\s*[:a-záéíóúñ\d#(])/gi, 'biopsias').replace(/(\bbiopsias?\b)([^.]*)/gi, function (m, b, r) { return b + r.replace(/\s*(?:\bx\s*|#\s*|\(\s*(?:x\s*|#\s*)?)(\d{1,2})(?![\da-záéíóúñ])(?!\s*(?:mm|cm)\b|[.,]\d)(?:\s*\))?/gi, ' $1 muestras').replace(/^(\s*:?\s*)(?=(?:es[oó]fago|est[oó]mago|duodeno|bulbo|antro|cuerpo|fondo|incisura|cardias|[ií]leon|recto|colon|ciego|sigmoides|ascendente|transverso|descendente)(?![a-záéíóúñ]))/i, ' de ').replace(/\b(colon (?:derecho|izquierdo)|[ií]leon(?: terminal)?|recto|ciego|sigmoides|ascendente|transverso|descendente|antro|cuerpo|fondo|bulbo|incisura|segunda porci[oó]n|d2)\s+(\d{1,2})(?=\s*(?:[,;]|y\b|$))/gi, '$1 $2 muestras').replace(/\bcolon (derecho|izquierdo)( \d{1,2} muestras)?(?:,? (?:y|e)|,) (?:de )?(?:el )?colon (derecho|izquierdo)(?![a-záéíóúñ])/gi, 'colon $1$2 e $3'); });
   });
 }
 // «Segunda úlcera en cara posterior»: es otra úlcera, no la segunda porción; «erosiones en bulbo, segunda porción normal»: lo normal es de ese sitio (v1.2.80)
@@ -353,7 +380,9 @@ var RE_MUCH = /\b(mucosa\s+(?:col[oó]nica\s+)?(?:de\s+aspecto\s+)?normal)\s+(ha
   RE_PLIE = /,\s*(?:y\s+|con\s+)?(?=(?:(?:el\s+)?(?:fin|t[eé]rmino|inicio|l[ií]mite|tope)\s+de\s+)?(?:los\s+)?pliegues(?:\s+g[aá]stricos)?\s+(?:a|en|hasta)\s+(?:los\s+)?\d{2}\b)/gi,
   RE_PROL = /(\bhemorroides\b[^.;\n]*?\b(?:II|III|IV|2|3|4)\b[^.;\n,]*),?\s+(?:con\s+|y\s+)?prolapso(?=\s*(?:[.,;\n]|$))/gi;
 function previa(t) { return previa0(String(t || '').replace(RE_PASA, '. $1 $2').replace(RE_MUCH, '$2. $1').replace(RE_PLIE, '. ').replace(RE_PROL, '$1')).replace(RE_NSIN, '$1. '); }
-function previa0(t) { return String(t || '').replace(RE_MOTIVO, function (m, a) { return 'qqmotivoqq ' + a.trim() + '. '; }).replace(RE_ORDL, '$1').replace(RE_SITN, '. '); }
+function previa0(t) { return String(t || '').replace(RE_MOTIVO, function (m, a) { return 'qqmotivoqq ' + a.trim() + '. '; }).replace(RE_ORDL, '$1').replace(RE_SITN, '. ').replace(RE_SITNS, function (m, w, off, todo) { var p = todo.slice(0, off + w.length).split(/[.;\n]/).pop(); return /^(?:y|e|o|u|en|del?|el|la|los|las|ni|al?|con|sin|hasta|desde|hacia|por|colon|resto|dem[aá]s|cara|pared)$/i.test(w) || !RE_SIT1.test(p) && !/\b(?:antral|corporal|bulbar|cecal|rectal|sigmoidea|duodenal|pangastritis|bulbitis|proctitis|distal|proximal|\d ?mm|\d ?cm|mil[ií]metros)(?![a-záéíóúñ])/i.test(p) || !findNounIn(p) ? m : w + '. '; }); }
+// «erosiones en antro cuerpo normal», dictado sin pausa: lo normal es el sitio de al lado (v1.2.80)
+var RE_SITNS = new RegExp('([^\\s,.;:]+)\\s+(?=(?:el\\s+|la\\s+)?(?:' + SITL + ')(?:\\s+(?:y|e)\\s+(?:el\\s+|la\\s+)?(?:' + SITL + '))?\\s+(?:de\\s+aspecto\\s+)?(?:normal(?:es)?|sin\\s+(?:lesiones|alteraciones))\\s*(?:[.,;\\n]|$))', 'gi');
 // «biopsias de antro, cuerpo y duodeno»: todos los sitios van al mismo frasco (se perdía el último, v1.2.80)
 var SITB = '(?:(?:del?|la|el|los|las)\\s+)*(?:es[oó]fago|est[oó]mago|duodeno|colon|recto|[ií]leon|ciego|antro|cuerpo|fondo|incisura|cardias|bulbo|p[ií]loro|sigmoides|ascendente|transverso|descendente|derecho|izquierdo|proximal|distal|medio|inferior|superior|tercio|[aá]ngulo|segunda\\s+porci[oó]n|canal\\s+anal|d ?2)(?:\\s+(?:g[aá]strico|duodenal|angularis|terminal|proximal|distal|medio|inferior|superior|derecho|izquierdo|ascendente|transverso|descendente|sigmoides|hep[aá]tico|espl[eé]nico|(?:del?\\s+)?(?:es[oó]fago|recto|colon|duodeno)))*';
 var RE_BXL = new RegExp('^(\\s*(?:se\\s+(?:toman?|tomaron|realizan?|obtienen?)\\s+|toma\\s+de\\s+|tomamos\\s+|tomo\\s+)?(?:\\d+\\s+)?biopsias?\\s+(?:en|de)\\s+)(' + SITB + '(?:\\s*,\\s*' + SITB + ')*\\s*,?\\s+(?:y|e)\\s+' + SITB + ')\\s*$', 'i');
@@ -390,7 +419,9 @@ function splitSegments(raw) {
     // «tres pólipos de 3, 4 y 5 mm»: el rango de tamaños
     line = line.replace(/\b(\d+)(?:\s*mm)?(?:,\s*|\s+)(\d+)(?:\s*mm)?\s+y\s+(?:de\s+)?(\d+)(?=\s*(?:mm|mil[ií]metros)\b)/gi, function (m, a, b, c) { var L = [+a, +b, +c]; return Math.min.apply(null, L) + ' a ' + Math.max.apply(null, L); });
     // «…, ambos resecados con asa fría» al final de la misma frase vale para los dos
-    line = line.replace(/,?\s+(?:y\s+)?(ambos|ambas|los dos|las dos)\s+(?=(?:se\s+)?(?:resecad|reseca|extirpa|extra[ií]d|tratad)|con\s)/gi, '. $1 ');
+    line = line.replace(/\b(se\s+(?:resecan|extraen|extirpan|tratan))\s+(ambos|ambas|tod[oa]s)\s+(?=con\b|mediante\b)/gi, '$2 $1 '); /* «se resecan ambos con asa fría» */
+    line = line.replace(/,?\s+(?:y\s+)?(ambos|ambas|los dos|las dos|tod[oa]s(?!\s+(?:l[oa]s|ell[oa]s)\b))\s+(?=(?:se\s+)?(?:resecad|reseca|extirpa|extra[ií]d|tratad)|con\s+(?:asa|pinza|clip|t[eé]cnica|emr|mucosect|arg[oó]n))/gi, '. $1 ');
+    line = line.replace(/\bentre\s+(\d+|[a-záéíóú]+)\s+y\s+(\d+|[a-záéíóú]+)\s+(?=(?:p[oó]lipos|lesiones|erosiones|[uú]lceras|n[oó]dulos|divert[ií]culos)(?![a-záéíóúñ]))/gi, '$1 a $2 '); // «entre 10 y 20 pólipos»
     line = line.replace(NUMCOMA, function (m, a, sep, b) { return a + ' ' + (/^coma$/i.test(sep) ? 'qqcomaqq' : 'qqpuntoqq') + ' ' + b; });
     var t = UI.dictado && UI.dictado.punct ? UI.dictado.punct(line, true) : line;
     t = t.replace(/qqcomaqq/gi, 'coma').replace(/qqpuntoqq/gi, 'punto');
@@ -729,6 +760,7 @@ function exactAndCounts(top, res) {
   // «dos erosiones»: el 2 es la cuenta, no 2 mm
   if (cm && !new RegExp(' ' + cm[1] + '(mm|cm)').test(txt)) F.forEach(function (f) { if (f.type === 'size' && pv.vals[f.id] === +cm[1]) delete pv.vals[f.id]; });
   // "que no permite el paso del equipo": estenosis infranqueable
+  if (/ infranqueable /.test(txt)) F.filter(function (f) { return f.id === 'permeable' && f.type === 'bool'; }).forEach(function (f) { pv.vals.permeable = false; pv.desc.push('no franqueable'); });
   if (/ infranqueable /.test(txt)) F.some(function (f) { var o = optsList(f).filter(function (o) { return /no pasa|infranqueable|no franqueable|no permite paso/.test(o.l + ' ' + norm(o.v)); })[0]; if (o && /^(chips|select)$/.test(f.type)) { pv.vals[f.id] = o.v; pv.desc.push(o.l); return true; } return false; });
   // opción de varias palabras dicha completa ("festoneado de pliegues", "úlceras profundas"): se marca
   F.forEach(function (f) {
@@ -804,6 +836,22 @@ function exactAndCounts(top, res) {
   }
   if (/ adrenalina /.test(txt) && !/ sangr/.test(txt) && pv.vals.hemostasia === 'adrenalina' && pv.vals.reseccion) { delete pv.vals.hemostasia; if (res.guess) res.guess.push('Inyección de adrenalina antes de resecar: indica la dilución en la tarjeta'); }
 }
+// lo que un número dicho no mide: un puntaje («SES-CD de 6»), la anastomosis («de 12 mm con úlcera marginal»), el balón o «más de cien» (v1.2.80)
+function ajenos(top, res) {
+  var F = top.it.f.fields || [], id = top.it.f.id, pv = ensurePv(top), V = pv.vals, s = LX.words2num(norm(res.src || '').replace(/\bmil\b/g, '1000').replace(/\bdoscient[oa]s\b/g, '200')).replace(/\bciento (\d{1,2})\b/g, function (x, a) { return String(100 + +a); }), g = res.guess = res.guess || [], m, has = function (k) { return F.filter(function (f) { return f.id === k; })[0]; };
+  var quita = function (n) { F.forEach(function (f) { if ((f.type === 'num' || f.type === 'size') && (V[f.id] === n || f.type === 'size' && V[f.id] === n * 10)) { delete V[f.id]; } }); };
+  if ((m = /\b(uceis|ses ?-?cd|sescd|cdeis|nancy|pucai|cdai|eggim|bbps|boston|mayo)(?: (?:total|endoscopico|score|puntaje|de|en|es|igual|a))*[ :=]*(\d+)(?! ?(?:mm|cm)\b)\b/.exec(s)) && !new RegExp('(^|[^\\d.,])' + m[2] + ' ?(?:mm|cm)\\b').test(s)) quita(+m[2]);
+  if (m && /uceis/.test(m[1]) && has('u_v') && isEmpty(V.u_v)) g.push('UCEIS ' + m[2] + ': el informe lo arma con sus tres partes (patrón vascular, sangrado y úlceras); márcalas en la tarjeta');
+  if (m && /ses/.test(m[1]) && id === 'eii_crohn') g.push('SES-CD ' + m[2] + ': el informe lo arma por segmento; márcalo en la tarjeta');
+  if ((m = /\banastomosis(?: (?!con |ulcera)[a-z]+){0,3} (?:de|con|mide) (?:aprox[a-z]* |diametro |de )*(\d+(?:[.,]\d+)?) ?(mm|cm)\b[^.;]*?\b(?:ulcera|erosion|estenos)/.exec(s)) && has('size') && !/estenos/.test(top.it.f.id)) { var n = +m[1].replace(',', '.') * (m[2] === 'cm' ? 10 : 1); if (V.size === n && s.split(m[1] + ' ' + m[2]).concat(s.split(m[1] + m[2])).length < 4) { delete V.size; pv.desc = pv.desc.filter(function (d) { return norm(d).indexOf(m[1]) < 0; }); } }
+  if (id === 'col_poliposis' && (m = /\b(\d+) (?:a|y|-) (\d+) (?:[a-z]+ )?(?:polipos|lesiones|adenomas)\b/.exec(s))) { quita(+m[1]); quita(+m[2]); V.n = optsList(has('n')).some(function (o) { return o.v === m[1] + '-' + m[2]; }) ? m[1] + '-' + m[2] : ''; if (V.n) pv.desc.push(V.n); else g.push('Dijiste «' + m[1] + ' a ' + m[2] + '»: elige el número estimado en la tarjeta'); }
+  if (id !== 'col_poliposis' && (m = /\b(\d+) (?:a|y|o|-) (\d+) (?:[a-z]+ )?(?:polipos|lesiones|erosiones|ulceras|angi[a-z]+|nodulos|xantomas|diverticulos)\b/.exec(s))) F.forEach(function (f) { if (/^(?:n|numero)$/.test(f.id) && !isEmpty(V[f.id])) { V[f.id] = ''; pv.desc = pv.desc.filter(function (d) { return !/^\d+ [a-z]+s$/.test(d); }); g.push('Dijiste «' + m[1] + ' a ' + m[2] + '»: elige el número en la tarjeta o agrégalo a mano'); } });
+  if ((m = /\bmas de (\d+)\b(?! ?(?:mm|cm|%|h))/.exec(s))) { quita(+m[1]); if (id === 'col_poliposis') { V.n = +m[1] === 100 ? 'más de 100' : +m[1] === 1000 ? 'más de 1000' : ''; if (!V.n) g.push('Dijiste «más de ' + m[1] + '»: elige el número estimado en la tarjeta'); else pv.desc.push(V.n); } else if (F.some(function (f) { return /^(?:n|numero)$/.test(f.id); })) g.push('Dijiste «más de ' + m[1] + '»: elige el número en la tarjeta o agrégalo a mano'); }
+  if (has('numero') && optsList(has('numero')).some(function (o) { return o.v === 'muchas'; }) && /\bmultiples\b/.test(s) && !/\b\d+ (?:angi|lesion)|mas de \d/.test(s)) V.numero = 'muchas';
+  if (has('d_ini') && has('d_fin') && (m = /\b(?:balon(?:es)?|bujias?|savary|rigiflex)\b[^.;]*?\b(\d+(?:[.,]\d+)?) ?(?:mm)? ?(?:a|-|hasta|y) ?(?:los )?(\d+(?:[.,]\d+)?) ?mm\b/.exec(LX.units(s)))) { var d1 = +m[1].replace(',', '.'), d2 = +m[2].replace(',', '.'); [d1, d2].forEach(function (x) { ['calibre'].forEach(function (k) { if (V[k] === x) delete V[k]; }); }); V.d_ini = Math.min(d1, d2); V.d_fin = Math.max(d1, d2); pv.desc.push(d1 + ' a ' + d2 + ' mm'); for (var gi = g.length - 1; gi >= 0; gi--) if (/^Tamaño dictado/.test(g[gi])) g.splice(gi, 1); }
+  else if (has('d_ini') && has('calibre') && (m = /\b(?:balon(?:es)?|bujias?|savary|rigiflex)\b(?: (?!hasta|estenosis)[a-z]+){0,5} (\d+(?:[.,]\d+)?) ?(mm|fr|french)\b/.exec(LX.units(s))) && !/\bhasta (?:los )?\d+ ?mm|\d ?(?:a|-) ?\d/.test(s)) { var d = +m[1].replace(',', '.'); if (m[2] !== 'mm') d = Math.round(d / 3 * 10) / 10; if (V.calibre === d) delete V.calibre; V.d_ini = d; if (V.d_fin === d) delete V.d_fin; pv.desc.push((/bujia|savary/.test(m[0]) ? 'bujía ' : 'balón ') + m[1] + ' ' + m[2]); }
+  if (id === 'col_subepitelial' && (m = /\b(net|tne|neuroendocrin[a-z]*|carcinoide|gist|lipoma|leiomioma)\b/.exec(s)) && !/\b(?:no|descarta|sin)\b[^.;,]{0,20}$/.test(s.slice(0, m.index))) V.sosp = /gist/.test(m[1]) ? 'GIST' : /lipoma|leiomioma/.test(m[1]) ? m[1] : 'NET';
+}
 // cada cifra con unidad va solo a su campo: «adrenalina 10 cc», «argón 40 watts a 1 L/min» (v1.2.80)
 var UNID = [[/^adr_ml$/, /adrenalina|epinefrina/, 'cc|ml'], [/^esc_ml$/, /polidocanol|etanolamina|esclerosante|aethoxysklerol/, 'cc|ml'], [/^ciano_ml$/, /cianoacrilato|histoacryl|glubran/, 'cc|ml'], [/^lipiodol_ml$/, /lipiodol/, 'cc|ml'],
   [/^(?:apc_)?w$/, null, 'w|watts?|vatios?'], [/^flujo$/, null, 'l ?(?:\\/|por|x)? ?min(?:uto)?|litros?(?: ?(?:\\/|por|x) ?min(?:uto)?)?']];
@@ -823,11 +871,12 @@ function soloDicho(top, s) { var pv = top && top.pv; if (!pv || !top.it.f) retur
 function contradice(it) {
   if (!it.r || it.r.it.act || !it.r.text) return; var s = ' ' + norm(it.src || '').replace(/[^a-z0-9ñ]+/g, ' ') + ' ', t = norm(it.r.text), m, re = /\b(?:no|sin)(?: se)? (sangr|despren|estenos|ulcer|pulsa|obstru|friab)([a-z]*)/g;
   while ((m = re.exec(t))) { var r = new RegExp(' ((?:[a-z0-9]+ ){0,3})(' + m[1] + '[a-z]*) ').exec(s); if (r && !/\b(?:no|sin|ni|niega|ausencia)\b/.test(r[1]) && !new RegExp('\\b(?:no|sin|ni)(?: [a-z]+){0,3} ' + m[1]).test(s)) { it.guess = it.guess || []; it.guess.push('Dijiste «' + r[2] + '» y el texto diría «' + m[0] + '»: revísalo en la tarjeta'); return; } }
+  if (UI.primer && UI.primer._t.contra && !(it.guess || []).length && UI.primer._t.contra(it.r.text, it.src)) (it.guess = it.guess || []).push('El texto de esta tarjeta podría decir lo contrario de lo que dijiste: revísalo'); // «no permite el paso» y el texto «permeable» (v1.2.80)
 }
 // un dato dicho en la frase que el texto del hallazgo no trae («bordes elevados», «1 cc», «clip»): nunca en silencio (v1.2.80)
 var NQW = [[/\bcurvatura (menor|mayor)\b/, function (m) { return new RegExp('curvatura ' + m[1]); }], [/\b(?:cara|pared) (anterior|posterior|superior|inferior|lateral)\b/, function (m) { return new RegExp(m[1]); }],
   [/\bbordes? (?:[a-z]+ )?((?:sobre)?elevad|solevantad|irregular|indurad|engrosad|evertid|nitid)[a-z]*/, function (m) { return /elevad|solevantad|engrosad|evertid/.test(m[1]) ? /elevad|solevantad|engrosad|evertid/ : new RegExp(m[1]); }],
-  [/\b(?:fondo|base|lecho) (?:limpi|fibrin)[oa]s[oa]?\b|\b(?:fondo|base|lecho) limpi[oa]\b/, /limpi|fibrin|forrest iii\b/], [/\b(?:hemo|endo)?clips?\b/, /clip/], [/\bbandas?\b|\bligaduras?\b|\bligan?\b|\bligaron\b|\bligad[ao]s?\b/, /ligad|banda/], [/\b(?:adrenalina|epinefrina)\b/, /adrenalina/], [/\b(?:argon|apc)\b/, /argon|apc/], [/\b(?:cianoacrilato|histoacryl)\b/, /cianoacrilato/], [/\bendoloop\b/, /endoloop/], [/\bpolidocanol\b/, /polidocanol/], [/\bextra(?:id[oa]s?|en?|jo|jeron)\b/, /extra(?:id|en?\b|cc)|retir|resec|recuper|polipectom|mucosectom|diseccion|\bes[dm]r?\b/], [/\bestenosis\b/, /estenos|estrech|infranque|no permite/], [/\b(?:barrett|segmento) corto\b/, /segmento corto/], [/\b(?:barrett|segmento) largo\b/, /segmento largo/]];
+  [/\b(?:fondo|base|lecho)(?: de| con)? (?:limpi|fibrin)[a-z]*/, /limpi|fibrin|forrest iii\b/], [/\b(?:se )?tatu(?:a|an|aje|ado|ada)\b|\btinta china\b/, /tatua|tinta china/], [/\bsangrado (?:leve|escaso|minimo|autolimitado|activo|en (?:napa|jet|chorro))\b/, /sangr|hemorrag|forrest i[ab]\b/], [/\banastomosis\b/, /anastomo/], [/\buceis(?: [a-z]+){0,2} \d+/, /uceis \d/], [/\bses ?-?cd(?: [a-z]+){0,2} \d+/, /ses-?cd[a-z ]* \d/], [/\b(?:cdeis|rutgeerts|nancy|eggim|pucai|cdai)(?: [a-z]+){0,2} i?\d+/, /cdeis|rutgeerts|nancy|eggim|pucai|cdai/], [/\b(?:hemo|endo)?clips?\b/, /clip/], [/\bbandas?\b|\bligaduras?\b|\bligan?\b|\bligaron\b|\bligad[ao]s?\b/, /ligad|banda/], [/\b(?:adrenalina|epinefrina)\b/, /adrenalina/], [/\b(?:argon|apc)\b/, /argon|apc/], [/\b(?:cianoacrilato|histoacryl)\b/, /cianoacrilato/], [/\bendoloop\b/, /endoloop/], [/\bpolidocanol\b/, /polidocanol/], [/\bextra(?:id[oa]s?|en?|jo|jeron)\b/, /extra(?:id|en?\b|cc)|retir|resec|recuper|polipectom|mucosectom|diseccion|\bes[dm]r?\b/], [/\bestenosis\b|\bestenotic[oa]s?\b/, /estenos|estenot|estrech|infranque|no permite/], [/\b(?:barrett|segmento) corto\b/, /segmento corto/], [/\b(?:barrett|segmento) largo\b/, /segmento largo/]];
 // los sitios dichos que el texto no nombra («úlceras en cuerpo y antro» con un solo sitio)
 var SITQ = [[/\bantr(?:o|al(?:es)?)\b/, /antr|prepilor/], [/\bcuerpo\b(?! extran)/, /cuerpo|corporal/], [/\bfondo\b(?! (?:de |con )?(?:fibrin|limpi|hemat|necro|sucio|blanq|cecal|de saco|plano|excav))/, /fondo|fundic/], [/\bincisura\b/, /incisura|angulo/], [/\bbulbo\b/, /bulb|duoden/], [/\bduoden(?:o|al(?:es)?)\b/, /duoden|bulb|porcion/, 'duodeno'], [/\bsigmoides\b/, /sigmoid/], [/\bciego\b/, /cieg|cec/], [/\bascendente\b/, /ascend|derech/], [/\bdescendente\b/, /descend|izquierd/], [/\btransverso\b/, /transvers/], [/\brecto\b/, /rect|proct|anal/, 'recto'], [/\bileon\b/, /ile/, 'ileon'], [/\bcardias\b/, /cardi|esofagog/]];
 // «no permite el paso… se dilata… se pasa a estómago»: no se sabe si quedó franqueable; se pregunta en vez de decir que no se evaluó lo que sigue (v1.2.80)
@@ -841,12 +890,17 @@ function pasoDespues(items) {
     if (!dil) return; it.r.pv.vals.paso = ''; it.guess = it.guess || []; it.guess.push('Dijiste que no daba paso y después la dilataste o seguiste más allá: elige el paso del equipo'); refreshText(it);
   });
 }
+// «colitis ulcerosa… recto normal»: queda «con recto respetado»; si el límite dicho es rectal, se pregunta (v1.2.80)
+function rectoCU(items) {
+  if (!items.some(function (y) { return y.kind === 'normal' && y.sec === 'recto'; }) && !items.some(function (y) { return /\brecto (?:de aspecto )?(?:normal|respetado|indemne|sin (?:lesion|alterac|compromiso))|\b(?:colon|sigmoides) y recto normal|\brespeta(?:ndo)? (?:el )?recto/.test(norm(y.src || '')); })) return;
+  items.forEach(function (it) { if (it.kind !== 'find' || !it.r || it.r.it.act || it.r.it.f.id !== 'eii_cu' || it.r.pv && it.r.pv.vals && it.r.pv.vals.mayo === '0') return; if (!/^(?:recto|unión)/.test((it.r.pv && it.r.pv.vals || {}).hasta || '')) { it.r.pv = it.r.pv || { vals: {} }; it.r.pv.vals = it.r.pv.vals || {}; it.r.pv.vals.recto_resp = true; refreshText(it); return; } (it.guess = it.guess || []).push('Dijiste recto normal, y con esta tarjeta el informe diría que la colitis parte del margen anal: revísala antes de agregarla'); });
+}
 // los milímetros que un texto nombra con su unidad, también los de un rango («3 a 8mm»), en décimas de mm
 function RANGO() { return /(\d+(?:[.,]\d+)?)( ?(?:mm|cm))?(?: ?(?:a|y|e|-|x|por) ?(\d+(?:[.,]\d+)?))? ?(mm|cm)\b/g; }
 function milis(t) { var o = {}, re = RANGO(), m; while ((m = re.exec(t))) [[m[1], m[2] || m[4]], [m[3], m[4]]].forEach(function (p) { if (p[0]) o[Math.round(+p[0].replace(',', '.') * (/cm/.test(p[1]) ? 10 : 1) * 10)] = 1; }); return o; }
 function noQuedo(it) {
   if (it.kind !== 'find' || it.learned || !it.r || it.r.it.act || !it.r.text) return;
-  var tt = ''; try { tt = resolver(it.sec).preview(it.r, true); } catch (e) { } tt = norm(tt || it.r.text);
+  var tt = ''; try { tt = resolver(it.sec).preview(it.r, true); } catch (e) { } tt = norm(tt || it.r.text); if (it.r.it.f.id === 'cb_isquemica' && it.r.pv && it.r.pv.vals.recto_resp === false) tt += ' recto comprometido'; /* lo dice la sección Recto */
   var s = LX.units(LX.words2num(unoes1(norm(it.src || '').replace(/[.](?!\d)|[;:()]/g, ' ').replace(/\s+/g, ' ')))), t = LX.words2num(tt), g = it.guess = it.guess || [], dicho = g.join(' ').toLowerCase(), F = [], m, mms, re;
   var cx = s.search(/\b(?:perdon|digo|mejor dicho|corrijo|correccion|quiero decir|mas bien|no no|no mejor)\b/), tras = cx < 0 ? '' : s.slice(cx); // «en descendente, no, perdón, en ascendente»: lo corregido no se echa de menos
   NQW.forEach(function (w) { var x = w[0].exec(s); if (!x || /\b(?:no|sin|ni|previ[ao]s?|post|tras)(?: [a-z]+){0,3} $/.test(s.slice(0, x.index)) || /^ (?:previ|antigu)/.test(s.slice(x.index + x[0].length))) return; if (!(typeof w[1] === 'function' ? w[1](x) : w[1]).test(t)) F.push(x[0]); });
@@ -854,6 +908,7 @@ function noQuedo(it) {
   while ((m = re.exec(s))) { if (/\bcada $/.test(s.slice(0, m.index))) continue; [m[1], m[3]].forEach(function (n) { if (!n) return; var v = Math.round(+n.replace(',', '.') * (m[4] === 'cm' ? 10 : 1) * 10); if (!mms[v] && F.indexOf(n + m[4]) < 0 && !(m.index < cx && /\d ?(?:mm|cm)\b/.test(tras))) F.push(n + m[4]); }); }
   re = /\b(\d+(?:[.,]\d+)?) ?(cc|ml|w|watts?|vatios?|bandas?|(?:hemo)?clips?)\b/g; while ((m = re.exec(s))) if (!new RegExp('(^|[^\\d.,])' + m[1].replace(/[.,]/, '[.,]') + '(?![\\d]|[.,]\\d)').test(t) && !(+m[1] === 1 && /clip|banda/.test(m[2]) && /\bun[ao]? (?:hemo)?(?:clip|banda)|con banda\b/.test(tt))) F.push(m[1] + ' ' + m[2]);
   if (!g.some(function (x) { return /^(?:Dijiste|Dictado) .*(?:va en|sitios)/.test(x); })) SITQ.forEach(function (w) { var x = w[0].exec(s); if (!x || w[1].test(t) || w[2] === it.sec || x.index < cx && SITQ.some(function (y) { return y[0].test(tras); }) || /\b(?:no|sin|ni|hasta|desde|hacia|respeta(?:ndo)?|cirugia|cancer|reseccion)(?: [a-z]+){0,3} $/.test(s.slice(0, x.index))) return; F.push(x[0].trim()); });
+  if (/Tatuaje dicho|Distancia del tatuaje/.test((it.guess || g || []).join(' '))) F = F.filter(function (x) { return !/tatu/.test(x); });
   F = F.filter(function (x) { return dicho.indexOf(x) < 0 && dicho.indexOf(x.replace(/^(\d+(?:,\d+)?)(mm|cm)$/, '$1 $2')) < 0; }); if (F.length) g.push('No queda en el texto: «' + F.join('», «') + '». Elígelo en la tarjeta o agrégalo a mano');
 }
 function ensurePv(r) { if (!r.pv) r.pv = { vals: {}, desc: [], used: {} }; return r.pv; }
@@ -898,12 +953,12 @@ var SY_RE = /\bsydney\b(?:\s*(?:en\s*)?(\d)\s*frascos?)?|\bsydney\s*(\d)\b/;
 var BLANK = Object.create(null), DILU = ''; // DILU: dilución de la adrenalina dicha («1:10.000»); sin decirla queda en blanco (v1.2.80)
 ('clips_n clips loc locs paris tam grado forrest sakita borrmann siewert cant numero n sev ext hasta manejo derivar sugerir rec smsa_morf smsa_acceso ' +
   'biopsias biop bx nb c m sosp morf circ friable pared pared_g pared_e est_loc rut tx agente etio dx reseccion distr').split(' ').forEach(function (k) { BLANK[k] = 1; });
-var BLANK_F = { col_tatuaje: ['rel'], tx_apc: ['w', 'flujo'], tx_apc_col: ['w', 'flujo'], x_diverticulo_gastrico: ['cont', 'mucosa'], hem_restos_colon: ['tipo', 'desde'], cb_cuerpo_extrano: ['tipo', 'extr'], est_bezoar: ['rcant'], tx_tatuaje: ['rel', 'dist', 'cuad', 'ml', 'bleb'], col_lst: ['tipo', 'smsa'], les_polipo_gastrico: ['tipo', 'desc'], les_neo_gastrica_avanzada: ['iny', 'lift', 'aspecto', 'rec', 'hasta', 'estenosis'], les_neo_esofagica_avanzada: ['iny', 'lift', 'aspecto', 'rec', 'hasta', 'estenosis'] };
+var BLANK_F = { col_tatuaje: ['rel'], col_poliposis: ['tipo', 'distrib'], x_volvulo_gastrico: ['mucosa'], tx_dilatacion: ['resultado', 'desgarro'], tx_dilatacion_col: ['resultado', 'desgarro'], col_subepitelial: ['aspecto', 'consist'], tx_apc: ['w', 'flujo'], tx_apc_col: ['w', 'flujo'], x_diverticulo_gastrico: ['cont', 'mucosa'], hem_restos_colon: ['tipo', 'desde'], cb_cuerpo_extrano: ['tipo', 'extr'], est_bezoar: ['rcant'], tx_tatuaje: ['rel', 'dist', 'cuad', 'ml', 'bleb'], col_lst: ['tipo', 'smsa'], les_polipo_gastrico: ['tipo', 'desc'], les_neo_gastrica_avanzada: ['iny', 'lift', 'aspecto', 'rec', 'hasta', 'estenosis'], les_neo_esofagica_avanzada: ['iny', 'lift', 'aspecto', 'rec', 'hasta', 'estenosis'] };
 function defOf(f, secId) { return f.defaultIn && f.defaultIn[secId] !== undefined ? f.defaultIn[secId] : f.default; }
 function isEmpty(v) { return v == null || v === '' || v === false || (Array.isArray(v) && !v.length); }
 // lo que la frase dice de un dato que nadie supone: «sin signos rojos» lo niega, «con signos rojos» sin cuáles queda por marcar, y si no lo nombra no se escribe
 function nuloDe(f, t) {
-  if (!f.nulo.test(t)) return null; var neg = new RegExp('\\b(?:sin|no|ni|ausencia de)\\b[^.;]{0,30}(?:' + f.nulo.source + ')').test(t);
+  if (f.nuloNo && !f.nulo.test(t) && f.nuloNo.test(t)) return new RegExp('\\b(?:sin|no|ni)\\b[^.;]{0,30}(?:' + f.nuloNo.source + ')').test(t); if (!f.nulo.test(t)) return null; var neg = new RegExp('\\b(?:sin|no|ni|ausencia de)\\b[^.;]{0,30}(?:' + f.nulo.source + ')').test(t);
   return f.type === 'bool' ? !neg && !/\bvaci/.test(t) : neg ? [] : null;
 }
 // palabras que abren el nombre de un dato sí/no pero solas no lo dicen
@@ -956,6 +1011,7 @@ function eiiExtent(top, res) {
   var F = top.it.f; if (F.id !== 'eii_cu') return;
   var pv = ensurePv(top), t = ' ' + (res.full || res.q) + ' ', best = -1;
   if (!/ estenosis /.test(t)) delete pv.vals.est_loc;
+  var s0 = norm(res.src || ''); if (/\bhasta (?:el )?ciego\b/.test(s0) && !/pancolitis/.test(s0) && (/\bhasta (?:los )?\d+ ?cm\b/.test(s0) || /\b(?:resto|normal(?:es)?|sin (?:otras )?(?:lesiones|alteraciones)|se (?:llega|progresa|avanza|explora|intuba)|examen|colonoscopia|completa)\b[a-z ,]{0,25}\bhasta (?:el )?ciego\b/.test(s0))) t = t.replace(/ (?:hasta )?(?:el )?ciego /g, ' '); // «hasta 40 cm…, resto normal hasta ciego»: el ciego es hasta dónde se llegó (v1.2.80)
   if (/ (pancolitis|todo el colon|colon completo|hasta (el )?ciego) /.test(t)) best = 10;
   [[/ sigmoides /, 4], [/ descendente /, 5], [/ angulo esplenico /, 6], [/ transverso /, 7], [/ angulo hepatico /, 8], [/ ascendente /, 9], [/ ciego /, 10], [/ (rectosigmoidea|rectosigmoides) /, 3]].forEach(function (p) { if (p[0].test(t)) best = Math.max(best, p[1]); });
   if (best < 0 && / (proctitis|solo (el )?recto|limitad[oa] al recto|recto) /.test(t)) best = 2;
@@ -978,17 +1034,18 @@ function lstType(top, res) {
 function tattoo(items, src, sec) {
   var pt = lastFind(items, function (x) { return (x.r.it.f.fields || []).some(function (f) { return f.id === 'tatuaje'; }); });
   // «se tatúa 3 cm distal a la lesión»: el lado y la distancia dichos (v1.2.80)
+  if (pt) { var tf0 = (pt.r.it.f.fields || []).filter(function (f) { return f.id === 'tatuaje'; })[0], V0 = {}; if (tf0.show) { (pt.r.it.f.fields || []).forEach(function (f) { V0[f.id] = defOf(f, pt.sec); }); try { if (!tf0.show(Object.assign(V0, ensurePv(pt.r).vals), {})) { var enL = pt.r.pv.vals.loc; pt = null; } } catch (e) { } } } // el pólipo resecado no escribe su tatuaje: va como marcación con tinta china (v1.2.80)
   var ns = LX.words2num(norm(src)), la = /\bdistal\b/.test(ns) && /\bproximal\b/.test(ns) ? 'distal y proximal' : /\bdistal\b/.test(ns) ? 'distal' : /\bproximal\b/.test(ns) ? 'proximal' : '', dcm = /\b(\d+(?:[.,]\d+)?) ?(?:cms?|centimetros?)\b/.exec(ns);
   if (pt) {
     var tf = (pt.r.it.f.fields || []).filter(function (f) { return f.id === 'tatuaje'; })[0], pv = ensurePv(pt.r);
     if (tf.type === 'bool') { pv.vals.tatuaje = true; pv.desc.push('tatuaje'); refreshText(pt); }
     else if (la && optsList(tf).some(function (o) { return o.v === la; })) { pv.vals.tatuaje = la; pv.desc.push('tatuaje ' + la); refreshText(pt); }
     else pt.guess.push('Tatuaje dicho: elige distal/proximal en la tarjeta del informe');
-    if (dcm) pt.guess.push('Distancia del tatuaje, «' + dcm[1] + ' cm»: anótala en Procedimientos');
+    if (dcm && (pt.r.it.f.fields || []).some(function (f) { return f.id === 'tat_cm'; })) { pv.vals.tat_cm = +dcm[1].replace(',', '.'); refreshText(pt); } else if (dcm) pt.guess.push('Distancia del tatuaje, «' + dcm[1] + ' cm»: anótala en Procedimientos');
     pt.src += ', ' + src; return;
   }
   var tt = makeFind(secOk('col_proc') ? 'col_proc' : 'eda_proc', 'tx_tatuaje', {});
-  if (tt) { if (la) tt.pv.vals.rel = la === 'distal y proximal' ? 'ambos' : la; if (dcm) tt.pv.vals.dist = +dcm[1].replace(',', '.'); audit(tt, { q: '', full: '' }, [], tt.it.s.id); items.push(cardOf(tt, src, tt.it.s.id, '')); }
+  if (tt) { if (enL) tt.pv.vals.loc = enL; if (la) tt.pv.vals.rel = la === 'distal y proximal' ? 'ambos' : la; if (dcm) tt.pv.vals.dist = +dcm[1].replace(',', '.'); audit(tt, { q: '', full: '' }, [], tt.it.s.id); items.push(cardOf(tt, src, tt.it.s.id, '')); }
 }
 // hallazgo concreto del catálogo (para estados: examen incompleto, duodeno no evaluado, tatuaje)
 function makeFind(secId, fid, vals) {
@@ -1005,7 +1062,7 @@ var SIN_FIELD = [[/^(signos de )?varices( esofagicas)?( ni gastricas)?$/, 'esofa
 var NEED = { mayo: function (top) { return top.pv && top.pv.vals && (top.pv.vals.hasta || /^E[123]$/.test(top.pv.vals.montreal || '')) ? '' : 'Mayo sin extensión: di hasta dónde llega (recto, sigmoides, ángulo esplénico…)'; },
   forrest: function (top, ctx, rest) { return /^(estomago|duodeno|esofago)$/.test(ctx.sec || '') || locSec(rest, '') ? '' : '¿Úlcera gástrica o duodenal? Di el sitio'; },
   sakita: function (top, ctx, rest) { return /^(estomago|duodeno)$/.test(ctx.sec || '') || locSec(rest, '') ? '' : '¿Úlcera gástrica o duodenal? Di el sitio'; } };
-var MOTIVO = [[/\b(preparacion|restos fecales|deposiciones)\b/, /^prep/], [/\bangulacion\b/, /^angul/], [/\b(asas?|dolicocolon|redundante)\b/, /^dolico/], [/\bestenosis\b/, /^esten/], [/\b(neoplasia|masa|tumor|lesion) (obstructiva|estenosante)\b|\bobstructiva\b/, /^lesion/], [/\b(intolerancia|dolor|tolera)\b/, /^intoler/], [/\bperforacion\b/, /^riesgo/]];
+var MOTIVO = [[/\b(preparacion|restos fecales|deposiciones)\b/, /^prep/], [/\bangulacion\b/, /^angul/], [/\b(asas?|dolicocolon|redundante)\b/, /^dolico/], [/\bestenosis\b/, /^esten/], [/\b(neoplasia|masa|tumor|lesion) (obstructiva|estenosante)\b|\bobstructiva\b/, /^lesion/], [/\b(intolerancia|dolor|tolera|(?:mala|poca|escasa|baja|regular|falta de|pobre) tolerancia|intolerante|disconfort|molestias)\b/, /^intoler/], [/\bperforacion\b/, /^riesgo/]];
 var HASTA_W = [[/\brecto\b/, 'recto'], [/\bsigmoides\b/, 'colon sigmoides'], [/\bdescendente\b/, 'colon descendente'], [/\bangulo esplenico\b/, 'ángulo esplénico'], [/\btransverso\b/, 'colon transverso'], [/\bangulo hepatico\b/, 'ángulo hepático'], [/\bascendente\b/, 'colon ascendente']];
 
 // ---- intérprete local (dictado-ia.js): candidatos del buscador, campos reales y la tarjeta que resulta ----
@@ -1085,8 +1142,10 @@ function dichoGeneral(q0, src, ctx) {
       act = { alcance: 'incompleto', hasta: ha, motivo: mo }; L = 'Examen incompleto · hasta ' + ha + (mo ? ' · ' + mo : '');
       if (/^prep/.test(mo)) mala('');
     }
-    items.push(cardOf(fieldAct('col_datos', act, L), src, 'col_datos', q)); return true;
+    var ca = cardOf(fieldAct('col_datos', act, L), src, 'col_datos', q), pq = /\bpor (.+)$/.exec(por); if (act.alcance === 'incompleto' && !act.motivo && pq && clinPor(pq[1])) ca.guess.push('No queda en el texto: «por ' + pq[1] + '». Elige el motivo en «Alcance» o agrégalo a mano');
+    items.push(ca); return true;
   };
+  var clinPor = function (w) { return !/^(?:via|el (?:paciente|equipo)|completo|ahora|hoy)\b/.test(w); };
   var nopre = function () { mala(''); items.push({ kind: 'bad', src: 'Examen sin preparación', sec: 'col_datos', q: 'sin preparacion', lk: '' }); };
   var mala = function (dice) { items.push(cardOf(fieldAct('col_datos', bv, 'Preparación' + (dice ? ' ' + dice : '') + ' → Boston por llenar', true), src, 'col_datos', 'preparacion', { prepw: 1 })); };
   if (col && (m = q0.match(/ ?\bsin (?:una )?preparacion(?: (?:previa|de colon|del colon|intestinal|colonica|adecuada|optima|suficiente))*\b/)) && !/\bsin preparacion (?:mala|regular|buena)/.test(q0)) { // «colonoscopia corta sin preparación»: el Boston queda por llenar y se pregunta (v1.2.80)
@@ -1281,7 +1340,7 @@ function interpret0(src, ctx) {
   if (!top.it.act && normalish && named !== 'label' && !host) return;
   if (!top.it.act) {
     if (rango) guess.push(rango);
-    res.guess = guess; res.src = src; post(top, res); exactAndCounts(top, res); eiiExtent(top, res); lstType(top, res);
+    res.guess = guess; res.src = src; post(top, res); exactAndCounts(top, res); ajenos(top, res); eiiExtent(top, res); lstType(top, res);
     var pv = ensurePv(top), F0 = top.it.f.fields || [];
     // "no resecado", "se deja": sin polipectomía (ni frasco de la pieza)
     if (flags.noresec) { var nf0 = F0.filter(function (f) { return /^(reseccion|manejo|tx)$/.test(f.id) && optsList(f).some(function (o) { return norm(o.v) === 'no'; }); })[0]; if (nf0) { pv.vals[nf0.id] = 'no'; pv.desc.push('no resecado'); delete pv.vals.recup; } else guess.push('«No resecado»: este hallazgo no tiene ese campo'); }
@@ -1301,7 +1360,7 @@ function interpret0(src, ctx) {
     if (NG.negs.some(function (n) { return n.words.some(function (w) { return w.length > 4 && norm(top.it.f.label).indexOf(w.slice(0, 6)) >= 0; }); })) guess.push('Negaste parte del nombre de «' + top.it.f.label + '»: confirma que es ese hallazgo');
     audit(top, res, guess, top.it.s.id, src);
     // sitio dicho de un órgano y hallazgo de otro («nódulo en antro» → Brunner del bulbo), o un sitio que no se dijo entero
-    var orgD = locSec(rest, ''); if (!learned && orgD && orgD !== top.it.s.id && !/ (cardias|hiat\w*|ileocecal|union) /.test(' ' + rest + ' ') && (top.it.f.where || []).indexOf(orgD) < 0) guess.push('Dijiste ' + SECD(orgD).title.toLowerCase() + ' y este hallazgo va en ' + top.it.s.title.toLowerCase());
+    var orgD = locSec(rest.replace(/\bheterotopia gastrica\b/g, ' ').replace(/^(?:cb_isquemica|eii_cu)$/.test(top.it.f.id) ? /\brecto (?:respetado|normal|indemne|comprometido)\b|\b(?:respeta(?:ndo)?|compromet[a-z]*|compromiso) (?:de |del |el )?recto\b/g : /(?!)/, ' '), ''); if (!learned && orgD && orgD !== top.it.s.id && !/ (cardias|hiat\w*|ileocecal|union) /.test(' ' + rest + ' ') && (top.it.f.where || []).indexOf(orgD) < 0) guess.push('Dijiste ' + SECD(orgD).title.toLowerCase() + ' y este hallazgo va en ' + top.it.s.title.toLowerCase());
     if (top.it.f.id === 'est_gph' && /\b(sever[oa]|grave)\b/.test(norm(src)) && isEmpty(pv.vals.sev)) { pv.vals.sev = 'grave'; pv.desc.push('grave'); }
     if (top.it.f.id === 'les_adenoma_duodenal' && PAPREF.test(rest) && !/\b(ampuloma|ampular)\b/.test(rest)) guess.push('Dijiste su relación con la papila: agrégala en el texto');
     else if (top.it.f.id === 'les_adenoma_duodenal' && /\b(ampuloma|ampular|papila|papilar)\b/.test(rest) && !/\bno ampular\b/.test(rest)) { pv.vals.tipo = 'amp'; if (!/\b(adenoma|adenomatos[oa])\b/.test(rest) && isEmpty(pv.vals.amp)) pv.vals.amp = /ulcerad|friable/.test(rest) ? 'ulc' : /exofitic|vegetante|masa/.test(rest) ? 'exo' : ''; pv.desc.push('ampular'); }
@@ -1315,7 +1374,7 @@ function interpret0(src, ctx) {
     // «resecado» sin decir con qué: el informe no puede inventar la técnica ni callar la resección
     if (!flags.noresec && RESEC_W.test(norm(src))) { var rf0 = F0.filter(function (f) { return f.id === 'reseccion' || f.id === 'manejo' || f.id === 'tx'; })[0]; if (rf0 && isEmpty(pv.vals[rf0.id])) guess.push('Resección dictada sin la técnica: elígela en la tarjeta'); }
     // diagnósticos específicos que el buscador propone por una palabra general («úlceras», «pólipo duodenal»): se confirman
-    if (!learned && !host && own(SPEC, top.it.f.id) && !SPEC[top.it.f.id].test(' ' + rest + ' ')) guess.push('No dijiste «' + top.it.f.label + '»: confirma que es ese hallazgo');
+    if (!learned && !host && own(SPEC, top.it.f.id) && !SPEC[top.it.f.id].test(' ' + rest + ' ') && !SPEC[top.it.f.id].test(' ' + norm(src) + ' ')) guess.push('No dijiste «' + top.it.f.label + '»: confirma que es ese hallazgo');
     // campos que el texto siempre afirma aunque no se digan ("sin estigmas"): sin dictarlos, la tarjeta queda por confirmar
     if (top.it.f && own(NEEDF, top.it.f.id)) { var nfd = NEEDF[top.it.f.id]; var ef = (top.it.f.fields || []).filter(function (f) { return f.id === nfd[0]; })[0];
       if (nfd[2] && nfd[2].test(' ' + rest + ' ') && !nfd[3].test(' ' + rest + ' ') && ef && optsList(ef).some(function (o) { return o.v === 'activo'; })) { pv.vals[nfd[0]] = 'activo'; pv.desc.push('sangrado activo'); } else if (!own(pv.vals, nfd[0]) || (nfd[2] && nfd[2].test(' ' + rest + ' ') && !nfd[3].test(' ' + rest + ' '))) { delete pv.vals[nfd[0]]; guess.push(nfd[2] && nfd[2].test(' ' + rest + ' ') ? nfd[4] : nfd[1]); } }
@@ -1362,13 +1421,15 @@ function lastFind(items, ok) { for (var i = items.length - 1; i >= 0 && i >= ite
 var SING_W = /\b(polipo|lesion|ulcera|hernia|lipoma|xantoma|nodulo|estenosis|masa|neoplasia|tumor|angiectasia|erosion|lst|diverticulo|papiloma)\b/, PLUR_W = /\b(polipos|lesiones|ulceras|xantomas|nodulos|masas|angiectasias|erosiones|diverticulos|papilomas|lipomas)\b/;
 var RESEC_W = /\b(resecad[oa]s?|resecan?|extirpad[oa]s?|extirpan?)\b/;
 var EXIGE = { x_ileocecal: /ileocec|ileon|ileal|ciego|cecal|valvula|crohn|tbc|tubercul|yersinia/, eso_acalasia: /acalasi|chagas|megaesof|motor|roseta|aperistal/, eso_ulcera: /ulcer|escara|cicatri/, x_pliegues_gigantes: /gigant|engrosad|prominent|hipertrof|menetrier|tortuos|aumentad|cerebriform|grues/, les_tne: /neuroendocrin|carcinoide|\btne\b|\bnet\b/, hem_cameron: /cameron|hernia/ };
-var SPEC = { eii_cmv: / (cmv|citomegalovirus|sacabocado\w*) /, les_spigelman: / (spigelman|poliposis|paf|polipos|adenomas) /, hem_diverticular: / divert\w* /, eii_crohn: / (crohn|empedrado|skip|salteadas?|segmentari\w*|aftoid\w*|serpiginos\w*) /, eii_cu: / (colitis|proctitis|pancolitis|rectocolitis|rcu|cu|mayo|montreal|ulcerosa) /, les_adenoma_duodenal: / (adenoma\w*|ampuloma|ampular) /, cb_endometriosis: / endometrio\w* /, est_bezoar: / (restos?|aliment\w*|comida|contenido|fitobezoar|tricobezoar|farmacobezoar) / };
+var SPEC = { eii_cmv: / (cmv|citomegalovirus|sacabocado\w*) /, les_spigelman: / (spigelman|poliposis|paf|polipos|adenomas) /, hem_diverticular: / divert\w* /, eii_crohn: / (crohn|ec|ses|sescd|empedrado|skip|salteadas?|segmentari\w*|aftoid\w*|serpiginos\w*) /, eii_cu: / (pancolitis|rectocolitis|rcu|cu|cuci|mayo|uceis|montreal|ulcerosa) /, les_adenoma_duodenal: / (adenoma\w*|ampuloma|ampular) /, cb_endometriosis: / endometrio\w* /, est_bezoar: / (restos?|aliment\w*|comida|contenido|fitobezoar|tricobezoar|farmacobezoar) /,
+  // con causa en el nombre: «proctitis leve» no es actínica ni «gastritis antral leve» autoinmune si no lo dijo (v1.2.80)
+  cb_actinica: /actin|radi[oca]|irradi|\brt\b/, hem_actinica: /actin|radi[oca]|irradi|\brt\b/, x_eso_actinica: /actin|radi[oca]|irradi|\brt\b/, cb_microscopica: /microscop|colagen|linfocit/, cb_isquemica: /isquem/, est_autoinmune: /autoinmun|biermer|pernicios|anticuerpo/, est_nodular: /nodul|empedrad/, est_aines: /aines?\b|antiinflam|medicament|farmac/, duo_aines: /aines?\b|antiinflam|medicament|farmac/, x_farmacos: /aines?\b|antiinflam|medicament|farmac|checkpoint|inmunoterap/, est_gph: /port|hipertensiv|\bgph\b|mosaico|piel de/, eso_eoe: /eosinof|\beoe\b|erefs|anill|surco|traquealiz/, eso_caustica: /caustic|zargar|soda|cloro|acido/, est_caustica: /caustic|zargar|soda|cloro|acido/, eso_pildora: /pildor|medicament|farmac|comprimid|doxicicl|alendron/, eso_viral: /viral|herpe|\bcmv\b|citomegal|infeccios|\bvhs\b/, eso_candidiasis: /candid|kodsi|micosis|micotic|hongo|placas? blan/, x_eso_negro: /negr|necro/, cb_ulcera_solitaria: /solitari/, x_anisakiasis: /anisak/, les_pancreas_ectopico: /pancrea|umbilic/, les_tne: /\btnes?\b|\bnets?\b|neuroend|carcinoid/, les_linfoma: /linfom|malt/, x_ileon_subepitelial: /subepit|submuc|\btne\b|\bnet\b|neuroend|carcinoid/, hem_cameron: /cameron|hernia/, hem_gave: /gave|sandia|ectasia/, duo_brunner: /brunner/ };
 var ACT_N = ['estado', 'Estado no dictado: quedaría «sangrado activo en jet»', / (activo|activa|sangrante|sangrando) /, / (jet|chorro|napa|rezum\w*) /, 'Sangrado activo: ¿en jet o en napa?'];
 var NEEDF = { hem_dieulafoy: ACT_N, hem_dieulafoy_eso: ACT_N, hem_dieulafoy_col: ACT_N, hem_pospolipectomia: ['estado', 'Estado no dictado: quedaría «sangrado activo en napa»', ACT_N[2], ACT_N[3], ACT_N[4]],
   duo_estenosis: ['paso', 'Paso del equipo no dictado: quedaría «no franqueable»'], cb_estenosis: ['paso', 'Paso del equipo no dictado: quedaría «franqueable»'], eso_estenosis: ['paso', 'Paso del equipo no dictado: quedaría «con resistencia»'],
   eso_cuerpo_extrano: ['tipo', 'Tipo de cuerpo extraño no dictado: quedaría «bolo alimentario»'],
   hem_diverticular: ['estado', 'Estigma no dictado: quedaría «sin estigmas (fuente presunta)»', / (activo|activa|sangrante|sangrando) /, / (jet|chorro|napa|rezum\w*) /, 'Sangrado activo: ¿en jet o en napa?'] };
-var PREFER = [[/\bhernia\b/, /\b(paraesofag\w*|mixta|tipo (ii|iii|iv|2|3|4))\b/, 'eso_hernia_hiatal', 'esofago', 'hernia hiatal'], [/\bsangrado diverticular\b/, null, 'hem_diverticular', 'colon', 'sangrado diverticular'],
+var PREFER = [[/\bestenosis anastomotica\b/, /\b(?:gastro\w*|esofago\w*|yeyun\w*|bypass|manga)\b/, 'cb_estenosis', 'colon', 'estenosis benigna anastomotica'], [/\bhernia\b/, /\b(paraesofag\w*|mixta|tipo (ii|iii|iv|2|3|4))\b/, 'eso_hernia_hiatal', 'esofago', 'hernia hiatal'], [/\bsangrado diverticular\b/, null, 'hem_diverticular', 'colon', 'sangrado diverticular'],
   [/\bdiverticulos? (gastricos?|(en|de) (el |la )?(fondo|cuerpo|antro|estomago|cardias|subcardial))\b/, null, 'x_diverticulo_gastrico', 'estomago', 'diverticulo gastrico'], [/\bpolipo (sesil |pediculado )?(duodenal|(en|de) (el |la )?(duodeno|bulbo|segunda porcion))\b/, /\b(glandulas|heterotopi\w*|brunner)\b/, 'les_adenoma_duodenal', 'duodeno', 'adenoma duodenal'],
   [/\bhemorroides?( \w+)? externas?\b/, /\binternas?\b/, 'cb_hemorroides_ext', 'recto', 'hemorroides externas'], [/\b(gave|estomago en sandia)\b/, null, 'hem_gave', 'estomago', 'gave'],
   [/\bneoplasia (rectal|(de|del|en) (el )?recto)\b/, null, 'col_neoplasia', 'recto', 'neoplasia avanzada'], [/\bneoplasia (cecal|(de|del|en) (el )?(colon|ciego|sigmoides|ascendente|descendente|transverso|angulo))\b/, null, 'col_neoplasia', 'colon', 'neoplasia avanzada']];
@@ -1452,6 +1513,20 @@ function callada(gt) {
   if (/\b(?:normal(?:es)?|conservad[oa]s?|indemnes?|habitual(?:es)?|permeables?|sin (?:lesion(?:es)?|alteraciones|hallazgos|particularidades)|competente|bien|buena?|ok|completa|hasta ciego)\b/.test(s) && !/\b(?:no|pero|salvo|excepto|aunque|incomplet\w*|entreabiert\w*|incompetente|dificult\w*|detien\w*|detener|suspend\w*|incontinente|\d+)\b/.test(s)) return false;
   return s.split(' ').length > 1 || CLINX.test(s);
 }
+// «Bypass gástrico. Reservorio de 5 cm. Anastomosis de 12 mm, permeable. Asa alimentaria normal»: son datos de ese bypass (v1.2.80)
+function enBypass(items, seg, nb3) {
+  var iby = lastFind(items, function (x) { return x.r.it.f.id === 'est_bypass'; });
+  if (iby && /\b(?:reservorio|pouch|anastomosis|asa (?:alimentaria|eferente|aferente|biliopancreatica|biliar))\b/.test(nb3) && !/ulcer|erosi|sutura|grapa|clip|fistul|bezoar|restos|dilata |balon|estenos|estenot|deform/.test(nb3)) {
+    var bv = {}, bq = LX.words2num(nb3).replace(/,/g, '.'), br = bq, bm; bq = LX.units ? LX.units(bq) : bq; br = bq;
+    if ((bm = /\b(?:reservorio|pouch)(?: gastrico)?(?: remanente)?(?: dilatado)?(?: (?:de|mide))?(?: (?:aprox\w*|unos|longitud))* (\d+(?:\.\d+)?) ?(cm|mm)\b/.exec(br))) { bv.reservorio = bm[2] === 'mm' ? +bm[1] / 10 : +bm[1]; br = br.replace(bm[0], ' '); }
+    if ((bm = /\banastomosis(?: (?:gastroyeyunal|gastro yeyunal|gastroentero\w*|yeyunal))?(?: (?:de|mide|permeable|amplia))*(?: (?:aprox\w*|unos|diametro))* (\d+(?:\.\d+)?) ?(cm|mm)\b/.exec(br))) { bv.anast = bm[2] === 'cm' ? +bm[1] * 10 : +bm[1]; br = br.replace(bm[0], ' '); }
+    if (/\b(?:no permeable|no (?:se )?(?:permite|logra)\w*[a-z ]* paso|infranqueable|no franqueable)\b/.test(br)) { bv.permeable = false; br = br.replace(/\b(?:no permeable|(?:que )?no (?:se )?(?:permite|logra)\w*[a-z ]* paso(?: del (?:endoscopio|equipo))?|infranqueable|no franqueable)\b/, ' '); } else if (/\b(?:permeables?|franqueable|permite el paso|amplia)\b/.test(br)) { bv.permeable = true; br = br.replace(/\b(?:(?:que )?permite el paso(?: del (?:endoscopio|equipo))?|permeables?|franqueable|amplia)\b/g, ' '); }
+    if (/\b(?:reservorio|pouch)(?: gastrico)?(?: remanente)? dilatado\b/.test(bq)) { bv.res_asp = 'dilatado'; br = br.replace(/\bdilatado\b/, ' '); } if (/\bmucosa (?:eritematosa|congestiva)\b/.test(br)) { bv.mucosa = 'eritematosa'; br = br.replace(/\b(?:eritematosa|congestiva)\b/, ' '); }
+    br = br.replace(/\b(?:reservorio|pouch|gastrico|remanente|anastomosis|gastroyeyunal|asas?|alimentaria|eferente|aferente|biliopancreatica|biliar|mucosa|aspecto|caracteristicas|normal(?:es)?|conservad[oa]s?|indemnes?|sin (?:lesiones|alteraciones)|de|del|la|el|y|con|ambas|bordes?|regular(?:es)?|diametro|tamano|habitual|se|observa|explora|avanza|por|hasta|cm|mm)\b/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+    if (!br) { Object.assign(ensurePv(iby.r).vals, bv); iby.src += ' · ' + seg; if (bv.reservorio) iby.r.pv.desc.push('reservorio ' + String(bv.reservorio).replace('.', ',') + 'cm'); if (bv.anast) iby.r.pv.desc.push('anastomosis ' + bv.anast + 'mm'); refreshText(iby); return true; }
+  }
+  return false;
+}
 function parse0(raw) {
   var PLIE = null;
   resReset(); var LRN = learnGet();
@@ -1492,6 +1567,7 @@ function parse0(raw) {
     // «fin de los pliegues gástricos a 38 cm»: es la medida del Barrett, no un hallazgo de los pliegues (v1.2.80)
     var mpl = /^(?:(?:el |la )?(?:fin|termino|inicio|comienzo|limite|extremo|tope)(?: proximal| superior| distal)? (?:de )?)?(?:los )?pliegues(?: gastricos)? (?:a|en|hasta|desde) (?:los )?(\d{2}(?:[.,]\d)?) ?(?:cms?|centimetros)?$/.exec(nb3);
     if (mpl) { PLIE = +mpl[1].replace(',', '.'); var ipl = lastFind(items, function (x) { return !x.r.it.act && (x.r.it.f.fields || []).some(function (f) { return f.id === 'pliegues' && f.type === 'num'; }); }); if (ipl) { ensurePv(ipl.r).vals.pliegues = +mpl[1].replace(',', '.'); ipl.src += ', ' + seg; refreshText(ipl); } else items.push({ kind: 'bad', src: seg, sec: secOk('esofago') ? 'esofago' : sec, q: prep(seg), lk: '', title: 'Fin de los pliegues gástricos: va en Esófago de Barrett', plie: 1 }); return; }
+    if (enBypass(items, seg, nb3)) return;
     // biopsias: Sydney (frascos del protocolo) o frasco con sitio
     var nq = prep(body), sy = nq.match(SY_RE), bl = RE_BXL.exec(body);
     if (bl) {
@@ -1510,7 +1586,7 @@ function parse0(raw) {
     var bx = nq.match(/^(?:se (?:toman?|tomaron|realizan?) |toma de |tomamos |tomo )?(?:(\d+) )?biopsias?\b\s*(.*)$/);
     if (bx) {
       // "se toman biopsias y se tatúa": el tatuaje se hace ahora, en la lesión (no es un frasco ni un tatuaje previo)
-      var tatNow = /\btatuajenuevo\b/.test(bx[2]); if (tatNow) bx[2] = bx[2].replace(/\b(y |e )?tatuajenuevo\b/, ' ').replace(/\s+/g, ' ').trim();
+      var tatNow = /\btatuajenuevo\b/.test(bx[2]); if (tatNow) bx[2] = bx[2].replace(/(\b(?:y |e ))?\btatuajenuevo\b(?: ?a)?(?: \d+(?:[.,]\d+)? ?(?:cms?|centimetros?))?(?: (?:distal|proximal)(?: y (?:distal|proximal))?)?(?: (?:a|de|al) (?:la |el |del )?(?:lesion|polipo|tumor|neoplasia|estenosis))?/, ' ').replace(/\s+/g, ' ').trim();
       // "de antro 2 muestras y cuerpo 2 muestras": un frasco por sitio
       var bb = bx[2], multi = [], mre = /(?:^|\s)(?:y |e )?(?:de la |de los |de las |del |de |en el |en la |en |al )?([a-z][a-z ]*?) (\d+) (?:muestras?|fragmentos?|biopsias?)\b/g, mm;
       while ((mm = mre.exec(bb))) multi.push({ s: mm[1].trim(), n: +mm[2] });
@@ -1521,13 +1597,15 @@ function parse0(raw) {
         // "6 biopsias de los bordes": de la lesión dictada justo antes
         var pf = /^(los |sus )?(bordes?|margenes?|lecho|base)( de la (ulcera|lesion))?$/.test(b) ? lastFind(items, function () { return true; }) : null;
         var sitio = pf ? cap(b.replace(/^(los |sus )/, '').replace(/ de la (ulcera|lesion)$/, '')) + ' de ' + String(pf.r.label || '').replace(/\s*\(.*?\)\s*/g, ' ').trim().toLowerCase() + (pf.r.pv && pf.r.pv.vals && typeof pf.r.pv.vals.loc === 'string' && pf.r.pv.vals.loc ? ' (' + pf.r.pv.vals.loc + ')' : '')
-          : b ? cap(origWords(body, b)) : '';
+          : b ? cap(origWords(body, b)).replace(/^(?=(?:derecho|izquierdo)$)/i, 'Colon ').replace(/^Colon ([DI])/, function (m, x) { return 'Colon ' + x.toLowerCase(); }) : '';
         // "se toman biopsias" sin sitio: el del hallazgo recién dictado o la sección en curso
         var lf = !b && !pf ? lastFind(items, function () { return true; }) : null, lfv = lf && lf.r.pv && lf.r.pv.vals || {};
         var lfl = lf ? (typeof lfv.loc === 'string' && lfv.loc ? lfv.loc : Array.isArray(lfv.locs) && lfv.locs.length ? lfv.locs.join(' y ') : '') : '';
         if (lf && !lfl && /^(?:antral|corporal|cuerpo|antro|fundica|fondo)$/.test(norm(lfv.distr || ''))) lfl = /^antr/.test(norm(lfv.distr)) ? 'antro' : /^(?:corp|cuer)/.test(norm(lfv.distr)) ? 'cuerpo' : 'fondo';
         // «Gastritis…, biopsias. Duodeno normal, biopsias»: las segundas son del duodeno (v1.2.80)
         var nl = items.length - 1; while (nl >= 0 && /^(?:neg|cmd)$/.test(items[nl].kind)) nl--; if (lf && nl >= 0 && items[nl].kind === 'normal' && items[nl].sec) { lf = null; lfl = ''; sec = items[nl].sec; }
+        if (lf && sec && lf.sec !== sec && (lf.guess || []).some(function (g) { return /^No dijiste/.test(g); })) { lf = null; lfl = ''; } // «Estómago: nódulo de 8 mm, se biopsia x4»: es del estómago, aunque el nódulo que propone el buscador sea del duodeno (v1.2.80)
+        if (/^(?:azar|aleatorias?)$/.test(norm(b))) sitio = st.exam === 'eda' || !st.exam ? 'Al azar' : 'Colon (al azar)';
         if (!b && !pf) sitio = lfl ? cap(lfl) : lf ? SECD(lf.sec) && SECD(lf.sec).title || '' : (sec && SECD(sec) ? SECD(sec).title : '');
         var fsec = pf ? pf.sec : lf ? lf.sec : sec, nb2 = norm(b);
         if (nb2 && !pf) RG.sections.some(function (s2) { if (secOk(s2.id) && (s2.locations || []).some(function (l) { return norm(l) === nb2 || norm(l).indexOf(nb2 + ' ') === 0; })) { fsec = s2.id; return true; } return false; });
@@ -1552,7 +1630,7 @@ function parse0(raw) {
     });
     if (pend) { if (groups.length) groups[groups.length - 1].push(pend); else groups.push([pend]); }
     var ctx = { items: items, sec: sec, LRN: LRN, setSec: function (id) { setSec(id); ctx.sec = sec; } };
-    groups.forEach(function (g) { ctx.sec = sec; var gt = g.join(', '), n0 = items.length, huella = function () { return items.length + '|' + items.slice(-4).map(function (x) { return x.src + JSON.stringify(x.r && x.r.pv && x.r.pv.vals || ''); }).join('|'); }, h0 = huella(); interpret(gt.replace(/qqambos2?qq ?/g, ''), ctx); if (h0 === huella() && callada(gt)) items.push({ kind: 'bad', src: gt.replace(/qq\w+qq ?/g, '').trim(), sec: sec, q: prep(gt.replace(/qq\w+qq ?/g, '')), lk: '', red: 1 }); var am = gt.match(/qqambos(2?)qq/); if (am) for (var k = n0; k < items.length; k++) items[k].ambos = am[1] ? 2 : 99; });
+    groups.forEach(function (g) { ctx.sec = sec; if (enBypass(items, g.join(', '), LX.base(norm(g.join(', '))).replace(LEAD, ''))) return; var gt = g.join(', '), n0 = items.length, huella = function () { return items.length + '|' + items.slice(-4).map(function (x) { return x.src + JSON.stringify(x.r && x.r.pv && x.r.pv.vals || ''); }).join('|'); }, h0 = huella(); interpret(gt.replace(/qqambos2?qq ?/g, ''), ctx); if (h0 === huella() && callada(gt)) items.push({ kind: 'bad', src: gt.replace(/qq\w+qq ?/g, '').trim(), sec: sec, q: prep(gt.replace(/qq\w+qq ?/g, '')), lk: '', red: 1 }); var am = gt.match(/qqambos(2?)qq/); if (am) for (var k = n0; k < items.length; k++) items[k].ambos = am[1] ? 2 : 99; });
 
   });
   // "ureasa… / ureasa positiva": lo incompleto que la línea siguiente completa no queda como tarjeta aparte
@@ -1593,15 +1671,16 @@ function parse0(raw) {
     pr.src += ', ' + it.src; refreshText(pr);
     return false;
   });
+  function enMult(x, it) { var V = it.r.pv && it.r.pv.vals || {}; if (V.recup === 'sí') V.recup = 'todas'; var ok =  Object.keys(V).every(function (k) { return isEmpty(V[k]) || /^(loc|paris)$/.test(k) || x.r.it.f.fields.some(function (f) { return f.id === k && (!f.options || !Array.isArray(f.options) || f.options.some(function (o) { return (o && o.v !== undefined ? o.v : o) === V[k]; })); }); }); if (!ok && V.recup === 'todas') V.recup = 'sí'; return ok; }
   // "ambos con asa fría": lo dicho (técnica, recuperación…) vale para cada hallazgo igual del grupo anterior; sitio y tamaño son de cada uno
   items = items.filter(function (it, i) {
     if (!it.ambos || it.kind !== 'find') return true;
     var grp = [], fid = it.r.it.f.id;
-    for (var k = i - 1; k >= 0; k--) { var x = items[k]; if (x.kind !== 'find') continue; if (x.r.it.f.id !== fid || grp.length >= it.ambos) break; grp.push(x); }
+    for (var k = i - 1; k >= 0; k--) { var x = items[k]; if (x.kind !== 'find') continue; if (!grp.length && fid === 'col_polipo' && x.r.it.f.id === 'col_polipos_mult' && enMult(x, it)) { grp.push(x); break; } /* «tres pólipos en sigmoides de 3 a 6 mm, todos resecados con asa fría» */ if (x.r.it.f.id !== fid || grp.length >= it.ambos) break; grp.push(x); }
     if (!grp.length) return true;
     var V = it.r.pv && it.r.pv.vals || {}, exc = /\b(?:excepto|salvo|menos|a excepcion)\b/.test(norm(it.src));
     if (exc) V = {};
-    grp.forEach(function (x) { var pv = ensurePv(x.r); Object.keys(V).forEach(function (k) { if (!isEmpty(V[k]) && !/^(loc|locs|size|paris|n|numero|smin|smax)$/.test(k)) pv.vals[k] = V[k]; }); if (pv.vals.reseccion && pv.vals.recup === '') delete pv.vals.recup; x.src += ' · ' + it.src; x.guess = x.guess.filter(function (g) { return !/^Técnica de resección/.test(g); }); if (exc) { x.exc = 1; x.guess.push('Dijiste «' + it.src.replace(/^polipos? /, '') + '»: elige la técnica de cada uno'); } refreshText(x); });
+    grp.forEach(function (x) { var pv = ensurePv(x.r); Object.keys(V).forEach(function (k) { if (!isEmpty(V[k]) && !/^(loc|locs|size|paris|n|numero|smin|smax)$/.test(k)) pv.vals[k] = V[k]; }); if (pv.vals.reseccion && pv.vals.recup === '') delete pv.vals.recup; if (x.src.indexOf(it.src) < 0) x.src += ' · ' + it.src; x.guess = x.guess.filter(function (g) { return !/^Técnica de resección/.test(g); }); if (exc) { x.exc = 1; x.guess.push('Dijiste «' + it.src.replace(/^polipos? /, '') + '»: elige la técnica de cada uno'); } refreshText(x); });
     return false;
   });
   // "los ángeles b esofagitis", "paris 0-Is pólipo en antro": la escala dicha justo antes de su hallazgo es de ese hallazgo
@@ -1623,7 +1702,7 @@ function parse0(raw) {
     var nb = [items[i - 1], items[i + 1]].filter(Boolean);
     return !nb.some(function (x) { return x.scale === 'kimura'; });
   });
-  pasoDespues(items);
+  pasoDespues(items); rectoCU(items);
   // «pliegues gástricos a 38 cm. Barrett C2M4»: dicho antes, también es del Barrett
   var ib = items.filter(function (x) { return x.kind === 'find' && !x.r.it.act && x.r.it.f.id === 'eso_barrett'; })[0]; if (ib) items = items.filter(function (x) { if (!x.plie || !isEmpty(ensurePv(ib.r).vals.pliegues)) return true; ib.r.pv.vals.pliegues = PLIE; ib.src = x.src + '. ' + ib.src; refreshText(ib); return false; });
   items.forEach(function (it, i) {

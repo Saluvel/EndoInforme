@@ -74,7 +74,7 @@ var HASTACU = { 'recto inferior': 'recto', 'recto medio': 'recto', 'recto superi
 var SEGCD = { 'íleon': ['ileon'], 'colon derecho': ['ciego', 'asc'], 'colon transverso': ['hep', 'transv', 'espl'], 'colon izquierdo': ['desc', 'sigma'], 'recto': ['recto'] };
 function tramo(fi) { // regiones que abarca el hallazgo, de distal a proximal
   var v = fi.v || {};
-  if (fi.fid === 'eii_cu') { var i = ORDCOL.indexOf(HASTACU[v.hasta]); return i < 0 ? [] : ORDCOL.slice(0, i + 1); }
+  if (fi.fid === 'eii_cu') { var i = ORDCOL.indexOf(HASTACU[v.hasta]); return i < 0 ? [] : ORDCOL.slice(v.recto_resp === true && i > 0 && String(v.mayo) !== '0' ? 1 : 0, i + 1); }
   if (fi.fid === 'eii_crohn') return [].concat.apply([], (v.segs || []).filter(function (s) { return (v.noexpl || []).indexOf(s) < 0; }).map(function (s) { return SEGCD[s] || []; }));
   return [];
 }

@@ -71,7 +71,7 @@
       var v = x.v || {};
       if (dil && x.fid !== 'x_volvulo_gastrico') r = null; // dilatada con paso
       else if (x.fid === 'les_neo_gastrica_avanzada' && v.estenosis === 'infranqueable') r = { seg: 'estomago', por: 'la lesión tumoral gástrica', loc: '', fid: x.fid, pre: true, pil: v.piloro === true };
-      else if (x.fid === 'x_volvulo_gastrico' && v.manejo !== 'reducido' && !v.piloro) r = { seg: 'estomago', por: 'el vólvulo gástrico', loc: '', fid: x.fid, pre: true, alc: true };
+      else if (x.fid === 'x_volvulo_gastrico' && v.manejo !== 'reducido' && v.piloro === false) r = { seg: 'estomago', por: 'el vólvulo gástrico', loc: '', fid: x.fid, pre: true, alc: true };
       else if (x.fid === 'est_billroth' && v.tipo === 'I' && v.permeable === false) r = { seg: 'estomago', por: 'la anastomosis gastroduodenal', loc: '', fid: x.fid };
       return !!r;
     });
@@ -282,7 +282,7 @@
       }
       if (v.inmersion !== false && v.vellos === 'atrofia parcial') out.push('Mucosa duodenal de aspecto endoscópico de atrofia vellositaria parcial (inmersión en agua); se sugieren biopsias');
       if (v.inmersion !== false && v.vellos === 'atrofia total') out.push('Mucosa duodenal de aspecto endoscópico de atrofia vellositaria total (inmersión en agua); se sugieren biopsias');
-      if (v.alcance === 'bulbo' && !(ctx && ctx.hasFindings)) out.push('Examen incompleto: exploración duodenal limitada al bulbo');
+      if (v.alcance === 'bulbo' && !(ctx && ctx.hasFindings && ['duodeno', 'piloro'].some(function (k) { return ((ctx.sections && ctx.sections[k] && ctx.sections[k].findings) || []).some(function (x) { return x && /^duo_(?:limitacion|estenosis)$/.test(x.fid); }); })) && !stC) out.push('Examen incompleto: exploración duodenal limitada al bulbo');
       return out;
     }
   });

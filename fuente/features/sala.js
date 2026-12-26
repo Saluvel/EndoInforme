@@ -68,7 +68,7 @@ function track() {
 }
 function setSeg(id) {
   if (SEGS[S.part].indexOf(id) < 0) { S.part = SEGS.eda.indexOf(id) >= 0 ? 'eda' : 'colono'; track(); }
-  S.seg = id; S.seen[id] = 1; guardaVistos(); if (sinVer(id) || enTodo(id) || quedo(id)) { U.rapido.undoGroup(function () { var k = SECD[id], x = U.state().sections[k] && U.state().sections[k].nx, q = function (y) { return y !== id; }; if (x && (sinVer(id) || enTodo(id))) { noVi(k, x.ids.filter(q), (x.todo || x.ids).filter(q)); noViC(); } vuelve(id); }); U.rapido.renderAll(); } /* lo había dado por no explorado y volvió */
+  S.seg = id; S.seen[id] = 1; guardaVistos(); var dv0 = (U.state()._sno || {}).dv; if (sinVer(id) || enTodo(id) || quedo(id) || SECD[id] === 'duodeno' && dv0 && (id === 'd2' || dv0.indexOf(id) >= 0)) { U.rapido.undoGroup(function () { var k = SECD[id], x = U.state().sections[k] && U.state().sections[k].nx, q = function (y) { return y !== id; }; if (x && (sinVer(id) || enTodo(id))) { noVi(k, x.ids.filter(q), (x.todo || x.ids).filter(q)); noViC(); } vuelve(id); }); U.rapido.renderAll(); } /* lo había dado por no explorado y volvió */
   if (id === 'ciego' && !ret().any && !S.retMs) U.retiro.start();
 }
 function go(id) { if (S.W.uid || S.W.reg) S.W.home(); setSeg(id); paint(); }
@@ -190,7 +190,7 @@ function ni(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + 
 function sinMarcar(part) {
   var st = U.state(), sec = st.sections, seen = Object.assign({}, S.seen);
   if (st.exam !== 'ambos' && st.exam !== part) return [];
-  F.finds().forEach(function (x) { var g = null; try { g = F.regionOf(x.sec, x.fi); } catch (e) { } if (g) seen[g.id] = 1; });
+  F.finds().forEach(function (x) { var g = null; try { g = F.regionOf(x.sec, x.fi); } catch (e) { } if (g) seen[g.id] = 1; if (SEGS.eda.indexOf(g && g.id) >= 0) nombra(x.sec, x.fi).forEach(function (id) { seen[id] = 1; }); if (x.sec === 'duodeno' && esD2(x.fi)) seen.d2 = 1; }); // lo que el hallazgo nombra ya está descrito
   if (part === 'colono') {
     var v = sec.col_datos && sec.col_datos.v || {}, A = v.alcance || 'ciego'; if (A !== 'ciego' && A !== 'incompleto') return []; // colon operado: el recorrido es otro
     var mas = masAlla('colono'); return SEGS.colono.filter(function (id) { return !seen[id] && !mas[id] && !(id === 'ileon' && v.ileo === 'No'); });
@@ -201,7 +201,7 @@ function sinMarcar(part) {
 }
 function operado() {
   var qx = {}, saca = function (t) { t.split(' ').forEach(function (id) { qx[id] = 1; }); }, S0 = U.state().sections; ['esofago', 'estomago'].forEach(function (k) { (S0[k] && S0[k].findings || []).forEach(function (x) { var f = x.fid, v = x.v || {};
-    if (/^est_(gastrectomia_total|bypass)$/.test(f) || f === 'eso_anastomosis' && v.tipo === 'esofagoyeyunal') saca('fondo cuerpo angulo antro piloro bulbo d2'); else if (f === 'est_billroth') saca('angulo antro piloro' + (v.tipo === 'I' ? '' : ' bulbo d2')); else if (f === 'est_manga') saca('fondo'); else if (f === 'eso_anastomosis') saca('ueg fondo'); }); }); return qx;
+    if (/^est_(gastrectomia_total|bypass)$/.test(f) || f === 'eso_anastomosis' && v.tipo === 'esofagoyeyunal') saca('fondo cuerpo angulo antro piloro bulbo d2' + (f === 'est_bypass' ? '' : ' ueg')); else if (f === 'est_billroth') saca('angulo antro piloro' + (v.tipo === 'I' ? '' : ' bulbo d2')); else if (f === 'est_manga') saca('fondo'); else if (f === 'eso_anastomosis') saca('ueg fondo'); }); }); return qx;
 }
 // lo que quedó más allá de una lesión que no deja pasar el equipo: el informe ya dice que no se evaluó, así que no se pregunta ni «quedaría normal»
 function masAlla(part) {
@@ -222,7 +222,7 @@ function nombra(k, fi) {
   var v = fi.v || {}, L = [].concat(v.loc || [], v.locs || []).filter(HAS), o = [];
   L.forEach(function (l) { try { var g = F.regionOf(k, Object.assign({}, fi, { v: Object.assign({}, v, { loc: l, locs: [l] }) })); if (g) o.push(g.id); } catch (e) { } }); if (L.length) return o;
   if (k === 'estomago' && window.EndoAlcance && window.EndoAlcance.gastricas) try { o = window.EndoAlcance.gastricas(fi).map(function (x) { return x === 'ángulo' ? 'angulo' : x; }); } catch (e) { }
-  if (fi.fid === 'hem_mallory' && k === 'esofago') o.push('ueg'); return o.concat((PROPIA[fi.fid] || '').split(' ').filter(function (id) { return id && SECD[id] === k; }));
+  if (fi.fid === 'eso_diverticulo' && k === 'esofago') o.push(v.tipo === 'epifrenico' ? 'eso_inf' : v.tipo === 'medio' ? 'eso_med' : 'eso_sup'); if (fi.fid === 'hem_mallory' && k === 'esofago') o.push('ueg'); return o.concat((PROPIA[fi.fid] || '').split(' ').filter(function (id) { return id && SECD[id] === k; }));
 }
 // colono: lo no marcado más allá del último segmento marcado es «hasta dónde llegué»; lo de en medio se pasó
 function llegue(M) { var i = 0; while (i < SEGS.colono.length && M.indexOf(SEGS.colono[i]) >= 0) i++; var k = SEGS.colono[i]; return i > 1 && HASTA[k] ? k : ''; }
@@ -237,8 +237,8 @@ function noExplore(part, M) {
       return;
     }
     var duo = M.filter(function (id) { return SECD[id] === 'duodeno'; }), zd = st._sno = st._sno || {};
-    if (duo.length === 2) { var u = U.addFinding('duodeno', 'duo_limitacion', true, true), f = sec.duodeno.findings.filter(function (x) { return x.uid === u || x.fid === 'duo_limitacion'; }).pop(); if (f) { f.v.hasta = ''; zd.duo = f.uid; } }
-    else if (duo[0] === 'd2') { zd.d2 = sec.duodeno.v.alcance || ''; sec.duodeno.v.alcance = 'bulbo'; }
+    if (duo.length === 2) { var u = U.addFinding('duodeno', 'duo_limitacion', true, true), f = sec.duodeno.findings.filter(function (x) { return x.uid === u || x.fid === 'duo_limitacion'; }).pop(); if (f) { f.v.hasta = ''; zd.duo = f.uid; zd.dv = ['bulbo', 'd2']; } }
+    else if (duo[0] === 'd2') { zd.dv = ['d2']; zd.d2 = sec.duodeno.v.alcance || ''; sec.duodeno.v.alcance = 'bulbo'; }
     NVK.forEach(function (k) { var N = segs(k).filter(function (id) { return M.indexOf(id) >= 0 || sinVer(id); }); if (N.length) noVi(k, N, segs(k).filter(function (id) { return N.indexOf(id) >= 0 || enTodo(id); })); }); noViC();
   });
   S.dicho = 1; U.rapido.renderAll(); resumen();
@@ -256,22 +256,30 @@ function quedo(id) {
   return '';
 }
 function vuelve(id) {
-  var q = quedo(id); if (!q) return; var st = U.state(), z = st._sno, sec = st.sections, cv = (sec.col_datos || {}).v;
+  var q = quedo(id), z0 = U.state()._sno; if (z0 && z0.dv && SECD[id] === 'duodeno') { z0.dv = id === 'd2' || S.seen.d2 ? [] : z0.dv.filter(function (x) { return x !== id; }); if (!z0.dv.length) delete z0.dv; }
+  if (!q) return; var st = U.state(), z = st._sno, sec = st.sections, cv = (sec.col_datos || {}).v;
   if (q === 'duo') { sec.duodeno.findings = sec.duodeno.findings.filter(function (f) { return f.uid !== z.duo; }); delete z.duo; if (id === 'bulbo' && !S.seen.d2) { z.d2 = sec.duodeno.v.alcance || ''; sec.duodeno.v.alcance = 'bulbo'; } }
   else if (q === 'd2') { sec.duodeno.v.alcance = z.d2; delete z.d2; }
   else if (q === 'col') { if (id === 'ciego' || id === 'ileon') { cv.alcance = z.col.a; cv.hasta = z.col.h; cv.motivo = z.col.m; delete z.col; st._falta = (st._falta || []).filter(function (x) { return x.k !== 'motivo'; }); } else cv.hasta = HASTA[id]; }
   if (quedo(id) === 'ileo') { cv.ileo = z.ileo; delete z.ileo; }
 }
+// lo que está en la segunda porción aunque no tenga campo de sitio: la papila, el divertículo periampular, Spigelman
+function esD2(f) {
+  var v = f.v || {}, g = null; if (/^(?:duo_papil|les_spigelman$)/.test(f.fid) || f.fid === 'duo_diverticulo' && v.tipo !== 'bulbo' || f.fid === 'x_pseudomelanosis' && ![].concat(v.locs || []).some(HAS)) return true;
+  try { g = F.regionOf('duodeno', f); } catch (e) { } return !!(g && g.id === 'd2');
+}
+// duodeno: _sno.dv son los segmentos que dio por no explorados. Con un hallazgo ahí sí se exploró; si después lo quita, vuelve a quedar como lo dijo
+function duoNo(st) {
+  var z = st._sno, du = st.sections.duodeno; if (!z || !z.dv || !du) return; var suyo = z.duo && du.findings.filter(function (f) { return f.uid === z.duo; })[0];
+  if (z.duo && !suyo || z.d2 != null && du.v.alcance !== 'bulbo') { delete z.dv; delete z.duo; delete z.dg; delete z.d2; return; } // lo cambió a mano
+  var otros = du.findings.filter(function (f) { return f !== suyo && !/^(duo_limitacion|duo_estenosis|hem_riesgo)$/.test(f.fid); }), N = otros.some(esD2) ? 0 : z.dv.filter(function (id) { return id !== 'bulbo' || !otros.length; }).length, q = N === 2 ? 'duo' : N ? 'd2' : '', hoy = suyo ? 'duo' : z.d2 != null ? 'd2' : '';
+  if (q === hoy) return; if (hoy === 'duo') { z.dg = suyo; du.findings = du.findings.filter(function (f) { return f !== suyo; }); delete z.duo; } else if (hoy === 'd2') { du.v.alcance = z.d2; delete z.d2; }
+  if (q === 'duo' && z.dg) { du.findings.push(z.dg); z.duo = z.dg.uid; delete z.dg; } else if (q === 'd2') { z.d2 = du.v.alcance || ''; du.v.alcance = 'bulbo'; }
+}
 function hayH(s) { return !!(s && (s.findings.length || s.nHall && HAS(s.note))); }
 // el informe cambió (se agregó, se movió o se quitó un hallazgo): lo no explorado se vuelve a decir como corresponde
 function concuerda() {
-  var st = U.state(), S0 = st && st.sections, toca = 0; if (!S0) return; var qx = operado(), z = st._sno, du = S0.duodeno;
-  // «No lo exploré» dejó «No se evalúa el duodeno» y después apareció ahí un hallazgo: sí se evaluó
-  if (z && z.duo && du && du.findings.some(function (f) { return f.uid === z.duo; })) {
-    var otros = du.findings.filter(function (f) { return f.uid !== z.duo && !/^(duo_limitacion|duo_estenosis|hem_riesgo)$/.test(f.fid); });
-    if (otros.length) { du.findings = du.findings.filter(function (f) { return f.uid !== z.duo; }); delete z.duo; if (!otros.some(function (f) { var g = null; try { g = F.regionOf('duodeno', f); } catch (e) { } return g && g.id === 'd2'; })) { z.d2 = du.v.alcance || ''; du.v.alcance = 'bulbo'; } }
-  }
-  if (z && z.d2 != null && du && du.v.alcance === 'bulbo' && du.findings.some(function (f) { var g = null; try { g = F.regionOf('duodeno', f); } catch (e) { } return g && g.id === 'd2'; })) { du.v.alcance = z.d2; delete z.d2; } // «solo hasta el bulbo» y después un hallazgo en la segunda porción
+  var st = U.state(), S0 = st && st.sections, toca = 0; if (!S0) return; var qx = operado(); duoNo(st);
   NVK.forEach(function (k) {
     var s = S0[k], x = s && s.nx; if (!x || !Array.isArray(x.ids)) return; var T = x.todo || x.ids, con = {}, hay = hayH(s);
     s.findings.forEach(function (fi) { nombra(k, fi).forEach(function (id) { con[id] = 1; }); }); Object.keys(qx).forEach(function (id) { con[id] = 1; }); // lo operado ya no está: no es que no se haya explorado

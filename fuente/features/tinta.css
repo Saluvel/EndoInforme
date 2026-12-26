@@ -37,6 +37,7 @@
 .dzg .dzv:hover{color:var(--ink)}
 /* dónde cambió: Cuerpo, Frasco, Conclusión */
 .dzl{position:fixed;z-index:67;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:999px;box-shadow:var(--shadow);opacity:0;transform:translate(-50%,6px);transition:opacity .16s ease,transform .18s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
+.dzl.baj{z-index:65}
 .dzl.si{opacity:1;transform:translate(-50%,0)}
 .dzlu{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:650;color:var(--ok);opacity:0;transition:opacity .2s ease var(--d,0s)}
 .dzl.si .dzlu{opacity:1}

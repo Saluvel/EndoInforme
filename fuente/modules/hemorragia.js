@@ -553,7 +553,7 @@
     id: 'hem_angiectasia', label: 'Angiectasias', group: G, where: ['estomago', 'duodeno', 'esofago', 'ileon', 'colon', 'recto'],
     keywords: 'angiectasia angiodisplasia malformacion vascular ectasia apc anemia ferropenica yano yamamoto',
     fields: [
-      { id: 'numero', label: 'Número', type: 'chips', default: 'unica', options: [o('unica', 'Única'), o('2', '2'), o('3', '3'), o('varias', 'Varias', 'Más de una, sin contar'), o('pocas', '4-10'), o('multiples', '>10')] },
+      { id: 'numero', label: 'Número', type: 'chips', default: 'unica', options: [o('unica', 'Única'), o('2', '2'), o('3', '3'), o('varias', 'Varias', 'Más de una, sin contar'), o('muchas', 'Múltiples', 'Muchas, sin contar'), o('pocas', '4-10'), o('multiples', '>10')] },
       { id: 'locs', label: 'Ubicación', type: 'locs' },
       { id: 'size', label: 'Tamaño (mayor)', type: 'size' },
       { id: 'sangrado', label: 'Sangrado', type: 'chips', default: 'no', options: [o('no', 'Sin sangrado'), o('napa', 'Sangrado en napa'), o('estigmas', 'Estigmas', 'Coágulo o hematina sobre la lesión')] },
@@ -565,7 +565,7 @@
     ].concat(txFields({ def: [], res: '', opts: ['apc', 'clips', 'adrenalina', 'bipolar', 'polvo'] })),
     text: function (v, h) {
       var plural = hs(v.numero) && v.numero !== 'unica';
-      var noun = { unica: 'una angiectasia', '2': 'dos angiectasias', '3': 'tres angiectasias', varias: 'angiectasias', pocas: 'entre 4 y 10 angiectasias', multiples: 'múltiples angiectasias (más de 10)' }[v.numero] || 'una angiectasia';
+      var noun = { unica: 'una angiectasia', '2': 'dos angiectasias', '3': 'tres angiectasias', varias: 'angiectasias', muchas: 'múltiples angiectasias', pocas: 'entre 4 y 10 angiectasias', multiples: 'múltiples angiectasias (más de 10)' }[v.numero] || 'una angiectasia';
       var l = arr(v.locs);
       var size = hs(v.size) ? (plural ? ', la mayor de ' : ' de ') + h.mm(v.size) : '';
       var sg = { no: 'sin sangrado activo', napa: 'con sangrado activo en napa', estigmas: 'con estigmas de sangrado reciente' }[v.sangrado] || '';
@@ -575,7 +575,7 @@
     },
     concl: function (v, h, ctx) {
       var plural = hs(v.numero) && v.numero !== 'unica';
-      var cnt = { '2': ' (2)', '3': ' (3)', pocas: ' (4-10)', multiples: ' múltiples' }[v.numero] || '';
+      var cnt = { '2': ' (2)', '3': ' (3)', pocas: ' (4-10)', muchas: ' múltiples', multiples: ' múltiples' }[v.numero] || '';
       var l = arr(v.locs);
       var where = l.length ? ' en ' + h.list(l.map(function (x) { return x.replace(/\s*\([^)]*\)/g, ''); })) : (ctx.sectionTitle ? ' en ' + h.lc(ctx.sectionTitle) : '');
       // con ubicación, la línea dice el órgano ("angiectasias duodenales (3) en segunda porción")

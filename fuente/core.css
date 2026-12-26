@@ -199,7 +199,7 @@ details.params[open]>summary .sum{display:none}
 .concl-line{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:var(--r3);border:1px solid var(--line);border-left:3px solid var(--accent);background:var(--panel2);font-weight:600;font-size:14px;cursor:pointer;transition:opacity .15s,background .15s}
 .concl-line:hover{background:var(--accentSoft)}
 .concl-line.off{opacity:.5;text-decoration:line-through;border-left-color:var(--line2)}
-.concl-line .ctext{flex:1;min-width:0}
+.concl-line .ctext,.concl-line input{flex:1;min-width:0}
 .concl-line.edited{border-left-color:var(--warn)}
 .tagref{cursor:pointer;color:var(--accentInk);border-bottom:1px dotted var(--accent)}
 .tagref:hover{background:var(--accentSoft)}

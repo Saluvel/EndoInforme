@@ -183,9 +183,9 @@
         o('organoaxial', 'Organoaxial', 'Rotación sobre el eje cardias-píloro: curvatura mayor anterosuperior. Más frecuente, asociado a hernia paraesofágica'),
         o('mesenteroaxial', 'Mesenteroaxial', 'Rotación sobre el eje perpendicular (curvaturas menor-mayor): antro y píloro se desplazan anterosuperiormente'),
         o('mixto', 'No precisable / mixto')] },
-      { id: 'hernia', label: 'Asociado a hernia paraesofágica', type: 'bool', default: true },
+      { id: 'hernia', label: 'Asociado a hernia paraesofágica', type: 'bool', nulo: /paraesof|hernia/, default: true },
       { id: 'mucosa', label: 'Mucosa', type: 'chips', default: 'viable', options: MUCOSA },
-      { id: 'piloro', label: 'Se alcanza el píloro', type: 'bool', default: false },
+      { id: 'piloro', label: 'Se alcanza el píloro', type: 'bool', nulo: /pilor/, default: false },
       { id: 'manejo', label: 'Manejo', type: 'chips', default: 'reducido', options: [
         o('reducido', 'Reducción endoscópica lograda', 'Maniobra en J/alfa con insuflación mínima hasta franquear el píloro'),
         o('fallido', 'Reducción no lograda'),
@@ -195,10 +195,10 @@
       var tipo = { organoaxial: 'organoaxial', mesenteroaxial: 'mesenteroaxial' }[v.tipo] || '';
       var s1 = h.sent('Se observa distorsión de la anatomía gástrica, con torsión del estómago y convergencia espiral de los pliegues', v.hernia ? 'a nivel de una hernia paraesofágica' : '',
         ', que dificulta la progresión hacia el antro', tipo ? ', sugerente de vólvulo gástrico ' + tipo : ', sugerente de vólvulo gástrico');
-      var s2 = h.sent('Se aprecia', MUC_TXT[v.mucosa] || 'mucosa de aspecto viable');
+      var s2 = (v.mucosa ? h.sent('Se aprecia', MUC_TXT[v.mucosa] || 'mucosa de aspecto viable') : '');
       var s3 = v.manejo === 'reducido' ? h.sent('Se realiza reducción endoscópica mediante maniobra en J con insuflación mínima, logrando restituir la anatomía', v.piloro ? 'y franquear el píloro' : '') :
         v.manejo === 'fallido' ? h.sent('Se intenta reducción endoscópica, sin lograr restituir la anatomía', v.piloro ? '; se alcanza el píloro' : '') :
-        (v.piloro ? h.sent('Se logra alcanzar el píloro') : h.sent('No se logra alcanzar el píloro'));
+        (v.piloro ? h.sent('Se logra alcanzar el píloro') : v.piloro === false ? h.sent('No se logra alcanzar el píloro') : '');
       return h.join(s1, s2, s3);
     },
     concl: function (v) {
@@ -648,7 +648,7 @@
       return h.join(
         h.sent(en(v.loc) ? h.cap(en(v.loc)) + ' se' : 'Se', 'observa un segmento intestinal invaginado en el lumen, con pliegues edematosos y convergentes, compatible con invaginación', t),
         cab ? h.sent('Se identifica como cabeza de invaginación', cab) : h.sent('No se identifica lesión que actúe como cabeza de invaginación'),
-        h.sent('Se aprecia', MUC_TXT[v.mucosa] || 'mucosa de aspecto viable'),
+        (v.mucosa ? h.sent('Se aprecia', MUC_TXT[v.mucosa] || 'mucosa de aspecto viable') : ''),
         v.reduce ? h.sent('La invaginación se reduce parcialmente con la insuflación') : '');
     },
     concl: function (v) {

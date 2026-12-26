@@ -838,7 +838,7 @@
     numbered: false,
     fields: [
       { id: 'n', label: 'Número estimado', type: 'chips', default: '10-20', options: [
-        { v: '10-20', label: '10-20' }, { v: '20-100', label: '20-100' }, { v: '100-1000', label: '100-1000', hint: '≥ 100 adenomas: fenotipo de PAF clásica' }, { v: 'más de 1000', label: '> 1000', hint: 'Mucosa tapizada de pólipos: PAF profusa' },
+        { v: '10-20', label: '10-20' }, { v: '20-100', label: '20-100' }, { v: '100-1000', label: '100-1000', hint: '≥ 100 adenomas: fenotipo de PAF clásica' }, { v: 'más de 100', label: '> 100', hint: 'Más de cien, sin precisar' }, { v: 'más de 1000', label: '> 1000', hint: 'Mucosa tapizada de pólipos: PAF profusa' },
       ] },
       { id: 'tipo', label: 'Tipo', type: 'chips', options: POLTIPO, default: 'adenomatoso' },
       { id: 'distrib', label: 'Distribución', type: 'chips', default: 'difusa en todo el colon', options: [

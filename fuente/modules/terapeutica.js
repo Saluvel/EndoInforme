@@ -983,7 +983,7 @@
       var rango = '';
       if (h.has(v.d_ini) && h.has(v.d_fin) && Number(v.d_ini) !== Number(v.d_fin)) rango = 'en forma progresiva desde ' + h.mm(v.d_ini) + ' hasta ' + h.mm(v.d_fin);
       else if (h.has(v.d_fin)) rango = 'hasta ' + h.mm(v.d_fin);
-      else if (h.has(v.d_ini)) rango = 'con ' + unit + ' de ' + h.mm(v.d_ini);
+      else if (h.has(v.d_ini)) rango = met ? ', de ' + h.mm(v.d_ini) + ' de diámetro' : 'con ' + unit + ' de ' + h.mm(v.d_ini);
       var t = (v.metodo !== 'savary' && h.has(v.seg)) ? ', manteniendo la insuflación durante ' + h.num(v.seg) + ' segundos' : '';
       var fl = v.fluoro ? 'bajo control fluoroscópico' : '';
       var s1 = h.sent('Se realiza dilatación', target + cal + (met || fl || rango ? ',' : ''), met ? 'con ' + met : '', fl, rango + t);

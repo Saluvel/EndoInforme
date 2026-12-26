@@ -293,7 +293,7 @@ var av = null, avT = 0;
 function avisa(L) {
   if (av) av.remove(); clearTimeout(avT); av = mk('div', 'dzl'); av.setAttribute('role', 'status');
   L.forEach(function (x, i) { var e = mk('span', 'dzlu'); e.style.setProperty('--d', i * 90 + 'ms'); e.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.600l3.200 3.200L13 4.800"/></svg>'; e.appendChild(document.createTextNode(x)); av.appendChild(e); });
-  var b = mk('button', 'dzu', 'Deshacer'); b.type = 'button'; b.onclick = function () { if (av) av.remove(); M.undo(); }; av.appendChild(b);
+  var b = mk('button', 'dzu', 'Deshacer'); b.type = 'button'; b.onclick = function () { if (av) av.remove(); M.undo(); }; av.appendChild(b); if (document.querySelector('.dzg')) av.classList.add('baj'); /* con el globito abierto queda detrás: no le tapa «Está bien así» */
   document.body.appendChild(av); var H = hoja.offsetParent ? hoja.getBoundingClientRect() : null, Q = document.getElementById('qual'), qr = Q && Q.offsetParent && Q.getBoundingClientRect();
   if (H && window.innerWidth > 820) { av.style.left = Math.round(H.left + H.width / 2) + 'px'; if (qr && qr.top > 200) av.style.bottom = Math.round(window.innerHeight - qr.top + 10) + 'px'; }
   void av.offsetWidth; av.classList.add('si'); var yo = av; avT = setTimeout(function () { yo.classList.remove('si'); setTimeout(function () { yo.remove(); }, 200); }, 3200);

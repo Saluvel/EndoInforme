@@ -163,6 +163,7 @@
         { v: 'E2', label: 'E2', hint: 'Colitis izquierda: compromiso distal al ángulo esplénico' },
         { v: 'E3', label: 'E3', hint: 'Colitis extensa: compromiso proximal al ángulo esplénico (incluye pancolitis)' }] },
       CONTEXTO,
+      { id: 'recto_resp', label: 'Recto respetado', type: 'bool', nulo: /recto (?:esta |se ve |de aspecto )?(?:respetado|normal|indemne|conservado|sin (?:lesion|compromiso|alterac))|respeta(?:ndo)? (?:el )?recto|sin compromiso (?:del? )?rect/, nuloNo: /(?:compromet\w*|compromiso) (?:de |del |el )?rect|recto comprometido|rectocolitis/, default: false, hint: 'Por ejemplo con tratamiento tópico: el informe deja de decir que la colitis parte del margen anal', show: function (v) { return cuMont(v) !== 'E1'; } },
       { id: 'continuo', label: 'Compromiso continuo y simétrico', type: 'bool', default: true },
       { id: 'limite', label: 'Límite proximal', type: 'chips', default: 'nítido', options: [{ v: 'nítido', hint: 'Transición abrupta a mucosa normal' }, { v: 'gradual', hint: 'Transición progresiva' }], show: function (v) { return v.mayo !== '0'; } },
       { id: 'desc', label: 'Describir hallazgos (si se deja vacío, se redacta según Mayo)', type: 'multi', wide: true, default: [], options: ['eritema', 'edema', 'pérdida del patrón vascular', 'granularidad', 'friabilidad', 'erosiones', 'úlceras superficiales', 'úlceras profundas', 'exudado mucopurulento', 'sangrado espontáneo'] },
@@ -185,6 +186,8 @@
       var cmTxt = has(v.hasta_cm) ? 'a ' + h.cm(v.hasta_cm) + ' del margen anal' : '';
       var extTxt = h.join('desde el margen anal', hastaTxt) + (cmTxt ? ' (límite ' + cmTxt + ')' : '');
       if (!hastaTxt && !cmTxt) extTxt = 'desde el margen anal';
+      var resp = v.recto_resp === true && mont !== 'E1';
+      if (resp) extTxt = (hastaTxt || cmTxt ? 'que se extiende ' + (hastaTxt ? hastaTxt + (cmTxt ? ' (límite ' + cmTxt + ')' : '') : 'hasta los ' + h.cm(v.hasta_cm) + ' del margen anal') + ', ' : '') + 'con recto respetado';
       var feats = (v.desc || []).length ? listY(v.desc) : (MAYO_D[mayo] || '');
       var scoreBits = [];
       if (has(mayo)) scoreBits.push('Mayo endoscópico ' + mayo);
@@ -196,7 +199,7 @@
         var seg0 = has(v.hasta) ? 'En el segmento comprendido entre el margen anal y ' + art(v.hasta) + (cmTxt ? ' (' + cmTxt + ')' : '') + ', correspondiente a la extensión conocida de la enfermedad' + (v.hasta === 'ciego' ? ' (pancolitis),' : ',') : (cmTxt ? 'En el segmento comprendido entre el margen anal y los ' + h.cm(v.hasta_cm) + ',' : 'En la extensión explorada');
         s.push(h.sent(seg0, 'se observa', (v.desc || []).length ? feats : MAYO_D['0'], scores));
       } else {
-        var dist = v.continuo ? 'compromiso inflamatorio mucoso continuo y simétrico' : 'compromiso inflamatorio mucoso';
+        var dist = v.continuo && !resp ? 'compromiso inflamatorio mucoso continuo y simétrico' : 'compromiso inflamatorio mucoso';
         s.push(h.sent('Se observa', dist, extTxt + (feats ? ',' : ''), feats ? 'caracterizado por ' + feats : '', scores));
         // si el texto base del colon ya declaró normales los segmentos proximales (alcance ciego), no repetir
         var baseOk = ctx && ctx.header && (ctx.header.alcance || 'ciego') === 'ciego' && ctx.section !== 'ileon';
@@ -227,6 +230,7 @@
       var sc = []; if (has(v.mayo)) sc.push('Mayo ' + v.mayo); if (u !== null) sc.push('UCEIS ' + u);
       var sev = has(v.mayo) ? MAYO_SEV[v.mayo] : (u !== null ? 'con ' + uceisCat(u) + ' endoscópica' : '');
       var out = base + (sev ? ' ' + sev : '') + (sc.length ? ' (' + sc.join(', ') + ')' : '');
+      if (v.recto_resp === true && mont !== 'E1' && String(v.mayo) !== '0') out += ', con recto respetado';
       if (has(v.estenosis)) out += ', con estenosis ' + v.estenosis + (has(v.est_loc) ? ' en ' + v.est_loc : '');
       if (v.backwash && mont === 'E3' && !noIleo(ctx)) out += ', con ileítis por reflujo (backwash ileitis)';
       return out;

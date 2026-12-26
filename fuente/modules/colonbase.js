@@ -584,8 +584,8 @@
     var v = f.v || {}, r = { col: [], recto: false, ileon: false, active: true, kind: 'otro' };
     function add(locs) { arr(locs).forEach(function (l) { (LOC2SEG[l] || []).forEach(function (s) { if (r.col.indexOf(s) < 0) r.col.push(s); }); }); }
     if (f.fid === 'eii_cu') {
-      r.kind = 'cu'; r.recto = true; r.active = String(v.mayo) !== '0';
       var i = CU_HASTA.indexOf(v.hasta);
+      r.kind = 'cu'; r.active = String(v.mayo) !== '0'; r.recto = !(v.recto_resp === true && (i < 0 || i >= 4)) || !r.active;
       if (i < 0) r.col = null;
       else {
         if (i >= 4) r.col.push('colon sigmoides');
@@ -616,7 +616,7 @@
       r.recto = sec === 'recto'; r.ileon = sec === 'ileon';
       return r;
     }
-    if (f.fid === 'cb_isquemica') { r.kind = 'isq'; if (v.dist === 'pancolónica') add(['colon derecho', 'colon transverso', 'colon izquierdo']); else add(v.locs); r.recto = !v.recto_resp; return r; }
+    if (f.fid === 'cb_isquemica') { r.kind = 'isq'; if (v.dist === 'pancolónica') add(['colon derecho', 'colon transverso', 'colon izquierdo']); else add(v.locs); r.recto = v.recto_resp === false; return r; }
     if (f.fid === 'cb_colitis' && sec === 'colon' && has(v.locs)) { add(v.locs); r.recto = arr(v.locs).some(function (x) { return /recto/.test(x); }); return r; }
     // resto: compromete el segmento donde se registró (extensión no especificada)
     r.col = sec === 'colon' ? null : []; r.recto = sec === 'recto'; r.ileon = sec === 'ileon';
@@ -1073,7 +1073,7 @@
       ] },
       { id: 'ext', label: 'Extensión', type: 'num', unit: 'cm', min: 1, max: 100 },
       { id: 'limite', label: 'Límite neto con mucosa sana', type: 'bool', default: true },
-      { id: 'recto_resp', label: 'Recto respetado', type: 'bool', default: true }
+      { id: 'recto_resp', label: 'Recto respetado', type: 'bool', nulo: /recto (?:esta |se ve |de aspecto )?(?:respetado|normal|indemne|conservado|sin (?:lesion|compromiso|alterac))|respeta(?:ndo)? (?:el )?recto|sin compromiso (?:del? )?rect/, nuloNo: /(?:compromet\w*|compromiso) (?:de |del |el )?rect|recto comprometido|rectocolitis/, default: true }
     ],
     text: function (v, h) {
       var sg = arr(v.signos).map(function (x) { return x === 'signo de la banda única' ? 'signo de la banda única (single stripe)' : x; });
