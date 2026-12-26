@@ -602,11 +602,12 @@ function exactAndCounts(top, res) {
 }
 function ensurePv(r) { if (!r.pv) r.pv = { vals: {}, desc: [], used: {} }; return r.pv; }
 // acción de campo de sección construida por la gramática (Hill, Kimura, Boston, línea Z, ureasa, retiro…)
-function fieldAct(secId, vals, label) {
+// falta: valores que se vacían para que el médico los llene; nunca borra lo que ya dijo o confirmó
+function fieldAct(secId, vals, label, falta) {
   var S = SECD(secId);
   return { it: { act: function () {
     var st = UI.state(), ss = st.sections[secId]; if (!ss) return; st._qc = st._qc || {};
-    Object.keys(vals).forEach(function (k) { ss.v[k] = vals[k]; var f = DXS.secField(secId, k); if (f && (f.quality || f.qualityIf)) st._qc[secId + '|' + k] = 1; });
+    Object.keys(vals).forEach(function (k) { if (falta) { if (!st._qc[secId + '|' + k]) ss.v[k] = vals[k]; return; } ss.v[k] = vals[k]; var f = DXS.secField(secId, k); if (f && (f.quality || f.qualityIf)) st._qc[secId + '|' + k] = 1; });
   }, fvk: 1, w: 'Campo · ' + (S ? S.title : '') }, label: label, sc: 1000, pv: null, text: '' };
 }
 function fieldLabel(d, r) {
@@ -764,6 +765,52 @@ function interpret(src, ctx) {
     ctx.items.push({ kind: 'bad', src: src, sec: ctx.sec, q: norm(src), lk: '' });
   }
 }
+// Preparación y alcance dichos con palabras (v1.2.79): antes quedaban sin leer y el informe seguía diciendo «Boston 9 (adecuada)» y «hasta ciego».
+// «Preparación regular» no es un número: Boston queda por llenar, salvo que el médico ya lo haya dicho. Devuelve lo que queda de la frase.
+var P_MAL = '(?:muy )?(?:mala|regular|inadecuada|suboptima|insuficiente|deficiente|pobre|sucia)', P_BIEN = '(?:muy )?(?:buena|adecuada|optima|excelente|satisfactoria|suficiente)';
+var P_COLA = '(?: con (?:abundantes?|escasos?|moderados?|algunos)? ?(?:restos?|residuos?|contenido|deposiciones|liquido) ?(?:de )?(?:liquid[oa]s?|fecal(?:es)?|solid[oa]s?|semiliquid[oa]s?|semisolid[oa]s?|biliosos?|turbios?|deposiciones|heces)?(?: (?:y )?(?:liquid[oa]s?|fecal(?:es)?|solid[oa]s?|semisolid[oa]s?))?)?';
+var PREPW = new RegExp('(?:^|\\b)(por |debido a )?(?:una? |la |con )*(?:(?:preparacion|limpieza)(?: (?:del?|la|el|colon|colonica|intestinal|calidad|fue|es|esta|resulta|se ve|se considera|era))* (' + P_MAL + '|' + P_BIEN + ')|(' + P_MAL + '|' + P_BIEN + ') (?:preparacion|limpieza)(?: (?:del?|colon|colonica|intestinal))*)' + P_COLA + '(?![a-z])');
+var ALC_W = '(?:se|con|el|la|un|una|lo|del?|introduce|introdujo|introducimos|inserta|avanza|avanzamos|avanzando|avanzo|progresa|progresamos|progresando|progreso|llega|llegamos|llegando|llego|llegar|avanzar|progresar|pasa|ingresa|ingresamos|asciende|logra|logramos|logrando|explora|exploramos|explorado|realiza|realizada|efectua|efectuada|colonoscopia|colonoscopio|endoscopio|endoscopia|videocolonoscopio|equipo|examen|estudio|exploracion|completo|completa|larga|total|via|anal|oral|rectal|por|bajo|vision|directa|solo|solamente|facilmente|sin|dificultad|dificultades)';
+var ALC = new RegExp('^((?:' + ALC_W + ' )*)(hasta|a|al|intubacion|intuba|intubamos|alcanza|alcanzamos|alcanzando|alcanzo)((?: (?:el|la|al?|del?|polo|fondo|colon|valvula|neo))*) (ciego|cecal|ileocecal|ileon(?: terminal| distal)?|recto|rectosigmoides|sigmoides|descendente|angulo esplenico|transverso|angulo hepatico|ascendente|bulbo(?: duodenal)?|(?:segunda|tercera|2a?|3a?) porcion(?: (?:del? )?duoden(?:al|o))?|duodeno)(?: (?:sin (?:dificultad(?:es)?|incidentes|problemas)|con facilidad|facilmente|identificando .*|visualizando .*|reconociendo .*|y se (?:identifica|reconoce|visualiza)n? (?:la |el )?(?:valvula|orificio).*))?((?: (?:por|debido a) .*)?)$');
+function dichoGeneral(q0, src, ctx) {
+  if (/\bincompleto\b|\bnoeval\b/.test(q0) && !secOk('col_datos')) return q0;
+  var col = secOk('col_datos'), items = ctx.items, m, bv = { bost_d: '', bost_t: '', bost_i: '' };
+  var alc = function (q) {
+    var a = q.match(ALC); if (!a) return false;
+    if (/^(a|al)$/.test(a[2]) && !/\b(llega|llegamos|llegando|llego|llegar|avanza|progresa|pasa|ingresa)\b/.test(a[1])) return false; // «a sigmoides» suelto es solo el sitio
+    var w = a[4], por = a[5] || '', act = null, L = '';
+    if (/^(bulbo|duodeno|segunda|tercera|2a?|3a?)/.test(w)) {
+      if (!secOk('duodeno')) return false;
+      var d = /^(tercera|3)/.test(w) ? '3ª porción' : /^bulbo/.test(w) ? 'bulbo' : /^duodeno/.test(w) ? '' : '2ª porción'; if (!d) return false;
+      items.push(cardOf(fieldAct('duodeno', { alcance: d }, 'Alcance → hasta ' + (d === 'bulbo' ? 'bulbo duodenal' : d + ' duodenal')), src, 'duodeno', q)); return true;
+    }
+    if (!col) return false;
+    if (/^ileon/.test(w)) { act = { alcance: 'ciego', ileo: 'Sí' }; L = 'Alcance → ciego, con ileoscopia'; }
+    else if (/^(ciego|cecal|ileocecal)/.test(w)) { act = { alcance: 'ciego' }; L = 'Alcance → ciego'; }
+    else {
+      var MO = DXS.secField('col_datos', 'motivo'), HA = DXS.secField('col_datos', 'hasta'), ha = '', mo = '';
+      HASTA_W.some(function (x) { if (!x[0].test(w)) return false; var o = HA && optsList(HA).filter(function (o) { return norm(o.v) === norm(x[1]); })[0]; if (o) ha = o.v; return true; });
+      if (!ha) return false;
+      if (por) MOTIVO.some(function (x) { if (!x[0].test(por)) return false; var o = MO && optsList(MO).filter(function (o) { return x[1].test(o.l); })[0]; if (o) mo = o.v; return !!o; });
+      act = { alcance: 'incompleto', hasta: ha, motivo: mo }; L = 'Examen incompleto · hasta ' + ha + (mo ? ' · ' + mo : '');
+      if (/^prep/.test(mo)) mala('');
+    }
+    items.push(cardOf(fieldAct('col_datos', act, L), src, 'col_datos', q)); return true;
+  };
+  var mala = function (dice) { items.push(cardOf(fieldAct('col_datos', bv, 'Preparación' + (dice ? ' ' + dice : '') + ' → Boston por llenar', true), src, 'col_datos', 'preparacion', { prepw: 1 })); };
+  if (col && !/\bboston\b/.test(q0) && (m = q0.match(PREPW))) {
+    var adj = m[2] || m[3];
+    if (m[1]) { if (/\bincompleto\b/.test(q0) && new RegExp('^' + P_MAL + '$').test(adj)) mala(adj); } // «por mala preparación»: es el motivo del examen incompleto
+    else {
+      if (new RegExp('^' + P_MAL + '$').test(adj)) mala(adj);
+      else items.push({ kind: 'neg', prepw: 1, info: 'La escala va por segmento: dila («Boston 2 2 3») o confírmala antes de copiar', src: src, sec: 'col_datos', label: 'Preparación ' + adj + ': falta confirmar el Boston' });
+      q0 = q0.replace(m[0], ' ').replace(/\s+/g, ' ').replace(/^(?:y|con|,) /, '').trim();
+      if (!q0) return '';
+    }
+  }
+  if (!/\bincompleto\b/.test(q0) && alc(q0)) return '';
+  return q0;
+}
 function interpret0(src, ctx) {
   var items = ctx.items, sec = ctx.sec, LRN = ctx.LRN;
   var lk = learnKey(src), learned = '', q0 = prep0(src);
@@ -784,7 +831,7 @@ function interpret0(src, ctx) {
     return;
   }
   if (/^anastomosis\b.*\b(normal|permeable|indemne|amplia|sana)\b/.test(lead0)) { items.push({ kind: 'bad', src: src, sec: sec, q: q0, lk: lk, noteDef: own(LRN.note, lk) }); return; } // es también un sitio y se perdía en silencio
-  if (/^(?:mala |regular |buena )?preparacion(?: (?:del |de )?(?:colon|intestinal))?(?: es)?(?: (?:mala|regular|inadecuada|suboptima|insuficiente|deficiente|buena|adecuada|optima))?$/.test(lead0) && /\b(mala|regular|inadecuada|suboptima|insuficiente|deficiente|buena|adecuada|optima)\b/.test(lead0) && secOk('col_datos')) { items.push({ kind: 'bad', title: 'Preparación: di el Boston por segmento («Boston 2 2 1»)', src: src, sec: 'col_datos', q: q0, lk: '' }); return; }
+  q0 = dichoGeneral(q0, src, ctx); if (!q0) return; lead0 = q0.replace(LEAD, '');
   // ---- estados: examen incompleto, no evaluado ----
   if (/\bincompleto\b/.test(q0) && secOk('col_datos')) {
     var mo = '', ha = '', MO = DXS.secField('col_datos', 'motivo'), HA = DXS.secField('col_datos', 'hasta');
@@ -1142,6 +1189,8 @@ function parse0(raw) {
     if (it.kind !== 'bad' || !it.scale) return true;
     return !items.slice(i + 1, i + 3).some(function (x) { return x.scale === it.scale && x.kind === 'act'; });
   });
+  // «Preparación regular, Boston 2 1 2»: con el número dicho, la palabra sobra
+  if (items.some(function (it) { return it.kind === 'act' && it.scale === 'boston'; })) items = items.filter(function (it) { return !it.prepw; });
   // descriptores dichos aparte ("…mayo tres / ulceraciones profundas, sangrado espontáneo"): opciones del hallazgo anterior
   items = items.filter(function (it, i) {
     if (!(it.kind === 'bad' || (it.kind === 'find' && (it.named !== 'label' || it.low)))) return true;
@@ -1886,7 +1935,7 @@ function open(initial, opts) {
     if (it.kind === 'frasco') return { t: 'Biopsias' + (it.sitio ? ' de ' + it.sitio : '') + (it.n ? ' · ' + it.n + (it.n === 1 ? ' muestra' : ' muestras') : ''), k: 'bx' };
     if (it.kind === 'sydney') return { t: it.label, k: 'bx' };
     if (it.kind === 'nobx') return { t: 'Sin biopsias', k: 'nrm' };
-    if (it.kind === 'neg') return { t: it.label + ' (negado)', k: 'neg' };
+    if (it.kind === 'neg') return { t: it.label + (it.info ? '' : ' (negado)'), k: 'neg' };
     if (it.kind === 'bad') return { t: 'No entendí: «' + it.src.trim() + '»', k: 'bad' };
     return null;
   }
@@ -2349,7 +2398,7 @@ function open(initial, opts) {
       else if (it.kind === 'frasco') { title = 'Biopsias' + (it.sitio ? ': ' + it.sitio : ''); vals = it.n ? it.n + (it.n === 1 ? ' muestra' : ' muestras') : ''; pv = it.warnTxt ? 'Revisar: ' + it.warnTxt : 'Nuevo frasco' + (it.n ? '' : ' · sin nº de muestras'); }
       else if (it.kind === 'nobx') { title = 'Sin biopsias'; pv = 'No se tomaron biopsias en este examen'; }
       else if (it.kind === 'concl') { title = 'Conclusión'; pv = 'No se dicta: la app la arma con los hallazgos'; }
-      else if (it.kind === 'neg') { title = it.label; pv = 'Lo negado no se agrega al informe'; }
+      else if (it.kind === 'neg') { title = it.label; pv = it.info || 'Lo negado no se agrega al informe'; }
       else if (it.kind === 'bad') { title = it.title || 'No entendido'; pv = c.note ? 'Irá como texto en la nota de ' + (it.sec ? secTitle(it.sec) : 'la sección') : 'Toca «Como texto» para dejarlo tal cual en la nota de la sección, o dílo de otra forma'; }
       if (on && it.kind !== 'normal' && it.kind !== 'concl' && it.kind !== 'neg' && (it.kind !== 'bad' || c.note)) nOn++;
       if (it.status === 'warn') nWarn++; if (it.status === 'bad' && !c.note) nBad++;

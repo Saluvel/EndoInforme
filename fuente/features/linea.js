@@ -74,14 +74,10 @@ document.addEventListener('endo:historial', limpiar);
 // ---------- esquema sobre el órgano ----------
 // Barrett: tramo desde la UEG hacia arriba (C circunferencial, M lengüetas), ~2,3 unidades por cm.
 // Kimura-Takemoto: antro y banda sobre la curvatura menor que avanza y se ensancha. Son esquemas, no una medición del área.
-var KW = { 'C-1': [18, 4], 'C-2': [36, 8], 'C-3': [54, 11], 'O-1': [66, 16], 'O-2': [70, 23], 'O-3': [70, 33] };
 function capa(m) {
   return function (u) {
     var G = U.mapaFeature.geo, h = '';
-    if (m.kimura && KW[m.kimura]) {
-      var k = KW[m.kimura];
-      h += '<g class="lvk" clip-path="url(#cs' + u + ')"><g clip-path="url(#zantro' + u + ')"><path d="' + G.sto.d + '"/></g><path class="b" d="M99 95.6 C90 99 78 103.5 68 103 C60 102.5 58 96 59 88 C60 79 61.5 71 61 63" stroke-width="' + k[1] * 2 + '" stroke-dasharray="' + (k[0] + 14) + ' 200"/></g>';
-    }
+    if (m.kimura) h += U.mapaFeature.kimura(m.kimura, u);
     if (m.barrett && m.barrett.m > 0) {
       var y = 59.5, a = Math.max(3, y - m.barrett.m * 2.3), c = Math.max(3, y - (m.barrett.c || 0) * 2.3), id = 'lvb' + u;
       h += '<clipPath id="' + id + 'c"><rect x="30" y="' + c + '" width="50" height="' + (y - c) + '"/></clipPath><clipPath id="' + id + 'm"><rect x="30" y="' + a + '" width="50" height="' + (y - a) + '"/></clipPath>' +
@@ -163,7 +159,7 @@ function pinta() {
   var prev = i ? L[i - 1] : null, sinMapa = !arr(e.h).length && !e.h, D = prev && prev.h && e.h ? difs(de(prev, S.kind), de(e, S.kind)) : null, H = de(e, S.kind);
   var m = q('.lvm'), d = q('.lvd'); m.innerHTML = '<div class="mfig">' + mapa(e, S.kind, D) + '</div>'; Array.prototype.forEach.call(m.querySelectorAll('[tabindex]'), function (x) { x.removeAttribute('tabindex'); x.removeAttribute('role'); }); Array.prototype.forEach.call(m.querySelectorAll('.mreg>title'), function (x) { x.remove(); });
   Array.prototype.forEach.call(m.querySelectorAll('.mmk title'), function (x) { x.textContent = x.textContent.replace(' · clic: ir a la tarjeta', ''); });
-  if (S.kind === 'eda' && e.m && ((e.m.barrett && e.m.barrett.m > 0) || KW[e.m.kimura])) m.appendChild(mk('p', 'lvleg', [e.m.barrett && e.m.barrett.m > 0 ? 'Rojo: Barrett' : '', KW[e.m.kimura] ? 'Violeta: atrofia según Kimura-Takemoto' : ''].filter(Boolean).join(' · ') + '. Esquema, no mide el área.'));
+  if (S.kind === 'eda' && e.m && ((e.m.barrett && e.m.barrett.m > 0) || U.mapaFeature.kimura(e.m.kimura, 0))) m.appendChild(mk('p', 'lvleg', [e.m.barrett && e.m.barrett.m > 0 ? 'Rojo: Barrett' : '', U.mapaFeature.kimura(e.m.kimura, 0) ? 'Violeta: atrofia según Kimura-Takemoto' : ''].filter(Boolean).join(' · ') + '. Esquema, no mide el área.'));
   d.innerHTML = ''; d.appendChild(mk('h3', null, (TIT[e.x] || 'Examen') + ' · ' + (e.live ? 'examen de hoy, en curso' : dmy(e.f))));
   var mt = PV() && PV().measTxt ? PV().measTxt(e.m) : ''; if (mt) d.appendChild(mk('p', 'lvmt', mt));
   if (sinMapa) d.appendChild(mk('p', 'lvn', 'Este examen se guardó antes de existir la Línea de vida: solo tiene medidas y conclusión.'));

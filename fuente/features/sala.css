@@ -52,3 +52,10 @@ body:has(.ov.sala) .toast{left:16px;right:auto;bottom:136px;max-width:min(560px,
 @media (max-height:760px){.savid .trov .trthumbs{min-height:0}.savid .trov .trthumbs canvas{height:38px}.salive{height:92px}}
 @media print{.sala{display:none!important}}
 @media (max-width:880px){.sala:not(.hasv) .sanone{padding:22px 18px}body:has(.ov.sala) .toast{top:auto;bottom:16px}}
+/* segmentos sin marcar al terminar (v1.2.79) */
+.sasin{border:1px solid var(--warn);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.sasin>b{display:block;font-size:15.5px}.sasin>p{margin:4px 0 10px;font-size:13.5px;color:var(--ink2)}
+.sasch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.sasch .sasg{flex:none;border:1px solid var(--line2);border-radius:999px;padding:7px 13px;color:var(--ink)}
+.sasin .saft{margin-top:0;justify-content:flex-start}
+.sadone{overflow:auto}

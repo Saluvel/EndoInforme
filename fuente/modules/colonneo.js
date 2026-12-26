@@ -181,6 +181,7 @@
     if (v.tatuaje !== 'distal y proximal' && cm) where = 'a ' + where;
     return h.sent('Se realiza tatuaje con tinta china ' + where + (has(v.tat_cuad) ? ', en ' + v.tat_cuad : ''));
   }
+  function tatFalta(v) { return has(v.tatuaje) && v.tatuaje !== 'no' && !has(v.tat_cm) ? [{ text: 'Tatuaje: ¿a cuántos cm?', field: 'tat_cm', soft: true }] : []; }
   var TATUAJE = [
     { v: 'no', label: 'No' },
     { v: 'distal', label: 'Distal', hint: 'Recomendado: 2-3 cm distal (anal) a la lesión, en 2-3 cuadrantes; evita fibrosis bajo la lesión si se reseca endoscópicamente' },
@@ -298,7 +299,7 @@
       // pólipo no resecado (p. ej. NICE 3): biopsias del área sospechosa y tatuaje para la cirugía (COLON-7)
       { id: 'biopsias', label: 'Biopsias', type: 'bool', default: false, show: function (v) { return v.reseccion === 'no'; } },
       { id: 'tatuaje', label: 'Tatuaje', type: 'chips', options: TATUAJE, default: 'no', show: function (v) { return v.reseccion === 'no'; } },
-      { id: 'tat_cm', label: 'Tatuaje a (cm)', type: 'num', unit: 'cm', min: 1, max: 10, step: 1, default: 3, show: function (v) { return v.reseccion === 'no' && has(v.tatuaje) && v.tatuaje !== 'no'; } },
+      { id: 'tat_cm', label: 'Tatuaje a (cm)', type: 'num', unit: 'cm', min: 1, max: 10, step: 1, default: '', show: function (v) { return v.reseccion === 'no' && has(v.tatuaje) && v.tatuaje !== 'no'; } },
       { id: 'endoloop', label: 'Endoloop previo', type: 'bool', default: false, show: function (v) { return (v.paris === '0-Ip' || v.paris === '0-Isp') && v.reseccion !== 'no'; } },
       // sin default: en asa caliente no siempre se inyecta (no afirmar lo no hecho); en EMR/ESD se redacta "previa inyección submucosa" aunque no se detalle la solución
       { id: 'inyeccion', label: 'Inyección submucosa', type: 'multi', options: INYECCION, default: [], show: function (v) { return v.reseccion === 'EMR' || v.reseccion === 'asa caliente' || v.reseccion === 'ESD'; } },
@@ -556,7 +557,7 @@
     where: ['colon', 'recto'],
     keywords: 'lst lateral spreading granular no granular smsa emr esd tatuaje',
     numbered: true,
-    warn: function (v) { return v.tipo === '' ? [{ text: 'Subtipo LST', field: 'tipo' }] : []; },
+    warn: function (v) { return (v.tipo === '' ? [{ text: 'Subtipo LST', field: 'tipo' }] : []).concat(tatFalta(v)); },
     fields: [
       { id: 'loc', label: 'Ubicación', type: 'loc' },
       { id: 'tipo', label: 'Subtipo LST', type: 'chips', options: LST, default: 'LST-G-H' },
@@ -606,7 +607,7 @@
       { id: 'clips', label: 'Clips (nº)', type: 'num', min: 0, max: 30, step: 1, default: '', show: function (v) { return has(v.manejo) && v.manejo !== 'no'; } },
       { id: 'recup', label: 'Pieza recuperada', type: 'chips', options: ['sí', 'no'], default: 'sí', show: function (v) { return has(v.manejo) && v.manejo !== 'no'; } },
       { id: 'tatuaje', label: 'Tatuaje', type: 'chips', options: TATUAJE, default: 'no' },
-      { id: 'tat_cm', label: 'Tatuaje a (cm)', type: 'num', unit: 'cm', min: 1, max: 10, step: 1, default: 3, show: function (v) { return has(v.tatuaje) && v.tatuaje !== 'no'; } },
+      { id: 'tat_cm', label: 'Tatuaje a (cm)', type: 'num', unit: 'cm', min: 1, max: 10, step: 1, default: '', show: function (v) { return has(v.tatuaje) && v.tatuaje !== 'no'; } },
       { id: 'biopsias', label: 'Biopsias', type: 'bool', default: false, hint: 'Se desaconseja biopsiar LST candidatas a resección endoscópica (fibrosis submucosa); biopsiar solo áreas sospechosas' },
       { id: 'dist', key: true, label: 'Distancia margen anal', type: 'num', unit: 'cm', min: 0, max: 150, step: 1, default: '', show: function (v, ctx) { return !distHide(v, ctx); } },
     ],
@@ -691,30 +692,38 @@
     group: 'Pólipos y neoplasia',
     where: ['colon', 'recto'],
     keywords: 'cancer neoplasia tumor carcinoma adenocarcinoma estenosante vegetante ulcerada tatuaje',
-    warn: function (v) { return v.esten === '' ? [{ text: 'Estenosis: ¿permite el paso?', field: 'esten' }] : []; },
+    // en recto la distancia al margen anal decide el tratamiento: se pide siempre. Lo demás que no se marque no se supone (v1.2.79)
+    warn: function (v, ctx) {
+      var L = [], rec = (ctx && ctx.section === 'recto') || /^(tercio .*)?recto/.test(String(v.loc || ''));
+      if (rec && !has(v.dist)) L.push({ text: 'Distancia al margen anal', field: 'dist' });
+      if (v.esten === '') L.push({ text: 'Estenosis: ¿permite el paso?', field: 'esten' });
+      if (!has(v.morf)) L.push({ text: 'Morfología', field: 'morf', soft: true });
+      if (!has(v.circ)) L.push({ text: '% de circunferencia', field: 'circ', soft: true });
+      return L.concat(tatFalta(v));
+    },
     numbered: true,
     fields: [
       { id: 'loc', label: 'Ubicación', type: 'loc' },
       { id: 'dist', key: true, label: 'Distancia margen anal', type: 'num', unit: 'cm', min: 0, max: 150, step: 1, default: '', hint: 'Imprescindible en recto (planificación de radioterapia/cirugía)' },
-      { id: 'morf', label: 'Morfología', type: 'chips', default: 'ulcerovegetante', options: [
+      { id: 'morf', key: true, label: 'Morfología', type: 'chips', default: '', options: [
         { v: 'vegetante', label: 'Vegetante', hint: 'Exofítica, polipoidea' },
         { v: 'ulcerovegetante', label: 'Ulcerovegetante' },
         { v: 'ulcerada', label: 'Ulcerada', hint: 'Úlcera de bordes elevados e irregulares' },
         { v: 'infiltrante', label: 'Infiltrante', hint: 'Engrosamiento rígido de la pared, sin masa exofítica' },
         { v: 'anular', label: 'Anular', hint: 'Compromiso circunferencial "en servilletero"' },
       ] },
-      { id: 'circ', label: '% circunferencia', type: 'chips', options: CIRC, default: '50-75' },
+      { id: 'circ', key: true, label: '% circunferencia', type: 'chips', options: CIRC, default: '' },
       { id: 'ext', label: 'Extensión longitudinal', type: 'num', unit: 'cm', min: 1, max: 30, step: 1, default: '' },
       { id: 'esten', label: 'Estenosis', type: 'chips', default: '', options: [
         { v: 'no', label: 'No estenosante' },
         { v: 'pasa', label: 'Estenosante, permite paso' },
         { v: 'no pasa', label: 'Estenosante, no permite paso' },
       ] },
-      { id: 'friable', label: 'Friable / sangrado al roce', type: 'bool', default: true },
+      { id: 'friable', label: 'Friable / sangrado al roce', type: 'bool', default: false },
       { id: 'biopsias', label: 'Biopsias', type: 'bool', default: true },
-      { id: 'nb', label: 'Nº muestras', type: 'num', min: 1, max: 20, step: 1, default: 6, show: function (v) { return !!v.biopsias; } },
+      { id: 'nb', label: 'Nº muestras', type: 'num', min: 1, max: 20, step: 1, default: '', show: function (v) { return !!v.biopsias; } },
       { id: 'tatuaje', label: 'Tatuaje', type: 'chips', options: TATUAJE, default: 'no' },
-      { id: 'tat_cm', label: 'Tatuaje a (cm)', type: 'num', unit: 'cm', min: 1, max: 10, step: 1, default: 3, show: function (v) { return has(v.tatuaje) && v.tatuaje !== 'no'; } },
+      { id: 'tat_cm', label: 'Tatuaje a (cm)', type: 'num', unit: 'cm', min: 1, max: 10, step: 1, default: '', show: function (v) { return has(v.tatuaje) && v.tatuaje !== 'no'; } },
     ],
     text: function (v, h, ctx) {
       var attrs = [];

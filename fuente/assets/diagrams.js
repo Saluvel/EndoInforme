@@ -154,7 +154,7 @@
 
   EndoAtlas.paris = {
     figs: [{ src: parisFig, cap: 'Clasificación de París de lesiones superficiales (tipo 0), vista de perfil. Esquema propio según Endoscopic Classification Review Group. Endoscopy 2005;37:570-8.' }, { src: lstFig, cap: 'Lesiones de extensión lateral (LST ≥ 10 mm): granulares y no granulares. Esquema propio según Kudo S, et al. Gastrointest Endosc 2008;68(4 Suppl):S3-47.' }],
-    rows: [['0-Ip', 'Pediculada', parisThumb('Ip')], ['0-Isp', 'Subpediculada', parisThumb('Isp')], ['0-Is', 'Sésil (altura > 2,5 mm en colon, > 1,2 mm en estómago)', parisThumb('Is')], ['0-IIa', 'Plana elevada (≤ 2,5 mm, menor que la pinza cerrada)', parisThumb('IIa')], ['0-IIb', 'Plana, sin relieve (solo cambio de color)', parisThumb('IIb')], ['0-IIc', 'Plana deprimida', parisThumb('IIc')], ['0-III', 'Excavada (ulcerada)', parisThumb('III')], ['0-IIa+IIc', 'Mixta: elevada con depresión central', parisThumb('IIa+IIc')]],
+    rows: [['0-Ip', 'Pediculada', parisThumb('Ip')], ['0-Isp', 'Subpediculada', parisThumb('Isp')], ['0-Is', 'Sésil (altura > 2,5 mm en estómago, colon y Barrett; > 1,2 mm en esófago escamoso)', parisThumb('Is')], ['0-IIa', 'Plana elevada (≤ 2,5 mm, menor que la pinza cerrada; ≤ 1,2 mm en esófago escamoso)', parisThumb('IIa')], ['0-IIb', 'Plana, sin relieve (solo cambio de color)', parisThumb('IIb')], ['0-IIc', 'Plana deprimida', parisThumb('IIc')], ['0-III', 'Excavada (ulcerada)', parisThumb('III')], ['0-IIa+IIc', 'Mixta: elevada con depresión central', parisThumb('IIa+IIc')]],
     rowsCap: 'Esquemas propios (no a escala).'
   };
   EndoAtlas.lst = {
