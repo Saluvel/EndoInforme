@@ -61,6 +61,7 @@ var PHR = [
   [/\b(?:se )?(?:(?:el )?(?:examen|estudio|procedimiento|colonoscopia) )?(?:se )?(?:detiene|detuvo|suspende|suspendio|interrumpe|interrumpio|termina|finaliza|aborta)(?: (?:el |la )?(?:examen|estudio|procedimiento|avance|progresion|colonoscopia))?(?: (?:en|a|a nivel de))(?: (?:el|la|colon|nivel|del?))* (recto|rectosigmoides|sigmoides|descendente|angulo (?:esplenico|hepatico)|transverso|ascendente)\b/g, ' incompleto hasta $1 '],
   [/\bno (?:fue |es |ha sido )?(?:posible )?(?:evaluad[oa]s?|explorad[oa]s?|evaluar(?:lo|la)?|explorar(?:lo|la)?|se evalua|se explora|se logra (?:evaluar|explorar|visualizar))\b/g, ' noeval '],
   [/\b(?:no (?:se )?(?:logra|logro|logramos|pudo|puede|pudimos|consigue|consiguio)(?: (?:la )?(?:llegar|intubar|intubacion|alcanzar|progresar|progresion|avanzar|pasar|completar|canular|acceder|continuar|seguir)|(?= (?:a|al|hasta|el|la|del)? ?(?:ciego|polo cecal|cecal)\b)|(?= ?(?:$|[,.;]|(?:por|debido)\b)))|no (?:siendo|es|fue|ha sido) posible (?:llegar|intubar|alcanzar|progresar|avanzar|pasar|completar|continuar|seguir)|sin (?:lograr|poder) (?:llegar|alcanzar|progresar|avanzar|pasar|completar|continuar)|no se (?:llega|alcanza|intuba|progresa|avanza)|examen incompleto|colonoscopia incompleta|sin (?:lograr )?intuba(?:r|cion)(?: cecal)?)(?: (?:a|al|hasta|el|la|del))*(?: (?:ciego|polo cecal|fondo cecal|valvula ileocecal|ileon(?: terminal)?))?\b/g, ' incompleto '],
+  [/\bincompleto\s+(?:hasta\s+)?(?:a\s+|pasar\s+)?mas alla del?\s+(?:el |la )?/g, 'incompleto hasta '],
   [/\b(?:que )?no (?:permite|deja|permitio)(?: el)? (?:paso|pasar|progresar|avanzar)(?: (?:del|el) (?:equipo|endoscopio|colonoscopio|gastroscopio))?|\b(?:in|no )franqueable\b|\bno se (?:logra )?franquea(?:r)?\b/g, ' infranqueable '],
   [/\b(?:no (?:se )?(?:resecad[oa]s?|reseca(?:n|mos)?|extirpa(?:n|mos)?|extirpad[oa]s?|realiza (?:la )?(?:polipectomia|reseccion))|se deja(?:n)?(?: in situ| sin resecar| para [a-z]+)?|no resecable)\b/g, ' noresec '],
   // "lesión ulcerada de bordes irregulares de 3 cm en antro sospechosa de neoplasia": una sola lesión, neoplásica
@@ -266,6 +267,7 @@ function variosNormales(line) {
     return a + L.split(',').concat(u).map(function (x) { return x.trim() + ' normal'; }).join('. ');
   });
 }
+function soloSitio(p) { return isLoc(p) || /^\s*desde /i.test(p) && isLoc(p.replace(/^\s*desde (?:el |la )?/i, '')); }
 function splitSegments(raw) {
   // cada línea (cada pausa del reconocedor) va por separado; puntuación por voz ("punto", "coma") con el convertidor de los campos de texto
   var out = [];
@@ -299,6 +301,7 @@ function splitSegments(raw) {
       // "en sigmoides | pólipo de 6 mm": el sitio dicho antes del hallazgo va con él; dicho solo tras una pausa, con el anterior
       var ps2 = [];
       for (var i = 0; i < ps.length; i++) {
+        if (i + 1 < ps.length && !isLoc(ps[i]) && soloSitio(ps[i])) { ps[i + 1] = ps[i + 1].replace(/[\s,]+$/, '') + ', ' + ps[i].trim().replace(/^D/, 'd'); continue; } // «desde recto hasta sigmoides | mucosa eritematosa, Mayo 2»: el tramo, al final
         if (i + 1 < ps.length && isLoc(ps[i])) { ps[i + 1] = ps[i] + ', ' + ps[i + 1]; continue; }
         // «Estómago: en antro | úlcera de 8 mm»: el título abre la sección y el sitio va con la úlcera (v1.2.80)
         var tl = i + 1 < ps.length ? /^(es[oó]fago|est[oó]mago|duodeno|recto|colon|[ií]leon)\s*[:,]?\s+((?:en|a nivel del?|hacia)\s.+)$/i.exec(ps[i]) : null;
@@ -1249,12 +1252,13 @@ function parse0(raw) {
     }
     // frase con comas: cada parte que nombra un hallazgo empieza uno nuevo; el resto (", sésil, en sigmoides") sigue al anterior
     var parts = String(body).replace(/(\d),(\d)/g, '$1qdecq$2').split(/,/).map(function (x) { return x.replace(/qdecq/g, ','); }).map(function (x) { return x.trim(); }).filter(Boolean), groups = [];
+    if (parts.length > 1 && !isLoc(parts[0]) && soloSitio(parts[0])) parts.push(parts.shift().replace(/^D/, 'd'));
     var pend = '';
     parts.forEach(function (p, i) {
       if (pend) { p = pend + ', ' + p; pend = ''; }
       var q = prep(p);
       if (!q) return;
-      if (i < parts.length - 1 && isLoc(p)) { pend = p; return; }
+      if (i < parts.length - 1 && isLoc(p)) { pend = p; return; } // «desde recto hasta transverso, úlceras»: un solo hallazgo
       if (i > 0 && groups.length && (CONT.test(q) || isLoc(p) || !q.split(' ').some(nounWord) || (!LX.fillers(q).split(' ').some(headFind) && !/\b(biopsi\w*|sydney|ureasa|boston|retiro|muestras?|kimura|quimura|hill|normal(es)?)\b/.test(q)) || DXS.extract(q).scales.some(function (h) { return h.d.kind !== 'field'; }) && !DXS.extract(q).q.split(' ').some(nounWord))) { groups[groups.length - 1].push(p); return; }
       groups.push([p]);
     });
