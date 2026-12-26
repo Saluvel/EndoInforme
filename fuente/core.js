@@ -39,7 +39,11 @@
   function clone(o) { return JSON.parse(JSON.stringify(o), safeKeys); }
   function uid() { return Math.random().toString(36).slice(2, 9); }
   function coarse() { try { return window.matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } }
-  function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  var NMC = new Map(); // el buscador compara las mismas etiquetas miles de veces: las cortas se recuerdan
+  function norm(s) {
+    s = String(s || ''); var c = s.length < 160, r = c ? NMC.get(s) : undefined; if (r !== undefined) return r;
+    r = s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); if (c) { if (NMC.size > 20000) NMC.clear(); NMC.set(s, r); } return r;
+  }
   function lsGet(k, d) { try { var x = localStorage.getItem(k); return x ? JSON.parse(x, safeKeys) : d; } catch (e) { return d; } }
   // devuelve false si no se pudo guardar (almacenamiento lleno o bloqueado) y avisa una vez por minuto
   var lsWarnT = 0;
