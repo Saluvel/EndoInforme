@@ -1,6 +1,8 @@
 // «El primer minuto» (features/primer.js): traer un informe ya escrito, antes o después de la clave. Todo inventado.
 var path = require('path'), KP = 'endoinforme.v1.primerEx';
 var CA = 'COLONOSCOPIA\nPaciente: Persona Ejemplo Inventada   RUT: 11.111.111-1   Fecha: 02/03/2024\nIndicación: rectorragia de 2 meses\nBajo sedación con propofol 120 mg se introduce el endoscopio hasta el sigmoides, donde a 25 cm del margen anal se observa una lesión neoplásica ulcerada y estenosante que ocupa toda la circunferencia y no permite el paso. Se toman 8 biopsias. Se tatúa distal a la lesión. Preparación deficiente.\nCONCLUSIONES: Neoplasia de sigmoides estenosante.\nDr. Persona Ejemplo';
+// el mismo, sin decir dónde está la lesión: se pregunta
+var CQ = CA.replace(', donde a 25 cm del margen anal se observa', '. Se observa');
 var ED = 'ENDOSCOPIA DIGESTIVA ALTA\nPremedicación: lidocaína spray, midazolam 3 mg\nEsófago: mucosa normal. Esofagitis erosiva grado B de Los Angeles.\nEstómago: lago mucoso claro. En cara anterior de antro úlcera de 8 mm Forrest III.\nDuodeno: bulbo y segunda porción normales.\nTest de ureasa: positivo';
 var lee = function (t, x) { return t.st(function (x) { var p = EndoPrimer._t, R = p.pone(p.lee(x)); return { ex: R.ex, borra: R.P.borrados, ver: R.resto.map(function (y) { return (y.mal ? '!' : '') + y.t + (y.sug ? ' → ' + y.sug.r.label : ''); }), tx: EndoUI.toText(), v: EndoUI.state().sections }; }, x); };
 // responde lo que falte eligiendo la segunda opción (o un número), como quien contesta rápido
@@ -19,11 +21,13 @@ module.exports = [
     var p = t.page, r = await lee(t, CA); t.exam = 'colono';
     t.ok(r.ex === 'colono' && r.borra >= 1 && !/Persona|11\.111|02\/03/.test(r.tx), 'identificación: ' + r.borra); t.ok(r.v.col_datos.v.propo === 120 && r.v.col_datos.v.premed.join() === 'Propofol', 'propofol y su dosis: ' + r.v.col_datos.v.propo);
     t.must(/Indicación: .*[Rr]ectorragia de 2 meses/, 'la indicación', r.tx); t.must(/INCOMPLETA, HASTA COLON SIGMOIDES/, 'examen incompleto', r.tx);
-    t.ok(r.ver.length === 3 && /^!.*lesión neoplásica.*→ Neoplasia/.test(r.ver[0]) && /tatúa distal a la lesión$/.test(r.ver[1]) && /Preparación deficiente$/.test(r.ver[2]) && !/anestesi/i.test(r.tx), 'no pregunta por la neoplasia: ' + r.ver.join(' | '));
-    await t.st(function (x) { EndoPrimer.abre(x); }, CA); await p.locator('.prim .btn.primary').first().click(); await p.locator('.prdu').waitFor({ timeout: 8000 });
+    t.ok(r.ver.length === 1 && /Preparación deficiente$/.test(r.ver[0]) && !/anestesi/i.test(r.tx), 'pregunta de más: ' + r.ver.join(' | ')); t.must(/En colon sigmoides, a 25cm del margen anal, se observa lesión de aspecto neoplásico, ulcerada, que compromete la totalidad de la circunferencia[^]*no permite el paso/, 'la neoplasia con lo que se dijo', r.tx); t.must(/Frasco 1: Colon sigmoides, 8 muestras/, 'su frasco', r.tx); t.must(/TATUADA/, 'el tatuaje', r.tx);
+    // sin decir en qué segmento está, se pregunta antes que nada
+    r = await lee(t, CQ); t.ok(r.ver.length === 3 && /^!.*lesión neoplásica.*→ Neoplasia/.test(r.ver[0]) && /tatúa distal a la lesión$/.test(r.ver[1]) && /Preparación deficiente$/.test(r.ver[2]), 'no pregunta por la neoplasia: ' + r.ver.join(' | '));
+    await t.st(function (x) { EndoPrimer.abre(x); }, CQ); await p.locator('.prim .btn.primary').first().click(); await p.locator('.prdu').waitFor({ timeout: 8000 });
     t.ok(/Falta/.test(await p.locator('.prpc b').last().textContent()) && /neoplasia/i.test(await p.locator('.prdu .btn.primary').textContent()) && /lesión neoplásica/.test(await p.locator('.prdu blockquote').textContent()), 'la primera pregunta no es el hallazgo');
     t.ok(await p.locator('.prfin').count() === 0, 'dice terminado con un hallazgo pendiente'); await p.locator('.prdu .btn.primary').click(); await p.waitForTimeout(400);
-    var x = await t.st(function () { return EndoUI.toText(); }); t.must(/lesión de aspecto neoplásico, ulcerada/, 'neoplasia en el cuerpo', x); t.must(/a 25cm del margen anal/, 'la distancia', x); t.mustNot(/SIN HALLAZGOS PATOL/, 'conclusión normal', x);
+    var x = await t.st(function () { return EndoUI.toText(); }); t.must(/lesión de aspecto neoplásico, ulcerada/, 'neoplasia en el cuerpo', x); t.must(/COLON:[^]*lesión de aspecto neoplásico[^]*RECTO Y CANAL ANAL:/, 'la neoplasia en colon', x); t.mustNot(/SIN HALLAZGOS PATOL/, 'conclusión normal', x);
     t.ok(await responde(p) >= 0, 'las preguntas no se acaban: ' + await p.locator('.prde').innerText()); await p.locator('.prfin .btn.primary').click({ timeout: 2000 }); await p.waitForTimeout(300); t.ok(await p.locator('.prim').count() === 0, 'no vuelve al informe');
   } },
   { n: 411, nombre: 'Traer mi informe: EDA completa, con dosis, pared anterior del antro, y sin inventar nada en un informe normal', run: async function (t) {
@@ -59,7 +63,7 @@ module.exports = [
   } },
   { n: 414, nombre: 'Traer mi informe desde Plantillas: el informe en curso queda estacionado, y lo no respondido entra tal cual con su conclusión', run: async function (t) {
     var p = t.page; t.exam = 'colono'; await t.normal('eda'); await t.add('estomago', 'hem_ulcera', { loc: 'antro' });
-    await p.locator('.top .btn[title="Plantillas"], .btn[aria-label^="Plant"]').first().click(); await p.locator('.prtpl').click(); await p.locator('.prta').fill(CA); await p.locator('.prac .btn.primary').click(); await p.locator('.prdu').waitFor({ timeout: 8000 });
+    await p.locator('.top .btn[title="Plantillas"], .btn[aria-label^="Plant"]').first().click(); await p.locator('.prtpl').click(); await p.locator('.prta').fill(CQ); await p.locator('.prac .btn.primary').click(); await p.locator('.prdu').waitFor({ timeout: 8000 });
     t.ok(await t.st(function () { return EndoUI.est.lista().length; }) === 1, 'el informe en curso no quedó estacionado'); await p.locator('.prx').click(); await p.waitForTimeout(500);
     var x = await t.st(function () { return EndoUI.toText(); }); t.must(/salvo lo que se describe a continuación\. .*lesión neoplásica ulcerada y estenosante/, 'la frase en el cuerpo', x); t.must(/CONCLUSIÓN:[\s\S]*LESIÓN NEOPLÁSICA ULCERADA/, 'la frase en la conclusión', x); t.mustNot(/SIN HALLAZGOS PATOL|No se observan lesiones/, 'se contradice', x);
     await t.st(function () { var s = EndoUI.state().sections.colon; s.nHall = false; EndoUI.rapido.renderAll(); }); x = await t.st(function () { return EndoUI.toText(); }); t.mustNot(/CONCLUSIÓN:[\s\S]*LESIÓN NEOPLÁSICA/, 'no se puede quitar de la conclusión', x);

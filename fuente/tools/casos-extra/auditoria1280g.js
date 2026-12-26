@@ -10,7 +10,10 @@ var DIC = [
   ['eda', 'Páncreas ectópico antral de 8 mm', /DE 8mm EN ANTRO/i, NADA],
   ['eda', 'Duodeno normal, biopsias', /Frasco 1: Duodeno/i, /Frasco 1: (?:Antro|Est[óo]mago)/i],
   ['eda', 'Esófago con mucosa columnar 3 cm sobre los pliegues, C1M3', /C1M3/, NADA],
-  ['colono', 'Pólipos de 3 a 8 mm en transverso, asa fría', /3 (?:a|y) 8mm/i, NADA]
+  ['colono', 'Pólipos de 3 a 8 mm en transverso, asa fría', /3 (?:a|y) 8mm/i, NADA],
+  ['colono', 'A 25 cm del margen anal, lesión neoplásica ulcerada', /COLON:[^]*a 25cm del margen anal[^]*RECTO Y CANAL ANAL:/, /neopl[áa]sic[oa]? de recto/i],
+  ['colono', 'A 30 cm del margen anal pólipo de 8 mm', /P[ÓO]LIPO[^\n]* DE 8mm EN COLON A 30cm/, /EN EL RECTO/],
+  ['colono', 'A 10 cm del margen anal pólipo de 8 mm', /EN EL RECTO A 10cm/, /EN COLON A/]
 ];
 function NADA2() { return /estenosis/i; }
 // Traer mi informe: [texto, está en la hoja o se pregunta, la hoja no lo dice]
@@ -20,7 +23,10 @@ var TRAE = [
   ['COLONOSCOPIA. Hasta ciego. Pólipo de 6 mm en descendente, asa fría. Lesión de 25 mm en transverso, se deriva.\nConclusión:\nPólipo pediculado de transverso', /pregunta: [^\n]*pediculado/i, /0-Ip/],
   ['COLONOSCOPIA. Hasta ciego. Hemorroides internas grado III, prolapso.', /prolapso/i, NADA],
   ['EDA\nSedación: sin anestesiólogo, midazolam 3 mg y fentanilo 50 mcg.\nEsófago, estómago y duodeno normales.', /midazolam 3[^]*fentanilo 50/i, /por anestesi[óo]logo|sin midazolam|sin fentanilo/i],
-  ['EDA\nSin sedación. Lidocaína en spray. Esófago, estómago y duodeno normales.', /lidoca[íi]na/i, /sin lidoca/i]
+  ['EDA\nSin sedación. Lidocaína en spray. Esófago, estómago y duodeno normales.', /lidoca[íi]na/i, /sin lidoca/i],
+  ['COLONOSCOPIA\nColitis ulcerosa con compromiso hasta 40 cm, Mayo 2.', /pregunta: [^\n]*hasta 40 cm/i, /INCOMPLET/i],
+  ['COLONOSCOPIA\nSe explora hasta 50 cm del margen anal.', /INCOMPLETA, HASTA LOS 50cm/, NADA],
+  ['COLONOSCOPIA. Hasta ciego. A 30 cm del margen anal pólipo sésil de 8 mm, asa fría.', /EN COLON A 30cm DEL MARGEN ANAL/, /EN EL RECTO/]
 ];
 var PARSE = function (L) { return L.map(function (x) { EndoUI.rapido.newReport(x[0]); var I = EndoUI.dictexamen.parse(x[1]).items, c = {}; I.forEach(function (i) { if (i.status === 'warn' && !i.low) c[i.key] = { on: true }; }); EndoUI.dictexamen.apply(I.filter(function (i) { return !i.low && i.kind !== 'cmd'; }), c); EndoUI.mapa.renderAll(); return { q: I.map(function (i) { return (i.kind === 'bad' ? 'bad' : i.status) + ' ' + i.src + ' ' + (i.guess || []).join('; '); }).join(' ¦ '), x: EndoUI.toText().split('\nRECOMENDACIONES')[0] }; }); };
 // Modo sala: marca los segmentos, termina y responde
