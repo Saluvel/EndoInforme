@@ -3256,7 +3256,7 @@
         if (PREF[t] === it.f.id) sc += 40;
         if (toks.length > 1 && ACR[t] && it.acr.indexOf(t) >= 0) sc += t === toks[0] && it.base.indexOf(ACR[t]) >= 0 ? 140 : 40;
       });
-      sc += (COMMON[it.f.id] || 0) + Math.min(usage[it.s.id + '|' + it.f.id] || 0, 20) * 5 - wi(it);
+      sc += (COMMON[it.f.id] || 0) + (HL ? 0 : Math.min(usage[it.s.id + '|' + it.f.id] || 0, 20) * 5) - wi(it); // lo dictado o pegado se lee siempre igual: lo más usado solo ordena el buscador (v1.2.80)
       if (toks.length === 1 && q.length <= 5) { var am = !!(ACR[q] && it.base.indexOf(ACR[q]) >= 0), im = it.ini.indexOf(q) >= 0; sc += (am ? 240 : 0) + (im ? 120 : 0) + (!am && !im && it.acr.indexOf(q) >= 0 ? 200 : 0); } // sigla exacta (LA, GAVE, LST, CU…)
       if (scopeSec && it.s.id === scopeSec) sc += 30;
       else if (cSec && it.s.id === cSec) sc += cBoost;
