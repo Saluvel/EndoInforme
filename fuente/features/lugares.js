@@ -30,8 +30,10 @@ function arma() {
   $('.lgf', W).addEventListener('click', function (e) { var b = e.target.closest('button'), q = $('#paper [data-go="frascos"]'); if (b && q) q.click(); });
   cv.addEventListener('scroll', asoma, { passive: true }); window.addEventListener('resize', asoma); return W;
 }
-function asoma() { // se esconde cuando la conclusión de la hoja se está viendo
-  if (!W) return; var cv = $('.pv .sheetcv'), c = $('#paper .endblk .cc'); if (!cv || !c || !cv.offsetParent) return; var a = cv.getBoundingClientRect(), b = c.getBoundingClientRect(), v = b.top + Math.min(b.height, 34) < a.bottom - 4 && b.bottom > a.top + 20;
+var AS = 0;
+function asoma() { if (!AS) AS = requestAnimationFrame(asoma1); } // una vez por cuadro: medir la hoja en cada refresco costaba el doble
+function asoma1() { // se esconde cuando la conclusión de la hoja se está viendo
+  AS = 0; if (!W) return; var cv = $('.pv .sheetcv'), c = $('#paper .endblk .cc'); if (!cv || !c || !cv.offsetParent) return; var a = cv.getBoundingClientRect(), b = c.getBoundingClientRect(), v = b.top + Math.min(b.height, 34) < a.bottom - 4 && b.bottom > a.top + 20;
   if (cv.scrollHeight <= cv.clientHeight + 4) v = true; W.classList.toggle('no', v);
 }
 function sync() {

@@ -35,10 +35,10 @@
     return 'de ' + a + l;
   }
   function distHide(v, ctx) { var l = String((v && v.loc) || '') + ' ' + String((ctx && ctx.section) || ''); return /ciego|v[aá]lvula|ascendente|hep[aá]tic|transverso|espl[eé]nic|descendente|apendic|[ií]leon/i.test(l) && !/recto|sigm/i.test(l); }
-  function distTxt(v) { return has(v.dist) ? 'a ' + n2s(v.dist) + ' cm del margen anal' : ''; }
+  function distTxt(v, ctx) { return has(v.dist) && !distHide(v, ctx) ? 'a ' + n2s(v.dist) + ' cm del margen anal' : ''; }
   // "En colon sigmoides, a 25 cm del margen anal,"
   function lead(v, ctx) {
-    var d = distTxt(v);
+    var d = distTxt(v, ctx);
     return enLoc(v, ctx) + (d ? ', ' + d + ',' : '');
   }
   // orden anatómico ciego → recto (para listar ubicaciones en la conclusión y en el cuerpo)
@@ -417,7 +417,7 @@
       var grp = polypGroup(v, ctx, h);
       if (grp !== null) return grp;
       var cc = conclClas(v);
-      var out = head + ' ' + enLoc(v, ctx) + (has(v.dist) ? ' a ' + n2s(v.dist) + ' cm del margen anal' : '') + (h.tag(v) ? ' ' + h.tag(v) : '') + (cc ? ', ' + cc : '');
+      var out = head + ' ' + enLoc(v, ctx) + (has(v.dist) && !distHide(v, ctx) ? ' a ' + n2s(v.dist) + ' cm del margen anal' : '') + (h.tag(v) ? ' ' + h.tag(v) : '') + (cc ? ', ' + cc : '');
       if (v.ssl) out += ', sugerente de lesión serrada sésil';
       var r = v.reseccion, ad = multi ? (fem ? 'resecadas' : 'resecados') : (fem ? 'resecada' : 'resecado');
       // "en bloque" solo aporta en lesiones ≥ 10 mm o técnicas avanzadas; la fragmentada siempre se consigna
@@ -661,7 +661,7 @@
       return h.join(s1, s2, s3, s4, s5, s6, s7, tatTxt(v, h));
     },
     concl: function (v, h, ctx) {
-      var out = 'Lesión de extensión lateral' + (has(v.tipo) ? ' ' + v.tipo : '') + (has(v.size) ? ' de ' + h.mm(v.size) : '') + ' ' + enLoc(v, ctx) + (has(v.dist) ? ' a ' + n2s(v.dist) + ' cm del margen anal' : '') + (h.tag(v) ? ' ' + h.tag(v) : '');
+      var out = 'Lesión de extensión lateral' + (has(v.tipo) ? ' ' + v.tipo : '') + (has(v.size) ? ' de ' + h.mm(v.size) : '') + ' ' + enLoc(v, ctx) + (has(v.dist) && !distHide(v, ctx) ? ' a ' + n2s(v.dist) + ' cm del margen anal' : '') + (h.tag(v) ? ' ' + h.tag(v) : '');
       var cc = conclClas(v); if (cc) out += ', ' + cc;
       var sm = v.smsa ? smsa(v, ctx) : null; if (sm) out += ', SMSA nivel ' + sm.lvl;
       var m = v.manejo;
@@ -741,7 +741,7 @@
       return h.join(s1, s2, s3, tatTxt(v, h));
     },
     concl: function (v, h, ctx) {
-      var out = 'Lesión de aspecto neoplásico' + (v.esten === 'pasa' ? ' estenosante' : v.esten === 'no pasa' ? ' estenosante infranqueable' : '') + ' ' + deLoc(v, ctx) + (has(v.dist) ? ' a ' + n2s(v.dist) + ' cm del margen anal' : '') + (h.tag(v) ? ' ' + h.tag(v) : '');
+      var out = 'Lesión de aspecto neoplásico' + (v.esten === 'pasa' ? ' estenosante' : v.esten === 'no pasa' ? ' estenosante infranqueable' : '') + ' ' + deLoc(v, ctx) + (has(v.dist) && !distHide(v, ctx) ? ' a ' + n2s(v.dist) + ' cm del margen anal' : '') + (h.tag(v) ? ' ' + h.tag(v) : '');
       var ex = [];
       if (v.biopsias) ex.push('biopsiada');
       if (has(v.tatuaje) && v.tatuaje !== 'no') ex.push('tatuada');
@@ -941,7 +941,7 @@
     },
     concl: function (v, h, ctx) {
       var asp = (v.aspecto || []).indexOf('amarillenta') >= 0 ? ' amarillenta' : '';
-      var out = 'Lesión subepitelial' + asp + (has(v.size) ? ' de ' + h.mm(v.size) : '') + ' ' + enLoc(v, ctx) + (has(v.dist) ? ' a ' + n2s(v.dist) + ' cm del margen anal' : '') + (h.tag(v) ? ' ' + h.tag(v) : '');
+      var out = 'Lesión subepitelial' + asp + (has(v.size) ? ' de ' + h.mm(v.size) : '') + ' ' + enLoc(v, ctx) + (has(v.dist) && !distHide(v, ctx) ? ' a ' + n2s(v.dist) + ' cm del margen anal' : '') + (h.tag(v) ? ' ' + h.tag(v) : '');
       var dx = { NET: 'tumor neuroendocrino', lipoma: 'lipoma', GIST: 'GIST', leiomioma: 'leiomioma' }[v.sosp];
       if (dx) out += ', sugerente de ' + dx;
       if (v.manejo === 'biopsias') out += ', biopsiada';
@@ -982,7 +982,7 @@
       return h.sent(lead(v, ctx), 'se identifica tatuaje previo con tinta china', rel ? ', ' + rel : '');
     },
     concl: function (v, h, ctx) {
-      return 'Tatuaje previo ' + enLoc(v, ctx) + (has(v.dist) ? ' a ' + n2s(v.dist) + ' cm del margen anal' : '') + (v.rel === 'sin' ? ', sin lesión en el área marcada' : '');
+      return 'Tatuaje previo ' + enLoc(v, ctx) + (has(v.dist) && !distHide(v, ctx) ? ' a ' + n2s(v.dist) + ' cm del margen anal' : '') + (v.rel === 'sin' ? ', sin lesión en el área marcada' : '');
     },
   });
 })();

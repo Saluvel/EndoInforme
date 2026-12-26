@@ -43,7 +43,7 @@ function deDig(s) { if (!/^\d+$/.test(s) || s.length % 7 || s.length < 14 || sie
 
 // ---------- empacar el informe en curso ----------
 function iso(f) { return window.EndoPend && EndoPend.isoOf ? EndoPend.isoOf(f) : ''; }
-function dias(f) { var t = Date.parse((f || '') + 'T00:00:00Z'); if (isNaN(t)) { var d = new Date(); t = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); } return Math.max(0, Math.min(16383, Math.round((t - D0) / 864e5))); }
+function dias(f) { var t = Date.parse((f || '') + 'T00:00:00Z'), n = Math.round((t - D0) / 864e5); return n >= 0 && n < 16384 ? n : -1; } // sin fecha legible (o antes de 2020) no hay código: no se inventa una
 function aIso(n) { return new Date(D0 + n * 864e5).toISOString().slice(0, 10); }
 function visibles(def, s, ex, v, fi) { var cx = U.campo.ctx(s, ex, fi); return (def.fields || []).filter(function (f) { return f.id && has(v[f.id]) && U.campo.ver(f, v, cx); }); }
 function igual(a, b) { return JSON.stringify(has(a) ? a : '') === JSON.stringify(has(b) ? b : ''); }
@@ -84,20 +84,28 @@ function abre(dig) { // → { x, f, mano, mas, sec, h } · 'cortado' · 'nuevo'
   } catch (e) { return e.message === 'nuevo' ? 'nuevo' : 'cortado'; }
 }
 function base() { return (window.ENDO_WEB_URL || 'https://saluvel.github.io/EndoInforme/').replace(/#.*$/, ''); }
-function codigo() { var o = examen(), q = null, d = ''; for (var n = 0; n < 3 && !q; n++) { d = empaca(o, n); q = EndoQR.matriz([{ t: base() + '#v1' }, { n: d }]); if (q && q.v > 13) q = null; } return q ? { d: d, u: base() + '#v1' + d, q: q } : null; }
+// lo que dice el papel en el cuerpo y la conclusión: si al leer el código no sale lo mismo, el código lo avisa
+function papel() { return JSON.stringify(U.build().blocks.map(function (b) { return [b.exam, b.body.map(function (x) { return x.id + ':' + x.text; }), b.header.filter(function (l) { return /^(Inspección anal|Tacto rectal)/.test(l); }), b.concl.filter(function (c) { return !c.off && !c.blank; }).map(function (c) { return c.text; })]; })).replace(/\s*\(#\d+\)/g, ''); }
+var NOVA = ''; // por qué este informe no lleva código
+function codigo() {
+  var o = examen(), q = null, d = ''; NOVA = ''; if (o.d < 0) { NOVA = 'Sin código: revisa la fecha del examen'; return null; }
+  if (!o.mas) { var A = papel(), B = ''; try { B = arma(abre(empaca(o, 0))).papel; } catch (e) { } if (A !== B) o.mas = true; }
+  q = cod(o); if (!q) NOVA = 'Este informe es muy largo para el código: se imprime sin él'; return q;
+}
+function cod(o) { var q = null, d = ''; for (var n = 0; n < 3 && !q; n++) { d = empaca(o, n); q = EndoQR.matriz([{ t: base() + '#v1' }, { n: d }]); if (q && q.v > 13) q = null; } return q ? { d: d, u: base() + '#v1' + d, q: q } : null; }
 
 // ---------- en la hoja ----------
 var ult = '', blk = null, tm = null;
 function on() { var v = U.state()._vivo; return v === true || v === false ? v : U.gustos.on('vivo'); }
 function sync() {
   clearTimeout(tm); var P = document.getElementById('paper'); if (!P) return; if (U.campo.plantilla()) { if (blk) blk.remove(); return; }
-  var si = on(), c = null; try { c = si ? codigo() : null; } catch (e) { console.error('informe vivo', e); } var sg = si + '|' + (c ? c.d : '');
+  var si = on(), c = null; try { c = si ? codigo() : null; } catch (e) { console.error('informe vivo', e); } var sg = si + '|' + (c ? c.d : NOVA);
   if (!blk || sg !== ult) {
     var n = mk('section', 'vivblk' + (si ? '' : ' off')); n.setAttribute('contenteditable', 'false');
-    if (!si) n.appendChild(mk('span', null, 'Este informe va sin código')); else if (c) {
+    if (!si) n.appendChild(mk('span', null, 'Este informe va sin código')); else if (!c) { n.classList.add('off'); n.appendChild(mk('span', null, NOVA || 'Este informe va sin código')); } else {
       var a = mk('a', 'vivqr'); a.href = c.u; a.title = 'Ver lo que abre este código'; a.setAttribute('aria-label', 'Código del examen: ver lo que abre'); a.innerHTML = EndoQR.svg(c.q, 'Código QR del examen'); a.style.setProperty('--mm', Math.max(22, Math.min(30, (c.q.n + 8) * .375)).toFixed(1) + 'mm');
       a.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); ver(c.d, { hoja: true }); }); n.appendChild(a);
-      var t = mk('div', 'vivtx'); t.appendChild(mk('b', null, 'Este examen, completo')); t.appendChild(mk('span', null, 'Apunta la cámara del teléfono: se abre con su mapa y sus medidas. No lleva nombre ni RUT.')); n.appendChild(t);
+      var t = mk('div', 'vivtx'); t.appendChild(mk('b', null, 'Este examen, en el teléfono')); t.appendChild(mk('span', null, 'Apunta la cámara: se abre con su mapa, sus hallazgos y sus medidas. No lleva nombre ni RUT.')); n.appendChild(t);
     }
     if (!si || c) n.appendChild(btn('vivsw', si ? 'Quitar código' : 'Poner código', function (e) { e.stopPropagation(); var s = U.state(); delete s._vivo; if (on() === si && !U.gustos.set('vivo', !si, 'Tus próximos informes vuelven a llevar el código', 'Lo recuerdo: tus próximos informes van sin código', function () { s._vivo = !si; sync(); })) s._vivo = !si; sync(); }));
     n.addEventListener('click', function (e) { e.stopPropagation(); }); if (blk && blk.parentNode) blk.parentNode.replaceChild(n, blk); blk = n; ult = sg;
@@ -126,12 +134,12 @@ function arma(o) { // carga el examen en un informe de prueba (el tuyo no se toc
       (d.fields || []).forEach(function (f) { var x = e.v[f.id]; v[f.id] = x !== undefined ? x : f.type === 'multi' || f.type === 'locs' ? [] : f.type === 'bool' ? false : ''; if (x !== undefined && typeof x === 'string' && f.type !== 'loc') (f.options || []).some(function (q) { var z = typeof q === 'object' ? q.v : q; if (String(z) === x) { v[f.id] = z; return true; } }); });
       ss.findings.push({ uid: 'viv' + i++, fid: e.d, v: v, mp: e.p || undefined });
     });
-    try { U.build(); } catch (e) { }
+    var pa = ''; try { pa = papel(); } catch (e) { }
     var h = MF.finds().map(function (x, k) { var r = MF.regionOf(x.sec, x.fi) || {}, S = secD(x.sec); return { uid: x.fi.uid, s: x.sec, d: x.fi.fid, r: r.id || '', rn: r.name || S.title, n: k + 1, k: S.exam, t: MF.sum(x) || x.def.label, p: x.fi.mp && x.fi.mp.r === r.id ? [x.fi.mp.x, x.fi.mp.y] : null, v: x.fi.v, det: fila(x.def, S, ex1(S, o.x), x.fi.v, x.fi) }; });
     var g = function (a, b) { return (s.sections[a] || { v: {} }).v[b]; }, dat = [], b = ['bost_d', 'bost_t', 'bost_i'].map(function (k) { return g('col_datos', k); }), m = window.EndoPrevio ? EndoPrevio.measures() : {};
     if (b.every(has)) dat.push('Boston ' + b.join(' + ') + ' = ' + b.reduce(function (z, x) { return z + (+x || 0); }, 0)); if (m.eggim != null) dat.push('EGGIM ' + m.eggim + '/10');
     o.sec.forEach(function (x) { if (/^bost_|^eg/.test(x.f)) return; var S = secD(x.s), f = S && (S.fields || []).filter(function (z) { return z.id === x.f; })[0]; if (f && s.sections[x.s]) { var t = lab(f, x.v, S); dat.push((x.f === 'kimura' ? 'Kimura-Takemoto' : f.label || x.f) + (t ? ': ' + t : '')); } });
-    return { x: o.x, f: o.f, m: m, h: h, dat: dat, mano: o.mano, mas: o.mas || raro };
+    return { x: o.x, f: o.f, m: m, h: h, dat: dat, mano: o.mano, mas: o.mas || raro, papel: pa };
   });
 }
 function lineas(e) { return e.h.map(function (x) { return x.t; }); }
@@ -139,7 +147,7 @@ function lineas(e) { return e.h.map(function (x) { return x.t; }); }
 // ---------- visor ----------
 var V = null, PEND = null;
 function fechaL(f) { var a = (f || '').split('-'), M = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']; return a.length === 3 ? +a[2] + ' de ' + M[a[1] - 1] + ' de ' + a[0] : ''; }
-function hace(f) { var d = Math.round((Date.now() - Date.parse(f + 'T12:00:00')) / 864e5); if (isNaN(d) || d < 1) return d < 0 ? '' : 'hoy'; if (d < 45) return 'hace ' + d + (d === 1 ? ' día' : ' días'); var m = Math.round(d / 30.44); if (m < 24) return 'hace ' + m + ' meses'; var a = Math.floor(m / 12); m = m % 12; return 'hace ' + a + ' años' + (m ? ' y ' + m + (m === 1 ? ' mes' : ' meses') : ''); }
+function hace(f) { var d = Math.round((Date.now() - Date.parse(f + 'T12:00:00')) / 864e5); if (isNaN(d) || d < 1) return d < 0 ? '' : 'hoy'; if (d < 60) return 'hace ' + d + (d === 1 ? ' día' : ' días'); var m = Math.round(d / 30.44); if (m < 24) return 'hace ' + m + ' meses'; var a = Math.floor(m / 12); m = m % 12; return 'hace ' + a + ' años' + (m ? ' y ' + m + (m === 1 ? ' mes' : ' meses') : ''); }
 function cerrar() { if (!V) return; var v = V; V = null; if (v.fin) v.fin(); document.removeEventListener('keydown', v.esc, true); v.ov.remove(); document.documentElement.classList.remove('vivo-on'); if (/^#v1\d/.test(location.hash)) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } if (v.foco && v.foco.isConnected) v.foco.focus(); }
 function mapa(E, k) { return MF.preview(k, E.h.filter(function (x) { return x.k === k; }).map(function (x) { return { uid: x.uid, sec: x.s, fid: x.d, v: x.v, n: x.n, label: x.t, mp: x.p ? { r: x.r, x: x.p[0], y: x.p[1] } : undefined }; }), {}, { all: true }); }
 function ver(dig, o) {
@@ -157,11 +165,11 @@ function ver(dig, o) {
     var ol = mk('ol', 'vivl'); E.h.forEach(function (h) {
       var li = mk('li'), b = btn('vivi', '', function () { elige(li.classList.contains('on') ? null : h.uid); }); b.appendChild(mk('i', null, h.n)); var s = mk('span'); s.appendChild(mk('b', null, h.t)); b.appendChild(s); b.setAttribute('aria-expanded', 'false'); li.dataset.uid = h.uid; li.appendChild(b);
       var q = mk('div', 'vivq'), qi = mk('div'); h.det.forEach(function (c) { var z = mk('span'); z.appendChild(mk('small', null, c.l)); if (c.t) z.appendChild(document.createTextNode(c.t)); qi.appendChild(z); }); q.appendChild(qi); li.appendChild(q); ol.appendChild(li);
-    }); if (!E.h.length) ol.appendChild(mk('li', 'vivn', 'Examen sin hallazgos.')); bx.appendChild(ol);
-    if (E.mano || E.mas) bx.appendChild(mk('p', 'vivp av', E.mano ? 'Este informe tiene frases escritas a mano, que no viajan en el código: míralas en el papel.' : 'El papel trae más detalle que el código: textos escritos a mano u otros datos.'));
-    bx.appendChild(mk('p', 'vivp', 'El informe válido es el del papel. Este código no trae nombre ni RUT: confirma que sea de tu paciente.'));
+    }); if (!E.h.length) ol.appendChild(mk('li', 'vivn', E.mano || E.mas ? 'El código no trae hallazgos marcados: mira la conclusión en el papel.' : 'Examen sin hallazgos.')); bx.appendChild(ol);
+    if (E.mano || E.mas) bx.appendChild(mk('p', 'vivp av', E.mano ? 'Este informe tiene frases escritas a mano, que no viajan en el código: míralas en el papel.' : 'El papel dice algo más que el código: textos escritos a mano u otros datos. Míralo ahí.'));
+    bx.appendChild(mk('p', 'vivp', 'El informe válido es el del papel, con sus frascos y recomendaciones. Este código no trae nombre ni RUT: confirma que sea de tu paciente.'));
     var ft = mk('footer', 'vivft'); 
-    if (!o.hoja) ft.appendChild(btn('btn primary', 'Traer al informe de hoy', function () { trae(E); })); ft.appendChild(btn('btn', 'Copiar enlace', function () { var u = base() + '#v1' + dig; navigator.clipboard.writeText(u).then(function () { toast('Enlace copiado: pégalo en el computador, en «Pegar informe anterior»', 5200); }, function () { toast('No se pudo copiar'); }); })); bx.appendChild(ft);
+    if (!o.hoja) ft.appendChild(btn('btn primary', 'Traer al informe de hoy', function () { trae(E); })); ft.appendChild(btn('btn', 'Copiar enlace', function () { var u = base() + '#v1' + dig, ya = function () { toast('Enlace copiado: pégalo en el computador, en «Pegar informe anterior»', 5200); }, no = function () { var t = mk('textarea'); t.value = u; t.style.cssText = 'position:fixed;left:-99px;top:0'; ov.appendChild(t); t.select(); try { if (document.execCommand('copy')) ya(); else throw 0; } catch (e) { toast('No se pudo copiar el enlace'); } t.remove(); }; try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ya, no); else no(); } catch (e) { no(); } })); bx.appendChild(ft);
     ms.addEventListener('click', function (e) { var g = e.target.closest('.mmk'); if (g) elige(g.getAttribute('data-uid')); }); ms.addEventListener('keydown', function (e) { var g = e.target.closest && e.target.closest('.mmk'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); elige(g.getAttribute('data-uid')); } });
   }
   function elige(u) { Array.prototype.forEach.call(ov.querySelectorAll('.vivl li'), function (l) { var si = l.dataset.uid === u; l.classList.toggle('on', si); var b = l.querySelector('button'); if (b) b.setAttribute('aria-expanded', si); if (si) l.scrollIntoView({ block: 'nearest', behavior: U.mov && U.mov.quieto() ? 'auto' : 'smooth' }); }); Array.prototype.forEach.call(ov.querySelectorAll('.mmk'), function (g) { g.classList.toggle('on', g.getAttribute('data-uid') === u); g.classList.toggle('no', !!u && g.getAttribute('data-uid') !== u); }); }

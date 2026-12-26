@@ -4,7 +4,7 @@
    por informe, y también en «Terminar examen» del Modo sala. No quita el foco, no bloquea la app y se salta con un toque o Esc.
    Usa siempre el órgano «Transparente» sobre fondo oscuro, sea cual sea el estilo de mapa que use cada quien. */
 var U = window.EndoUI; if (!U || !U.mapaFeature) return;
-var MF = U.mapaFeature, CARD = null, VISTO = {}, TIT = { eda: 'EDA', colono: 'Colonoscopia', ambos: 'EDA y colonoscopia' }, NOM = { eda: 'EDA', colono: 'Colonoscopia' };
+var MF = U.mapaFeature, CARD = null, VISTO = {}, TIT = { eda: 'EDA', colono: 'Colonoscopia', ambos: 'EDA y colonoscopia' };
 var ORD = { eda: ['eso_sup', 'eso_med', 'eso_inf', 'ueg', 'fondo', 'cuerpo', 'angulo', 'antro', 'piloro', 'bulbo', 'd2'], colono: ['recto', 'sigma', 'desc', 'espl', 'transv', 'hep', 'asc', 'ciego'] }, ANCHO = { eda: 40, colono: 31 }, MG = 24; // MG: aire alrededor del órgano para que el resplandor no se corte en el borde
 function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
 function btn(c, x, f) { var b = mk('button', c, x); b.type = 'button'; b.addEventListener('click', f); return b; }
@@ -26,20 +26,27 @@ function marcas() {
   var lab = {}, c = 0, F = MF.finds(), S = {}; F.forEach(function (x) { var n = /\d+/.exec(x.fi._tag || ''); lab[x.fi.uid] = n ? n[0] : String.fromCharCode(97 + c++ % 26); S[x.fi.uid] = MF.sum(x) || x.def.label; });
   var o = []; kinds().forEach(function (k) { MF.puntos3(k).forEach(function (m) { o.push({ k: k, uid: m.uid, r: m.r, x: m.x, y: m.y, n: lab[m.uid] || '', t: S[m.uid] || m.label }); }); }); return o;
 }
+// hasta dónde alumbra: el examen incompleto o el órgano operado no se iluminan completos (misma regla que la película del paciente)
+function tope(k, P) {
+  var a = null; try { a = window.EndoPelicula && EndoPelicula.alcance(k); } catch (e) { } if (!a || !a.r || a.r === ORD[k][ORD[k].length - 1]) return P.L;
+  var e = T3().eje(a.r); if (!e || !e.length) return P.L; return Math.max.apply(null, e.map(function (q) { return cerca(P, q[0], q[1]); }));
+}
 // arma el órgano dentro de una caja y corre la luz · o: { ms, toca(uid), nace(marca), fin() } → { salta }
 function monta(caja, o) {
   var ks = kinds(), M = marcas(), G = [], vivo = true; o = o || {};
   ks.forEach(function (k) {
-    var c = T3().caja(k), P = camino(k), d = mk('div', 'rco'), im = new Image(), cv = mk('canvas'); d.dataset.k = k; d.style.aspectRatio = c[2] + '/' + c[3]; im.alt = ''; im.draggable = false; im.className = 'rcd'; im.src = T3().foto(k, false); d.appendChild(im); d.appendChild(cv);
+    var c = T3().caja(k), P = camino(k), d = mk('div', 'rco'), im = new Image(), cv = mk('canvas'); d.dataset.k = k; d.style.aspectRatio = c[2] + '/' + c[3]; if (!('aspectRatio' in d.style)) { var al = mk('i'); al.style.cssText = 'display:block;width:100%;padding-top:' + c[3] / c[2] * 100 + '%'; d.appendChild(al); } im.alt = ''; im.draggable = false; im.className = 'rcd'; im.src = T3().foto(k, false); d.appendChild(im); d.appendChild(cv);
     var pins = M.filter(function (m) { return m.k === k; }).map(function (m) { var b = btn('rcp', '', function (e) { e.stopPropagation(); if (o.toca) o.toca(m.uid); }); b.appendChild(mk('span', null, m.n)); b.style.left = (m.x - c[0]) / c[2] * 100 + '%'; b.style.top = (m.y - c[1]) / c[3] * 100 + '%'; b.title = m.t; b.setAttribute('aria-label', m.t); b.dataset.uid = m.uid; d.appendChild(b); return { m: m, b: b, s: m.r === 'ileon' ? P.L : cerca(P, m.x, m.y) }; });
-    caja.appendChild(d); G.push({ k: k, c: c, P: P, d: d, im: im, cv: cv, pins: pins });
+    caja.appendChild(d); G.push({ k: k, c: c, P: P, d: d, im: im, cv: cv, pins: pins, L: tope(k, P) });
   });
-  var hecho = function (g) { if (g.ok) return; g.ok = 1; g.d.classList.add('luz'); g.pins.sort(function (a, b) { return a.s - b.s; }).forEach(function (p) { nace(p); }); g.cv.remove(); }, nace = function (p) { if (p.v) return; p.v = 1; p.b.classList.add('ve'); if (o.nace) o.nace(p.m); };
+  var corto = function (g) { return g.L < g.P.L - 2; }, queda = function (g) { try { if (!g.g) lienzo(g); pinta(g, g.L, 1); } catch (e) { } };
+  var hecho = function (g) { if (g.ok) return; g.ok = 1; if (corto(g)) { if (g.im.complete && g.im.naturalWidth) queda(g); else g.im.addEventListener('load', function () { queda(g); }); } else g.d.classList.add('luz'); g.pins.sort(function (a, b) { return a.s - b.s; }).forEach(function (p) { nace(p); }); if (!corto(g)) g.cv.remove(); }, nace = function (p) { if (p.v) return; p.v = 1; p.b.classList.add('ve'); if (o.nace) o.nace(p.m); };
   var fin = function () { if (!vivo) return; vivo = false; G.forEach(hecho); if (o.fin) o.fin(); };
   var ms = o.ms == null ? 1700 : o.ms; if (!ms || quieto() || !caja.clientWidth || !document.body.animate) { G.forEach(function (g) { g.d.classList.add('fija'); }); fin(); return { salta: fin }; }
-  G.forEach(function (g) { var r = Math.min(2, window.devicePixelRatio || 1), w = g.d.clientWidth, h = g.d.clientHeight; g.e = w * r / g.c[2]; g.cv.width = w * r + 2 * MG * g.e; g.cv.height = h * r + 2 * MG * g.e; var px = MG / g.c[2] * 100, py = MG / g.c[3] * 100; g.cv.style.cssText = 'left:' + -px + '%;top:' + -py + '%;width:' + (100 + 2 * px) + '%;height:' + (100 + 2 * py) + '%'; g.w = g.cv.width; g.h = g.cv.height; g.g = g.cv.getContext('2d'); });
+  G.forEach(lienzo);
+  function lienzo(g) { var r = Math.min(2, window.devicePixelRatio || 1), w = g.d.clientWidth, h = g.d.clientHeight; g.e = w * r / g.c[2]; g.cv.width = w * r + 2 * MG * g.e; g.cv.height = h * r + 2 * MG * g.e; var px = MG / g.c[2] * 100, py = MG / g.c[3] * 100; g.cv.style.cssText = 'left:' + -px + '%;top:' + -py + '%;width:' + (100 + 2 * px) + '%;height:' + (100 + 2 * py) + '%'; g.w = g.cv.width; g.h = g.cv.height; g.g = g.cv.getContext('2d'); }
   var i = 0, t0 = 0, paso = function (t) {
-    if (!vivo) return; var g = G[i]; t0 = t0 || t; var x = Math.min(1, (t - t0) / ms), e = x < .5 ? 2 * x * x * (1.5 - x) : 1 - Math.pow(1 - x, 2) * 2 * (.5 + x) , s = g.P.L * Math.max(0, Math.min(1, e)); pinta(g, s, x);
+    if (!vivo) return; var g = G[i]; t0 = t0 || t; var x = Math.min(1, (t - t0) / ms), e = x < .5 ? 2 * x * x * (1.5 - x) : 1 - Math.pow(1 - x, 2) * 2 * (.5 + x) , s = g.L * Math.max(0, Math.min(1, e)); pinta(g, s, x);
     g.pins.forEach(function (p) { if (s >= p.s - 1) nace(p); }); if (x >= 1) { hecho(g); i++; t0 = 0; if (i >= G.length) { fin(); return; } } requestAnimationFrame(paso);
   };
   var va = function () { if (vivo) { requestAnimationFrame(paso); if (U.mov) U.mov.mira(Math.min(900, ms)); } }; if (G[0].im.decode) G[0].im.decode().then(va, va); else va(); setTimeout(fin, ms * G.length + 1500); return { salta: fin };

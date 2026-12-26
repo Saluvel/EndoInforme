@@ -286,9 +286,11 @@
     if (c && (c.t0 || c.acc)) s._ret = c; else s._ret = { acc: r && r.fin ? r.acc || 0 : 0, t0: 0 };
   }
   // el paciente solo vuelve si se deshace hacia otro informe: dentro del mismo, Ctrl+Z no borra lo escrito
-  function popUndo(peek) { var x = JSON.parse(peek ? undoStack[undoStack.length - 1] : undoStack.pop()); if (isObj(x) && isObj(x.s) && 's' in x && 'p' in x) { retUndo(x.s); if (isObj(x.p) && x.s._rid !== state._rid) { patient = x.p; renderMemb(); } return x.s; } return x; }
-  function undo() { if (!undoStack.length) return toast('Nada que deshacer'); if (tplEdit && undoStack.length <= (tplEdit.u0 || 0)) return toast('Nada que deshacer en la plantilla'); state = ensure(popUndo()); var ea = estSaca(state._rid); renderAll(); if (ea) estFotos(ea); toast('Deshecho'); }
-  var DRAFT_MAX = 24 * 3600e3; function putDraft() { lsSet(LS.draft, state); try { localStorage.setItem(LS.draft + 'T', String(Date.now())); } catch (e) { } } // el borrador vence a las 24 h (Lucho, 2026-12-13)
+  function popUndo(peek, solo) { var x = JSON.parse(peek ? undoStack[undoStack.length - 1] : undoStack.pop()); if (isObj(x) && isObj(x.s) && 's' in x && 'p' in x) { if (solo) return x.s; retUndo(x.s); if (isObj(x.p) && x.s._rid !== state._rid) { patient = x.p; renderMemb(); } return x.s; } return x; }
+  function undo() { if (!undoStack.length) return toast('Nada que deshacer'); if (tplEdit && undoStack.length <= (tplEdit.u0 || 0)) return toast('Nada que deshacer en la plantilla');
+    var sal = null; try { var pk = popUndo(true, true); if (isObj(pk) && pk._rid !== state._rid) sal = estacionar(); } catch (e) { } // vuelve a otro informe: el que estaba en la mesa queda estacionado
+    state = ensure(popUndo()); var ea = estSaca(state._rid); renderAll(); if (ea) estFotos(ea); toast(sal ? 'Deshecho · ' + estNombre(sal).exam + ' quedó estacionada' : 'Deshecho'); }
+  var DRAFT_MAX = 24 * 3600e3; function putDraft() { estAjeno(); lsSet(LS.draft, state); try { localStorage.setItem(LS.draft + 'R', DRR = state && state._rid || ''); } catch (e) { } try { localStorage.setItem(LS.draft + 'T', String(Date.now())); } catch (e) { } } // el borrador vence a las 24 h (Lucho, 2026-12-13)
   var saveT; function save() { clearTimeout(saveT); saveT = setTimeout(function () { saveT = null; if (!(tplEdit && tplEdit.keep)) putDraft(); }, 250); }
   // al cerrar u ocultar la pestaña, guardar lo pendiente de inmediato (no perder el último clic)
   function flushSave() { if (saveT) { clearTimeout(saveT); saveT = null; if (!(tplEdit && tplEdit.keep)) putDraft(); } }
@@ -649,18 +651,31 @@
     var n = EST.length; EST = EST.filter(function (x) { return Date.now() - (x.t || 0) < DRAFT_MAX || (estSuelta(x), false); }); if (EST.length !== n) estSave();
     return EST;
   }
-  function estSave() { setTimeout(function () { try { document.dispatchEvent(new CustomEvent('endo:estacionados')); } catch (e) { } }, 0); if (!EST.length) { try { localStorage.removeItem(LS.est); } catch (e) { } return; } lsSet(LS.est, EST.map(function (x) { return { s: x.s, t: x.t, fal: x.fal }; })); }
+  // La app abierta en dos ventanas: ninguna borra del disco lo que guardó la otra
+  var DRR = null, ESTX = {};
+  function estAjeno() { // el borrador que hay en el disco lo escribió otra ventana: queda estacionado antes de poner el de aquí
+    var r = null, t = 0, d; try { r = localStorage.getItem(LS.draft + 'R'); t = +localStorage.getItem(LS.draft + 'T') || 0; } catch (e) { } if (DRR === null) { DRR = r; return; }
+    if (!r || r === DRR || (state && r === state._rid)) return; d = lsGet(LS.draft, null); if (!isObj(d) || !isObj(d.sections) || d._rid !== r || !draftInfo(d) || Date.now() - t > DRAFT_MAX) return;
+    estL(); var y = EST.filter(function (x) { return x.s._rid === r; })[0]; if (y) { y.s = d; y.t = t; } else EST.push({ s: d, t: t, fal: [] }); estSave();
+  }
+  function estJunta() { var D = lsGet(LS.est, []); (Array.isArray(D) ? D : []).forEach(function (x) { if (isObj(x) && isObj(x.s) && isObj(x.s.sections) && !ESTX[x.s._rid] && (!state || x.s._rid !== state._rid) && Date.now() - (x.t || 0) < DRAFT_MAX && !EST.some(function (y) { return y.s._rid === x.s._rid; })) EST.push(x); }); }
+  window.addEventListener('storage', function (e) {
+    if (e.key !== LS.est || !EST) return; var ids = function (t) { try { return (JSON.parse(t || '[]') || []).map(function (x) { return x.s._rid; }); } catch (x) { return []; } }, a = ids(e.oldValue), b = ids(e.newValue);
+    EST = EST.filter(function (x) { return x.f || x.p || a.indexOf(x.s._rid) < 0 || b.indexOf(x.s._rid) >= 0; }); estJunta(); try { document.dispatchEvent(new CustomEvent('endo:estacionados')); } catch (x) { }
+  });
+  function estSave() { if (EST.length || lsGet(LS.est, null)) estJunta(); setTimeout(function () { try { document.dispatchEvent(new CustomEvent('endo:estacionados')); } catch (e) { } }, 0); if (!EST.length) { try { localStorage.removeItem(LS.est); } catch (e) { } return; } lsSet(LS.est, EST.map(function (x) { return { s: x.s, t: x.t, fal: x.fal }; })); }
   function estSuelta(x) { try { if (x.f && window.EndoUI.fotos) window.EndoUI.fotos.suelta(x.f); } catch (e) { } x.f = null; }
-  function estSaca(rid) { var x = estL().filter(function (y) { return y.s._rid === rid; })[0]; if (x) { EST = EST.filter(function (y) { return y !== x; }); estSave(); } return x || null; }
+  function estSaca(rid) { var x = estL().filter(function (y) { return y.s._rid === rid; })[0]; if (x) { ESTX[rid] = 1; EST = EST.filter(function (y) { return y !== x; }); estSave(); } return x || null; }
   function estFotos(x) { try { if (x.f && window.EndoUI.fotos) window.EndoUI.fotos.pon(x.f); } catch (e) { } x.f = null; }
   // lo que el médico hizo sobre lo que venía puesto (sin las marcas internas): si nada cambió, no hay nada que guardar
   function estFirma(st) {
     var t = ''; try { t = JSON.stringify([st.exam, Object.keys(st.sections).sort().map(function (k) { return [k, st.sections[k]]; }), st.frascos || [], st.conclExtra || [], st.conclOv || {}, st.conclNormOv || {}, st.conclHidden || {}, st.conclOrder || {}], function (k, v) { return k.charAt(0) === '_' || k === 'uid' || k === 'src' ? undefined : v; }); } catch (e) { return ''; }
     var a = 5381, b = 52711; for (var i = 0; i < t.length; i++) { var c = t.charCodeAt(i); a = (a * 33 ^ c) >>> 0; b = (b * 31 + c) >>> 0; } return a.toString(36) + b.toString(36);
   }
+  function estExtra() { var f = ''; try { f = window.EndoUI.fotos.ed.list().map(function (p) { return p.id; }).join(); } catch (e) { } return f + '|' + (h.has(patient.nombre) ? 1 : 0) + (h.has(patient.rut) ? 1 : 0); } // fotos y si hay nombre (nunca cuál)
   function estIni() { INI = { r: state._rid, f: estFirma(state) }; }
   function estacionar() {
-    if (tplEdit || !state || !state._rid || (state._cop && state._cop === estFirma(state))) return null; // ya copiado o impreso, sin cambios después
+    if (tplEdit || !state || !state._rid || (state._cop && state._cop === estFirma(state) && (state._copx == null || state._copx === estExtra()))) return null; // ya copiado o impreso, sin cambios después
     var hayP = h.has(patient.nombre) || h.has(patient.rut), ft = 0; try { ft = window.EndoUI.fotos.count(); } catch (e) { }
     if (!hayP && !ft && (!draftInfo(state) || (INI.r === state._rid && INI.f === estFirma(state)))) return null;
     var x = { s: clone(state), p: clone(patient), t: Date.now(), f: null };
@@ -670,7 +685,8 @@
     try { if (ft) x.f = window.EndoUI.fotos.guarda(); } catch (e) { }
     try { document.dispatchEvent(new CustomEvent('endo:estaciona', { detail: { rid: x.s._rid } })); } catch (e) { }
     estL(); EST = EST.filter(function (y) { return y.s._rid !== x.s._rid; }); EST.unshift(x);
-    while (EST.length > EST_MAX) estSuelta(EST.pop());
+    delete ESTX[x.s._rid]; var sob = []; while (EST.length > EST_MAX) sob.push(EST.pop());
+    sob.forEach(function (y) { ESTX[y.s._rid] = 1; var tm = setTimeout(function () { estSuelta(y); }, 20000), nn = estNombre(y); setTimeout(function () { toast('Caben ' + EST_MAX + ' informes a medias: se soltó el más antiguo (' + nn.exam + ' · ' + nn.det + ')', 12000, { label: 'Recuperar', fn: function () { clearTimeout(tm); delete ESTX[y.s._rid]; EST.push(y); estSave(); } }); }, 500); });
     estSave(); return x;
   }
   function estNombre(x) {
@@ -2061,8 +2077,16 @@
     return '';
   }
   // Al cambiar de examen, los frascos del otro examen se guardan aparte (Sydney nunca queda en una colonoscopia) y vuelven al regresar
+  // en «ambos» la sedación se escribe en la cabecera de la EDA y en colonoscopia sola, en la suya: la dosis anotada viaja con el examen
+  function moveSed(prev, next) {
+    var a = next === 'colono' ? 'eda_datos' : prev === 'colono' ? 'col_datos' : '', b = a === 'eda_datos' ? 'col_datos' : 'eda_datos', A = state.sections[a], B = state.sections[b]; if (!a || !A || !B) return;
+    [['midazolam_mg', 'midaz'], ['fentanilo_ug', 'fenta']].forEach(function (p) {
+      var x = p[a === 'eda_datos' ? 0 : 1], y = p[a === 'eda_datos' ? 1 : 0], q = state._qc || {}, v = A.v[x]; if (!h.has(v) || (h.has(B.v[y]) && q[b + '|' + y])) return; if (h.has(B.v[y]) && !q[a + '|' + x]) return;
+      B.v[y] = v; if (q[a + '|' + x]) { state._qc = q; q[b + '|' + y] = 1; } if (state._cta && state._cta[a + '||' + x]) state._cta[b + '||' + y] = state._cta[a + '||' + x].slice();
+    });
+  }
   function moveFrascos(prev, next) {
-    if (prev === next) return;
+    if (prev === next) return; moveSed(prev, next);
     state._fr = isObj(state._fr) ? state._fr : {};
     var keep = examList(next), moved = 0;
     examList(prev).forEach(function (ex) { if (keep.indexOf(ex) >= 0) return; var out = state.frascos.filter(function (f) { return frEx(f) === ex; }); if (!out.length) return; moved += out.length; state._fr[ex] = (state._fr[ex] || []).concat(out); state.frascos = state.frascos.filter(function (f) { return out.indexOf(f) < 0; }); });
@@ -2150,6 +2174,10 @@
       }
       if (fr && (fr.join || 0) !== (L.join || 0)) { if (L.join) fr.join = L.join; else delete fr.join; changed = true; }
     });
+    // los frascos automáticos quedan en el orden de los hallazgos (al llevar un pólipo a otro segmento cambia su #n); los puestos a mano no se mueven
+    var au = []; state.frascos.forEach(function (f, i) { if (f.src && ord[f.src] !== undefined && !f.join) au.push(i); });
+    var af = au.map(function (i) { return state.frascos[i]; }), ao = af.slice().sort(function (a, b) { return ord[a.src] - ord[b.src]; });
+    if (ao.some(function (f, i) { return f !== af[i]; })) { au.forEach(function (i, j) { state.frascos[i] = ao[j]; }); changed = true; }
     // si el hallazgo deja de existir o de pedirlo, se olvida el "no quiero" (no si solo está en el otro examen, oculto)
     Object.keys(off).forEach(function (k) { var u = k.split('#')[0]; if (!live[k] && (!alive[u] || vis[u])) delete off[k]; });
     // frasco del botón "Enviar a frasco" o editado a mano: el (#n) sigue al hallazgo ligado aunque cambie la numeración
@@ -2368,7 +2396,7 @@
       else {
         b.classList.add('qpend'); if (x.empty) b.classList.add('qmiss');
         if (x.empty) tag = el('span', { class: 'qtag', text: 'por llenar', title: 'Falta por llenar: dato que no se asume, márcalo' });
-        else if (x.blank) tag = el('span', { class: 'qtag', text: 'por confirmar', title: 'Sin dato: no se escribe en el informe. Complétalo, o usa "Todo correcto" para dejarlo vacío' });
+        else if (x.blank) tag = el('span', { class: 'qtag', text: 'por confirmar', title: 'Sin dato: no se escribe en el informe. Complétalo, o usa «Pasar a tinta» para dejarlo vacío' });
         else tag = el('button', { type: 'button', class: 'qtag', text: 'por confirmar ✓', title: 'Valor asumido: clic para confirmarlo', onclick: function (e) { e.preventDefault(); e.stopPropagation(); qOk(x); save(); renderQuality(); } });
       }
       lab.appendChild(tag);
@@ -3223,7 +3251,7 @@
 
   // ---------- templates ----------
   function templates() { var T = lsGet(LS.tpl, []); return Array.isArray(T) ? T.filter(function (t) { return isObj(t) && isObj(t.state); }) : []; }
-  function stripState(st) { var c = clone(st); delete c._fab; delete c._rid; delete c._mapa; delete c._qc; delete c._ctx; delete c._fr; delete c._frOff; delete c._falta; delete c._cop; delete c._cp; delete c._cta; delete c._pgx; Object.keys(c.sections).forEach(function (k) { delete c.sections[k]._min; if (SEC[k] && SEC[k].kind === 'footer' && c.sections[k].on === false && !gusOn(footKey(SEC[k]))) delete c.sections[k].on; /* apagada por gusto del usuario, no por la plantilla */ (c.sections[k].findings || []).forEach(function (f) { delete f._tag; delete f._min; delete f._s; if (isObj(f.ask)) f.ask = Object.keys(f.ask); }); });
+  function stripState(st) { var c = clone(st); delete c._fab; delete c._rid; delete c._mapa; delete c._qc; delete c._ctx; delete c._fr; delete c._frOff; delete c._falta; delete c._cop; delete c._copx; delete c._cp; delete c._cta; delete c._pgx; Object.keys(c.sections).forEach(function (k) { delete c.sections[k]._min; if (SEC[k] && SEC[k].kind === 'footer' && c.sections[k].on === false && !gusOn(footKey(SEC[k]))) delete c.sections[k].on; /* apagada por gusto del usuario, no por la plantilla */ (c.sections[k].findings || []).forEach(function (f) { delete f._tag; delete f._min; delete f._s; if (isObj(f.ask)) f.ask = Object.keys(f.ask); }); });
     // lo escrito a mano sobre este paciente no viaja a los siguientes (al editar una plantilla sí se guarda: ahí es intencional)
     if (!tplEdit) [['eda_datos', ['indicacion_otra', 'derivante']], ['col_datos', ['indic_txt', 'derivante']]].forEach(function (x) { var sv = c.sections[x[0]] && c.sections[x[0]].v; if (sv) x[1].forEach(function (k) { if (sv[k]) sv[k] = ''; }); });
     return c; }
@@ -3423,7 +3451,7 @@
   function logReg() {
     try {
       if (!state || $('#home:not(.out)')) return;
-      if (!state._rid) state._rid = uid() + uid(); state._cop = estFirma(state);
+      if (!state._rid) state._rid = uid() + uid(); state._cop = estFirma(state); state._copx = estExtra();
       var r = regRecord(), L = regList(), i = -1;
       L.forEach(function (x, j) { if (x.id === r.id) i = j; });
       if (i >= 0) { r.fecha = L[i].fecha || r.fecha; if (!r.adenoHist && L[i].adenoHist) r.adenoHist = L[i].adenoHist; if (!r.serrHist && L[i].serrHist) r.serrHist = L[i].serrHist; L[i] = r; } else L.push(r);
@@ -3685,13 +3713,15 @@
       bGo.disabled = !listo(); rotulo(); var q = turno(); if (bGo.disabled) return; ov.classList.remove('dcov');
       if (!q || !F.length) setTimeout(function () { var a = document.activeElement; if (a && ov.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return; try { bGo.focus({ preventScroll: true }); } catch (e) { } }, 0);
       // respondida la última fila y sin nada más que mostrar, sigue solo (ahorra un clic; UX-7)
-      if ((pend.length || F.length) && !falt.length && !st.length && !nc.length && !hoja && !(ult && /^(multi|locs|num|size|text)$/.test(ult.type || 'text'))) setTimeout(function () { if (ov.isConnected && !falt.length && !(T && T.ocupado())) run(); }, F.length ? 420 : 250);
+      if (!opt.llenar && (pend.length || F.length) && !falt.length && !st.length && !nc.length && !hoja && !(ult && /^(multi|locs|num|size|text)$/.test(ult.type || 'text'))) setTimeout(function () { if (ov.isConnected && !falt.length && !(T && T.ocupado())) run(); }, F.length ? 420 : 250);
     };
-    // una fila por dato que falta; Boston son tres (derecho, transverso e izquierdo)
+    // una fila por dato que falta; Boston son tres (derecho, transverso e izquierdo) con una sola clave: el pendiente cambia de campo al ir respondiendo
+    var gk = function (x) { return x.bost ? x.sec + '|bost' : qwKey(x); };
     var filaDe = function (x) {
       var c = campoDe(x); if (!c) return null;
-      return (x.bost ? ['bost_d', 'bost_t', 'bost_i'] : [x.fid]).map(function (fid) {
-        var y = x.bost ? { sec: x.sec, fid: fid } : x, cc = x.bost ? campoDe(y) : c, k = 'q:' + (x.bost ? x.sec + '|' + fid : qwKey(x)), r = el('div', { class: 'dcrow dcf' + (/^(multi|locs)$/.test(cc.f.type) ? ' dcm2' : '') }); r._k = k; r._x = x;
+      var B3 = x.bost ? ['bost_d', 'bost_t', 'bost_i'].filter(function (id) { var z = campoDe({ sec: x.sec, fid: id }); return z && showOk(z.f, z.v, ctxOf(SEC[x.sec], SEC[x.sec].exam === 'both' ? (state.exam === 'colono' ? 'colono' : 'eda') : SEC[x.sec].exam)); }) : null; // solo los segmentos explorados
+      return (B3 || [x.fid]).map(function (fid) {
+        var y = x.bost ? { sec: x.sec, fid: fid } : x, cc = x.bost ? campoDe(y) : c, k = 'q:' + (x.bost ? x.sec + '|' + fid : gk(x)), r = el('div', { class: 'dcrow dcf' + (/^(multi|locs)$/.test(cc.f.type) ? ' dcm2' : '') }); r._k = k; r._x = x;
         r.appendChild(el('a', { class: 'dcl', href: '#', text: x.bost ? 'Boston · ' + { bost_d: 'derecho', bost_t: 'transverso', bost_i: 'izquierdo' }[fid] : T && window.EndoUI.preguntan ? window.EndoUI.preguntan.voz(x) || x.label : x.label, title: 'Ir a este dato en el editor', onclick: function (e) { e.preventDefault(); goQ(x); } }));
         var host = el('div', { class: 'dcv' }), hay = function () { var z = cc.v[fid]; return cc.f.type === 'bool' ? !!done[k] : h.has(z) && (!Array.isArray(z) || z.length > 0); };
         var tras = function (f) { ult = f; sucio = true; if (hay()) done[k] = true; else delete done[k]; refresh(); remira(); upd(); if (T && T.ve) T.ve(x, cc.fi); };
@@ -3702,14 +3732,14 @@
     };
     // responder un dato puede pedir otro (Forrest → terapia) o dejar de pedirlo
     var remira = function () {
-      if (!avisos || !on || kind === 'part') return; falt = faltaL(); var vivas = {}; falt.forEach(function (x) { vivas[qwKey(x)] = 1; });
+      if (!avisos || !on || kind === 'part') return; falt = faltaL(); var vivas = {}; falt.forEach(function (x) { vivas[gk(x)] = 1; });
       F.filter(function (g) { return !vivas[g.k] && !g.r.some(function (r) { return done[r._k]; }); }).forEach(function (g) { g.r.forEach(function (r) { r.remove(); }); F.splice(F.indexOf(g), 1); });
-      falt.forEach(function (x) { var k = qwKey(x), g = F.filter(function (y) { return y.k === k; })[0]; if (g) { if (!x.bost) g.r.forEach(function (r) { delete done[r._k]; }); return; } nuevaFila(x, true); });
+      falt.forEach(function (x) { var k = gk(x), g = F.filter(function (y) { return y.k === k; })[0]; if (g) { if (!x.bost) g.r.forEach(function (r) { delete done[r._k]; }); return; } nuevaFila(x, true); });
       pintaEnl();
     };
-    var cajaF = el('div', { class: 'gq falt' + (T ? ' filas' : '') }), nuevaFila = function (x, nace) { var L = filaDe(x); if (!L) return; F.push({ k: qwKey(x), r: L }); L.forEach(function (r) { if (nace) r.classList.add('nace'); cajaF.insertBefore(r, enlaces); }); };
+    var cajaF = el('div', { class: 'gq falt' + (T ? ' filas' : '') }), nuevaFila = function (x, nace) { var L = filaDe(x); if (!L || !L.length) return; F.push({ k: gk(x), r: L }); L.forEach(function (r) { if (nace) r.classList.add('nace'); cajaF.insertBefore(r, enlaces); }); };
     var pintaEnl = function () { // lo que no se puede responder en una fila sigue siendo un enlace a su tarjeta
-      var L = falt.filter(function (x) { return !F.some(function (g) { return g.k === qwKey(x); }); }); enlaces.innerHTML = ''; enlaces.style.display = L.length ? '' : 'none';
+      var L = falt.filter(function (x) { return !F.some(function (g) { return g.k === gk(x); }); }); enlaces.innerHTML = ''; enlaces.style.display = L.length ? '' : 'none';
       L.forEach(function (x, i) { if (i) enlaces.appendChild(document.createTextNode(', ')); enlaces.appendChild(el('a', { href: '#', text: x.label, title: 'Ir a este dato', onclick: function (e) { e.preventDefault(); goQ(x); } })); });
     };
     var row = function (k, label, opts) {
@@ -4216,6 +4246,7 @@
   // ---------- accesibilidad: estados ARIA sincronizados con las clases (chips, interruptores, campos sin rótulo) ----------
   function fldLabel(x) {
     var f = x.closest && x.closest('.fld'), l = f ? f.querySelector(':scope > label') : null;
+    if (l && l.querySelector('.enmapa')) { l = l.cloneNode(true); l.querySelector('.enmapa').remove(); }
     return l ? l.textContent.replace(/ⓘ/g, '').replace(/\s+/g, ' ').trim() : '';
   }
   function a11yPass() {
@@ -4241,7 +4272,7 @@
   }
   function boot() {
     applyTheme();
-    var d = lsGet(LS.draft, null), dT = 0; try { dT = +localStorage.getItem(LS.draft + 'T') || 0; } catch (e) { }
+    var d = lsGet(LS.draft, null), dT = 0; try { DRR = localStorage.getItem(LS.draft + 'R') || ''; } catch (e) { } try { dT = +localStorage.getItem(LS.draft + 'T') || 0; } catch (e) { }
     if (d && !dT) { dT = Date.now(); try { localStorage.setItem(LS.draft + 'T', String(dT)); } catch (e) { } } // borrador de una versión anterior (sin fecha): se conserva y empieza a contar desde ahora
     if (d && !(Date.now() - dT < DRAFT_MAX)) { d = null; try { localStorage.removeItem(LS.draft); localStorage.removeItem(LS.draft + 'T'); } catch (e) { } } // vencido (24 h)
     try { state = d && d.sections ? ensure(d) : freshState('eda'); } catch (e) { state = freshState('eda'); }
@@ -4328,8 +4359,8 @@
     if (R.errors.length) console.warn('Registro:', R.errors);
     renderAll();
     if (!window.ENDO_NOHOME) showHome();
-    // Al abrir la app con clave: tras el primer desbloqueo siempre se parte en Inicio (el borrador queda en "Continuar informe en curso")
-    if (!window.ENDO_NOHOME) document.addEventListener('endo:desbloqueo', function () { setTimeout(function () { if (window.EndoUI.primer && window.EndoUI.primer.trae()) return; if (!$('#home:not(.out)') && !$('.ov')) showHome(); }, 60); }, { once: true });
+    var DESB = false; // Al abrir la app con clave: tras el primer desbloqueo siempre se parte en Inicio (el borrador queda en "Continuar informe en curso")
+    if (!window.ENDO_NOHOME) document.addEventListener('endo:desbloqueo', function () { setTimeout(function () { if (window.EndoUI.primer && window.EndoUI.primer.trae()) return; if (DESB && !(window.EndoUI.primer && window.EndoUI.primer.uso && window.EndoUI.primer.uso())) return; DESB = true; if (!$('#home:not(.out)') && !$('.ov')) showHome(); }, 60); });
     // Pestañas Editar | Informe (pantallas angostas)
     if (!$('#mtabs')) {
       var mt = el('div', { id: 'mtabs', class: 'mtabs', role: 'tablist' }, [
@@ -4344,9 +4375,9 @@
   window.addEventListener('beforeprint', function () { logReg(); });
   window.EndoUI = { logo: function (n) { return APP_LOGO(n); }, patient: function () { return Object.assign({}, patient); }, openSettings: function (g) { openSettings(g); }, regPanel: regPanel, regCount: function () { return regList().length; }, showHome: showHome, hideHome: hideHome, state: function () { return state; }, build: build, toText: function (p) { return toText(build(), p); }, addFinding: addFinding, loadState: loadState, loadNormal: loadNormal };
   // Probar algo sobre un informe de mentira (features/pegar.js: reconocer hallazgos del Word), sin tocar el que está abierto
-  window.EndoUI.probar = function (exam, fn) { var old = state; state = freshState(exam); try { return fn(state); } finally { state = old; } };
+  window.EndoUI.probar = function (exam, fn) { var old = state, cs = conclStale, ov = ovSkip; ovSkip = {}; state = freshState(exam); try { return fn(state); } finally { state = old; conclStale = cs; ovSkip = ov; } };
   window.EndoUI.huecos = huecos;
-  window.EndoUI.rapido = { snapshot: snapshot, renderAll: renderAll, copy: function (p) { copy(p); }, addSydney: addSydney, SYDNEY: SYDNEY, newReport: function (ex) { if (tplEdit) endTplEdit(); snapshot(); resetPatient(); var ea = estUlt; estUlt = null; state = freshState(ex); hideHome(); renderAll(); estIni(); estAviso(ea, 'Informe nuevo'); }, undoGroup: function (fn) { snapshot(); var top = undoStack[undoStack.length - 1]; try { fn(); } finally { var i = undoStack.lastIndexOf(top); if (i >= 0) undoStack.splice(i + 1); } }, templates: function () { return templates(); }, resolver: function (o) { return openPalette(null, Object.assign({ headless: true }, o || {})); }, palQuery: function (q) { return palQuery(q); }, addFrasco: function (sitio, n, ex) { return addFrasco(sitio, n, true, true, ex); }, resetPatient: function () { resetPatient(); }, toast: function (m, ms, a) { toast(m, ms, a); } };
+  window.EndoUI.rapido = { undoMarca: function () { return undoStack.length ? undoStack[undoStack.length - 1] : null; }, undoJunta: function (m) { var i = m == null ? -1 : undoStack.lastIndexOf(m); if (m != null && i < 0) return; undoStack.splice(i + 2); }, snapshot: snapshot, renderAll: renderAll, copy: function (p) { copy(p); }, addSydney: addSydney, SYDNEY: SYDNEY, newReport: function (ex) { if (tplEdit) endTplEdit(); snapshot(); resetPatient(); var ea = estUlt; estUlt = null; state = freshState(ex); hideHome(); renderAll(); estIni(); estAviso(ea, 'Informe nuevo'); }, undoGroup: function (fn) { snapshot(); var top = undoStack[undoStack.length - 1]; try { fn(); } finally { var i = undoStack.lastIndexOf(top); if (i >= 0) undoStack.splice(i + 1); } }, templates: function () { return templates(); }, resolver: function (o) { return openPalette(null, Object.assign({ headless: true }, o || {})); }, palQuery: function (q) { return palQuery(q); }, addFrasco: function (sitio, n, ex) { return addFrasco(sitio, n, true, true, ex); }, resetPatient: function () { resetPatient(); }, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.mapa = { undo: undo, soloConcl: soloConcl, tight: unitTight, upper: upper, quickFields: quickFields, splitFields: splitFields, fieldCtx: fieldCtx, SEC: SEC, FIND: FIND, findingsFor: findingsFor, useCmp: useCmp, locChoices: locChoices, goFinding: goFinding, goSection: goSection, flashFind: flashFind, renderAll: renderAll, snapshot: snapshot, mview: mview, norm: norm, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.ctx = { SEC: SEC, FIND: FIND, secDefaults: secDefaults, initVals: initVals, addFinding: addFinding, snapshot: snapshot, renderAll: renderAll, flashFind: flashFind, goSection: goSection, examList: examList, norm: norm, undoGroup: function (fn) { window.EndoUI.rapido.undoGroup(fn); }, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.gustos = { on: gusOn, set: gusSet, poner: function (k, v) { if (GUS.indexOf(k) < 0) return; if (v === undefined) delete settings[k]; else settings[k] = v; lsSet(LS.set, settings); document.dispatchEvent(new CustomEvent('endo:gustos')); }, usuario: gusUser, lista: function () { return gusList().map(function (x) { return x[0]; }); } };

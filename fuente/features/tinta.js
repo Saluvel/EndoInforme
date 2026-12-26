@@ -184,7 +184,12 @@ function lugares() {
       H.L.forEach(function (h) { if (h.d === 't') return; var c = CC[llave(h.d)], i = c ? c.textContent.indexOf(H.p.c[h.d]) : -1; if (i >= 0) J.push({ p: c, a: i + h.a, b: i + h.b, k: kDe(s.id, uid, h.fid) }); });
     };
     poner(hebras(s.id, null), '', function (d) { return s.id + ':' + d; });
-    ss.findings.forEach(function (fi) { poner(hebras(s.id, fi), fi.uid, function () { return fi.uid; }); });
+    ss.findings.forEach(function (fi) {
+      if (fi.ot != null) String(fi.ot).split(/\(#\d+\)/).forEach(function (z) { // editado a mano: no se amarra, pero su lugar ya está ocupado (si no, el siguiente igual se dibujaba encima de él)
+        z = z.trim(); if (z.length < 4 || !p) return; var m = null; try { m = new RegExp(z.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&').replace(/\s+/g, '\\s*')).exec(txt.slice(cur)); } catch (e) { } if (m) cur += m.index + m[0].length;
+      });
+      poner(hebras(s.id, fi), fi.uid, function () { return fi.uid; });
+    });
   });
   return J;
 }
@@ -242,7 +247,7 @@ function abre(e, paseo) {
   var pie = mk('div', 'dzp'), ver = mk('button', 'dzv', 'Ver en la tarjeta'); ver.type = 'button'; ver.onclick = function () { cierra(); U.hoja.goField(q[0], q[2], q[1] || undefined); }; pie.appendChild(ver);
   if (lz) { var b = mk('button', 'btn sm primary dzok', a.paseo ? 'Está bien, siguiente' : 'Está bien así'); b.type = 'button'; b.onclick = function () { bien(k); }; pie.appendChild(b); }
   else if (!uno) { var c = mk('button', 'btn sm primary', 'Listo'); c.type = 'button'; c.onclick = function () { cierra(true); }; pie.appendChild(c); }
-  globo.appendChild(pie); document.body.appendChild(globo); abierta = a; var to = document.getElementById('toast'); if (to && !to.classList.contains('act')) to.classList.remove('show'); marca(k, true); ubica(); void globo.offsetWidth; if (globo) globo.classList.add('si');
+  globo.appendChild(pie); document.body.appendChild(globo); abierta = a; var to = document.getElementById('toast'); if (to && !to.classList.contains('act')) to.classList.remove('show'); marca(k, true); ubica(); if (globo) { void globo.offsetWidth; globo.classList.add('si'); }
   window.addEventListener('scroll', ubica, true); window.addEventListener('resize', ubica);
   var tactil = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches, t = globo && (globo.querySelector('.chip.on') || (!tactil && globo.querySelector('input,select')) || globo.querySelector('.chip,.tgl,button'));
   if (t) try { t.focus({ preventScroll: true }); if (t.select && !tactil) t.select(); } catch (x) { }
@@ -329,7 +334,7 @@ document.addEventListener('click', function (e) {
 }, true);
 document.addEventListener('keydown', function (e) {
   if (abierta && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return cierra(true); }
-  if (abierta && e.key === 'Enter' && e.target && /^(INPUT|SELECT)$/.test(e.target.tagName) && globo.contains(e.target)) { e.preventDefault(); e.stopPropagation(); return cierra(true); }
+  if (abierta && e.key === 'Enter' && e.target && /^(INPUT|SELECT)$/.test(e.target.tagName) && globo.contains(e.target)) { if (e.ctrlKey || e.metaKey) { cierra(true); return; } /* Ctrl+Enter es copiar: cierra y deja pasar */ e.preventDefault(); e.stopPropagation(); return cierra(true); }
   var d = !abierta && (e.key === 'Enter' || e.key === ' ') && e.target && e.target.classList && e.target.classList.contains('dz') ? e.target : null; if (d) { e.preventDefault(); e.stopPropagation(); abre(d); }
 }, true);
 // lo que se copia seleccionando la hoja sale negro y parejo, igual que «Copiar informe»

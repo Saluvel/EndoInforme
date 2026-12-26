@@ -4,7 +4,7 @@
    Una pregunta a la vez, máximo 4 por hallazgo, todas se pueden saltar y ninguna detiene la copia. Son de documentación
    («¿la tatuaste?»), nunca de conducta. Un «No» también se puede dejar escrito. Lo que la app supuso sale en lápiz. */
 var U = window.EndoUI, C = U && U.campo, M = U && U.mapa; if (!C || !M) return;
-var hoja = document.getElementById('paper'), NS = 'http://www.w3.org/2000/svg';
+var hoja = document.getElementById('paper');
 function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
 function quieto() { return !!(window.EndoUI.mov && window.EndoUI.mov.quieto()); }
 function hay(x) { return x !== undefined && x !== null && x !== '' && !(Array.isArray(x) && !x.length); }
@@ -27,7 +27,7 @@ function lista(fi, sec) { // { quien, L: [preguntas] }
     case 'duo_estenosis': P = [DIL, [{ f: 'paso', q: '¿Pasó el endoscopio?' }, { f: 'diam', q: '¿Qué diámetro tiene?' }]]; break;
     case 'les_neo_gastrica_avanzada': P = [CIR, [{ f: 'ueg', q: '¿Compromete la unión esofagogástrica?', no: 'ueg_no' }, { f: 'piloro', q: '¿Compromete el píloro?', no: 'piloro_no' }, { f: 'estenosis', q: '¿Pasó el endoscopio?' }, CIRCQ]]; break;
     case 'les_neo_esofagica_avanzada': P = [CIR, [{ f: 'cmd', q: '¿Desde qué cm de la arcada?' }, { f: 'cmh', q: '¿Hasta qué cm?' }, { f: 'estenosis', q: '¿Pasó el endoscopio?' }, { f: 'ueg', q: '¿Compromete la unión esofagogástrica?', no: 'ueg_no' }]]; break;
-    case 'hem_ulcera': if (!/^(Ia|Ib|IIa|IIb)$/.test(v.forrest) && !hay(v.tx)) return null; P = [DER, [{ f: 'forrest', q: '¿Qué Forrest era?' }, { f: 'loc', q: '¿En qué cara estaba?' }, { f: 'size', q: '¿Cuánto medía?' }, { f: 'tx_res', q: '¿Quedó sin sangrar?' }]]; break;
+    case 'hem_ulcera': if (!/^(Ia|Ib|IIa|IIb)$/.test(v.forrest) && !hay(v.tx)) return null; P = [DER, [{ f: 'forrest', q: '¿Qué Forrest era?' }, { f: sec === 'estomago' ? 'pared_g' : 'loc', q: '¿En qué cara estaba?' }, { f: 'size', q: '¿Cuánto medía?' }, { f: 'tx_res', q: '¿Quedó sin sangrar?' }]]; break;
     default: return null;
   }
   return { quien: P[0], L: P[1] };
@@ -54,7 +54,7 @@ function pon(t, val, desde, rot) {
   if (fi._s && fi._s[p.f] === undefined) fi._s[p.f] = 1; C.dicho(fi.uid, p.f); ULT = { uid: fi.uid, f: p.f }; var a = desde && desde.getBoundingClientRect(), antes = marcas(); U.hoja.guarda(); U.rapido.renderAll();
   var q = document.querySelector('#qual'), mv = !!(window.matchMedia && window.matchMedia('(max-width: 820px)').matches); if (!mv && U.trazo && U.trazo.ve) { U.trazo.ve({ sec: g.s.id, uid: fi.uid, fid: p.f }, fi, q); setTimeout(function () { vuela(a, antes, rot); }, quieto() ? 0 : 260); } else vuela(a, antes, rot);
 }
-function salta(t) { var st = U.state(); st._pgx = st._pgx || {}; st._pgx[t.g.fi.uid + '|' + t.q.f] = 1; U.hoja.refresh(); }
+function salta(t) { M.snapshot(); var st = U.state(); st._pgx = st._pgx || {}; st._pgx[t.g.fi.uid + '|' + t.q.f] = 1; U.hoja.refresh(); }
 function marcas() { var o = {}; [].forEach.call(hoja.querySelectorAll('p'), function (p) { o[p.textContent] = 1; }); return o; }
 // la respuesta vuela del botón a la frase que cambió (420ms)
 function vuela(a, antes, rot) {
@@ -65,7 +65,7 @@ function vuela(a, antes, rot) {
 }
 
 // ---------- el dibujo: el tramo estirado, el equipo que pasa o se detiene y la tinta del lado elegido ----------
-var CY = 47, DM = 9, MAX = 40, W = 300, DIB = null, ULT = null, ND = 0;
+var CY = 47, DM = 9, MAX = 40, W = 300, ULT = null, ND = 0;
 function X(c) { return DM + c * (W - 2 * DM) / MAX; }
 function suave(a, b, t) { t = Math.max(0, Math.min(1, (t - a) / (b - a))); return t * t * (3 - 2 * t); }
 function alto(c) { return c < 9 ? 7 + 20 * suave(2, 9, c) : c < 15 ? 27 - 6 * suave(9, 15, c) : 21 + 5.5 * Math.pow(Math.abs(Math.sin(Math.PI * (c - 15) / 5)), .7); }
@@ -84,7 +84,7 @@ function dibujo(host, t) {
     '<g class="pgvelo"><rect x="0" y="' + (CY - 29) + '" width="600" height="58" fill="var(--panel)" opacity=".72"/><text x="28" y="' + (CY + 5) + '">sin ver</text></g>' +
     '<g clip-path="url(#pgc' + n + ')"><g class="pgmasa pgmv l"><g transform="translate(0 ' + (CY + 26) + ')"><g class="pgab"><path d="' + BULTO + '" fill="url(#pgt' + n + ')" stroke="var(--pgTu2)"/><ellipse cx="1" cy="-9" rx="7" ry="4" fill="var(--pgTu2)" opacity=".75"/><circle cx="-13" cy="-7" r="2.400" fill="var(--pgTu3)"/><circle cx="13" cy="-9" r="2.200" fill="var(--pgTu3)"/></g></g><g transform="translate(0 ' + (CY - 26) + ') scale(-1 -1)"><g class="pgar"><path d="' + BULTO + '" fill="url(#pgt' + n + ')" stroke="var(--pgTu2)"/></g></g></g></g>' +
     '<g class="pgles pgmv l">' + gota('d') + gota('p') + (plano ? '' : '<g class="pgpas"><rect x="-23" y="0" width="46" height="20" rx="7" fill="var(--accent)"/><text x="0" y="15" text-anchor="middle"></text></g>') + '<rect x="-34" y="0" width="68" height="82" fill="transparent"/></g></svg>';
-  DIB = { e: e, uid: fi.uid, plano: plano, w: W }; var cm = !plano && +v.dist || 0, L = { cm: cm, paso: v.esten, tat: v.tatuaje, sabe: !!cm || plano };
+  var cm = !plano && +v.dist || 0, L = { cm: cm, paso: v.esten, tat: v.tatuaje, sabe: !!cm || plano };
   var ant = !quieto() && ULT && ULT.uid === fi.uid ? { cm: ULT.f === 'dist' ? 0 : cm, paso: ULT.f === 'esten' ? '' : v.esten, tat: ULT.f === 'tatuaje' ? 'no' : v.tatuaje, sabe: L.sabe } : null;
   if (!plano && !cm) L.cm = t.g.s.id === 'recto' ? 8 : 25;
   if (ant) { if (!ant.cm) ant.cm = L.cm; pinta1(e, ant, plano); e.classList.add('ya'); e.getBoundingClientRect(); setTimeout(function () { e.classList.add('mueve'); pinta1(e, L, plano); }, 30); } else { pinta1(e, L, plano); e.getBoundingClientRect(); e.classList.add('mueve'); }
@@ -114,12 +114,12 @@ function opsDe(t) { // [valor, rótulo] de cada respuesta; vacío = se escribe e
 }
 var CAJA = { k: '' };
 function pinta(q) {
-  var t = turno(); q.classList.toggle('pg', !!t); if (!t) { CAJA.k = ''; DIB = null; return; }
+  var t = turno(); q.classList.toggle('pg', !!t); if (!t) { CAJA.k = ''; return; }
   var g = t.g, fi = g.fi, p = t.q.p, f = t.q.def, k = fi.uid + '|' + t.q.f, nace = CAJA.k !== k; CAJA.k = k;
   var c = mk('div', 'pgc' + (nace && !quieto() ? ' nace' : '')), cab = mk('div', 'pgq'), cara = mk('span', 'pgcara'); cara.innerHTML = CARA.replace('%%', g.quien === CIR ? GORRO : PELO); cab.appendChild(cara);
   var tx = mk('div'), sm = mk('small'), nm = String(M.FIND[fi.fid].label).replace(/\s*[(\/].*$/, ''); sm.appendChild(mk('span', null, g.quien + ' · ' + (fi._tag ? fi._tag + ' ' : '') + nm)); var pt = mk('i', 'pgp'); pt.setAttribute('aria-hidden', 'true'); g.L.forEach(function (x) { pt.appendChild(mk('b', x.ok ? 'si' : salt(fi, x.f) ? 'no' : null)); }); if (g.L.length > 1) sm.appendChild(pt); tx.appendChild(sm);
   var st = mk('strong', null, p.q); st.setAttribute('aria-live', 'polite'); tx.appendChild(st); cab.appendChild(tx); c.appendChild(cab); q.insertBefore(c, q.firstChild);
-  if (p.d) dibujo(c, t); else DIB = null;
+  if (p.d) dibujo(c, t);
   var O = opsDe(t), r = mk('div', 'pgr'), lz = C.enLapiz(fi, t.q.f), act = fi.v[t.q.f];
   O.forEach(function (o) {
     var b = mk('button', 'chip' + (lz && act === o[0] && f.type !== 'bool' && !p.no ? ' lz' : ''), o[1]); b.type = 'button'; if (b.classList.contains('lz')) b.title = 'Lo puso la app: tócalo si es correcto'; if (p.f === 'tatuaje' && /proximal/.test(o[0]) && fi.v.esten === 'no pasa') { b.disabled = true; b.title = 'El equipo no pasó la lesión'; }

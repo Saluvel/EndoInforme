@@ -34,6 +34,13 @@ function lugarDe(p, PT) {
   var a = ancla(p.site); return { k: k, x: a[0], y: a[1], def: 1 };
 }
 function todosPuntos() { var o = []; kinds().forEach(function (k) { puntos(k).forEach(function (q) { q.k = k; o.push(q); }); }); return o; }
+// la foto unida a un hallazgo toma el lugar que ese hallazgo tenga ahora (si no tiene, ninguno); si uno le elige otro sitio a mano, se respeta
+function sitioDe(uid) {
+  var x = null; try { x = U.mapaFeature.finds().filter(function (f) { return f.fi.uid === uid; })[0]; } catch (e) { } if (!x) return null;
+  if (!/^(recto|piloro|ileon)$/.test(x.sec) && (x.def.fields || []).some(function (f) { return f.type === 'loc' || f.type === 'locs'; }) && !(x.def.fields || []).some(function (f) { var v = x.fi.v[f.id]; return (f.type === 'loc' || f.type === 'locs') && v && v.length; })) return '';
+  var r = U.mapaFeature.regionOf(x.sec, x.fi); return r && SZ[r.id] || '';
+}
+function sigue(L) { (L || []).forEach(function (p) { if (!p.fuid || p.sl == null || (p.site || '-') !== p.sl) return; var s = sitioDe(p.fuid); if (s === null || (s || '-') === p.sl) return; p.site = s; p.sl = s || '-'; p.hp = null; p.hs = ''; }); }
 // reparte las fotos: {eda: [{p, a}], colono: […], resto: [p]}
 function reparte(L) {
   var PT = todosPuntos(), R = { resto: [] }, rep = {}; kinds().forEach(function (k) { R[k] = []; });
@@ -103,16 +110,16 @@ function lamina(L, abre) {
   if (!T3()) return null; var R = reparte(L), out = [];
   kinds().forEach(function (k) {
     if (!R[k].length) return; var T = traza(k, R[k]), i = T3().caja(k), d = mk('div', 'hlm'), h = '';
-    d.style.cssText = 'aspect-ratio:200/' + f2(T.H) + ';max-width:' + (T.H > 235 ? f2(235 / T.H * 100) : 100) + '%';
+    d.style.cssText = 'max-width:' + (T.H > 235 ? f2(235 / T.H * 100) : 100) + '%';
     h = '<svg viewBox="0 0 200 ' + f2(T.H) + '" aria-hidden="true"><g transform="translate(' + f2(T.ox) + ' ' + f2(T.oy) + ') scale(' + f2(T.s * 1000) / 1000 + ')"><image href="' + T3().foto(k, true) + '" x="' + i[0] + '" y="' + i[1] + '" width="' + i[2] + '" height="' + i[3] + '" preserveAspectRatio="none"/></g>';
-    Object.keys(T.c).forEach(function (id) { h += trazo(T.c[id], T); }); Object.keys(T.c).forEach(function (id) { h += punto(T.c[id]); }); d.innerHTML = h + '</svg>';
+    Object.keys(T.c).forEach(function (id) { h += trazo(T.c[id], T); }); Object.keys(T.c).forEach(function (id) { h += punto(T.c[id]); }); d.innerHTML = '<i class="hlal" style="padding-top:' + f2(T.H / 2) + '%"></i>' + h + '</svg>';
     R[k].forEach(function (q) { var f = figura(q.p, T.c[q.p.id], T); f.onclick = function (e) { e.stopPropagation(); abre(q.p); }; d.appendChild(f); }); out.push(d);
   });
   return { nodos: out, resto: R.resto };
 }
 function trazo(z, T) { var e = hilo(z, T.w, T.h); return '<path class="hlt' + (z.am ? ' am' : '') + '" d="M' + f2(z.ax) + ' ' + f2(z.ay) + 'L' + f2(e[0]) + ' ' + f2(e[1]) + '"/>'; }
 function punto(z) { return '<circle class="hlo' + (z.am ? ' am' : '') + '" cx="' + f2(z.ax) + '" cy="' + f2(z.ay) + '" r="' + (z.am ? 2.6 : 1.7) + '"/>' + (z.am && z.am.n ? '<text class="hln" x="' + f2(z.ax) + '" y="' + f2(z.ay + 1.15) + '">' + esc(z.am.n) + '</text>' : ''); }
-function firma(L) { return JSON.stringify([kinds(), todosPuntos().map(function (q) { return [q.uid, f2(q.x), f2(q.y), q.n]; }), L.map(function (p) { return [p.site, p.hp || 0, p.hs || '', p.fuid && resumen(p.fuid)]; })]); }
+function firma(L) { sigue(L); return JSON.stringify([kinds(), todosPuntos().map(function (q) { return [q.uid, f2(q.x), f2(q.y), q.n]; }), L.map(function (p) { return [p.site, p.hp || 0, p.hs || '', p.fuid && resumen(p.fuid)]; })]); }
 
 // ---------- la misma lámina en un lienzo (para pegar en Word o en el programa del hospital) ----------
 function carga(src) { return new Promise(function (r, j) { var i = new Image(); i.onload = function () { r(i); }; i.onerror = j; i.src = src; }); }
@@ -140,6 +147,7 @@ function lienzo(L, ancho) { // promesa: {c: canvas o null, resto: [p]}
 
 // ---------- vista de trabajo ----------
 var V = null; // {host, k:{eda: escena}, arm, vuelo}
+function alto(e, H) { if (!e.al) e.el.insertBefore(e.al = mk('i', 'hlal'), e.el.firstChild); e.al.style.paddingTop = f2(H / 2) + '%'; } // en vez de aspect-ratio, que Safari 14 no conoce
 function escena(k) {
   var e = { k: k, el: mk('div', 'hle'), f: {}, on: {} }, i = T3().caja(k), u = 'hl' + (++NID); e.u = u;
   e.g = mk('img', 'hlg'); e.g.alt = ''; e.g.draggable = false; e.el.appendChild(e.g);
@@ -150,8 +158,8 @@ function escena(k) {
   S.forEach(function (s) { svg += '<g class="hlz" data-s="' + s + '" tabindex="0" role="button"' + (s === 'retro' || s === 'recto' ? ' clip-path="url(#' + u + (s === 'retro' ? 'ab' : 'ar') + ')"' : '') + '><path d="' + zonas(s) + '"/></g>'; });
   e.el.insertAdjacentHTML('beforeend', svg + '<g class="hlmk"></g></g><g class="hlhs"></g></svg>'); e.svg = e.el.lastChild; e.org = e.svg.querySelector('.org'); e.mk = e.svg.querySelector('.hlmk'); e.hs = e.svg.querySelector('.hlhs');
   e.svg.addEventListener('click', function (ev) { var h = donde(ev.clientX, ev.clientY); if (h) toca(h, ev.clientX, ev.clientY); });
-  e.svg.addEventListener('pointermove', function (ev) { if (ev.pointerType === 'touch' || V.dr) return; marca(V.arm ? donde(ev.clientX, ev.clientY) : null); });
-  e.svg.addEventListener('pointerleave', function () { if (!V.dr) marca(null); });
+  e.svg.addEventListener('pointermove', function (ev) { if (!V || ev.pointerType === 'touch' || V.dr) return; marca(V.arm ? donde(ev.clientX, ev.clientY) : null); });
+  e.svg.addEventListener('pointerleave', function () { if (V && !V.dr) marca(null); });
   e.svg.addEventListener('keydown', function (ev) { if (ev.key !== 'Enter' && ev.key !== ' ') return; var z = ev.target.closest('.hlz'); if (!z) return; ev.preventDefault(); ev.stopPropagation(); toca({ k: k, site: z.getAttribute('data-s'), pt: null }); });
   return e;
 }
@@ -183,9 +191,9 @@ function toca(h, cx, cy) {
 }
 function pone(p, h, desde) {
   var L = sueltas(), i = L.indexOf(p), nx = L[i + 1] || L[i - 1] || null; if (i < 0) nx = V.arm && A().get(V.arm);
-  p.site = h.site; p.txt = ''; p.hp = h.pt; p.hs = h.pt ? h.site : ''; p.fuid = h.uid || ''; p.inf = true; if (desde) V.vuelo[p.id] = desde; V.arm = nx ? nx.id : null; V.pt = ''; marca(null); A().estrena(); A().changed();
+  var st = h.uid ? sitioDe(h.uid) : null; p.site = st === null ? h.site : st; p.sl = h.uid ? p.site || '-' : null; p.txt = ''; p.hp = h.pt; p.hs = h.pt ? p.site : ''; p.fuid = h.uid || ''; p.inf = true; if (desde) V.vuelo[p.id] = desde; V.arm = nx ? nx.id : null; V.pt = ''; marca(null); A().estrena(); A().changed();
 }
-function saca(p) { p.site = ''; p.hp = null; p.hs = ''; p.fuid = ''; V.arm = p.id; A().changed(); }
+function saca(p) { p.site = ''; p.sl = null; p.hp = null; p.hs = ''; p.fuid = ''; V.arm = p.id; A().changed(); }
 
 // arrastrar (ratón: bandeja y fotos ya puestas; dedo: desde la bandeja hacia arriba, porque de lado la bandeja se desliza)
 function arrastra(ev, p, el) {
@@ -210,7 +218,7 @@ function suave(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) 
 function mezcla(a, b, t) { return a + (b - a) * t; }
 function dibuja(e, D, t, th) { // t: 0-1 entre la composición anterior y la nueva; th: 0-1 del hilo de una foto recién puesta
   var H = mezcla(D.H0, e.T.H, t), ox = mezcla(D.o0[0], e.T.ox, t), oy = mezcla(D.o0[1], e.T.oy, t), hs = '', ps = '';
-  e.el.style.aspectRatio = '200 / ' + f2(H); e.svg.setAttribute('viewBox', '0 0 200 ' + f2(H)); e.org.setAttribute('transform', 'translate(' + f2(ox) + ' ' + f2(oy) + ') scale(' + e.T.s + ')');
+  alto(e, H); e.svg.setAttribute('viewBox', '0 0 200 ' + f2(H)); e.org.setAttribute('transform', 'translate(' + f2(ox) + ' ' + f2(oy) + ') scale(' + e.T.s + ')');
   var i = T3().caja(e.k); e.g.style.cssText = 'left:' + f2((ox + i[0] * e.T.s) / 2) + '%;top:' + f2((oy + i[1] * e.T.s) / H * 100) + '%;width:' + f2(i[2] * e.T.s / 2) + '%;height:' + f2(i[3] * e.T.s / H * 100) + '%';
   Object.keys(e.T.c).forEach(function (id) {
     var z = e.T.c[id], a = D.c[id], n = { x: mezcla(a.x, z.x, t), y: mezcla(a.y, z.y, t), ax: mezcla(a.ax, z.ax, t), ay: mezcla(a.ay, z.ay, t), d: z.d, am: z.am }, w = mezcla(a.w, e.T.w, t), f = e.f[id];
@@ -248,7 +256,7 @@ function pinta() {
     var sg = V.arm && sug[V.arm]; [].forEach.call(e.svg.querySelectorAll('.hlz'), function (g) { var s = g.getAttribute('data-s'); g.classList.toggle('sug', s === sg); g.setAttribute('aria-label', nombre(s) + (hay[s] ? ', con foto' : ', sin foto')); });
     e.mk.innerHTML = puntos(k).map(function (m) { return '<g data-u="' + esc(m.uid) + '"><circle cx="' + f2(m.x) + '" cy="' + f2(m.y) + '" r="' + f2(3.6 / T.s) + '"/><text x="' + f2(m.x) + '" y="' + f2(m.y + 1.3 / T.s) + '" font-size="' + f2(3.6 / T.s) + '">' + esc(m.n || '•') + '</text><title>' + esc(m.label) + '</title></g>'; }).join('');
     Object.keys(e.f).forEach(function (id) { if (!T.c[id]) { e.f[id].remove(); delete e.f[id]; delete e.cur[id]; } });
-    e.el.style.aspectRatio = '200 / ' + f2(D.H0); medida(e, ks.length);
+    alto(e, D.H0); medida(e, ks.length);
     R[k].forEach(function (q) {
       var p = q.p, z = T.c[p.id], f = e.f[p.id], t = pie(p); if (!f) { f = e.f[p.id] = tarjeta(p); e.el.appendChild(f); }
       var im = f.querySelector('img'); if (p.turl && im.getAttribute('src') !== p.turl) im.src = p.turl; f.classList.toggle('am', !!z.am); f.classList.toggle('no', !p.inf); f.querySelector('.hlk b').textContent = A().site(p) || t[0]; f.querySelector('.hlk span').textContent = t[1]; f.firstChild.setAttribute('aria-label', 'Foto de ' + t.filter(Boolean).join(': ') + ', ver grande');

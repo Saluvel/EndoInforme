@@ -26,7 +26,7 @@ function pad(n) { return ('0' + n).slice(-2); }
 function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 function dias(f) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(f || ''); if (!m) return 0; var h = new Date(); return Math.max(0, Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate(), 12) - new Date(+m[1], +m[2] - 1, +m[3], 12)) / 864e5)); }
 function dmy(f) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(f || ''); return m ? m[3] + '-' + m[2] + '-' + m[1] : ''; }
-function isoOf(t) { var m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/.exec(String(t || '').trim()); if (!m || +m[2] < 1 || +m[2] > 12 || +m[1] < 1 || +m[1] > 31) return ''; var f = m[3] + '-' + pad(+m[2]) + '-' + pad(+m[1]); return f <= iso(new Date()) ? f : ''; }
+function isoOf(t) { var m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})$/.exec(String(t || '').trim()); if (!m || +m[2] < 1 || +m[2] > 12 || +m[1] < 1 || +m[1] > new Date(+m[3], +m[2], 0).getDate()) return ''; var f = (m[3].length < 3 ? '20' : '') + m[3] + '-' + pad(+m[2]) + '-' + pad(+m[1]); return f <= iso(new Date()) ? f : ''; }
 function plazo() { try { var p = JSON.parse(localStorage.getItem(KPREF) || '{}'); return [15, 21, 30, 45].indexOf(p.dias) >= 0 ? p.dias : 30; } catch (e) { return 30; } }
 function setPlazo(n) { try { localStorage.setItem(KPREF, JSON.stringify({ dias: n })); } catch (e) { } }
 

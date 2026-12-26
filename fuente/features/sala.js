@@ -16,7 +16,6 @@ function reg(id) { return F.regions.filter(function (r) { return r.id === id; })
 function clk(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
 function colon() { return S.part === 'colono'; }
 function ret() { var r = U.state()._ret || {}; return { on: !!r.t0, any: !!(r.t0 || r.acc) }; }
-function toast(m, ms) { try { U.rapido.toast(m, ms); } catch (e) { } }
 
 function open(ex) {
   if (S) return;

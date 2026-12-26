@@ -54,9 +54,9 @@ function sobre(host, o) {
 }
 function empieza(host, o, x, y) {
   var R = caja(host), s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'), c = document.createElementNS(NS, 'circle'); s.setAttribute('class', 'trzc'); s.setAttribute('aria-hidden', 'true'); c.setAttribute('r', '15'); s.appendChild(p); s.appendChild(c); host.appendChild(s);
-  G = { host: host, o: o, s: s, p: p, c: c, x: x, y: y, pts: [], fila: null, filas: 0, sel: [], fin: [], t: performance.now() }; host.classList.add('trzon'); void R; if (o.empieza) o.empieza();
+  G = { host: host, o: o, s: s, p: p, c: c, x: x, y: y, pts: [], fila: null, filas: 0, sel: [], fin: [], t: performance.now(), um: U.rapido.undoMarca() }; host.classList.add('trzon'); void R; if (o.empieza) o.empieza();
   var F = filasDe(host, o), f = F.filter(function (q) { return y >= q.k.top && y <= q.k.bottom; })[0], b = f && bajo(f, x, y); punto(x, y);
-  if (f) { G.fila = f.r; G.filas = 1; if (b) { if (renglones(f)) G.w = [{ r: f.r, e: b.e, t: 40 }], mejorW(); else pon(f.r, b.e); } }
+  if (f) { G.fila = f.r; G.filas = 1; if (b) { G.fija = b.e; if (renglones(f)) G.w = [{ r: f.r, e: b.e, t: 40 }], mejorW(); else pon(f.r, b.e); } }
 }
 function pon(r, e) {
   var u = G.sel.filter(function (z) { return z.r === r; })[0]; if (u && u.e === e) return;
@@ -72,7 +72,7 @@ function pon(r, e) {
 function pasa(x, y) {
   var f = filasDe(G.host, G.o).filter(function (q) { return y >= q.k.top && y <= q.k.bottom; })[0]; if (!f) return;
   if (f.r !== G.fila) { cierraFila(); G.fila = f.r; G.filas++; G.ult = null; }
-  var b = bajo(f, x, y); if (!b) return;
+  var b = bajo(f, x, y); if (!b) return; if (G.filas === 1 && G.fija) return; // la fila donde se apoyó el dedo: vale lo apretado, salvo que uno se detenga en otra o suelte ahí mismo
   if (renglones(f)) { G.w = G.w || []; var w = G.w.filter(function (z) { return z.e === b.e; })[0]; if (!w) G.w.push(w = { r: f.r, e: b.e, t: 0 }); w.t += paso; mejorW(); return; }
   if (Math.abs(y - b.cy) <= 3.5) { G.ult = null; pon(f.r, b.e); } else if (!G.sel.some(function (z) { return z.r === f.r; })) G.ult = { r: f.r, e: b.e };
 }
@@ -82,7 +82,7 @@ function mejorW() { var m = null; (G.w || []).forEach(function (z) { if (!m || z
 function cierraFila() {
   if (G.w) { var m = mejorW(); G.w = null; if (G.m1) { G.m1.classList.remove('pre'); G.m1 = null; } if (m) pon(m.r, m.e); G.ult = null; return; } if (G.ult && G.filas > 1 && !G.sel.some(function (z) { return z.r === G.ult.r; })) pon(G.ult.r, G.ult.e); G.ult = null; } // un trazo muy rápido puede no tocar el centro: vale la opción por la que pasó
 function sigue(x, y) {
-  var yo = G; clearTimeout(G.pausa); G.pausa = setTimeout(function () { if (G !== yo) return; var f = filasDe(G.host, G.o).filter(function (q) { return y >= q.k.top && y <= q.k.bottom; })[0], b = f && bajo(f, x, y); if (!b) return; if (f.r !== G.fila) { cierraFila(); G.fila = f.r; G.filas++; } G.ult = null;
+  var yo = G; clearTimeout(G.pausa); G.pausa = setTimeout(function () { if (G !== yo) return; var f = filasDe(G.host, G.o).filter(function (q) { return y >= q.k.top && y <= q.k.bottom; })[0], b = f && bajo(f, x, y); if (!b) return; if (f.r !== G.fila) { cierraFila(); G.fila = f.r; G.filas++; } G.ult = null; if (G.filas === 1 && G.fija) { if (G.fija === b.e) return; G.fija = b.e; if (G.w) G.w = [{ r: f.r, e: b.e, t: 40 }]; }
     if (renglones(f)) { G.w = G.w || []; var w = G.w.filter(function (z) { return z.e === b.e; })[0], mx = G.w.reduce(function (a, z) { return Math.max(a, z.t); }, 0); if (!w) G.w.push(w = { r: f.r, e: b.e, t: 0 }); w.t = mx + 60; mejorW(); } else pon(f.r, b.e); }, 120);
   var ah = performance.now(), n = Math.max(1, Math.ceil(Math.hypot(x - G.x, y - G.y) / 4)); paso = Math.min(120, ah - (G.tu || ah)) / n; G.tu = ah; var ax = G.x, ay = G.y; for (var k = 1; k <= n && G; k++) pasa(ax + (x - ax) * k / n, ay + (y - ay) * k / n); if (!G) return;
   G.x = x; G.y = y; punto(x, y);
@@ -91,7 +91,7 @@ function sigue(x, y) {
 function punto(x, y) { var R = caja(G.host); G.pts.push([x - R.left, y - R.top]); G.p.setAttribute('d', suave(G.pts)); G.c.setAttribute('cx', (x - R.left).toFixed(1)); G.c.setAttribute('cy', (y - R.top).toFixed(1)); }
 function suave(p) { if (p.length < 3) return 'M' + p.map(function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L'); var d = 'M' + p[0][0].toFixed(1) + ' ' + p[0][1].toFixed(1); for (var i = 1; i < p.length - 1; i++) d += 'Q' + p[i][0].toFixed(1) + ' ' + p[i][1].toFixed(1) + ' ' + ((p[i][0] + p[i + 1][0]) / 2).toFixed(1) + ' ' + ((p[i][1] + p[i + 1][1]) / 2).toFixed(1); var u = p[p.length - 1]; return d + 'L' + u[0].toFixed(1) + ' ' + u[1].toFixed(1); }
 function termina(corto) {
-  var g = G; if (!g) return; clearTimeout(g.pausa); if (!corto) cierraFila(); G = null; g.host.classList.remove('trzon');
+  var g = G; if (!g) return; clearTimeout(g.pausa); if (!corto) { if (g.filas === 1 && g.fija) { var f1 = filasDe(g.host, g.o).filter(function (q) { return g.y >= q.k.top && g.y <= q.k.bottom; })[0], b1 = f1 && f1.r === g.fila && bajo(f1, g.x, g.y); if (b1 && b1.e !== g.fija) { if (g.w) g.w = [{ r: f1.r, e: b1.e, t: 40 }]; else pon(f1.r, b1.e); } } cierraFila(); } G = null; g.host.classList.remove('trzon');
   // el clic que sigue al levantar el dedo no debe responder otra vez
   var traga = function (e) { if (e.isTrusted) { e.preventDefault(); e.stopPropagation(); } }; window.addEventListener('click', traga, true); setTimeout(function () { window.removeEventListener('click', traga, true); }, 60);
   g.c.remove(); var S = g.sel.filter(function (z) { return z.e && z.e.isConnected; });
@@ -102,6 +102,7 @@ function termina(corto) {
   } else g.s.remove();
   if (g.filas > 1) try { localStorage.setItem(KG, String(usos() + 1)); } catch (e) { }
   g.fin.forEach(function (z) { [].forEach.call(z.r.querySelectorAll('.pre'), function (q) { q.classList.remove('pre'); }); if (z.e.isConnected && !corto) z.e.click(); });
+  U.rapido.undoJunta(g.um); // todo el trazo se deshace de una vez
   if (g.o.termina) g.o.termina(S.length, performance.now() - g.t);
 }
 

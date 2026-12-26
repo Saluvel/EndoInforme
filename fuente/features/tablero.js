@@ -20,7 +20,6 @@ var TEC = ['pinza fría', 'asa fría', 'asa caliente', 'EMR'], TN = { 'pinza fr�
 var FOR = ['0-Is', '0-IIa', '0-Ip', '0-Isp'];
 var B = null; // tablero abierto
 function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; if (t === 'button') e.type = 'button'; return e; }
-function quieto() { return !!(window.EndoUI.mov && window.EndoUI.mov.quieto()); }
 function movil() { return !!(window.matchMedia && window.matchMedia('(max-width: 820px)').matches); }
 function num(x) { var n = parseFloat(String(x == null ? '' : x).replace(',', '.')); return isFinite(n) && n > 0 ? n : null; }
 function mmT(x) { return String(x).replace('.', ',') + 'mm'; }
@@ -70,12 +69,12 @@ function pon(s, mm) {
   var g = SEG[s], te = tecDe(mm), v = { size: mm, reseccion: te }; if (g.l) v.loc = g.l;
   var u = C.pon(g.s, FID, v, propia() ? [] : ['reseccion']); if (!u) return; B.sel = u; B.sucio = true; B.puestos++; pinta(u); nota(u);
 }
-function cambia(u, f) { // f(fi) cambia el hallazgo; una sola marca para deshacer por gesto
-  var p = de(u); if (!p) return; M.snapshot(); f(p.fi, p); B.sucio = true; U.hoja.refresh(); pinta(); nota(u);
+function cambia(u, f, sigue) { // f(fi) cambia el hallazgo; una sola marca para deshacer por gesto (sigue: es el mismo gesto)
+  var p = de(u); if (!p) return; if (!sigue) M.snapshot(); f(p.fi, p); B.sucio = true; U.hoja.refresh(); pinta(); nota(u);
 }
 function di(fi, id, v) { fi.v[id] = v; C.dicho(fi.uid, id); }
 function lleva(fi, sec, s) { // a otro segmento; del colon al recto (o al revés) cambia de sección
-  var g = SEG[s], S = U.state().sections; if (g.s !== sec) { var A = S[sec].findings; A.splice(A.indexOf(fi), 1); S[g.s].findings.push(fi); fi.v.dist = ''; }
+  var g = SEG[s], S = U.state().sections; if (g.s !== sec) { var A = S[sec].findings; A.splice(A.indexOf(fi), 1); S[g.s].findings.push(fi); fi.v.dist = ''; delete fi.ot; delete fi.oc; delete fi.ob; }
   di(fi, 'loc', g.l); delete fi.mp; delete fi.reg;
 }
 function situa(p, s, mm) { // el pólipo que se arrastró o que estaba por ubicar
@@ -135,7 +134,7 @@ function ficha(P) {
 }
 function pinta(nuevo) { if (!B) return; var P = lista(); if (B.sel && !P.some(function (p) { return p.u === B.sel; })) B.sel = ''; B.n.textContent = P.length || ''; B.n.hidden = !P.length; bandas(); puntos(P, nuevo); sueltos(P); ficha(P); }
 function otro(u) {
-  var p = de(u); if (!p) return; var v = JSON.parse(JSON.stringify(p.fi.v)), s0 = p.fi._s ? JSON.parse(JSON.stringify(p.fi._s)) : null, n = C.pon(p.sec, FID, v), q = n && de(n); if (!q) return; if (s0) q.fi._s = s0; else delete q.fi._s; B.sel = n; B.sucio = true; U.hoja.refresh(); pinta(n); nota(n);
+  var p = de(u); if (!p) return; var v = {}, lz = []; ['loc', 'size', 'paris', 'reseccion'].forEach(function (k) { if (p.fi.v[k] == null || p.fi.v[k] === '') return; v[k] = p.fi.v[k]; if (C.enLapiz(p.fi, k)) lz.push(k); }); var n = C.pon(p.sec, FID, v, lz), q = n && de(n); if (!q) return; B.sel = n; B.sucio = true; U.hoja.refresh(); pinta(n); nota(n);
 }
 function quita(u) { var p = de(u); if (!p) return; C.quita(p.sec, u); B.sel = ''; B.sucio = true; pinta(); }
 
@@ -155,7 +154,8 @@ function gesto() {
     var s = colDe(x), mm = g.fino ? mmDe(y) : filaDe(y); g.s = s; g.mm = mm; if (g.p && B.pol[g.p.u]) { var e = B.pol[g.p.u]; e.classList.add('va'); e.style.transform = 'translate(' + (s + .5) * W() / 8 + 'px,' + yDe(mm) + 'px)'; e.style.zIndex = 4; } muestra(s, mm);
   };
   var fin = function (vale, x, y) {
-    if (!g) return; clearTimeout(g.t); var k = g; g = null; sinLupa(); if (k.p && B.pol[k.p.u]) B.pol[k.p.u].classList.remove('va'); if (!vale) { pinta(); return; }
+    if (!g) return; if (vale && (x < -14 || x > W() + 14 || y < -26 || y > H() + 26)) vale = false; // soltar fuera del tablero no escribe nada
+    clearTimeout(g.t); var k = g; g = null; sinLupa(); if (k.p && B.pol[k.p.u]) B.pol[k.p.u].classList.remove('va'); if (!vale) { pinta(); return; }
     if (k.p && !k.suelto) { if (k.fino) { B.sel = k.p.u; if (k.s === k.p.s && k.mm === k.p.mm) pinta(); else situa(k.p, k.s, k.mm); } else { B.sel = B.sel === k.p.u ? '' : k.p.u; pinta(); } return; }
     var s = colDe(x), mm = k.fino ? mmDe(y) : filaDe(y); if (k.suelto) { situa(k.p, s, k.fino || !k.p.mm ? mm : k.p.mm); return; } pon(s, mm);
   };
@@ -190,7 +190,7 @@ function teclas(e) {
   if (d && enTab) { e.preventDefault(); e.stopPropagation(); cur = cur ? [Math.max(0, Math.min(7, cur[0] + d[0])), Math.max(0, Math.min(N - 1, cur[1] + d[1]))] : [1, 1]; var mm = TAM[cur[1]], x = (cur[0] + .5) * W() / 8; B.mi.style.transform = 'translate(' + x + 'px,' + yDe(mm) + 'px)'; B.mi.classList.add('on'); lupa(cur[0], mmT(mm), x, yDe(mm), SEG[cur[0]].n, TN[tecDe(mm)]); }
   else if (e.key === 'Enter' && enTab) { e.preventDefault(); e.stopPropagation(); if (cur) { var s = B.sel && de(B.sel), c = cur; sinLupa(); if (s && (s.s < 0 || !s.mm)) situa(s, c[0], s.mm || TAM[c[1]]); else pon(c[0], TAM[c[1]]); } else cierra(); }
   else if ((e.key === 'Delete' || e.key === 'Backspace') && B.sel) { e.preventDefault(); e.stopPropagation(); quita(B.sel); }
-  else if (/^\d$/.test(e.key) && B.sel) { e.preventDefault(); e.stopPropagation(); clearTimeout(digT); dig += e.key; digT = setTimeout(function () { dig = ''; }, 900); var v = +dig; if (v > 0 && v < 200) cambia(B.sel, function (fi) { di(fi, 'size', v); }); }
+  else if (/^\d$/.test(e.key) && B.sel) { e.preventDefault(); e.stopPropagation(); clearTimeout(digT); dig += e.key; digT = setTimeout(function () { dig = ''; }, 900); var v = +dig; if (v > 0 && v < 200) cambia(B.sel, function (fi) { di(fi, 'size', v); }, dig.length > 1); }
   else if (!enTab && (e.key === 'Enter' || e.key === ' ' || e.key === 'Tab')) return; else e.stopPropagation();
 }
 
@@ -219,6 +219,6 @@ function ubica(ov, m, ancho) { // también lo usan otros paneles (borde.js)
 function cierra(uid) {
   if (!B) return; var b = B; B = null; document.removeEventListener('keydown', teclas, true); window.removeEventListener('resize', coloca); b.ov.remove(); if (movil() && b.vista === 'ed' && M.mview) M.mview('ed');
   if (b.sucio) M.renderAll(); if (uid) { var fi = de(uid); if (fi && fi.fi._min) { fi.fi._min = false; M.renderAll(); } M.goFinding(uid); return; }
-  if (movil()) { var s = document.getElementById('sec-' + b.sec); if (s) s.scrollIntoView({ block: 'nearest' }); } try { if (b.antes && b.antes.isConnected) b.antes.focus({ preventScroll: true }); } catch (e) { }
+  if (movil()) { var s = document.getElementById('sec-' + b.sec); if (s) s.scrollIntoView({ block: 'start' }); } try { if (b.antes && b.antes.isConnected) b.antes.focus({ preventScroll: true }); } catch (e) { }
 }
 U.tablero = { ubica: ubica, abre: abre, cierra: cierra, abierto: function () { return !!B; }, franja: franja, tecDe: tecDe };

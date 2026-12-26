@@ -72,14 +72,15 @@ function dice(e) { // [de qué se trata, qué hizo el tutor]
 function PV() { return window.EndoPrevio || null; }
 function abierto() { try { return PV() && PV().data(); } catch (e) { return null; } }
 function sello(d) { if (!d.cor || typeof d.cor !== 'object' || !Array.isArray(d.cor.e)) d.cor = { e: [], n: 0 }; return d.cor; }
-function pend() { var u = uid(); return PEND[u] || (PEND[u] = { e: [], n: 0 }); }
+function pend(u) { u = u || uid(); return PEND[u] || (PEND[u] = { e: [], n: 0 }); }
 function vacia() { var d = abierto(), P = pend(); if (!d || (!P.e.length && !P.n)) return false; var c = sello(d); c.e = c.e.concat(P.e).slice(-MAX); c.n = (c.n || 0) + P.n; delete PEND[uid()]; PV().persist(); return true; }
 function todas() { var d = abierto(), P = pend(); return (d && d.cor && Array.isArray(d.cor.e) ? d.cor.e : []).concat(P.e); }
 function cuantos() { var d = abierto(); return ((d && d.cor && d.cor.n) || 0) + pend().n; }
 function junta() { var o = {}; todas().forEach(function (e) { var k = clave(e); if (!k) return; if (!o[k]) o[k] = { n: 0, e: e, f: '' }; o[k].n++; if (String(e.f) >= o[k].f) { o[k].f = String(e.f); o[k].e = e; } }); return o; }
 function borra() { var d = abierto(); if (d && d.cor) { delete d.cor; PV().persist(); } delete PEND[uid()]; }
 function aprueba(callado) {
-  var id = rid(), R = REV[id]; if (!R) return; var L = cambios(), P = pend(), f = hoy(), de = L.map(function (e) { return punto(e); });
+  var id = rid(), R = REV[id]; if (!R) return; var L = cambios(), P = pend(R.u), f = hoy(), // la revisión es de quien la pidió, aunque entretanto entre otro usuario
+    de = L.map(function (e) { return punto(e); });
   L.forEach(function (e) { var x = { f: f, c: e.c, k: e.k, a: e.a, b: e.b }; if (e.m) x.m = 1; P.e.push(x); }); if (!HECHO[id]) { P.n++; HECHO[id] = 1; }
   delete REV[id]; vacia(); FIN = { rid: id, n: L.length, t: Date.now() }; barra(); marca(); setTimeout(barra, 9000);
   if (!callado) try { U.rapido.toast(L.length ? abierto() ? pl(L.length, 'corrección guardada', 'correcciones guardadas') + ' para ti' : pl(L.length, 'corrección', 'correcciones') + ' por guardar' + (conClave() ? ': escribe tu clave arriba' : '') : 'Aprobado sin correcciones'); } catch (e) { }
@@ -109,7 +110,7 @@ function pone(b) { // la llama bitacora.js cada vez que dibuja su barra; devuelv
   if (FIN && FIN.rid === id && (Date.now() - FIN.t < 8900 || pend().e.length)) {
     b.classList.add('corfi'); var g = mk('span', 'corp'); for (var i = 0; i < Math.min(FIN.n, 5); i++) g.appendChild(mk('i')); g.appendChild(document.createTextNode(FIN.n ? pl(FIN.n, 'corrección', 'correcciones') + (pend().e.length ? ' sin guardar' : ' para ti') : 'Sin correcciones')); b.appendChild(g); if (pend().e.length) guarda(b); return false;
   }
-  b.appendChild(btn('ghost corb', 'Que lo revise mi tutor', 'Congela lo que elegiste: lo que tu tutor cambie queda guardado para ti, sin datos del paciente', function () { REV[id] = { b: foto(), t: Date.now() }; FIN = null; barra(); marca(); }));
+  b.appendChild(btn('ghost corb', 'Que lo revise mi tutor', 'Congela lo que elegiste: lo que tu tutor cambie queda guardado para ti, sin datos del paciente', function () { REV[id] = { b: foto(), t: Date.now(), u: uid() }; FIN = null; barra(); marca(); }));
   return false;
 }
 function conClave() { var A = window.EndoAcceso, id = uid(); return !!(PV() && window.crypto && crypto.subtle && id && A && A.hasPin && A.hasPin(id)); }
@@ -141,7 +142,7 @@ function marca() {
     var id = rid() + i.uid + f.id + y; if (OCULTO[id]) return; var T = L.filter(function (x) { return numero(f) ? x.e.a !== '' : String(x.e.a) === String(y); }).sort(function (p, q) { return q.n - p.n; })[0]; if (!T) return;
     if (!numero(f)) [].forEach.call(b.querySelectorAll('.chips>.chip'), function (c) { if (String(c._v) !== String(T.e.b)) return; var u = mk('u', 'corn', T.n); u.setAttribute('aria-hidden', 'true'); c.appendChild(u); });
     var n = mk('div', 'corv'), ed = b.querySelector('.scl'), cr = U.entredos && U.entredos.criterio ? U.entredos.criterio(f, y, T.e.b, i.c) : ''; n.setAttribute('role', 'note');
-    n.appendChild(mk('b', '', T.n + ' veces tu tutor ' + (numero(f) ? (T.e.b < T.e.a ? 'lo bajó' : 'lo subió') + '.' : 'cambió ' + rotulo(f, T.e.a, i.c) + ' por ' + rotulo(f, T.e.b, i.c) + '.')));
+    n.appendChild(mk('b', '', T.n + ' veces tu tutor ' + (numero(f) ? (+T.e.b < +T.e.a ? 'lo bajó' : 'lo subió') + '.' : 'cambió ' + rotulo(f, T.e.a, i.c) + ' por ' + rotulo(f, T.e.b, i.c) + '.')));
     if (cr) n.appendChild(document.createTextNode(' ' + cr)); else if (f.type === 'size') n.appendChild(document.createTextNode(' Compáralo con la pinza antes de copiar.'));
     if (cr && ed) { var a = mk('button', 'corx', 'Comparar'); a.type = 'button'; a.onclick = function () { ed.click(); }; n.appendChild(a); }
     var z = mk('button', 'corx', '✕'); z.type = 'button'; z.title = 'No mostrar en este examen'; z.setAttribute('aria-label', 'Ocultar este aviso'); z.onclick = function () { OCULTO[id] = 1; marca(); }; n.appendChild(z); b.appendChild(n);
@@ -160,4 +161,4 @@ function resumen(bx, vuelve) {
   if (L.length) { var q = mk('div', 'corpie'); q.appendChild(mk('span', null, 'Sin datos del paciente. Solo tú lo ves: no sale en el informe ni al exportar.')); var b = btn('ghost', 'Borrar', 'Borra tus correcciones guardadas', function () { if (b.dataset.sure) { borra(); vuelve(); marca(); return; } b.dataset.sure = 1; b.textContent = '¿Borrar todas?'; setTimeout(function () { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Borrar'; } }, 3500); }); q.appendChild(b); c.appendChild(q); }
   bx.appendChild(c);
 }
-U.corrigen = { firma: firma, barra: pone, resumen: resumen, cambios: function () { return cambios().map(function (e) { return { c: e.c, k: e.k, a: e.a, b: e.b }; }); }, revisa: function () { REV[rid()] = { b: foto(), t: Date.now() }; FIN = null; luego(); }, aprueba: aprueba, activa: function () { return !!REV[rid()]; }, _todas: todas, _marca: marca };
+U.corrigen = { firma: firma, barra: pone, resumen: resumen, cambios: function () { return cambios().map(function (e) { return { c: e.c, k: e.k, a: e.a, b: e.b }; }); }, revisa: function () { REV[rid()] = { b: foto(), t: Date.now(), u: uid() }; FIN = null; luego(); }, aprueba: aprueba, activa: function () { return !!REV[rid()]; }, _todas: todas, _marca: marca };

@@ -707,7 +707,7 @@ function openGal() {
   grid.setAttribute('role', 'list');
   empty.innerHTML = '<div class="foill">' + ico(I.img, 44) + '</div><b>Arrastra aquí las fotos del examen</b><span>o la carpeta exportada desde AGFA · también puedes pegarlas con <kbd>Ctrl</kbd> <kbd>V</kbd></span><small>JPG · PNG · TIFF · BMP · GIF · WEBP · DICOM (.dcm o sin extensión)</small>';
   var ea = mk('div', 'foeact'); ea.appendChild(btn('btn primary', ico(I.plus) + '<span>Elegir fotos</span>', 'Elegir fotos', pickFiles)); if (canFolder) ea.appendChild(btn('btn', ico(I.folder) + '<span>Elegir carpeta</span>', 'Elegir carpeta', pickFolder)); empty.appendChild(ea);
-  var hl = mk('div', 'hl'); hl.hidden = true;
+  var hl = mk('div', 'hlorg'); hl.hidden = true;
   body.appendChild(note); body.appendChild(grid); body.appendChild(hl); body.appendChild(empty);
   var ft = mk('footer', 'foft'); ft.innerHTML = '<span class="folock">' + ico(I.lock, 14) + 'Las fotos no se guardan: viven solo en esta ventana y se borran al iniciar un nuevo informe.</span>';
   ft.appendChild(mk('span', 'sp'));

@@ -8,14 +8,15 @@ function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c
 function hoja() { var s = document.querySelector('.sheet'), t = document.querySelector('.sheetcv'); if (!s || !s.offsetParent) { var ed = document.getElementById('ed'); s = ed && ed.offsetParent ? ed : null; t = null; if (!s) return null; } var r = s.getBoundingClientRect(), c = t && t.getBoundingClientRect(), a = Math.max(r.top, c ? c.top : 0), b = Math.min(r.bottom, c ? c.bottom : window.innerHeight); return b - a > 40 ? { left: r.left, width: r.width, top: a, height: b - a } : null; }
 function iniciales(p) { var n = p && String(p.nombre || '').trim(); return n ? n.split(/\s+/).slice(0, 3).map(function (w) { return w.charAt(0).toUpperCase() + '.'; }).join('') : ''; }
 function falta(x) { var L = x.fal || []; if (!L.length) return 'Listo para copiar'; var t = L[0].t.replace(/^.*?: (?=[A-ZÁÉÍÓÚ])/, ''); t = t.charAt(0).toLowerCase() + t.slice(1); return (/^(confirmar|\d)/.test(t) ? 'Falta ' : 'Falta: ') + t + (L.length > 1 ? ' y ' + (L.length - 1) + ' más' : ''); }
-function hace(t) { var m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'recién' : m < 60 ? 'hace ' + m + ' min' : 'hace ' + Math.round(m / 60) + ' h'; }
+function hora(t) { var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function hace(t) { var m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'recién' : m < 60 ? 'hace ' + m + ' min' : 'a las ' + hora(t); }
 function pinta() {
   var L = E.lista(); if (!F) { F = mk('div', 'mesa'); F.setAttribute('role', 'group'); F.setAttribute('aria-label', 'Informes estacionados'); document.body.appendChild(F); }
   document.body.classList.toggle('con-mesa', L.length > 0); F.innerHTML = ''; if (!L.length) return;
   L.forEach(function (x) {
-    var q = E.nombre(x), w = mk('div', 'mesaw'), b = mk('button', 'mesac'), m = mk('span', 'mesam ' + (x.s.exam || '')), t = mk('span', 'mesat'), ini = iniciales(x.p), n = 0; w.setAttribute('data-r', x.s._rid); Object.keys(x.s.sections).forEach(function (k) { n += ((x.s.sections[k] || {}).findings || []).length; });
+    var q = E.nombre(x), w = mk('div', 'mesaw'), b = mk('button', 'mesac'), m = mk('span', 'mesam ' + (x.s.exam || '')), t = mk('span', 'mesat'), ini = iniciales(x.p), n = 0, hz = ''; w.setAttribute('data-r', x.s._rid); Object.keys(x.s.sections).forEach(function (k) { ((x.s.sections[k] || {}).findings || []).forEach(function (f) { n++; var d = U.mapa && U.mapa.FIND[f.fid]; if (n === 1 && d) hz = String(d.label || '').replace(/\s*[(\/].*$/, ''); }); });
     b.type = 'button'; b.title = 'Volver a este informe: ' + q.exam + ' · ' + q.det; m.innerHTML = '<i></i><i></i><i></i><i></i>'; if (n) m.setAttribute('data-n', n);
-    t.appendChild(mk('b', '', q.exam.replace('Endoscopia digestiva alta', 'EDA') + (ini ? ' · ' + ini : ''))); t.appendChild(mk('small', '', falta(x))); t.appendChild(mk('em', '', hace(x.t))); b.appendChild(m); b.appendChild(t);
+    t.appendChild(mk('b', '', q.exam.replace('Endoscopia digestiva alta', 'EDA') + (ini ? ' · ' + ini : hz ? ' · ' + hz : ''))); t.appendChild(mk('small', '', falta(x))); t.appendChild(mk('em', '', hace(x.t))); b.appendChild(m); b.appendChild(t);
     b.onclick = function () { E.retoma(x.s._rid); };
     var d = mk('button', 'mesax', '✕'); d.type = 'button'; d.title = 'Descartar este informe'; d.setAttribute('aria-label', 'Descartar ' + q.exam + ' estacionado');
     d.onclick = function () { if (!d.dataset.sure) { d.dataset.sure = '1'; d.textContent = '¿Descartar?'; setTimeout(function () { if (d.isConnected) { delete d.dataset.sure; d.textContent = '✕'; } }, 3000); return; } E.descarta(x.s._rid); };

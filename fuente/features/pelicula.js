@@ -80,25 +80,26 @@ function alcance(kind) {
   var ctx = { sections: S, values: vals, exam: kind }, C = 'Una cámara delgada ', NO = ' Su médico le explicará por qué.', en = function (id) { var p = MF.lugar(id); return p ? orden(kind, p) : 1; };
   if (kind === 'eda') {
     var r = A.eda ? A.eda(ctx) : null, seg = r ? r.seg : (fid.duo_limitacion && fid.duo_limitacion.v.hasta !== 'antro') || (vals.duodeno || {}).alcance === 'bulbo' ? 'bulbo' : '';
-    if (seg === 'esofago') return { b: en(/super/.test(r.loc) ? 'eso_sup' : /medio/.test(r.loc) ? 'eso_med' : 'eso_inf'), lim: [], txt: C + 'recorrió el esófago. Esta vez no se pudo pasar hasta el estómago.' + NO };
-    if (seg === 'estomago') return { corto: true, b: en('antro'), lim: ['esofago', 'estomago'], txt: C + 'recorrió el esófago y el estómago. Esta vez no se pudo pasar al intestino delgado.' + NO };
-    if (fid.est_gastrectomia_total) return { b: 1, lim: ['esofago'], txt: C + 'recorrió el esófago y la parte del intestino que se unió a él en su operación.' };
-    if (fid.est_bypass || fid.est_billroth) return { b: 1, lim: ['esofago', 'estomago'], txt: C + 'recorrió el esófago, el estómago y la unión con el intestino que se hizo en su operación.' };
-    if (seg === 'bulbo') return { corto: true, b: en('bulbo'), lim: ['esofago', 'estomago'], txt: C + 'recorrió el esófago, el estómago y solo la primera parte del intestino delgado.' };
+    if (seg === 'esofago') return { r: /super/.test(r.loc) ? 'eso_sup' : /medio/.test(r.loc) ? 'eso_med' : 'eso_inf', b: en(/super/.test(r.loc) ? 'eso_sup' : /medio/.test(r.loc) ? 'eso_med' : 'eso_inf'), lim: [], txt: C + 'recorrió el esófago. Esta vez no se pudo pasar hasta el estómago.' + NO };
+    if (seg === 'estomago') return { corto: true, r: 'antro', b: en('antro'), lim: ['esofago', 'estomago'], txt: C + 'recorrió el esófago y el estómago. Esta vez no se pudo pasar al intestino delgado.' + NO };
+    if (fid.est_gastrectomia_total) return { r: 'ueg', b: 1, lim: ['esofago'], txt: C + 'recorrió el esófago y la parte del intestino que se unió a él en su operación.' };
+    if (fid.est_bypass || fid.est_billroth) return { r: fid.est_bypass ? 'fondo' : 'cuerpo', b: 1, lim: ['esofago', 'estomago'], txt: C + 'recorrió el esófago, el estómago y la unión con el intestino que se hizo en su operación.' };
+    if (seg === 'bulbo') return { corto: true, r: 'bulbo', b: en('bulbo'), lim: ['esofago', 'estomago'], txt: C + 'recorrió el esófago, el estómago y solo la primera parte del intestino delgado.' };
     return { b: 1, lim: ['esofago', 'estomago', 'duodeno'], txt: C + 'recorrió el esófago, el estómago y el comienzo del intestino delgado.' };
   }
   var H = vals.col_datos || {}, sc = A.colono ? A.colono(H, ctx) : { alcance: H.alcance, hasta: H.hasta }, al = sc.alcance, low = A.boston ? A.boston(H, ctx) : null, o;
-  if (al === 'incompleto') o = { b: hastaCol(sc.hasta), lim: [], txt: C + 'recorrió el colon desde el recto. Esta vez no se llegó hasta el comienzo del colon.' + NO };
-  else if (al === 'muñón') o = { b: en('recto'), lim: ['recto'], txt: C + 'revisó el recto, la parte que quedó después de su operación.' };
-  else if (al === 'reservorio') o = { b: en('recto'), lim: [], txt: C + 'revisó el reservorio, la parte del intestino que se formó en su operación.' };
-  else if (al === 'anastomosis') { var ir = (sc.anast || H.anast_tipo) === 'ileorrectal'; o = { b: en(ir ? 'recto' : 'hep'), lim: ir ? ['recto'] : ['colon', 'recto'], txt: C + 'recorrió el ' + (ir ? 'recto' : 'colon') + ' hasta la unión con el intestino delgado que se hizo en su operación.' }; }
+  if (al === 'incompleto') o = { r: REGC[sc.hasta] || 'sigma', b: hastaCol(sc.hasta), lim: [], txt: C + 'recorrió el colon desde el recto. Esta vez no se llegó hasta el comienzo del colon.' + NO };
+  else if (al === 'muñón') o = { r: 'recto', b: en('recto'), lim: ['recto'], txt: C + 'revisó el recto, la parte que quedó después de su operación.' };
+  else if (al === 'reservorio') o = { r: 'recto', b: en('recto'), lim: [], txt: C + 'revisó el reservorio, la parte del intestino que se formó en su operación.' };
+  else if (al === 'anastomosis') { var ir = (sc.anast || H.anast_tipo) === 'ileorrectal'; o = { r: ir ? 'recto' : 'hep', b: en(ir ? 'recto' : 'hep'), lim: ir ? ['recto'] : ['colon', 'recto'], txt: C + 'recorrió el ' + (ir ? 'recto' : 'colon') + ' hasta la unión con el intestino delgado que se hizo en su operación.' }; }
   else if (fid.cb_colostomia) o = { b: 1, lim: ['colon'], txt: C + 'recorrió el colon hasta el ciego, que es donde comienza.' };
   else o = { b: 1, lim: ['colon', 'recto'], txt: C + 'recorrió el colon completo, desde el recto hasta el ciego.' };
   if (low) { o.sucio = true; o.txt += ' Quedaban restos en el intestino, que pueden tapar detalles.'; }
   return o;
 }
+var REGC = { recto: 'recto', 'colon sigmoides': 'sigma', 'colon descendente': 'desc', 'ángulo esplénico': 'espl', 'colon transverso': 'transv', 'ángulo hepático': 'hep', 'colon ascendente': 'asc', ciego: 'ciego' }; // región del mapa hasta donde llegó
 function hastaCol(h) {
-  var R = { recto: 'recto', 'colon sigmoides': 'sigma', 'colon descendente': 'desc', 'ángulo esplénico': 'espl', 'colon transverso': 'transv', 'ángulo hepático': 'hep', 'colon ascendente': 'asc', ciego: 'ciego' }, p = MF.lugar(R[h] || 'sigma'); return p ? orden('colono', p) : .5;
+  var p = MF.lugar(REGC[h] || 'sigma'); return p ? orden('colono', p) : .5;
 }
 function guion(nombre) {
   var E = [], s = U.state(), K = kinds(), F = MF.finds(), av = [], pl = window.EndoPAT && EndoPAT.plain ? EndoPAT.plain() : { n: 0, res: 0, txt: [], next: [], ctl: [] };
@@ -262,4 +263,4 @@ function boton() {
   var l = document.querySelector('#pvbar .pvlist'); if (!l || l.querySelector('.plbtn')) return; var b = mk('button', 'pvi plbtn'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.innerHTML = ICO + 'Película para el paciente'; b.title = 'Recorrido animado de este examen en palabras simples, para verlo en la consulta o guardarlo como video'; b.onclick = function () { abrir(); }; l.appendChild(b);
 }
 (function espera() { var bar = document.getElementById('pvbar'); if (!bar || !bar.firstChild) return setTimeout(espera, 60); boton(); try { new MutationObserver(boton).observe(bar, { childList: true }); } catch (e) { } })();
-var api = window.EndoPelicula = { open: abrir, guion: guion, tiempos: tiempos, total: total, tipo: tipoVideo, act: function () { return ACT; } };
+var api = window.EndoPelicula = { alcance: alcance, open: abrir, guion: guion, tiempos: tiempos, total: total, tipo: tipoVideo, act: function () { return ACT; } };

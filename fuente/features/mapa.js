@@ -389,7 +389,7 @@ function svgFor(kind, big, fig, z) {
     }
     if (fig) { p.push('<g class="mmk">' + ln + '<circle class="mdot"' + D + '/><text' + T + '>' + esc(fig.lab(mk.uid)) + '</text></g>'); return; }
     var isNew = SRC ? !!mk.fresh : !FIRST && !SEEN[mk.uid]; if (!SRC) SEEN[mk.uid] = 1;
-    p.push('<g class="mmk' + (isNew ? ' new' : '') + '" data-uid="' + mk.uid + '" tabindex="0" role="button" aria-label="Ir a ' + esc(mk.label) + '"><title>' + esc((mk.n ? '#' + mk.n + ' ' : '') + mk.label) + ' · clic: ir a la tarjeta</title>' + ln +
+    p.push('<g class="mmk' + (isNew ? ' new' : '') + '" data-uid="' + esc(mk.uid) + '" tabindex="0" role="button" aria-label="Ir a ' + esc(mk.label) + '"><title>' + esc((mk.n ? '#' + mk.n + ' ' : '') + mk.label) + ' · clic: ir a la tarjeta</title>' + ln +
       (isNew ? '<circle class="mping" cx="' + X + '" cy="' + Y + '" r="' + R + '"/>' : '') +
       '<circle class="mdot"' + D + ' fill="url(#gk' + u + ')"/>' + (mk.n ? '<text' + T + '>' + mk.n + '</text>' : '') + '</g>');
   });
@@ -648,7 +648,7 @@ function alLado(ov) {
     if (!ov.isConnected) return window.removeEventListener('resize', f); var P = document.querySelector('.pv'), r = P && P.getBoundingClientRect(), si = r && r.width > 300 && r.left >= 760 && document.querySelector('.sheet') && !document.querySelector('.rvov') && !document.querySelector('#home:not(.out)');
     ov.classList.toggle('lado', !!si); if (si) ov.style.setProperty('--corte', Math.round(r.left - 7) + 'px');
   };
-  f(); window.addEventListener('resize', f);
+  f(); window.addEventListener('resize', f); var fz = setInterval(function () { if (!ov.isConnected) { clearInterval(fz); window.removeEventListener('resize', f); } }, 3000);
   ov.addEventListener('wheel', function (e) { var c = document.querySelector('.pv .sheetcv'); if (e.target === ov && c && ov.classList.contains('lado')) c.scrollTop += e.deltaY; }, { passive: true });
 }
 function openBig(o) {

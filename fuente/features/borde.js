@@ -137,7 +137,7 @@ function ponK(k) { var s = est(); if (!s) return; if (s.v.kimura === CL[k]) { di
 function ponE(k, n) { var s = est(); if (!s) return; M.snapshot(); if (!s.v.eggim_on) { s.v.eggim_on = true; Object.keys(EG).forEach(function (q) { s.v[EG[q]] = '0'; }); } s.v[EG[k]] = String(n); Object.keys(EG).forEach(function (q) { dicho('estomago', EG[q]); }); B.d.eg[k] = n; B.d.on = true; hecho(); }
 function ponB(c, m, otro) {
   var b = barr(); if (!b) { if (!m) return; C.pon('esofago', 'eso_barrett', { c: c, m: m }); B.sucio = true; B.gesto = true; }
-  else { if (+b.v.c === c && +b.v.m === m) return C.dicho(b.uid, ['c', 'm']); if (!B.gesto || otro) { M.snapshot(); B.gesto = true; } b.v.c = c; b.v.m = m; C.dicho(b.uid, ['c', 'm']); hecho(); }
+  else { var ks = ['c', 'm'].filter(function (k) { return +b.v[k] !== (k === 'c' ? c : m); }); if (!ks.length) return B.q ? C.dicho(b.uid, B.q) : 0; if (!B.gesto || otro) { M.snapshot(); B.gesto = true; } b.v.c = c; b.v.m = m; C.dicho(b.uid, ks); hecho(); }
   B.d.c = c; B.d.m = m; B.d.hayB = true;
 }
 
@@ -157,7 +157,7 @@ function persigue() { // el borde alcanza al dedo sin saltos
   if (B.seg) return; var b = B, p = function () { if (B !== b) return; var d = B.tMeta - B.t; B.t += Math.abs(d) < .01 ? d : d * .38; B.rieles += ((B.tomando ? 1 : 0) - B.rieles) * .18; B.tFin = B.t; escribe(); cuadro(); B.seg = B.tomando || Math.abs(B.tMeta - B.t) > .01 ? requestAnimationFrame(p) : 0; }; B.seg = requestAnimationFrame(p);
 }
 function fijaB(q, n) { n = lim(0, 20, n); return q === 'c' ? [n, Math.max(n, B.d.m)] : [Math.min(B.d.c, n), n]; }
-function pasoB(q, d) { var r = fijaB(q, (q === 'c' ? B.d.c : B.d.m) + d); B.gesto = false; ponB(r[0], r[1]); irB(r[0], r[1]); }
+function pasoB(q, d) { B.q = q; var r = fijaB(q, (q === 'c' ? B.d.c : B.d.m) + d); B.gesto = false; ponB(r[0], r[1]); irB(r[0], r[1]); }
 function modoA(m, seco) { // a Barrett se llega volando hasta el esófago
   B.modo = m; B.ult = ''; controles(); escribe(); var a = B.cam, b = m === 'barrett' ? 1 : 0; if (a === b) return cuadro(); B.pc.style.opacity = B.pm.style.opacity = 0; mover(seco ? 0 : 420, function (e) { B.cam = a + (b - a) * e; }, null, function () { if (B) B.pc.style.opacity = B.pm.style.opacity = 1; });
 }
@@ -175,13 +175,13 @@ function baja(e, q) {
   if (!B.listo) return; B.lp.style.opacity = 0; var p = aqui(e);
   if (B.modo === 'metaplasia') { var k = Object.keys(TE).filter(function (z) { return dentro(TE[z].g, p[0], p[1]); })[0]; if (k) { var n = (B.d.eg[k] + 1) % 3; ponE(k, n); irE(k, n); } return; }
   e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); B.tomando = true;
-  if (B.modo === 'barrett') { var cm = (UEG - p[1]) * B.reg / ALTO; B.q = q || (Math.abs(cm - B.d.c) < Math.abs(cm - B.d.m) || (B.d.c === B.d.m && p[0] < 75) ? 'c' : 'm'); (B.q === 'c' ? B.pc : B.pm).classList.add('act'); B.gesto = false; } else { B.pk.classList.add('act'); B.tok++; }
+  if (B.modo === 'barrett') { var rg = reglaDe(B.d.m), cm = (UEG - p[1]) * rg / ALTO; B.q = q || (Math.abs(cm - B.d.c) < Math.abs(cm - B.d.m) || (B.d.c === B.d.m && p[0] < 75) ? 'c' : 'm'); (B.q === 'c' ? B.pc : B.pm).classList.add('act'); B.gesto = false; B.ar = { y: p[1], v: q ? (B.q === 'c' ? B.d.c : B.d.m) : cm, rg: rg, m: !q }; } else { B.pk.classList.add('act'); B.tok++; }
   sigue(e);
 }
 function sigue(e) {
   if (!B || !B.tomando) return; var p = aqui(e);
   if (B.modo === 'atrofia') { var r = masCerca(p[0], p[1]); B.tMeta = r[0]; B.sPer += (r[1] - B.sPer) * .5; persigue(); }
-  else { var cm = Math.round((UEG - p[1]) * B.reg / ALTO); if (cm > B.reg) cm = B.reg + 1; var z = fijaB(B.q, cm); if (z[0] !== B.d.c || z[1] !== B.d.m) { ponB(z[0], z[1]); irB(z[0], z[1], 140); } }
+  else { var A = B.ar, dy = A.y - p[1]; if (!A.m) { if (Math.abs(dy) * B.W / B.V[2] < 4) return; A.m = true; } var cm = Math.round(A.v + dy * A.rg / ALTO); if (cm > A.rg && A.rg < 20) { cm = A.rg + 1; A.y = p[1]; A.v = cm; A.rg = A.rg < 12 ? 12 : 20; } /* pasó el tope: la regla crece un tramo y el dedo sigue desde ahí */ var z = fijaB(B.q, cm); if (z[0] !== B.d.c || z[1] !== B.d.m) { ponB(z[0], z[1]); irB(z[0], z[1], 140); } }
 }
 function suelta() {
   if (!B || !B.tomando) return; B.tomando = false; [].forEach.call(B.esc.querySelectorAll('.act'), function (x) { x.classList.remove('act'); });
