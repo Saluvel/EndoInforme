@@ -241,7 +241,7 @@
 
   group = 'Neoplasia y colon operado';
   P('pre_col_neoplasia', 'Neoplasia colorrectal (biopsias, tatuaje)', 'cancer tumor estenosante',
-    { col_datos: col(['Rectorragia']), colon: S(F('col_neoplasia', { loc: '', circ: '', nb: 6, tatuaje: 'distal' }, ['loc', 'morf', 'circ', 'esten', 'nb', 'tatuaje'])), alta: ALTA_COL });
+    { col_datos: col(['Rectorragia']), colon: S(F('col_neoplasia', { loc: '', circ: '', nb: '', tatuaje: 'distal' }, ['loc', 'morf', 'circ', 'esten', 'tatuaje'])), alta: ALTA_COL });
   P('pre_col_control_ccr', 'Control de cáncer colorrectal operado (anastomosis)', 'post cirugia colectomia',
     { col_datos: col(['Control post-cirugía colorrectal']), colon: S(F('cb_anastomosis', { cm: '' }, ['tipo', 'cm', 'permeable', 'asp'])), alta: ALTA_COL });
   // Hartmann: por colostomía y luego muñón rectal, antes de reconstituir el tránsito

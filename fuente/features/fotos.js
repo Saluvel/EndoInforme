@@ -1179,7 +1179,11 @@ function init() {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 // solo para pruebas / integración (no expone imágenes a almacenamiento alguno)
-window.EndoUI.fotos = { open: openGal, edit: startEdit, isOn: function () { return ON; }, close: closeGal, importFiles: importFiles, clear: clearAll, count: function () { return P.length; }, lastImportMs: function () { return IMPORT.last; }, setOn: setOn, setLabels: setLab, _decode: { dicom: dcmDecode, tiff: tiffDecode, sniff: sniff } };
+window.EndoUI.fotos = { open: openGal, edit: startEdit, isOn: function () { return ON; }, close: closeGal, importFiles: importFiles, clear: clearAll, count: function () { return P.length; },
+  // informe que queda a medias (core.js, estacionar): sus fotos se apartan con él, solo en memoria, y vuelven al retomarlo
+  guarda: function () { if (!P.length) return null; var x = { P: P, notes: notes, manual: manual, n: P.length }; P = []; notes = {}; manual = false; IMPORT.gen++; if (U.fotoed) U.fotoed.close(true); closeLB(); closePick(); if (G) renderGal(); updBtn(); syncBlock(); return x; },
+  pon: function (x) { if (!x || !x.P) return; P.forEach(freeP); P = x.P; notes = x.notes || {}; manual = !!x.manual; curRid = rid(); if (curRid) ridSeen[curRid] = 1; if (G) renderGal(); updBtn(); syncBlock(); },
+  suelta: function (x) { if (x && x.P) { x.P.forEach(freeP); x.P = null; } }, lastImportMs: function () { return IMPORT.last; }, setOn: setOn, setLabels: setLab, _decode: { dicom: dcmDecode, tiff: tiffDecode, sniff: sniff } };
 // para el editor (fotoeditor.js): misma lista, misma imagen, misma leyenda
 window.EndoUI.fotos.ed = {
   list: function () { return P; }, get: function (id) { return P[idx(id)] || null; }, decode: nativeDecode, derive: derive, caption: caption, site: siteTxt, finds: findList, cols: function () { return CFG.cols; }, legend: function () { return CFG.ley; },

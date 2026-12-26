@@ -7,14 +7,15 @@ function dicta(L) { // [examen, frase] → { q, st, txt } de lo que se aplicarí
 }
 module.exports = [
   { n: 180, nombre: 'Dictado: distancias, sitios y diagnósticos que antes se aplicaban mal sin avisar', run: async function (t) {
-    var r = await t.st(dicta, [['colono', 'pólipo a 10 cm del margen anal de 6 mm'], ['eda', 'úlcera esofágica a 35 cm'], ['eda', 'pólipo duodenal de 5 mm'], ['colono', 'masa en ciego de 4 cm'], ['colono', 'hemorroides externas trombosadas'], ['eda', 'nódulo en antro de 1 centímetro'], ['colono', 'preparación mala']]);
+    var r = await t.st(dicta, [['colono', 'pólipo a 10 cm del margen anal de 6 mm'], ['eda', 'úlcera esofágica a 35 cm'], ['eda', 'pólipo duodenal de 5 mm'], ['colono', 'masa en ciego de 4 cm'], ['colono', 'hemorroides externas trombosadas'], ['eda', 'nódulo en antro de 1 centímetro'], ['colono', 'preparación mala'], ['colono', 'lesión rara en sigmoides']]);
     t.ok(!/canal anal|múltiples/i.test(r[0]) && /6/.test(r[0]), 'pólipo a 10 cm: ' + r[0]);
     t.ok(!/"(size|tam)":"?35/.test(r[1]), 'la distancia quedó como tamaño: ' + r[1]);
     t.ok(!/^ok:[^|]*spigelman/i.test(r[2]), 'un pólipo duodenal no es Spigelman: ' + r[2]);
     t.ok(!/abdominal/i.test(r[3]), 'masa en ciego: ' + r[3]);
     t.ok(!/^ok:[^|]*internas/i.test(r[4]), 'externas como internas: ' + r[4]);
     t.ok(!/^ok:[^|]*brunner/i.test(r[5]), 'nódulo antral como Brunner: ' + r[5]);
-    t.ok(/^bad/.test(r[6]), 'lo no entendido debe verse: ' + r[6]);
+    t.ok(/Boston por llenar/.test(r[6]), 'preparación mala: Boston por llenar (v1.2.79): ' + r[6]);
+    t.ok(/^bad/.test(r[7]), 'lo no entendido debe verse: ' + r[7]);
   } },
   { n: 181, nombre: 'Informe anterior pegado: Boston total, mes de mayo, fecha de nacimiento y Praga con decimales', run: async function (t) {
     var P = await t.st(function () { return ['Curvatura mayor, 3 erosiones planas', 'EDA del 3 de mayo de 2025. Praga C1M3', 'Preparación Boston 2-3-3 = 8', 'Boston 3+3+3 = 9 puntos', 'Boston: 8', 'Boston derecho 2, transverso 3, izquierdo 3', 'Boston 2 en colon derecho', 'Fecha de nacimiento: 01-02-1950. Fecha: 12-03-2024. EDA. Kimura C-2', 'Barrett Praga C1,5M3', 'RCU subscore de Mayo: 1', 'Rutgeerts i2b', 'Mayo endoscópico 2'].map(function (x) { return EndoPrevio.parse(x); }); });

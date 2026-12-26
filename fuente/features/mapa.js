@@ -66,9 +66,56 @@ function regOpt(def, r) {
   return null;
 }
 var FIJA = { eso_inlet_patch: 'eso_sup' }; // sin campo de ubicación, pero siempre va en el mismo lugar
+// ---------- extensión: lo que no es un punto sino un tramo (v1.2.79) ----------
+// Colitis ulcerosa: desde el recto hasta el límite proximal. Crohn: los segmentos con compromiso del SES-CD. Kimura-Takemoto y EGGIM: territorios del estómago.
+// Son esquemas de lo que ya dice el informe, no una medición del área.
+var ORDCOL = ['recto', 'sigma', 'desc', 'espl', 'transv', 'hep', 'asc', 'ciego'];
+var HASTACU = { 'recto inferior': 'recto', 'recto medio': 'recto', 'recto superior': 'recto', 'unión rectosigmoidea': 'recto', 'colon sigmoides': 'sigma', 'colon descendente': 'desc', 'ángulo esplénico': 'espl', 'colon transverso': 'transv', 'ángulo hepático': 'hep', 'colon ascendente': 'asc', 'ciego': 'ciego' };
+var SEGCD = { 'íleon': ['ileon'], 'colon derecho': ['ciego', 'asc'], 'colon transverso': ['hep', 'transv', 'espl'], 'colon izquierdo': ['desc', 'sigma'], 'recto': ['recto'] };
+function tramo(fi) { // regiones que abarca el hallazgo, de distal a proximal
+  var v = fi.v || {};
+  if (fi.fid === 'eii_cu') { var i = ORDCOL.indexOf(HASTACU[v.hasta]); return i < 0 ? [] : ORDCOL.slice(0, i + 1); }
+  if (fi.fid === 'eii_crohn') return [].concat.apply([], (v.segs || []).filter(function (s) { return (v.noexpl || []).indexOf(s) < 0; }).map(function (s) { return SEGCD[s] || []; }));
+  return [];
+}
+var KW = { 'C-1': [18, 4], 'C-2': [36, 8], 'C-3': [54, 11], 'O-1': [66, 16], 'O-2': [70, 23], 'O-3': [70, 33] }; // largo y medio ancho de la banda sobre la curvatura menor
+var CMENOR = 'M99 95.6 C90 99 78 103.5 68 103 C60 102.5 58 96 59 88 C60 79 61.5 71 61 63', CMAYOR = 'M100 104.4 L95.5 106 C88 119 75 128 59 129 C43 130 30 121 24 105 C18.5 91 17 72 24 62 C31 52 47 54 52.5 63';
+function kimuraD(k, u) { // en el dibujo de siempre (también en la Línea de vida)
+  var w = KW[k]; return w ? '<g class="lvk" clip-path="url(#cs' + u + ')"><g clip-path="url(#zantro' + u + ')"><path d="' + GEO.sto.d + '"/></g><path class="b" d="' + CMENOR + '" stroke-width="' + w[1] * 2 + '" stroke-dasharray="' + (w[0] + 14) + ' 200"/></g>' : '';
+}
+function zonaDe(x, y) { return y < 70 ? 'fondo' : x >= 74 ? 'antro' : x + (y - 70) * 12 / 26 >= 70 ? 'angulo' : 'cuerpo'; }
+// curvatura muestreada y repartida por zona, en las coordenadas del dibujo que se está viendo
+function curva(d, T3, hasta) {
+  var o = [], P = samp(d, 2.5); for (var i = 0; i < P.length && (hasta == null || P[i].s <= hasta); i++) { var z = zonaDe(P[i].x, P[i].y), q = T3 ? T3.de(z, 130 - P[i].x, P[i].y) : [P[i].x, P[i].y]; o.push([q[0], q[1], z]); }
+  return o;
+}
+var EGZ = { eg_ame: [0, 'antro'], eg_ama: [1, 'antro'], eg_inc: [0, 'angulo'], eg_cme: [0, 'cuerpo'], eg_cma: [1, 'cuerpo'] };
+function estomagoV() { // solo si hay estómago que describir y el examen lo incluye
+  var s = st().sections.estomago; if (!s || SRC || examList().indexOf('eda') < 0) return null;
+  return (s.findings || []).some(function (f) { return f.fid === 'est_bypass' || f.fid === 'est_gastrectomia_total'; }) ? null : s.v || {};
+}
+function eggimDe(v) { var t = 0; if (!v || !v.eggim_on) return 0; Object.keys(EGZ).forEach(function (k) { t += parseInt(v[k], 10) || 0; }); return t; }
+function leyExt(kind) { // lo que se explica con color y no con número
+  var v = kind === 'eda' ? estomagoV() : null, L = []; if (!v) return L;
+  if (KW[v.kimura]) L.push(['atr', 'Aspecto atrófico: Kimura-Takemoto ' + v.kimura]);
+  var e = eggimDe(v); if (e) L.push(['mi', 'Aspecto de metaplasia intestinal: EGGIM ' + e + '/10']);
+  return L;
+}
+function capaExt(kind, u, T3) {
+  var v = kind === 'eda' ? estomagoV() : null, h = ''; if (!v || !(KW[v.kimura] || eggimDe(v))) return '';
+  if (T3) h += '<clipPath id="x3' + u + '"><path d="' + ['fondo', 'cuerpo', 'angulo', 'antro'].map(T3.zona).join('') + '"/></clipPath>';
+  var clip = ' clip-path="url(#' + (T3 ? 'x3' : 'cs') + u + ')"';
+  if (KW[v.kimura]) h += !T3 ? kimuraD(v.kimura, u) : '<g class="lvk"' + clip + '><path d="' + T3.zona('antro') + '"/><path class="b" d="' + pl(curva(CMENOR, T3, KW[v.kimura][0] + 14)) + '" stroke-width="' + KW[v.kimura][1] * 2 + '"/></g>';
+  if (eggimDe(v)) h += '<g class="xmi"' + clip + '>' + Object.keys(EGZ).map(function (k) {
+    var n = parseInt(v[k], 10) || 0; if (!n) return ''; var c = curva(EGZ[k][0] ? CMAYOR : CMENOR, T3).filter(function (p) { return p[2] === EGZ[k][1]; }); if (c.length < 2) return '';
+    return '<path class="g' + Math.min(n, 2) + '" d="' + pl(c) + '"/>'; // 1 = focal (puntos), 2 = extensa (banda)
+  }).join('') + '</g>';
+  return h;
+}
 function regionFor(secId, fi) {
   if (fi.reg && BYID[fi.reg] && BYID[fi.reg].sec === secId) return BYID[fi.reg]; // región fija (escalas dictadas: Kimura en antro, Hill en la UEG)
-  var def = M.FIND[fi.fid] || {}, loc = M.norm(locOf(def, fi));
+  var def = M.FIND[fi.fid] || {}, loc = M.norm(locOf(def, fi)), tr = tramo(fi);
+  if (tr.length) { var en = tr.filter(function (id) { return BYID[id].sec === secId; }); if (fi.mp && en.indexOf(fi.mp.r) >= 0) return BYID[fi.mp.r]; return BYID[en[en.length >> 1] || tr[tr.length - 1]]; } // el número va dentro del tramo comprometido
   if (!loc && FIJA[fi.fid] && BYID[FIJA[fi.fid]].sec === secId) return BYID[FIJA[fi.fid]];
   if (!loc) { // la región donde ese valor es más propio (corporal: cuerpo antes que fondo)
     var rr = ALL.filter(function (r) { return r.sec === secId; }), best = null, bi = 99;
@@ -313,12 +360,14 @@ function svgFor(kind, big, fig, z) {
   var zona = function (r) { return T3 ? '<g><path class="r-ov f" d="' + T3.zona(r.id) + '"/></g>' : '<g' + TF + '><g' + (r.z ? ' clip-path="url(#z' + r.id + u + ')"' : '') + '>' + overlay(r, u) + '</g></g>'; };
   mks.forEach(function (m) { if (T3) { var q = m.mp ? m.mp.t || T3.de(m.r, kind === 'eda' ? 130 - m.mp.x : m.mp.x, m.mp.y) : T3.marca(m.r).slice(0, 2); m.x = q[0] + (m.mp ? 0 : m.o[0]); m.y = q[1] + (m.mp ? 0 : m.o[1]); } else m.x = fx(m.x); m.les = AR ? AR.lesiones(k3, m.fid, m.v, m.x, m.y) : []; });
   if (AR) { p.push(AR.grupo({ k: kind, e: es, p: !!fig, l: mks.map(function (m) { return m.les; }).filter(function (l) { return l.length; }), z: z || undefined, h: big && !fig && AR.nitido() ? 1 : undefined }, simple)); ubicar(k3, mks, regs, V, fz, big); } else p.push(simple());
+  if (!SRC) { var cx = capaExt(kind, u, T3); if (cx) p.push('<g class="mcapa" aria-hidden="true"' + TF + '>' + cx + '</g>'); }
   if (SRC && SRC.capa) p.push('<g class="mcapa" aria-hidden="true"' + TF + '>' + SRC.capa(u) + '</g>'); // esquema extra (linea.js)
+  var ext = {}; regs.forEach(function (r) { if (!SRC && !st().sections[r.sec]) return; findsOf(r.sec).forEach(function (fi) { tramo(fi).forEach(function (id) { ext[id] = 1; }); }); });
   regs.forEach(function (r) {
     if (!M.SEC[r.sec] || (!(SRC && SRC.all) && !st().sections[r.sec])) return;
     var k = count(r.id), nm = esc(r.name) + (k ? ', ' + k + (k === 1 ? ' hallazgo' : ' hallazgos') : '');
-    if (fig) { p.push('<g class="mreg' + (k ? ' f' : '') + '">' + zona(r) + '<text class="mlab" x="' + fx(lr(r)[0]) + '" y="' + lr(r)[1] + '" text-anchor="' + fa(lr(r)[2]) + '">' + esc(r.s) + '</text></g>'); return; }
-    p.push('<g class="mreg' + (k ? ' f' : '') + (SRC && SRC.nrm && SRC.nrm[r.sec] && !k ? ' nrm' : '') + '" data-reg="' + r.id + '" tabindex="0" role="button" aria-label="' + nm + '">' +
+    if (fig) { p.push('<g class="mreg' + (k ? ' f' : '') + (ext[r.id] ? ' ext' : '') + '">' + zona(r) + '<text class="mlab" x="' + fx(lr(r)[0]) + '" y="' + lr(r)[1] + '" text-anchor="' + fa(lr(r)[2]) + '">' + esc(r.s) + '</text></g>'); return; }
+    p.push('<g class="mreg' + (k ? ' f' : '') + (ext[r.id] ? ' ext' : '') + (SRC && SRC.nrm && SRC.nrm[r.sec] && !k ? ' nrm' : '') + '" data-reg="' + r.id + '" tabindex="0" role="button" aria-label="' + nm + '">' +
       '<title>' + esc(r.name) + (k ? ' · ' + k + (k === 1 ? ' hallazgo' : ' hallazgos') : '') + ' · clic: agregar hallazgo aquí</title>' +
       zona(r) +
       (big ? '<text class="mlab" x="' + fx(lr(r)[0]) + '" y="' + lr(r)[1] + '" text-anchor="' + fa(lr(r)[2]) + '">' + esc(r.s) + (k ? ' · ' + k : '') + '</text>' : '') + '</g>');
@@ -610,7 +659,7 @@ var FIG = (function () {
     var paper = document.getElementById('paper'); if (!paper) return;
     var on = F.on(), L = on ? mapFinds() : [], AR = window.EndoArte;
     var lab = {}, c = 0; L.forEach(function (x) { var n = /\d+/.exec(x.fi._tag || ''); lab[x.fi.uid] = n ? n[0] : String.fromCharCode(97 + c++ % 26); });
-    var s = L.map(function (x) { return lab[x.fi.uid] + sumOf(x) + (regionFor(x.sec, x.fi) || {}).id + JSON.stringify(x.fi.mp || 0) + (AR ? JSON.stringify(AR.forma(x.fi.fid, x.fi.v)) : ''); }).join('|') + st().exam + on + (AR ? AR.estilo() : '');
+    var s = L.map(function (x) { return lab[x.fi.uid] + sumOf(x) + (regionFor(x.sec, x.fi) || {}).id + JSON.stringify(x.fi.mp || 0) + tramo(x.fi).join() + (AR ? JSON.stringify(AR.forma(x.fi.fid, x.fi.v)) : ''); }).join('|') + st().exam + on + (AR ? AR.estilo() : '') + (on && estomagoV() ? JSON.stringify([leyExt('eda')].concat(Object.keys(EGZ).map(function (k) { return estomagoV()[k]; }))) : '');
     if (!blk || s !== sg) {
       var nb = mkE('section', 'mapblk' + (on ? '' : ' off') + (examList().length === 1 && L.length <= 3 ? ' lado' : '')); nb.setAttribute('contenteditable', 'false');
       if (on) nb.appendChild(mkE('h3', null, 'MAPA DE HALLAZGOS:')); else nb.appendChild(mkE('span', null, 'Este informe va sin mapa'));
@@ -619,7 +668,7 @@ var FIG = (function () {
       if (on) examList().forEach(function (k) {
         var mine = L.filter(function (x) { return M.SEC[x.sec].exam === k; });
         var f = mkE('div', 'mapf1'), d = mkE('div', 'mapd'); d.innerHTML = svgFor(k, true, { lab: function (u) { return lab[u] || ''; } }); f.appendChild(d);
-        var ol = mkE('div', 'mapl'); if (!mine.length) ol.appendChild(mkE('p', null, 'Sin hallazgos marcados.')); mine.forEach(function (x) { var p = mkE('div'); p.appendChild(mkE('i', null, lab[x.fi.uid])); p.appendChild(mkE('span', null, sumOf(x))); ol.appendChild(p); }); ol.appendChild(mkE('small', null, 'Esquema de referencia.')); f.appendChild(ol); g.appendChild(f);
+        var ol = mkE('div', 'mapl'), le = leyExt(k); if (!mine.length && !le.length) ol.appendChild(mkE('p', null, 'Sin hallazgos marcados.')); mine.forEach(function (x) { var p = mkE('div'); p.appendChild(mkE('i', null, lab[x.fi.uid])); p.appendChild(mkE('span', null, sumOf(x))); ol.appendChild(p); }); le.forEach(function (x) { var p = mkE('div', 'mapx'); p.appendChild(mkE('i', x[0])); p.appendChild(mkE('span', null, x[1])); ol.appendChild(p); }); ol.appendChild(mkE('small', null, 'Esquema de referencia.')); f.appendChild(ol); g.appendChild(f);
       });
       nb.appendChild(g); if (on) { nb.addEventListener('click', function (e) { e.stopPropagation(); openBig(); }); nb.title = 'Clic: abrir el mapa'; }
       if (blk && blk.parentNode) blk.parentNode.replaceChild(nb, blk); blk = nb; sg = s;
@@ -665,8 +714,8 @@ document.addEventListener('endo:refresh', function () { var b = document.querySe
 // ---------- hoja: clic en una frase → su hallazgo ----------
 var HL = window.CSS && CSS.highlights && typeof window.Highlight === 'function';
 function findText(fi) {
-  if (fi.ot != null) return String(fi.ot).replace(/\(#\d+\)/g, fi._tag || '');
-  return fi._at || '';
+  // tight: la hoja lleva las unidades pegadas («6mm»); sin esto el clic en una frase con medidas no encontraba su hallazgo
+  return M.tight(fi.ot != null ? String(fi.ot).replace(/\(#\d+\)/g, fi._tag || '') : fi._at || '');
 }
 // segmentos [ini, fin, uid] del texto de cada hallazgo dentro del párrafo de su sección
 function segments(p) {
@@ -774,4 +823,4 @@ function ruta(kind) {
 function lugar(regId) { var r = BYID[regId], e = EDA.indexOf(r) >= 0; return r ? { x: e ? 130 - r.m[0] : r.m[0], y: r.m[1], kind: e ? 'eda' : 'colono', name: r.name } : null; }
 // dónde queda la marca de una región en el dibujo que se está viendo
 function donde(id) { var T = window.EndoArte && EndoArte.estilo() === 'transparente' && window.EndoMapa3D, l = lugar(id); return T ? T.marca(id).slice(0, 2) : [l.x, l.y]; }
-UI.mapaFeature = { donde: donde, ruta: ruta, lugar: lugar, geo: GEO, workspace: workspace, finds: mapFinds, sum: sumOf, miss: missOf, addAt: addAt, sinSitio: sinSitio, regionOf: regionFor, regions: ALL, openBig: openBig, segments: segments, preview: preview };
+UI.mapaFeature = { donde: donde, ruta: ruta, lugar: lugar, geo: GEO, workspace: workspace, finds: mapFinds, sum: sumOf, miss: missOf, addAt: addAt, sinSitio: sinSitio, regionOf: regionFor, regions: ALL, openBig: openBig, segments: segments, preview: preview, kimura: kimuraD };

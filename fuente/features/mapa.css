@@ -267,3 +267,20 @@ button.ubtn:hover{color:var(--accent);border-color:var(--accent)}
 .mestv.transparente{background:#0c141f}
 @media (max-width:640px){.mestl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:480px){.mestl small{display:none}}
+
+/* extensión (v1.2.79): Kimura-Takemoto, EGGIM y colitis se ven como tramo y no como un punto */
+.mmap{--xA:#6a4bb0;--xM:#0b6f86}
+.mcapa{pointer-events:none}
+.lvk{opacity:.4}.lvk path{fill:var(--xA)}
+.lvk path.b{fill:none;stroke:var(--xA);stroke-linecap:round}
+.xmi{opacity:.62}.xmi path{fill:none;stroke:var(--xM);stroke-linecap:round;stroke-linejoin:round}
+.xmi .g2{stroke-width:10}.xmi .g1{stroke-width:5;stroke-dasharray:.1 7.4}
+.mmap.arte .mreg.ext:not(:hover):not(.hov):not(.sel):not(:focus-visible)>g,.mmap.arte.fig .mreg.ext>g{opacity:.34!important;mix-blend-mode:multiply}
+.mmap.arte .mreg.ext:not(:hover):not(.hov):not(.sel):not(:focus-visible) .r-ov:not(.f){stroke:#d9480f!important}
+.mmap:not(.arte) .mreg.ext:not(:hover):not(.hov):not(.sel):not(:focus-visible)>g{opacity:.34;mix-blend-mode:multiply}
+.mmap:not(.arte) .mreg.ext:not(:hover):not(.hov):not(.sel):not(:focus-visible) .r-ov:not(.f){stroke:var(--mk)}
+.mmap.arte.transparente:not(.fig){--xA:#b79bff;--xM:#59e0d0}
+.mmap.arte.transparente .mreg.ext:not(:hover):not(.hov):not(.sel):not(:focus-visible)>g{opacity:.85!important;mix-blend-mode:normal}
+.mmap.arte.transparente .mreg.ext:not(:hover):not(.hov):not(.sel):not(:focus-visible) .r-ov.f{fill:#ff9a4a!important;fill-opacity:.34;stroke:#ffc48f!important}
+.mapl .mapx i{border-radius:5px;background:#6a4bb0;opacity:.6}.mapl .mapx i.mi{background:#0b6f86}
+.mmap.arte:not(.transparente) .mreg.ext:not(:hover):not(.hov):not(.sel):not(:focus-visible) .r-ov:not(.f):first-child{stroke-width:11.6px}

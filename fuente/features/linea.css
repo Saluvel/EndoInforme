@@ -15,8 +15,6 @@
 .lvm .mmap .mreg:not(.f)>g{opacity:0!important}
 .lvleg{margin:4px 0 0;text-align:center;font-size:12.5px;color:var(--ink3)}
 .lvb path{fill:none;stroke:#c22f2f;stroke-linecap:butt;opacity:.82}
-.lvk path{fill:#6a4bb0;opacity:.36}
-.lvk path.b{fill:none;stroke:#6a4bb0;stroke-linecap:round}
 .lvd h3,.lvfo h3{margin:0 0 6px;font-size:16px}
 .lvmt{margin:0 0 8px;color:var(--ink2);font-size:14px;font-weight:600}
 .lvn{margin:6px 0;color:var(--ink3);font-size:13.5px;line-height:1.45}

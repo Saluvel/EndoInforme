@@ -21,8 +21,8 @@
   var PARIS = [
     { v: '0-Ip', label: '0-Ip', hint: 'Protruida pediculada' },
     { v: '0-Isp', label: '0-Isp', hint: 'Protruida subpediculada (base ancha con cuello)' },
-    { v: '0-Is', label: '0-Is', hint: 'Protruida sésil (altura > 2,5 mm, > 1 mm en esófago; mayor que la pinza cerrada)' },
-    { v: '0-IIa', label: '0-IIa', hint: 'Superficial levemente elevada (altura ≤ 2,5 mm, ≤ 1 mm en esófago)' },
+    { v: '0-Is', label: '0-Is', hint: 'Protruida sésil (altura > 2,5 mm, mayor que la pinza cerrada; > 1,2 mm en esófago escamoso)' },
+    { v: '0-IIa', label: '0-IIa', hint: 'Superficial levemente elevada (altura ≤ 2,5 mm; ≤ 1,2 mm en esófago escamoso)' },
     { v: '0-IIb', label: '0-IIb', hint: 'Superficial plana, sin elevación ni depresión' },
     { v: '0-IIc', label: '0-IIc', hint: 'Superficial levemente deprimida' },
     { v: '0-III', label: '0-III', hint: 'Excavada (ulcerada)' },

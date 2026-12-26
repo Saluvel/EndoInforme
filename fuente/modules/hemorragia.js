@@ -101,6 +101,21 @@
   // Avisos en pantalla (gancho warn de core.js; nunca salen en el informe) — auditoría v1.2.47 HEM-7/HEM-8
   function warnVar(tx) { return function (v) { var t = arr(v[tx]); return (v.sangrado === 'jet' || v.sangrado === 'napa') && t.length && (!v.tx_res || v.tx_res === 'sin_inc') ? { text: 'resultado de la hemostasia', field: 'tx_res' } : null; }; }
   function warnAdr(hi) { return function (v) { var t = arr(v.tx); return hi(v) && t.length === 1 && t[0] === 'adrenalina' ? { text: 'adrenalina sola en estigma de alto riesgo: ESGE 2021 sugiere agregar un método térmico o mecánico', field: 'tx', soft: true } : null; }; }
+  // Cantidades que solo sabe quien hizo el procedimiento: nunca vienen puestas; si faltan se piden antes de copiar (v1.2.79)
+  var CANT = [['clips_n', 'tx', 'clips', 'Nº de hemoclips'], ['bandas_tx', 'tx', 'banda', 'Nº de bandas'], ['adr_ml', 'tx', 'adrenalina', 'Volumen de adrenalina'],
+    ['bandas', 'txv', 'ligadura', 'Nº de bandas'], ['bandas', 'txg', 'ligadura', 'Nº de bandas'], ['ciano_ml', 'txg', 'ciano', 'Volumen de cianoacrilato'], ['esc_ml', 'txv', 'esclero', 'Volumen de esclerosante']];
+  function hallazgo(def) {
+    var ids = {}; (def.fields || []).forEach(function (f) { ids[f.id] = f; });
+    var C = CANT.filter(function (c) { return ids[c[0]] && ids[c[1]]; });
+    if (C.length) {
+      var w0 = def.warn, nom = def.numbered ? '' : String(def.label).replace(/\s*[(\/].*$/, '') + ': ';
+      def.warn = function (v, ctx, h) {
+        var a = w0 ? w0(v, ctx, h) : null; a = Array.isArray(a) ? a : a ? [a] : [];
+        return a.concat(C.filter(function (c) { return inc(v[c[1]], c[2]) && !hs(v[c[0]]) && (!ids[c[1]].show || ids[c[1]].show(v, ctx || {})); }).map(function (c) { return { text: nom + c[3], field: c[0] }; }));
+      };
+    }
+    EndoApp.finding(def);
+  }
   function txFields(cfg) {
     cfg = cfg || {};
     var opts = cfg.opts || ['adrenalina', 'clips', 'bipolar', 'coagrasp', 'polvo', 'otsc', 'apc'];
@@ -110,8 +125,8 @@
       { id: 'adr_dil', label: 'Dilución adrenalina', type: 'chips', default: '1:10.000', show: function (v) { return inc(v.tx, 'adrenalina'); },
         options: [o('1:10.000', '1:10.000', '1 ml de adrenalina 1 mg/ml + 9 ml SF; dilución estándar en hemostasia'), o('1:20.000', '1:20.000', '1 ml + 19 ml SF')] },
       { id: 'adr_ml', label: 'Volumen adrenalina', type: 'num', unit: 'ml', min: 0, max: 40, step: 0.5, default: '', show: function (v) { return inc(v.tx, 'adrenalina'); } },
-      { id: 'clips_n', label: 'Nº de hemoclips', type: 'num', min: 1, max: 20, step: 1, default: cfg.clips !== undefined ? cfg.clips : 2, show: function (v) { return inc(v.tx, 'clips'); } },
-      { id: 'bandas_tx', label: 'Nº de bandas', type: 'num', min: 1, max: 10, step: 1, default: 1, show: function (v) { return inc(v.tx, 'banda'); } },
+      { id: 'clips_n', label: 'Nº de hemoclips', type: 'num', min: 1, max: 20, step: 1, default: '', show: function (v) { return inc(v.tx, 'clips'); } },
+      { id: 'bandas_tx', label: 'Nº de bandas', type: 'num', min: 1, max: 10, step: 1, default: '', show: function (v) { return inc(v.tx, 'banda'); } },
       { id: 'apc_w', label: 'Potencia APC', type: 'num', unit: 'W', min: 10, max: 100, step: 5, default: '', show: function (v) { return inc(v.tx, 'apc'); } },
       { id: 'tx_res', label: 'Resultado', type: 'chips', default: cfg.res !== undefined ? cfg.res : 'hemostasia', options: RES, show: function (v) { return hs(v.tx); } },
     ];
@@ -242,7 +257,7 @@
     IIa: 'con vaso visible no sangrante en su base (Forrest IIa)', IIb: 'con coágulo adherido que no se desprende con el lavado (Forrest IIb)',
     IIc: 'con mancha pigmentada plana en su base (Forrest IIc)', III: 'de base limpia cubierta por fibrina (Forrest III)',
   };
-  EndoApp.finding({
+  hallazgo({
     id: 'hem_ulcera', label: 'Úlcera péptica (Forrest / Sakita-Miwa ± hemostasia)', group: G, where: EDA,
     warn: warnAdr(function (v) { return ['Ia', 'Ib', 'IIa'].indexOf(v.forrest) >= 0; }),
     keywords: 'ulcera peptica gastrica duodenal forrest sakita miwa sakita-miwa cicatriz cicatrizacion control de ulcera ulcera en control hemorragia hda sangrado vaso visible coagulo aine estres marginal anastomotica bulbo',
@@ -270,7 +285,7 @@
         o('peptica', 'Péptica'), o('aine', 'Por AINE'), o('estres', 'De estrés', 'Paciente crítico; habitualmente múltiples, en fondo y cuerpo'),
         o('marginal', 'Marginal', 'Úlcera anastomótica (post gastrectomía / bypass): la ubicación pasa a ser la anastomosis')] },
       { id: 'bx', label: 'Biopsias de bordes', type: 'bool', default: false },
-    ].concat(txFields({ def: [], clips: 2, res: '' }).map(function (f) {
+    ].concat(txFields({ def: [], res: '' }).map(function (f) {
       // Forrest IIc/III: bajo riesgo, sin terapia (los campos se ocultan y se ignoran)
       var sh = f.show; f = Object.assign({}, f);
       f.show = function (v) { return !lowRisk(v) && (!sh || sh(v)); };
@@ -366,7 +381,7 @@
       return !!ss && (ss.findings || []).some(function (fi) { return fi && SRC_EDA.indexOf(fi.fid) >= 0; });
     });
   }
-  EndoApp.finding({
+  hallazgo({
     id: 'hem_sangrado', label: 'Sangrado / restos hemáticos', group: G, where: EDA,
     keywords: 'sangre hematico coagulos borra de cafe hematina contenido lavado hemorragia hda melena hematemesis',
     fields: [
@@ -434,7 +449,7 @@
       { id: 'loc', label: 'Ubicación', type: 'loc', default: K.loc, hint: k === 'gd' ? 'En estómago parte marcado el cuerpo alto (localización más frecuente, curvatura menor a <6 cm de la UEG)' : undefined },
     ].concat(k === 'gd' ? paredFields('Cara / pared') : [{ id: 'pared', label: 'Pared', type: 'chips', options: K.pared, default: '' }], [
       { id: 'tatuaje', label: 'Tatuaje (marcaje)', type: 'bool', default: false, hint: 'Marcaje con tinta para localización ante resangrado o cirugía' },
-    ].concat(txFields({ def: [], clips: 2, res: '', opts: ['adrenalina', 'clips', 'banda', 'bipolar', 'coagrasp', 'otsc', 'apc', 'polvo'] }))),
+    ].concat(txFields({ def: [], res: '', opts: ['adrenalina', 'clips', 'banda', 'bipolar', 'coagrasp', 'otsc', 'apc', 'polvo'] }))),
     text: function (v, h, ctx) {
       var e = ESTTXT[v.estado] || '';
       var s1 = h.sent(enDonde(v, 'se identifica', false, ctx) + ' un vaso protruyente sobre mucosa de aspecto normal, sin úlcera subyacente' + (e ? ', ' + e : '') + ', compatible con lesión de Dieulafoy');
@@ -446,12 +461,12 @@
     },
     };
   }
-  ['gd', 'eso', 'low'].forEach(function (k) { EndoApp.finding(mkDieu(k)); });
+  ['gd', 'eso', 'low'].forEach(function (k) { hallazgo(mkDieu(k)); });
 
   // =====================================================================
   // 4) Síndrome de Mallory-Weiss
   // =====================================================================
-  EndoApp.finding({
+  hallazgo({
     id: 'hem_mallory', label: 'Mallory-Weiss', group: G, where: ['esofago', 'estomago'],
     keywords: 'mallory weiss desgarro laceracion union esofagogastrica vomitos',
     fields: [
@@ -464,7 +479,7 @@
       { id: 'pared', label: 'Pared', type: 'chips', default: 'curvatura menor', options: [o('curvatura menor', 'Curvatura menor', 'Localización más frecuente (pared lateral derecha)'), o('curvatura mayor'), o('pared anterior'), o('pared posterior')] },
       { id: 'numero', label: 'Número', type: 'chips', default: 'unico', options: [o('unico', 'Único'), o('2', '2'), o('multiples', 'Múltiples')] },
       { id: 'size', label: 'Longitud', type: 'size' },
-    ].concat(txFields({ def: [], clips: 2, res: '', opts: ['clips', 'adrenalina', 'banda', 'bipolar', 'polvo'] })),
+    ].concat(txFields({ def: [], res: '', opts: ['clips', 'adrenalina', 'banda', 'bipolar', 'polvo'] })),
     text: function (v, h) {
       var plural = hs(v.numero) && v.numero !== 'unico';
       var noun = { unico: 'un desgarro mucoso longitudinal', '2': 'dos desgarros mucosos longitudinales', multiples: 'múltiples desgarros mucosos longitudinales' }[v.numero] || 'un desgarro mucoso longitudinal';
@@ -485,7 +500,7 @@
   // =====================================================================
   // 5) GAVE
   // =====================================================================
-  EndoApp.finding({
+  hallazgo({
     id: 'hem_gave', label: 'GAVE (ectasia vascular antral)', group: G, where: ['estomago'],
     keywords: 'gave watermelon sandia ectasia vascular antral panal de abeja apc anemia',
     fields: [
@@ -521,7 +536,7 @@
   // =====================================================================
   // 6) Angiectasias / angiodisplasias
   // =====================================================================
-  EndoApp.finding({
+  hallazgo({
     id: 'hem_angiectasia', label: 'Angiectasias', group: G, where: ['estomago', 'duodeno', 'esofago', 'ileon', 'colon', 'recto'],
     keywords: 'angiectasia angiodisplasia malformacion vascular ectasia apc anemia ferropenica yano yamamoto',
     fields: [
@@ -589,7 +604,7 @@
   // =====================================================================
   // 7) Várices esofágicas
   // =====================================================================
-  EndoApp.finding({
+  hallazgo({
     id: 'hem_varices_eso', label: 'Várices esofágicas', group: GV, where: ['esofago'],
     warn: warnVar('txv'),
     keywords: 'varices esofagicas hipertension portal cirrosis ligadura bandas baveno red wale cherry red estigma tapon fibrina white nipple f1 f2 f3',
@@ -629,7 +644,7 @@
         o('ligadura', 'Ligadura elástica', 'Ligadura con bandas desde la UEG en sentido ascendente'),
         o('esclero', 'Escleroterapia'), o('polvo', 'Polvo hemostático', 'Terapia puente'),
         o('protesis', 'Prótesis (SEMS)', 'Prótesis metálica autoexpandible tipo Danis en hemorragia refractaria')] },
-      { id: 'bandas', label: 'Nº de bandas', type: 'num', min: 1, max: 12, step: 1, default: 6, show: function (v) { return inc(v.txv, 'ligadura'); } },
+      { id: 'bandas', label: 'Nº de bandas', type: 'num', min: 1, max: 12, step: 1, default: '', show: function (v) { return inc(v.txv, 'ligadura'); } },
       { id: 'esc_ag', label: 'Esclerosante', type: 'chips', default: 'polidocanol 1%', options: [o('polidocanol 1%'), o('etanolamina 5%'), o('etanol absoluto')], show: function (v) { return inc(v.txv, 'esclero'); } },
       { id: 'esc_ml', label: 'Volumen esclerosante', type: 'num', unit: 'ml', min: 0, max: 40, step: 0.5, default: '', show: function (v) { return inc(v.txv, 'esclero'); } },
       { id: 'tx_res', label: 'Resultado', type: 'chips', default: 'sin_inc', options: RES, show: function (v) { return hs(v.txv); } },
@@ -687,7 +702,7 @@
   // =====================================================================
   // 8) Várices gástricas (Sarin)
   // =====================================================================
-  EndoApp.finding({
+  hallazgo({
     id: 'hem_varices_gas', label: 'Várices gástricas (Sarin)', group: GV, where: ['estomago'], boost: portalCtx,
     warn: warnVar('txg'),
     keywords: 'varices gastricas sarin gov1 gov2 igv1 igv2 cianoacrilato histoacryl lipiodol trombina fondo hipertension portal',
@@ -706,7 +721,7 @@
         o('ciano', 'Cianoacrilato', 'N-butil-2-cianoacrilato; terapia de elección en GOV2/IGV1'),
         o('trombina', 'Trombina'), o('ligadura', 'Ligadura', 'Aceptable en GOV1'),
         o('coils', 'Coils guiados por EUS', 'Coils ± cianoacrilato bajo ecoendoscopia'), o('polvo', 'Polvo hemostático')] },
-      { id: 'ciano_ml', label: 'Cianoacrilato', type: 'num', unit: 'ml', min: 0, max: 10, step: 0.5, default: 1, show: function (v) { return inc(v.txg, 'ciano'); } },
+      { id: 'ciano_ml', label: 'Cianoacrilato', type: 'num', unit: 'ml', min: 0, max: 10, step: 0.5, default: '', show: function (v) { return inc(v.txg, 'ciano'); } },
       { id: 'lipiodol_ml', label: 'Lipiodol', type: 'num', unit: 'ml', min: 0, max: 10, step: 0.1, default: '', show: function (v) { return inc(v.txg, 'ciano'); } },
       { id: 'trombina_ui', label: 'Trombina', type: 'num', unit: 'UI', min: 0, max: 10000, step: 100, default: '', show: function (v) { return inc(v.txg, 'trombina'); } },
       { id: 'bandas', label: 'Nº de bandas', type: 'num', min: 1, max: 10, step: 1, default: '', show: function (v) { return inc(v.txg, 'ligadura'); } },
@@ -751,7 +766,7 @@
   // =====================================================================
   // 9) Lesiones de Cameron
   // =====================================================================
-  EndoApp.finding({
+  hallazgo({
     id: 'hem_cameron', label: 'Lesiones de Cameron', group: G, where: ['estomago', 'esofago'],
     keywords: 'cameron hernia hiatal erosiones lineales ulceras pinzamiento diafragmatico anemia',
     fields: [
@@ -760,7 +775,7 @@
       { id: 'size', label: 'Tamaño (mayor)', type: 'size' },
       { id: 'hernia', label: 'Hernia hiatal', type: 'num', unit: 'cm', min: 1, max: 15, step: 1, default: '' },
       { id: 'estado', label: 'Sangrado', type: 'chips', options: EST, default: 'sin' },
-    ].concat(txFields({ def: [], clips: 1, res: '', opts: ['adrenalina', 'clips', 'bipolar', 'apc', 'polvo'] })),
+    ].concat(txFields({ def: [], res: '', opts: ['adrenalina', 'clips', 'bipolar', 'apc', 'polvo'] })),
     text: function (v, h) {
       var plural = v.numero !== 'unica';
       var noun = v.tipo === 'ulceras' ? (plural ? 'úlceras lineales' : 'una úlcera lineal') : (plural ? 'erosiones lineales' : 'una erosión lineal');
@@ -780,7 +795,7 @@
   // =====================================================================
   // 11a) Sangrado diverticular
   // =====================================================================
-  EndoApp.finding({
+  hallazgo({
     id: 'hem_diverticular', label: 'Sangrado diverticular', group: G, where: ['colon'],
     keywords: 'diverticulo diverticular sangrado hemorragia digestiva baja hdb estigma clips ligadura',
     fields: [
@@ -790,7 +805,7 @@
       { id: 'loc', label: 'Ubicación', type: 'loc' },
       { id: 'pos', label: 'Posición del estigma', type: 'chips', default: '', options: [o('cuello', 'Cuello', 'Borde del divertículo'), o('cúpula', 'Cúpula/base')] },
       { id: 'tatuaje', label: 'Tatuaje (marcaje)', type: 'bool', default: false, hint: 'Marcaje con tinta para localización ante resangrado o cirugía' },
-    ].concat(txFields({ def: [], clips: 2, res: '', opts: ['clips', 'adrenalina', 'banda', 'bipolar', 'otsc', 'polvo'] })),
+    ].concat(txFields({ def: [], res: '', opts: ['clips', 'adrenalina', 'banda', 'bipolar', 'otsc', 'polvo'] })),
     text: function (v, h) {
       var l = hs(v.loc) ? 'En ' + art(v.loc) + ' ' : '';
       var s1;
@@ -812,7 +827,7 @@
   // =====================================================================
   // 11b) Úlcera rectal (solitaria / estercoral / hemorrágica aguda)
   // =====================================================================
-  EndoApp.finding({
+  hallazgo({
     id: 'hem_ulcera_rectal', label: 'Úlcera rectal', group: G, where: ['recto', 'colon'],
     keywords: 'ulcera rectal solitaria estercoral fecaloma ahru hemorragica aguda',
     fields: [
@@ -826,7 +841,7 @@
       { id: 'size', label: 'Tamaño', type: 'size' },
       { id: 'estado', label: 'Sangrado', type: 'chips', options: EST.concat([o('fibrina', 'Fondo fibrinoso', 'Base limpia con fibrina')]), default: 'fibrina' },
       { id: 'bx', label: 'Biopsias', type: 'bool', default: false },
-    ].concat(txFields({ def: [], clips: 2, opts: ['clips', 'adrenalina', 'bipolar', 'apc', 'polvo', 'banda'] })),
+    ].concat(txFields({ def: [], opts: ['clips', 'adrenalina', 'bipolar', 'apc', 'polvo', 'banda'] })),
     text: function (v, h, ctx) {
       var noun = { solitaria: 'una úlcera', estercoral: 'una úlcera de bordes netos', ahru: 'una úlcera', inespecifica: 'una úlcera' }[v.tipo] || 'una úlcera';
       var where = h.join(hs(v.pared) && v.pared !== 'circunferencial' ? 'En ' + v.pared : '', hs(v.dist) ? (hs(v.pared) && v.pared !== 'circunferencial' ? ', a ' : 'A ') + h.cm(v.dist) + ' del margen anal' + (hs(v.pared) && v.pared !== 'circunferencial' ? ',' : '') : '').replace(' ,', ',');
@@ -848,7 +863,7 @@
   // =====================================================================
   // 11c) Sangrado post-polipectomía / post-resección
   // =====================================================================
-  EndoApp.finding({
+  hallazgo({
     id: 'hem_pospolipectomia', label: 'Sangrado post-polipectomía', group: G, where: ['colon', 'recto', 'estomago', 'duodeno'],
     keywords: 'sangrado post polipectomia mucosectomia emr esd lecho resección diferido inmediato clips',
     fields: [
@@ -858,7 +873,7 @@
       { id: 'proc', label: 'Procedimiento previo', type: 'chips', default: 'polipectomía', options: [o('polipectomía', 'Polipectomía'), o('mucosectomía', 'Mucosectomía (EMR)'), o('disección submucosa', 'ESD')] },
       { id: 'loc', label: 'Ubicación', type: 'loc' },
       { id: 'estado', label: 'Estado', type: 'chips', options: EST.filter(function (e) { return e.v !== 'sin'; }).concat([o('sin', 'Lecho sin estigmas')]), default: 'napa' },
-    ].concat(txFields({ def: [], clips: 2, res: '', opts: ['clips', 'adrenalina', 'coagrasp', 'bipolar', 'otsc', 'polvo', 'apc'] })),
+    ].concat(txFields({ def: [], res: '', opts: ['clips', 'adrenalina', 'coagrasp', 'bipolar', 'otsc', 'polvo', 'apc'] })),
     text: function (v, h) {
       var lecho = 'el lecho de ' + (hs(v.proc) ? v.proc : 'polipectomía');
       var t = v.momento === 'inmediato'
@@ -877,7 +892,7 @@
   // =====================================================================
   // 11d) Proctopatía actínica
   // =====================================================================
-  EndoApp.finding({
+  hallazgo({
     id: 'hem_actinica', label: 'Proctopatía actínica con sangrado (APC)', group: G, where: ['recto', 'colon'],
     keywords: 'proctitis proctopatia actinica radica radioterapia telangiectasias apc',
     fields: [
@@ -918,7 +933,7 @@
       return /^(jet|napa|vaso|coagulo)$/.test(w.estado || '') || w.sangrado === 'napa' || w.sangrado === 'jet';
     }); });
   }
-  EndoApp.finding({
+  hallazgo({
     id: 'hem_restos_colon', label: 'Restos hemáticos (colon)', group: G, where: ['colon', 'recto', 'ileon'],
     keywords: 'sangre restos hematicos colon hemorragia digestiva baja hdb hematoquecia melena coagulos fuente',
     fields: [
@@ -1015,7 +1030,7 @@
   function rockCat(p) { return p <= 2 ? 'bajo riesgo' : p <= 4 ? 'riesgo intermedio' : 'alto riesgo'; }
   function gbsTxt(p) { return 'Glasgow-Blatchford ' + p + (p === 1 ? ' punto' : ' puntos') + (p <= 1 ? ' (bajo riesgo)' : ''); }
   function rockTxt(p) { return 'Rockall completo ' + p + (p === 1 ? ' punto' : ' puntos') + ' (' + rockCat(p) + ')'; }
-  EndoApp.finding({
+  hallazgo({
     id: 'hem_riesgo', label: 'Escalas de riesgo HDA (Glasgow-Blatchford / Rockall)', group: G, where: ['eda_proc', 'estomago', 'duodeno', 'esofago'],
     // HEM-16 (auditoría v1.2.47): aviso en pantalla si GBS ≥ 2 y el paciente quedó marcado «Ambulatorio» (ESGE 2021: manejo ambulatorio solo con GBS ≤ 1)
     warn: function (v) { var p = gbs(v), al = null; try { al = window.EndoUI.state().sections.alta; } catch (e) { } return p !== null && p >= 2 && al && al.v && al.v.paciente === 'amb' ? { text: 'Glasgow-Blatchford ' + p + ' con paciente «Ambulatorio»: ESGE 2021 reserva el alta precoz para GBS ≤ 1', field: 'hb', soft: true } : null; },

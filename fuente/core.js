@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var h = EndoHelpers, R = EndoApp._R;
-  var LS = { draft: 'endoinforme.v1.draft', tpl: 'endoinforme.v1.templates', set: 'endoinforme.v1.settings', use: 'endoinforme.v1.usage', loc: 'endoinforme.v1.lastloc', tplUse: 'endoinforme.v1.tpluse', tplName: 'endoinforme.v1.tplname', masop: 'endoinforme.v1.masop', pref: 'endoinforme.v1.prefs', gus: 'endoinforme.v1.gustos' };
+  var LS = { draft: 'endoinforme.v1.draft', tpl: 'endoinforme.v1.templates', set: 'endoinforme.v1.settings', use: 'endoinforme.v1.usage', loc: 'endoinforme.v1.lastloc', tplUse: 'endoinforme.v1.tpluse', tplName: 'endoinforme.v1.tplname', masop: 'endoinforme.v1.masop', pref: 'endoinforme.v1.prefs', gus: 'endoinforme.v1.gustos', est: 'endoinforme.v1.aparte' };
   var EXAMS = { eda: 'Endoscopia digestiva alta', colono: 'Colonoscopia' };
   var TITLES = { eda: 'ENDOSCOPIA DIGESTIVA ALTA', colono: 'COLONOSCOPIA' };
   var NORMAL = { eda: 'ENDOSCOPIA DIGESTIVA ALTA DENTRO DE LÍMITES NORMALES', colono: 'COLONOSCOPIA SIN HALLAZGOS PATOLÓGICOS' };
@@ -285,7 +285,7 @@
   }
   // el paciente solo vuelve si se deshace hacia otro informe: dentro del mismo, Ctrl+Z no borra lo escrito
   function popUndo(peek) { var x = JSON.parse(peek ? undoStack[undoStack.length - 1] : undoStack.pop()); if (isObj(x) && isObj(x.s) && 's' in x && 'p' in x) { retUndo(x.s); if (isObj(x.p) && x.s._rid !== state._rid) { patient = x.p; renderMemb(); } return x.s; } return x; }
-  function undo() { if (!undoStack.length) return toast('Nada que deshacer'); if (tplEdit && undoStack.length <= (tplEdit.u0 || 0)) return toast('Nada que deshacer en la plantilla'); state = ensure(popUndo()); renderAll(); toast('Deshecho'); }
+  function undo() { if (!undoStack.length) return toast('Nada que deshacer'); if (tplEdit && undoStack.length <= (tplEdit.u0 || 0)) return toast('Nada que deshacer en la plantilla'); state = ensure(popUndo()); var ea = estSaca(state._rid); renderAll(); if (ea) estFotos(ea); toast('Deshecho'); }
   var DRAFT_MAX = 24 * 3600e3; function putDraft() { lsSet(LS.draft, state); try { localStorage.setItem(LS.draft + 'T', String(Date.now())); } catch (e) { } } // el borrador vence a las 24 h (Lucho, 2026-12-13)
   var saveT; function save() { clearTimeout(saveT); saveT = setTimeout(function () { saveT = null; if (!(tplEdit && tplEdit.keep)) putDraft(); }, 250); }
   // al cerrar u ocultar la pestaña, guardar lo pendiente de inmediato (no perder el último clic)
@@ -636,7 +636,49 @@
   function freshFecha() { var t = todayStr(); if (!patient || patient.fecha !== fechaAuto || fechaAuto === t || patient.nombre || patient.rut) return; patient.fecha = fechaAuto = t; var i = document.querySelector('#memb input[aria-label^="Fecha"]'); if (i) i.value = t; if (state) refresh(); }
   document.addEventListener('focusin', function (e) { if (e.target && e.target.closest && e.target.closest('#memb')) freshFecha(); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') freshFecha(); });
-  function resetPatient() { fechaAuto = todayStr(); patient = { nombre: '', rut: '', edad: '', fecha: todayStr(), nexam: '' }; renderMemb(); try { document.dispatchEvent(new CustomEvent('endo:newreport')); } catch (e) { } }
+  // ---------- informes a medias (v1.2.79) ----------
+  // Empezar otro examen ya no bota el que estaba a medias: queda aparte (hasta 4, 24 h) y se retoma desde el Inicio o el aviso.
+  // Nombre, RUT y fotos quedan solo en la memoria de la ventana, igual que siempre; lo ya copiado no se guarda aparte.
+  var EST = null, EST_MAX = 4, INI = { r: '', f: '' };
+  function estL() {
+    if (!EST) { EST = lsGet(LS.est, []); EST = (Array.isArray(EST) ? EST : []).filter(function (x) { return isObj(x) && isObj(x.s) && isObj(x.s.sections); }); }
+    var n = EST.length; EST = EST.filter(function (x) { return Date.now() - (x.t || 0) < DRAFT_MAX || (estSuelta(x), false); }); if (EST.length !== n) estSave();
+    return EST;
+  }
+  function estSave() { if (!EST.length) { try { localStorage.removeItem(LS.est); } catch (e) { } return; } lsSet(LS.est, EST.map(function (x) { return { s: x.s, t: x.t }; })); }
+  function estSuelta(x) { try { if (x.f && window.EndoUI.fotos) window.EndoUI.fotos.suelta(x.f); } catch (e) { } x.f = null; }
+  function estSaca(rid) { var x = estL().filter(function (y) { return y.s._rid === rid; })[0]; if (x) { EST = EST.filter(function (y) { return y !== x; }); estSave(); } return x || null; }
+  function estFotos(x) { try { if (x.f && window.EndoUI.fotos) window.EndoUI.fotos.pon(x.f); } catch (e) { } x.f = null; }
+  // lo que el médico hizo sobre lo que venía puesto (sin las marcas internas): si nada cambió, no hay nada que guardar
+  function estFirma(st) {
+    var t = ''; try { t = JSON.stringify([st.exam, Object.keys(st.sections).sort().map(function (k) { return [k, st.sections[k]]; }), st.frascos || [], st.conclExtra || [], st.conclOv || {}, st.conclNormOv || {}, st.conclHidden || {}, st.conclOrder || {}], function (k, v) { return k.charAt(0) === '_' || k === 'uid' || k === 'src' ? undefined : v; }); } catch (e) { return ''; }
+    var a = 5381, b = 52711; for (var i = 0; i < t.length; i++) { var c = t.charCodeAt(i); a = (a * 33 ^ c) >>> 0; b = (b * 31 + c) >>> 0; } return a.toString(36) + b.toString(36);
+  }
+  function estIni() { INI = { r: state._rid, f: estFirma(state) }; }
+  function estacionar() {
+    if (tplEdit || !state || !state._rid || (state._cop && state._cop === estFirma(state))) return null; // ya copiado o impreso, sin cambios después
+    var hayP = h.has(patient.nombre) || h.has(patient.rut), ft = 0; try { ft = window.EndoUI.fotos.count(); } catch (e) { }
+    if (!hayP && !ft && (!draftInfo(state) || (INI.r === state._rid && INI.f === estFirma(state)))) return null;
+    var x = { s: clone(state), p: clone(patient), t: Date.now(), f: null };
+    if (x.s._ret && x.s._ret.t0) x.s._ret = { acc: (x.s._ret.acc || 0) + Date.now() - x.s._ret.t0, t0: 0 }; // el reloj de retiro queda en pausa
+    try { if (ft) x.f = window.EndoUI.fotos.guarda(); } catch (e) { }
+    estL(); EST = EST.filter(function (y) { return y.s._rid !== x.s._rid; }); EST.unshift(x);
+    while (EST.length > EST_MAX) estSuelta(EST.pop());
+    estSave(); return x;
+  }
+  function estNombre(x) {
+    var d = draftInfo(x.s), n = 0; Object.keys(x.s.sections).forEach(function (k) { n += ((x.s.sections[k] || {}).findings || []).length; });
+    return { exam: EXAMS[x.s.exam] || 'EDA + Colonoscopia', det: [x.p && h.has(x.p.nombre) ? x.p.nombre : '', n ? n + (n === 1 ? ' hallazgo' : ' hallazgos') : 'datos editados', d && d.fr ? d.fr + (d.fr === 1 ? ' frasco' : ' frascos') : '', x.f ? (x.f.n === 1 ? '1 foto' : x.f.n + ' fotos') : ''].filter(Boolean).join(' · '), hace: Math.round((Date.now() - x.t) / 60000) };
+  }
+  function estRetoma(rid) {
+    var x = estSaca(rid); if (!x) return; if (tplEdit) endTplEdit();
+    snapshot(); resetPatient(); state = ensure(x.s); if (isObj(x.p)) patient = x.p; renderMemb(); INI = { r: '', f: '' };
+    if ($('#home')) hideHome(); renderAll(); estFotos(x); window.scrollTo({ top: 0 }); toast('Sigues en ' + estNombre(x).exam + ' donde lo dejaste');
+  }
+  // aviso tras empezar otro: dice dónde quedó el anterior y deja volver con un toque
+  function estAviso(x, m) { if (!x) return false; toast(m + ' · ' + estNombre(x).exam + ' a medias: quedó en Inicio', 8000, { label: 'Volver', fn: function () { estRetoma(x.s._rid); } }); return true; }
+  var estUlt = null;
+  function resetPatient() { estUlt = estacionar(); fechaAuto = todayStr(); patient = { nombre: '', rut: '', edad: '', fecha: todayStr(), nexam: '' }; renderMemb(); try { document.dispatchEvent(new CustomEvent('endo:newreport')); } catch (e) { } }
   function renderMemb() {
     var m = $('#memb'); if (!m) return;
     m.innerHTML = '';
@@ -1181,9 +1223,12 @@
     document.body.appendChild(pop);
     var r = anchor.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, pw = Math.min(AT ? 640 : 420, W - 24);
     pop.style.width = pw + 'px';
-    var left = Math.max(12, Math.min(r.left, W - pw - 12)), top = r.bottom + 6;
-    if (top + pop.offsetHeight > H - 12) top = Math.max(12, r.top - pop.offsetHeight - 6);
-    pop.style.left = left + 'px'; pop.style.top = top + 'px';
+    // las figuras cargan después: se reserva el alto máximo para que la última fila no quede cortada abajo (v1.2.79)
+    var left = Math.max(12, Math.min(r.left, W - pw - 12)), mx = Math.min(560, H * .7), ne = Math.max(pop.offsetHeight, AT ? mx : 0);
+    pop.style.left = left + 'px'; pop.style.maxHeight = mx + 'px';
+    if (r.bottom + 6 + ne <= H - 12) pop.style.top = r.bottom + 6 + 'px';
+    else if (r.top - 6 - ne >= 12) pop.style.bottom = H - r.top + 6 + 'px';
+    else pop.style.top = Math.max(12, H - 12 - ne) + 'px';
     var onr = pop.querySelector('tr.on'); if (onr && onr.offsetTop > pop.clientHeight - 60) pop.scrollTop = onr.offsetTop - 80;
     function onDoc(e) { if (e.target.closest && e.target.closest('.lbx')) return; if (!pop.contains(e.target) && e.target !== anchor) close(); }
     function onScroll(e) { if (e.target === pop || (e.target.nodeType === 1 && pop.contains(e.target))) return; close(); }
@@ -2135,6 +2180,12 @@
     });
     var al = state.sections.alta, na = al && al.on && al.v ? huecos(al.v.otra).length : 0;
     if (na) out.push({ sec: 'alta', fid: 'otra', k: 'ova', warn: true, empty: true, ok: false, label: 'Indicaciones al alta: ' + na + (na === 1 ? ' espacio de tu texto' : ' espacios de tu texto') });
+    // Pendientes que deja una función (p. ej. Modo sala): state._falta = [{ k, sec, fid, label, soft }]; se dan por resueltos al llenar el campo o al confirmarlos
+    (Array.isArray(state._falta) ? state._falta : []).forEach(function (x) {
+      var ss = isObj(x) && x.label && state.sections[x.sec]; if (!ss) return; var val = x.fid ? ss.v[x.fid] : '', f = x.fid && ((SEC[x.sec] || {}).fields || []).filter(function (y) { return y.id === x.fid; })[0];
+      if (f && !showOk(f, ss.v, fieldCtx(SEC[x.sec]))) return;
+      out.push({ sec: x.sec, fid: x.fid || '', k: 'ft|' + x.k, label: String(x.label), ok: x.soft ? !!(state._qc && state._qc['ft|' + x.k]) : h.has(val), empty: !x.soft && !h.has(val), warn: true });
+    });
     // Indicación: dato real (no se asume); sin ella el informe queda incompleto. En EDA + Colono basta una.
     var ind = indicItems();
     if (ind.length) { var anyInd = ind.some(function (x) { return x.ok; }); out.unshift(anyInd ? ind.filter(function (x) { return x.ok; })[0] : ind[0]); }
@@ -2660,6 +2711,7 @@
     // «3 x 3 cm», «3 por 2,5 cm»: la unidad vale para las dos medidas (Lucho, dictado)
     q = q.replace(/(\d+(?:[.,]\d+)?)\s*(?:x|×|por)\s*(\d+(?:[.,]\d+)?)\s*(mm|cm)\b/g, '$1$3 x$2$3');
     q = q.replace(/(\d+(?:[.,]\d+)?)\s*(mm|cm)\b/g, '$1$2'); // "4 cm" → un token
+    q = q.replace(/(\d+(?:[.,]\d+)?)\s*min(?:uto)?s?\b/g, '$1min'); // «retiro 9 min»
     q = q.replace(/\ba (?:unos )?(\d+(?:[.,]\d+)?cm)\b/g, 'a@$1'); // «pólipo a 20 cm»: distancia, nunca tamaño (auditoría 1.2.71)
     var raws = q.split(/\s+/).filter(Boolean), toks = raws, neg = {};
     // «sin várices», «no franqueable»: la palabra negada nunca se convierte en su contrario
@@ -2822,7 +2874,7 @@
         if (took[ti]) return;
         var prev = ti ? toks[ti - 1] : '';
         if (SECW[t] && SECW[t] === it.s.id && !F.some(function (f) { return free(f) && /^(chips|multi|select)$/.test(f.type) && optsOf(f).some(function (o) { return norm(o.label) === t; }); })) return; // "gástrica" en estómago: ya dice la sección (salvo que sea una opción: Distribución «Antral»)
-        if (it.lab.indexOf(t) >= 0 && t.length > 1 && !/^\d/.test(t) && !VALSYN[t]) return;
+        if (it.lab.indexOf(t) >= 0 && t.length > 1 && (t.length > 3 || wpos(it.lab, t) >= 2) && !/^\d/.test(t) && !VALSYN[t]) return; // «ip» no es parte de «pólIPo»
         var cm = it.f.id === 'eso_barrett' && t.match(/^c(\d+)m(\d+)$/); // «Barrett C2M4»
         if (cm) { vals.c = +cm[1]; vals.m = +cm[2]; desc.push('C' + cm[1] + 'M' + cm[2]); used[t] = 1; return; }
         if (t === 'lst-ng' && it.f.id === 'col_lst') { vals.tipo = ''; desc.push('no granular: falta el subtipo'); used[t] = 1; return; }
@@ -2898,6 +2950,12 @@
           if (pre.length > 1) { amb = amb || true; var dv = all.filter(function (x) { return x.v === f.default; })[0]; if (dv && pre.indexOf(dv) < 0 && f.type !== 'multi' && !locF && pre.every(function (o) { return norm(o.label).split(/[\s\/(),-]+/).indexOf(t) >= 0; })) { if (amb === true) amb = f; } }
           return false;
         });
+        // «pólipo 8 sigmoides ip», «iia»: París escrito sin el «0-» (si no es el grado de otra escala del mismo hallazgo)
+        if (!hit && /^0?-?i(?:s|p|sp|ps|ia|ib|ic|ii)$/.test(t)) {
+          var fp = F.filter(function (f) { return f.id === 'paris' && free(f) && /^(chips|select|multi)$/.test(f.type); })[0], kp = '0-' + t.replace(/^0?-?/, '').replace('ips', 'isp');
+          var op = fp && optsOf(fp).filter(function (o) { return norm(o.v) === kp; })[0];
+          if (op) hit = { f: fp, o: op };
+        }
         if (!hit && amb) { used[t] = 1; if (amb !== true) { vals[amb.id] = ''; desc.push(amb.label + ': por llenar'); } }
         if (hit) setOpt(hit.f, hit.o, t);
       });
@@ -2922,7 +2980,7 @@
       if (scopeSec && q && !shown.length) shown = items.filter(match);
       if (q && !scopeSec) shown = fieldVals(toks).concat(shown);
       if (q && acts.length) shown = shown.concat(acts.filter(function (a) { return toks.every(function (t) { return a.hay.indexOf(t) >= 0 || (SYN[t] || []).some(function (x) { return a.hay.indexOf(x) >= 0; }); }); }).slice(0, 6));
-      if (q) { shown.forEach(function (it) { it._sc = score(it, q, toks); }); shown.sort(function (a, b) { return b._sc - a._sc; }); }
+      if (q) { nomb = toks.length > 1 && toks[0].length >= 4 && shown.some(function (it) { return !it.act && wpos(it.lab, toks[0]) === 3; }) ? toks[0] : ''; shown.forEach(function (it) { it._sc = score(it, q, toks); }); shown.sort(function (a, b) { return b._sc - a._sc; }); }
       else {
         // sin texto: arriba los más usados por ti (o, sin historial, los más frecuentes); el resto agrupado
         var exPref = function (a, b) { return multiEx && cEx ? (b.ex === cEx) - (a.ex === cEx) : 0; };
@@ -3001,7 +3059,8 @@
       var valOf = function (f, r) {
         if (f.type === 'num' || f.type === 'size') { var m = r.match(/^(\d+(?:[.,]\d+)?)(min|mm)?$/); if (!m) return null; var x = Number(m[1].replace(',', '.')); if (x < (f.min != null ? f.min : 0) || (f.max != null && x > f.max)) return null; return { v: x, label: fmtN(x) + (f.unit ? ' ' + f.unit : '') }; }
         var O = optsOf(f), c = cmp(r), rr = /^\d$/.test(r) && ROMAN[+r] ? cmp(ROMAN[+r]) : null;
-        var o = O.filter(function (o) { return cmp(o.label) === c || cmp(o.v) === c || (rr && (cmp(o.label) === rr || cmp(o.v) === rr)); })[0]
+        var gn = function (x) { return x.length > 4 ? x.replace(/[oa]$/, '') : x; }; // «ureasa negativa» = Negativo
+        var o = O.filter(function (o) { return cmp(o.label) === c || cmp(o.v) === c || gn(cmp(o.label)) === gn(c) || (rr && (cmp(o.label) === rr || cmp(o.v) === rr)); })[0]
           || (c.length >= 3 ? O.filter(function (o) { return norm(o.label).split(/[\s()\/-]+/).some(function (w) { return w.indexOf(c) === 0; }); })[0] : null);
         return o ? { v: o.v, label: o.label } : null;
       };
@@ -3028,6 +3087,7 @@
       });
     }
     function wi(it) { return (it.f.where || []).indexOf(it.s.id); }
+    var nomb = ''; // primera palabra escrita cuando es el nombre de un hallazgo de la lista
     function score(it, q, toks) {
       if (it.fvk) return 1000;
       if (it.act) {
@@ -3037,6 +3097,8 @@
       }
       var sc = it.pv && it.pv.cnt ? 150 : 0;
       sc += it.pv ? Object.keys(it.pv.vals).length * (toks.length > 1 ? 35 : 10) : 0;
+      // «subepitelial cuerpo 20mm»: el hallazgo que se llama así gana al que solo la tiene como una opción más (TNE «Aspecto: subepitelial»)
+      if (nomb && !wpos(it.lab, nomb)) sc -= it.pv && it.pv.used[nomb] ? 120 : 30;
       if (it.lab.indexOf(q) === 0) sc += 100; else if (wpos(it.lab, q) >= 2) sc += 40;
       // "polipo sigmoides": la primera palabra nombra el hallazgo; gana a otro hallazgo que solo calza por sus valores
       else if (toks.length > 1 && toks[0].length >= 3 && it.lab.indexOf(toks[0]) === 0) sc += 80;
@@ -3079,12 +3141,12 @@
 
   // ---------- templates ----------
   function templates() { var T = lsGet(LS.tpl, []); return Array.isArray(T) ? T.filter(function (t) { return isObj(t) && isObj(t.state); }) : []; }
-  function stripState(st) { var c = clone(st); delete c._rid; delete c._mapa; delete c._qc; delete c._ctx; delete c._fr; delete c._frOff; Object.keys(c.sections).forEach(function (k) { delete c.sections[k]._min; if (SEC[k] && SEC[k].kind === 'footer' && c.sections[k].on === false && !gusOn(footKey(SEC[k]))) delete c.sections[k].on; /* apagada por gusto del usuario, no por la plantilla */ (c.sections[k].findings || []).forEach(function (f) { delete f._tag; delete f._min; if (isObj(f.ask)) f.ask = Object.keys(f.ask); }); });
+  function stripState(st) { var c = clone(st); delete c._rid; delete c._mapa; delete c._qc; delete c._ctx; delete c._fr; delete c._frOff; delete c._falta; delete c._cop; Object.keys(c.sections).forEach(function (k) { delete c.sections[k]._min; if (SEC[k] && SEC[k].kind === 'footer' && c.sections[k].on === false && !gusOn(footKey(SEC[k]))) delete c.sections[k].on; /* apagada por gusto del usuario, no por la plantilla */ (c.sections[k].findings || []).forEach(function (f) { delete f._tag; delete f._min; if (isObj(f.ask)) f.ask = Object.keys(f.ask); }); });
     // lo escrito a mano sobre este paciente no viaja a los siguientes (al editar una plantilla sí se guarda: ahí es intencional)
     if (!tplEdit) [['eda_datos', ['indicacion_otra', 'derivante']], ['col_datos', ['indic_txt', 'derivante']]].forEach(function (x) { var sv = c.sections[x[0]] && c.sections[x[0]].v; if (sv) x[1].forEach(function (k) { if (sv[k]) sv[k] = ''; }); });
     return c; }
   function loadState(st, label) {
-    snapshot();
+    snapshot(); var ea = estUlt; estUlt = null;
     var s = clone(st); s.exam = s.exam || state.exam;
     // presets pueden ser parciales: partir de un estado fresco
     var base = freshState(s.exam);
@@ -3104,7 +3166,8 @@
       state = ensure(base);
     } catch (e) { console.error('Plantilla no válida', e); state = ensure(popUndo(true)); toast('No se pudo cargar la plantilla'); renderAll(); return; }
     try { document.dispatchEvent(new CustomEvent('endo:loadstate', { detail: { label: label } })); } catch (e) { }
-    renderAll(); toast('Plantilla cargada: ' + label + (lost ? ' · ' + lost + ' hallazgo' + (lost > 1 ? 's' : '') + ' ya no existe' + (lost > 1 ? 'n' : '') + ' y se omiti' + (lost > 1 ? 'eron' : 'ó') : ''));
+    renderAll(); estIni(); if (!lost && estAviso(ea, 'Plantilla cargada: ' + label)) return;
+    toast('Plantilla cargada: ' + label + (lost ? ' · ' + lost + ' hallazgo' + (lost > 1 ? 's' : '') + ' ya no existe' + (lost > 1 ? 'n' : '') + ' y se omiti' + (lost > 1 ? 'eron' : 'ó') : ''));
   }
   var TPL_EX = ['eda', 'colono', 'ambos'];
   // buscador de plantillas: todas las palabras, sin tildes, en el nombre, el grupo o los sinónimos (kw)
@@ -3276,7 +3339,7 @@
   function logReg() {
     try {
       if (!state || $('#home:not(.out)')) return;
-      if (!state._rid) state._rid = uid() + uid();
+      if (!state._rid) state._rid = uid() + uid(); state._cop = estFirma(state);
       var r = regRecord(), L = regList(), i = -1;
       L.forEach(function (x, j) { if (x.id === r.id) i = j; });
       if (i >= 0) { r.fecha = L[i].fecha || r.fecha; if (!r.adenoHist && L[i].adenoHist) r.adenoHist = L[i].adenoHist; if (!r.serrHist && L[i].serrHist) r.serrHist = L[i].serrHist; L[i] = r; } else L.push(r);
@@ -3447,7 +3510,10 @@
 
   // ---------- toast ----------
   var tT; function toast(msg, ms, act) {
+    var mm = window.matchMedia || function () { return {}; }, q = $('#qual'), r = q && !mm('(max-width: 820px)').matches && !$('.ov') && !$('#home') && q.offsetParent ? q.getBoundingClientRect() : null;
+    if (mm('(hover: none) and (pointer: coarse)').matches) msg = String(msg).replace(/Ctrl\+Z/g, '↶'); // en el teléfono no hay teclado: el botón de deshacer
     var t = $('#toast'); t.textContent = msg; t.classList.toggle('act', !!act);
+    t.style.bottom = r && r.top > 200 && r.top < window.innerHeight - 24 ? Math.round(window.innerHeight - r.top + 10) + 'px' : ''; // sin tapar «Confirmar N datos»
     if (act) t.appendChild(el('button', { type: 'button', class: 'tbtn', text: act.label, onclick: function () { t.classList.remove('show'); act.fn(); } }));
     t.classList.add('show'); clearTimeout(tT); tT = setTimeout(function () { t.classList.remove('show'); }, ms || 1800);
   }
@@ -3496,7 +3562,8 @@
     var falt = pq.filter(function (x) { return x.empty; }), def = pq.filter(function (x) { return !x.empty; });
     var hoja = isP && !!(lastModel && lastModel.medrec), ck = null, gone = false;
     var ov = el('div', { class: 'ov guardov' + (pend.length ? ' dcov' : '') });
-    var close = function () { ov.remove(); document.removeEventListener('keydown', onK, true); };
+    var antes = document.activeElement;
+    var close = function () { var in1 = ov.contains(document.activeElement) || document.activeElement === document.body; ov.remove(); document.removeEventListener('keydown', onK, true); if (in1 && antes && antes.isConnected && antes !== document.body) try { antes.focus({ preventScroll: true }); } catch (e) { } };
     var mob = function () { if (window.matchMedia && window.matchMedia('(max-width: 820px)').matches) mview('ed'); };
     var goQ = function (x) { close(); mob(); goField(x.sec, x.fid); };
     var listo = function () { return pend.every(function (k) { return done[k]; }); };
@@ -3516,16 +3583,19 @@
     var lc = function (x) { return x.label.charAt(0).toLowerCase() + x.label.slice(1); };
     var sinTxt = falt.length > 2 ? falt.length + ' datos' : falt.map(lc).join(' ni ');
     var bGo = el('button', { class: 'btn primary', type: 'button', text: falt.length ? Verb + ' sin ' + sinTxt : st.length || nc.length ? Verb + ' igual' : Verb, title: (falt.length ? Verb + ' sin ' + sinTxt : Verb) + ' (Enter)', onclick: run });
+    // con teclado: 1, 2 o 3 responden la fila en turno; Tab no se sale del aviso (v1.2.79)
+    var turno = function () { var q = null; Array.prototype.forEach.call(ov.querySelectorAll('.dcrow'), function (x) { var t = !q && !done[x._k]; if (t) q = x; x.classList.toggle('turno', t); }); return q; };
     var upd = function () {
-      bGo.disabled = !listo(); if (bGo.disabled) return; ov.classList.remove('dcov');
+      bGo.disabled = !listo(); turno(); if (bGo.disabled) return; ov.classList.remove('dcov');
       setTimeout(function () { try { bGo.focus(); } catch (e) { } }, 0);
       // respondida la última fila y sin nada más que mostrar, sigue solo (ahorra un clic; UX-7)
       if (pend.length && !falt.length && !st.length && !nc.length && !hoja) setTimeout(function () { if (ov.isConnected) run(); }, 250);
     };
     var row = function (k, label, opts) {
       var r = el('div', { class: 'dcrow' }, [el('b', { text: label })]);
-      opts.forEach(function (o) {
-        var b = el('button', { class: 'chip' + (o.on ? ' cur' : ''), type: 'button', text: o.label, title: o.on ? 'Valor actual: clic para confirmarlo' : '', onclick: function () {
+      r._k = k;
+      opts.forEach(function (o, i) {
+        var b = el('button', { class: 'chip' + (o.on ? ' cur' : ''), type: 'button', 'data-k': i + 1, text: o.label, title: o.on ? 'Valor actual: clic para confirmarlo' : '', onclick: function () {
           if (o.duda && !b._ok) { b._ok = 1; r.appendChild(el('div', { class: 'gsm', style: 'flex:1 1 100%;color:var(--warn)', text: o.duda })); return; }
           Array.prototype.forEach.call(r.querySelectorAll('.chip'), function (x) { x.classList.remove('on'); }); b.classList.add('on');
           o.fn(); done[k] = true; dcMark(k, o.no); upd();
@@ -3556,7 +3626,7 @@
     if (hoja) { ck = el('input', { type: 'checkbox' }); ck.checked = settings.hojaPrint !== false; ck.onchange = function () { settings.hojaPrint = ck.checked; lsSet(LS.set, settings); }; }
     var hayAviso = falt.length || st.length || nc.length;
     ov.onclick = function (e) { if (e.target === ov) close(); };
-    ov.appendChild(el('div', { class: 'modal guardm dcm', role: 'alertdialog', 'aria-label': 'Antes de ' + verb }, [
+    ov.appendChild(el('div', { class: 'modal guardm dcm', role: 'alertdialog', 'aria-modal': 'true', tabindex: '-1', 'aria-label': 'Antes de ' + verb }, [
       el('h2', { text: 'Antes de ' + verb }),
       pend.length ? el('div', { class: 'sub', text: 'Confirma con un clic:' }) : hayAviso ? el('div', { class: 'sub', text: 'Revisa estos datos del informe (clic en uno para ir a él):' }) : null].concat(rows, [
       nc.length ? el('div', { class: 'gq coh' }, [el('b', { text: '⚠ No calza:' })].concat(nc.map(function (x) { return el('a', { href: '#', text: x.t, title: 'Ir a este dato', onclick: function (e) { e.preventDefault(); goC(x); } }); }))) : null,
@@ -3570,11 +3640,16 @@
         el('button', { class: 'btn', type: 'button', text: hayAviso ? 'Revisar' : 'Volver', title: 'Volver al informe (Esc)', onclick: hayAviso ? review : close }), bGo])])));
     function onK(e) {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (pend.length) close(); else review(); }
-      else if (e.key === 'Enter' && !e.shiftKey && !e.altKey) { var ae = document.activeElement; if (ae && ae.tagName === 'BUTTON' && ov.contains(ae) && ae !== bGo) return; e.preventDefault(); e.stopPropagation(); run(); }
+      else if (e.key === 'Enter' && !e.shiftKey && !e.altKey) { var ae = document.activeElement; if (ae && /^(BUTTON|A)$/.test(ae.tagName) && ov.contains(ae) && ae !== bGo) { e.stopPropagation(); return; } e.preventDefault(); e.stopPropagation(); run(); }
+      else if (/^[1-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { var q = turno(), c = q && q.querySelectorAll('.chip')[+e.key - 1]; if (c) { e.preventDefault(); e.stopPropagation(); c.click(); } }
+      else if (e.key === 'Tab') {
+        var F = Array.prototype.filter.call(ov.querySelectorAll('button, a[href], input'), function (x) { return !x.disabled && x.offsetParent; }), i = F.indexOf(document.activeElement); if (!F.length) return;
+        e.preventDefault(); e.stopPropagation(); F[i < 0 ? (e.shiftKey ? F.length - 1 : 0) : (i + (e.shiftKey ? F.length - 1 : 1)) % F.length].focus();
+      }
     }
     document.addEventListener('keydown', onK, true);
     document.body.appendChild(ov);
-    bGo.disabled = !listo(); if (!bGo.disabled) try { bGo.focus(); } catch (e) { }
+    bGo.disabled = !listo(); turno(); try { (bGo.disabled ? $('.guardm', ov) : bGo).focus({ preventScroll: true }); } catch (e) { }
   }
   // imprimir solo la hoja de recomendaciones para el médico (v1.2.33)
   function printMed() {
@@ -3792,9 +3867,10 @@
     snapshot(); var prev = undoStack.pop(); // Ctrl+Z debe traer también los datos del paciente anterior
     resetPatient();
     if ($('#home')) hideHome();
-    loadState(normalState(ex), NORMAL_LABEL[ex] || 'Informe normal');
+    var ea = estUlt; loadState(normalState(ex), NORMAL_LABEL[ex] || 'Informe normal');
     if (prev && undoStack.length) undoStack[undoStack.length - 1] = prev;
     window.scrollTo({ top: 0 });
+    if (estAviso(ea, NORMAL_LABEL[ex])) return;
     toast(NORMAL_LABEL[ex] + ': informe completo normal. Edita solo lo distinto' + (examList(ex).indexOf('colono') >= 0 ? ' (anota el tiempo de retiro)' : '') + ' · Ctrl+Z para recuperar', 4200);
   }
   // frecuencia clínica de los escenarios (las 7 primeras se ven en el inicio)
@@ -3806,11 +3882,12 @@
     if (tplEdit) endTplEdit();
     var old = $('#home'); if (old) old.remove();
     document.body.classList.add('at-home');
-    var di = draftInfo(state);
+    var ft = 0; try { ft = window.EndoUI.fotos.count(); } catch (e) { }
+    var di = draftInfo(state) || (state && (ft || h.has(patient.nombre) || h.has(patient.rut)) ? { n: 0, fr: 0, exam: state.exam, ed: true } : null); // con fotos o paciente ya es un informe en curso
     var go = function (ex, cont) {
-      if (!cont) { snapshot(); state = freshState(ex); resetPatient(); } else if (state.exam !== ex) { moveFrascos(state.exam, ex); state.exam = ex; }
-      hideHome(); renderAll(); window.scrollTo({ top: 0 });
-      toast(cont ? 'Continuando informe' : (ex === 'colono' ? 'Colonoscopia' : ex === 'ambos' ? 'EDA + Colonoscopia' : 'Endoscopia alta') + ': todo normal, agrega hallazgos');
+      var ea = null; if (!cont) { snapshot(); resetPatient(); ea = estUlt; estUlt = null; state = freshState(ex); } else if (state.exam !== ex) { moveFrascos(state.exam, ex); state.exam = ex; }
+      hideHome(); renderAll(); if (!cont) estIni(); window.scrollTo({ top: 0 });
+      if (!estAviso(ea, ex === 'colono' ? 'Colonoscopia nueva' : ex === 'ambos' ? 'EDA + colonoscopia nuevas' : 'EDA nueva')) toast(cont ? 'Continuando informe' : (ex === 'colono' ? 'Colonoscopia' : ex === 'ambos' ? 'EDA + Colonoscopia' : 'Endoscopia alta') + ': todo normal, agrega hallazgos');
       setTimeout(function () { var b = document.querySelector('.searchbtn'); if (b) try { b.focus({ preventScroll: true }); } catch (e) { } }, 50);
     };
     var quick = function (ex) {
@@ -3911,6 +3988,17 @@
         quick(ex)]);
       return c;
     };
+    var curso = [];
+    if (di) curso.push(el('button', { class: 'hcont', type: 'button', html: '<span><b>Continuar informe en curso</b><small>' + (EXAMS[di.exam] || 'EDA + Colonoscopia') + ' · ' + (di.ed ? 'datos editados' : di.n + (di.n === 1 ? ' hallazgo' : ' hallazgos')) + (di.fr ? ' · ' + di.fr + (di.fr === 1 ? ' frasco' : ' frascos') : '') + '</small></span><span class="hkey">C</span>', onclick: function () { go(di.exam, true); }}));
+    estL().forEach(function (x) {
+      var q = estNombre(x), w = el('div', { class: 'hestw' }, [
+        el('button', { class: 'hcont hest', type: 'button', title: 'Seguir este informe donde lo dejaste', onclick: function () { estRetoma(x.s._rid); } }, [el('span', {}, [el('b', { text: q.exam + ' a medias' }), el('small', { text: q.det + ' · ' + (q.hace < 1 ? 'recién' : q.hace < 60 ? 'hace ' + q.hace + ' min' : 'hace ' + Math.round(q.hace / 60) + ' h') })])]),
+        el('button', { class: 'hestx', type: 'button', text: '✕', title: 'Descartar este informe', 'aria-label': 'Descartar ' + q.exam + ' a medias', onclick: function (e) {
+          var b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = '¿Descartar?'; setTimeout(function () { if (b.isConnected) { delete b.dataset.sure; b.textContent = '✕'; } }, 3000); return; }
+          var y = estSaca(x.s._rid); if (y) estSuelta(y); w.remove();
+        } })]);
+      curso.push(w);
+    });
     var ov = el('div', { id: 'home', class: 'home', role: 'dialog', 'aria-label': 'Elegir examen' }, [
       el('div', { class: 'hin' }, [
         // esquina superior derecha: aviso de actualización (lo llena features/actualizar.js), usuario (perfil.js) y Ajustes (v1.2.18, Lucho)
@@ -3918,14 +4006,14 @@
         el('div', { class: 'hbrand', html: '<span class="hlogo">' + APP_LOGO(26) + '</span><span><b>EndoInforme</b><small>Informes endoscópicos en clics</small></span>' }),
         el('h1', { class: 'hh', text: '¿Qué vas a informar?' }),
         el('p', { class: 'hp', text: 'Elige el examen. Parte con un informe normal completo y solo agregas los hallazgos.' }),
+        curso.length ? el('div', { class: 'hcurso', role: 'group', 'aria-label': 'Informes a medias' }, curso) : null,
         el('div', { class: 'hgrid' }, [
           card('eda', 'Endoscopia alta', 'EDA · esófago, estómago y duodeno', '1'),
           card('colono', 'Colonoscopia', 'Íleon, colon y recto', '2')]),
         el('div', { class: 'hrow' }, [
           // "normales" en 1 clic también para el combinado (con Boston 9, ciego e ileoscopia, como Colonoscopia normal) (UX-4)
           el('div', { class: 'hbothw' }, [el('button', { class: 'hboth', type: 'button', html: HOME_ICON.ambos + '<span><b>EDA + Colonoscopia</b><small>Mismo paciente, un informe</small></span><span class="hkey">3</span>', onclick: function () { go('ambos'); } }),
-            el('button', { class: 'hnorm', type: 'button', 'data-normal': 'ambos', html: '<span class="hnck">✓</span>' + esc(NORMAL_LABEL.ambos) + '<small>1 clic · Boston 9</small>', title: 'Cargar ' + NORMAL_LABEL.ambos + ' completos y editar solo lo distinto', onclick: function (e) { e.stopPropagation(); loadNormal('ambos'); } }), quick('ambos')]),
-          di ? el('button', { class: 'hcont', type: 'button', html: '<span><b>Continuar informe en curso</b><small>' + (EXAMS[di.exam] || 'EDA + Colonoscopia') + ' · ' + (di.ed ? 'datos editados' : di.n + (di.n === 1 ? ' hallazgo' : ' hallazgos')) + (di.fr ? ' · ' + di.fr + (di.fr === 1 ? ' frasco' : ' frascos') : '') + '</small></span><span class="hkey">C</span>', onclick: function () { go(di.exam, true); } }) : null]),
+            el('button', { class: 'hnorm', type: 'button', 'data-normal': 'ambos', html: '<span class="hnck">✓</span>' + esc(NORMAL_LABEL.ambos) + '<small>1 clic · Boston 9</small>', title: 'Cargar ' + NORMAL_LABEL.ambos + ' completos y editar solo lo distinto', onclick: function (e) { e.stopPropagation(); loadNormal('ambos'); } }), quick('ambos')])]),
         el('p', { class: 'hfoot', text: 'Tus datos quedan solo en este computador · Funciona sin internet' })])]);
     document.body.appendChild(ov);
     if (homeKeyH) document.removeEventListener('keydown', homeKeyH, true); // un solo listener del Inicio (no se acumulan al redibujarlo)
@@ -4136,7 +4224,7 @@
   // Probar algo sobre un informe de mentira (features/pegar.js: reconocer hallazgos del Word), sin tocar el que está abierto
   window.EndoUI.probar = function (exam, fn) { var old = state; state = freshState(exam); try { return fn(state); } finally { state = old; } };
   window.EndoUI.huecos = huecos;
-  window.EndoUI.rapido = { snapshot: snapshot, renderAll: renderAll, copy: function (p) { copy(p); }, addSydney: addSydney, SYDNEY: SYDNEY, newReport: function (ex) { if (tplEdit) endTplEdit(); snapshot(); state = freshState(ex); resetPatient(); hideHome(); renderAll(); }, undoGroup: function (fn) { snapshot(); var top = undoStack[undoStack.length - 1]; try { fn(); } finally { var i = undoStack.lastIndexOf(top); if (i >= 0) undoStack.splice(i + 1); } }, templates: function () { return templates(); }, resolver: function (o) { return openPalette(null, Object.assign({ headless: true }, o || {})); }, palQuery: function (q) { return palQuery(q); }, addFrasco: function (sitio, n, ex) { return addFrasco(sitio, n, true, true, ex); }, resetPatient: function () { resetPatient(); }, toast: function (m, ms, a) { toast(m, ms, a); } };
+  window.EndoUI.rapido = { snapshot: snapshot, renderAll: renderAll, copy: function (p) { copy(p); }, addSydney: addSydney, SYDNEY: SYDNEY, newReport: function (ex) { if (tplEdit) endTplEdit(); snapshot(); resetPatient(); var ea = estUlt; estUlt = null; state = freshState(ex); hideHome(); renderAll(); estIni(); estAviso(ea, 'Informe nuevo'); }, undoGroup: function (fn) { snapshot(); var top = undoStack[undoStack.length - 1]; try { fn(); } finally { var i = undoStack.lastIndexOf(top); if (i >= 0) undoStack.splice(i + 1); } }, templates: function () { return templates(); }, resolver: function (o) { return openPalette(null, Object.assign({ headless: true }, o || {})); }, palQuery: function (q) { return palQuery(q); }, addFrasco: function (sitio, n, ex) { return addFrasco(sitio, n, true, true, ex); }, resetPatient: function () { resetPatient(); }, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.mapa = { undo: undo, soloConcl: soloConcl, tight: unitTight, upper: upper, quickFields: quickFields, splitFields: splitFields, fieldCtx: fieldCtx, SEC: SEC, FIND: FIND, findingsFor: findingsFor, useCmp: useCmp, locChoices: locChoices, goFinding: goFinding, goSection: goSection, flashFind: flashFind, renderAll: renderAll, snapshot: snapshot, mview: mview, norm: norm, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.ctx = { SEC: SEC, FIND: FIND, secDefaults: secDefaults, initVals: initVals, addFinding: addFinding, snapshot: snapshot, renderAll: renderAll, flashFind: flashFind, goSection: goSection, examList: examList, norm: norm, undoGroup: function (fn) { window.EndoUI.rapido.undoGroup(fn); }, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.gustos = { on: gusOn, set: gusSet, poner: function (k, v) { if (GUS.indexOf(k) < 0) return; if (v === undefined) delete settings[k]; else settings[k] = v; lsSet(LS.set, settings); document.dispatchEvent(new CustomEvent('endo:gustos')); }, usuario: gusUser, lista: function () { return gusList().map(function (x) { return x[0]; }); } };
