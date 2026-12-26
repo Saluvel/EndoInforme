@@ -140,7 +140,7 @@ function renderReview(first) {
   var sh = src.cloneNode(true);
   sh.classList.add('rvsheet'); if (!first) sh.style.animation = 'none';
   Array.prototype.forEach.call(sh.querySelectorAll('[id]'), function (e) { e.removeAttribute('id'); });
-  Array.prototype.forEach.call(sh.querySelectorAll('.mcfg, .mlogoadd, .fotedit, .mfp, .vivsw, .vivblk.off, .mapsw, .mapblk.off, .mrbar'), function (e) { e.remove(); });
+  Array.prototype.forEach.call(sh.querySelectorAll('.mcfg, .mlogoadd, .fotedit, .mfp, .vivsw, .tutb, .vivblk.off, .mapsw, .mapblk.off, .mrbar'), function (e) { e.remove(); });
   Array.prototype.forEach.call(sh.querySelectorAll('a.vivqr'), function (e) { e.removeAttribute('href'); }); // en la copia el código es solo dibujo: con el enlace vivo, un toque sacaba de la app
   // datos del paciente: misma información que la hoja; si se edita aquí, se escribe en la hoja (solo memoria)
   var oi = src.querySelectorAll('.memb input'), ci = sh.querySelectorAll('.memb input');

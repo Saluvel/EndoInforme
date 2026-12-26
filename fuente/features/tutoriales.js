@@ -33,13 +33,13 @@ function de(id) { return T.filter(function (t) { return t.id === id; })[0]; }
 // A) DENTRO DEL MARCO: la app ya arrancó con su memoria propia; aquí se mueve el dedo
 // ===================================================================================================================
 if (window.ENDO_DEMO) {
-  U.tutor = { boton: function () { return null; }, lista: T }; // sin «Ver cómo funciona» dentro del ejemplo
+  U.tutor = { boton: function () { return null; }, visto: function () { return true; }, lista: T }; // sin «Ver cómo funciona» dentro del ejemplo
   var O = window.ENDO_DEMO, quieto = !!O.q, rap = O.v || 1, pausa = false, espera = null, dedo = null, ult = [window.innerWidth / 2, window.innerHeight * .8], cap = null;
   var di = function (m) { m.endodemo = O.k; try { window.parent.postMessage(m, '*'); } catch (e) { } };
   window.addEventListener('message', function (e) { if (e.source !== window.parent || !e.data || !e.data.endodemo) return; if (e.data.a === 'sigue') { pausa = false; if (espera) { var f = espera; espera = null; f(); } } if (e.data.a === 'pausa') pausa = true; });
   // esperar (la pausa detiene el reloj)
   var w = function (ms) { return new Promise(function (r) { var q = ms / rap, t = Date.now(), f = function () { var a = Date.now(); if (!pausa) q -= a - t; t = a; if (q <= 0) r(); else setTimeout(f, Math.min(Math.max(q, 4), 60)); }; f(); }); };
-  var hasta = function (f, ms) { var t = Date.now() + (ms || 5000); return new Promise(function (r, no) { (function g() { var x = null; try { x = f(); } catch (e) { } if (x) return r(x); if (Date.now() > t) return no(new Error('no llegó: ' + String(f).slice(0, 90))); setTimeout(g, 40); })(); }); };
+  var hasta = function (f, ms) { var t = (ms || 5000) / 40; /* en vueltas, no en reloj: con la pestaña oculta el navegador frena los relojes */ return new Promise(function (r, no) { (function g() { var x = null; try { x = f(); } catch (e) { } if (x) return r(x); if (--t < 0) return no(new Error('no llegó: ' + String(f).slice(0, 90))); setTimeout(g, 40); })(); }); };
   var Q = function (s, o) { return (o || DOC).querySelector(s); }, QA = function (s, o) { return [].slice.call((o || DOC).querySelectorAll(s)); }, ve = function (e) { return !!(e && e.getClientRects().length); };
   var con = function (s, re, o) { return QA(s, o).filter(function (e) { return ve(e) && re.test(e.textContent); })[0]; };
   var pon = function (x, y, ap) { if (!dedo) { dedo = DOC.createElement('div'); dedo.id = 'tutdedo'; DOC.documentElement.appendChild(dedo); } dedo.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + (ap ? .8 : 1) + ')'; dedo.className = ap ? 'si ap' : 'si'; };
@@ -99,8 +99,8 @@ if (window.ENDO_DEMO) {
       pasos: [async function () { await w(1200); }, async function () { await arrastra([centro(Q('.hlti')), centro(Q('.hlz[data-s="cuerpo"]'))], 1000); await w(500); }, async function () { await toca(QA('.hlmk circle').filter(ve)[0], 700); await toca(Q('.hlz[data-s="bulbo"]'), 600); fuera(); await w(1200); }] },
     entredos: { antes: async function () { await nuevo('colono'); var f = agrega('colon', 'col_polipo', { loc: 'ciego', size: 8, paris: '0-Is' }); f._min = false; U.rapido.renderAll(); tarjetas(); if (window.innerWidth < 821) U.mapa.mview('ed'); await w(200); var c = await hasta(function () { return campo(S().colon.findings[0], 'paris'); }); await muestra(c, 'center'); },
       pasos: [async function () { await w(600); await toca(QA('.scl', campo(S().colon.findings[0], 'paris')).filter(ve)[0], 900); }, async function () { var r = (await hasta(function () { return Q('.edriel'); })).getBoundingClientRect(), y = r.top + 20; await arrastra([[r.left + r.width * .5, y], [r.left + r.width * .74, y], [r.left + r.width * .3, y], [r.left + r.width * .46, y]], 2800); await w(400); }, async function () { await toca('.edusar', 500); fuera(); await w(1200); }] },
-    lugares: { antes: async function () { await nuevo('colono'); await w(300); },
-      pasos: [async function () { await w(1000); }, async function () { suma('colon transverso', 6); await w(2400); }, async function () { suma('colon sigmoides', 9); await w(2400); }] },
+    lugares: { antes: async function () { await nuevo('colono'); papel(); await w(300); },
+      pasos: [async function () { await w(1000); }, async function () { suma('colon transverso', 6); await sitios(); }, async function () { suma('colon sigmoides', 9); await sitios(); }] },
     sala: { antes: async function () { U.sala.open('eda'); await w(400); U.sala.go('bulbo'); agrega('duodeno', 'hem_ulcera', { loc: 'bulbo cara anterior', forrest: 'Ib', size: 10, tx: ['adrenalina', 'clips'] }); await hasta(function () { return con('.sacf', /Adrenalina/); }); await w(300); },
       pasos: [async function () { for (var i = 0; i < 3; i++) await toca(Q('.btn.primary', con('.sacf', /Adrenalina/)), 260); await w(300); }, async function () { for (var i = 0; i < 2; i++) await toca(Q('.btn.primary', con('.sacf', /Hemoclips/)), 260); await w(500); }, async function () { await toca(await hasta(function () { return con('.sacf.res .chip', /Hemostasia lograda/); }), 500); fuera(); await w(1300); }] },
     preguntan: { antes: async function () { await nuevo('colono'); agrega('recto', 'col_neoplasia', {}); papel(); await muestra(await hasta(function () { return ve(Q('.pgdib svg')) && Q('.pgdib svg'); }), 'center'); },
@@ -116,6 +116,7 @@ if (window.ENDO_DEMO) {
   };
   var botonCopia = function () { return QA('#pvbar .btn.primary, .fab').filter(ve)[0]; };
   var tb = function (c, f) { var r = Q('.tbtab').getBoundingClientRect(); return [r.left + (c + .5) * r.width / 8, r.top + r.height * (1 - (f + .5) / 6)]; };
+  var sitios = async function () { if (window.innerWidth > 820) return w(2400); var L = [con('#paper p', /pólipo/i), Q('#paper .cc'), Q('#paper .mapblk')]; for (var i = 0; i < L.length; i++) if (L[i]) { await muestra(L[i], 'center'); await w(1100); } }; // en el teléfono la hoja pasa por los cuatro
   var suma = function (loc, mm) { U.addFinding('colon', 'col_polipo', { loc: loc, size: mm }); var F = S().colon.findings; Object.assign(F[F.length - 1].v, { loc: loc, size: mm }); U.rapido.renderAll(); };
   window.addEventListener('load', function () { setTimeout(async function () {
     var g = G[O.k]; try {
@@ -132,7 +133,7 @@ if (window.ENDO_DEMO) {
 // ===================================================================================================================
 if (!U.ventana) return;
 var mk = U.ventana.mk, V = null, ICO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8l5.4-3.4z" fill="currentColor"/></svg>';
-function calmo() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || DOC.documentElement.classList.contains('sinmov'); }
+function calmo() { return !!(U.mov ? U.mov.quieto() : window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
 // la misma página, vuelta a armar con sus propios scripts (idénticos: la CSP los acepta por su hash)
 function pagina() {
   var H = DOC.head, L = [].slice.call(H.querySelectorAll('script,style')).filter(function (e) { return e.hasAttribute('data-endo') || e.tagName === 'STYLE' && e === H.querySelector('style'); });
@@ -140,30 +141,31 @@ function pagina() {
 }
 function marco(o, alto) { var f = DOC.createElement('iframe'); f.setAttribute('sandbox', 'allow-scripts'); f.setAttribute('title', 'Ejemplo'); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.name = 'endodemo:' + JSON.stringify(o); f.style.height = alto + 'px'; f.srcdoc = pagina(); return f; }
 function abre(id) {
-  if (V) V.cierra(); var ini = de(id) ? id : '', win = null, X = V = { cierra: function () { if (win) win.close(); } };
-  win = U.ventana({ cls: 'tutov', titulo: 'Ver cómo funciona', sub: 'Un ejemplo con datos inventados. Tu informe no se toca.', ico: ICO, alCerrar: function () { para(); if (V === X) V = null; }, cuerpo: function (bx) { X.c = mk('div', 'tutc'); bx.appendChild(X.c); if (ini) ver(ini); else lista(); } });
+  if (V) V.cierra(); var ini = de(id) ? id : '', win = null, libre = !!DOC.querySelector('.prim'), X = V = { cierra: function () { if (win) win.close(); } };
+  win = U.ventana({ cls: 'ov tutov' + (DOC.querySelector('.prim') ? ' alto' : ''), titulo: 'Ver cómo funciona', sub: 'Un ejemplo con datos inventados. Tu informe no se toca.', ico: ICO, alCerrar: function () { para(); if (V === X) V = null; }, cuerpo: function (bx) { X.c = mk('div', 'tutc'); bx.appendChild(X.c); if (ini) ver(ini); else lista(); } });
+  X.win = win; if (libre) win.ov.setAttribute('data-libre', ''); // desde «El primer minuto» se ve aunque la app esté con clave
   function para() { clearTimeout(X.t); if (X.oye) { window.removeEventListener('message', X.oye); X.oye = null; } if (X.f) { X.f.remove(); X.f = null; } if (X.ro) { window.removeEventListener('resize', X.ro); X.ro = null; } }
   function lista() {
     para(); var c = X.c; c.innerHTML = ''; c.className = 'tutc'; var u = mk('ul', 'tutli'); T.forEach(function (t) { var li = mk('li'), b = mk('button', 'tutit'); b.type = 'button'; b.innerHTML = ICO; var s = mk('span'); s.appendChild(mk('b', null, t.n)); s.appendChild(mk('small', null, t.d)); b.appendChild(s); b.addEventListener('click', function () { ver(t.id); }); li.appendChild(b); u.appendChild(li); }); c.appendChild(u); var p = u.querySelector('button'); if (p) setTimeout(function () { try { p.focus({ preventScroll: true }); } catch (e) { } }, 50);
   }
   function ver(k) {
-    para(); var t = de(k), q = calmo(), c = X.c, i = T.indexOf(t); c.innerHTML = ''; c.className = 'tutc tutver'; X.k = k; X.paso = -1; X.fin = false; X.pau = false;
+    para(); marca(k); var t = de(k), q = calmo(), c = X.c, i = T.indexOf(t); c.innerHTML = ''; c.className = 'tutc tutver'; X.k = k; X.paso = -1; X.fin = false; X.pau = false;
     var cab = mk('div', 'tutcab'), esc = mk('div', 'tutesc'), caja = mk('div', 'tutcaja'), txt = mk('div', 'tuttx'), ol = mk('ol', 'tutps'), pie = mk('div', 'tutpie'), vivo = mk('div', 'tutvivo');
-    var tt = mk('h3', null, t.n); tt.tabIndex = -1; cab.appendChild(tt); cab.appendChild(mk('p', null, t.d)); txt.appendChild(cab); t.p.forEach(function (x) { ol.appendChild(mk('li', null, x)); }); txt.appendChild(ol); var dn = mk('p', 'tutdon'); dn.appendChild(mk('b', null, 'Dónde está: ')); dn.appendChild(DOC.createTextNode(t.donde + '.')); txt.appendChild(dn); txt.appendChild(pie); txt.appendChild(vivo); vivo.setAttribute('aria-live', 'polite');
+    var tt = mk('h3', null, t.n); tt.tabIndex = -1; cab.appendChild(tt); cab.appendChild(mk('p', null, t.d)); txt.appendChild(cab); t.p.forEach(function (x, j) { ol.appendChild(mk('li', null, x)).setAttribute('data-n', j + 1); }); txt.appendChild(ol); var dn = mk('p', 'tutdon'); dn.appendChild(mk('b', null, 'Dónde está: ')); dn.appendChild(DOC.createTextNode(t.donde + '.')); txt.appendChild(dn); txt.appendChild(pie); txt.appendChild(vivo); vivo.setAttribute('aria-live', 'polite');
     var b1 = mk('button', 'btn primary', q ? 'Siguiente' : 'Pausar'), b2 = mk('button', 'btn', 'Otra vez'), b3 = mk('button', 'btn ghost', 'Ver todos'); [b1, b2, b3].forEach(function (b) { b.type = 'button'; pie.appendChild(b); });
     b1.disabled = true; b2.addEventListener('click', function () { ver(k); }); b3.addEventListener('click', lista); c.appendChild(esc); c.appendChild(txt); esc.appendChild(caja); var pre = mk('div', 'tutpre', 'Preparando el ejemplo…'); caja.appendChild(pre);
     // tamaño: como teléfono; en pantallas grandes, los que necesitan ver todo a la vez van anchos
     var W = esc.clientWidth || 360, ancho = t.w && W >= 560 ? t.w : 390, alto = t.w && W >= 560 ? t.h : t.a || 640, mide = function () { var wA = esc.clientWidth, hA = Math.max(280, window.innerHeight * (window.innerWidth > 820 ? .76 : .6)), s = Math.min(1, wA / ancho, hA / alto); caja.style.width = Math.floor(ancho * s) + 'px'; caja.style.height = Math.floor(alto * s) + 'px'; if (X.f) X.f.style.transform = 'scale(' + s + ')'; };
-    var pasa = function (n) { X.paso = n; [].forEach.call(ol.children, function (li, j) { li.className = j < n ? 'ya' : j === n ? 'es' : ''; if (j === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); }); if (t.p[n]) vivo.textContent = t.p[n]; };
+    var pasa = function (n) { X.paso = n; c.classList.add('va'); [].forEach.call(ol.children, function (li, j) { li.className = j < n ? 'ya' : j === n ? 'es' : ''; if (j === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); }); if (t.p[n]) vivo.textContent = t.p[n]; };
     var manda = function (a) { if (X.f && X.f.contentWindow) X.f.contentWindow.postMessage({ endodemo: k, a: a }, '*'); };
     var falla = function (m) { // el marco no arrancó: queda el ejemplo escrito
-      if (X.f) { X.f.remove(); X.f = null; } clearTimeout(X.t); pre.hidden = false; pre.textContent = 'El ejemplo no pudo abrirse aquí. Los pasos están escritos ' + (window.innerWidth > 820 ? 'al lado.' : 'abajo.'); caja.classList.add('mal'); b1.hidden = true; X.mal = m; [].forEach.call(ol.children, function (li) { li.className = 'ya'; }); };
+      if (X.f) { X.f.remove(); X.f = null; } clearTimeout(X.t); c.classList.remove('va'); pre.hidden = false; pre.textContent = 'El ejemplo no pudo abrirse aquí. Los pasos están escritos ' + (window.innerWidth > 820 ? 'al lado.' : 'abajo.'); caja.classList.add('mal'); b1.hidden = true; X.mal = m; [].forEach.call(ol.children, function (li) { li.className = 'ya'; }); };
     X.oye = function (e) {
       if (!X.f || e.source !== X.f.contentWindow || !e.data || e.data.endodemo !== k) return; var d = e.data;
       if (d.listo) { clearTimeout(X.t); pre.hidden = true; caja.classList.add('listo'); b1.disabled = false; }
       if (d.toca != null) { b1.textContent = d.toca ? 'Siguiente' : 'Empezar'; b1.disabled = false; }
       if (d.paso != null) { pasa(d.paso); if (q) b1.disabled = true; }
-      if (d.fin) { X.fin = true; [].forEach.call(ol.children, function (li) { li.className = 'ya'; li.removeAttribute('aria-current'); }); var s = T[i + 1]; b1.disabled = false; b1.textContent = s ? 'Siguiente: ' + s.n : 'Ver todos'; b3.hidden = !s; }
+      if (d.fin) { X.fin = true; c.classList.remove('va'); [].forEach.call(ol.children, function (li) { li.className = 'ya'; li.removeAttribute('aria-current'); }); var s = T[i + 1]; b1.disabled = false; b1.textContent = s ? 'Siguiente: ' + s.n : 'Ver todos'; b3.hidden = !s; }
       if (d.mal) falla(d.mal);
     };
     b1.addEventListener('click', function () { if (X.fin) { if (T[i + 1]) ver(T[i + 1].id); else lista(); } else if (q) { b1.disabled = true; manda('sigue'); } else { X.pau = !X.pau; b1.textContent = X.pau ? 'Seguir' : 'Pausar'; manda(X.pau ? 'pausa' : 'sigue'); } });
@@ -174,5 +176,25 @@ function abre(id) {
   X.ver = ver; X.lista = lista; return X;
 }
 // el botón que cada función pone en su propia ventana
-function boton(id, corto) { var t = de(id); if (!t) return null; var b = mk('button', 'tutb' + (corto ? ' corto' : '')); b.type = 'button'; b.innerHTML = ICO; if (corto) { b.title = 'Ver cómo funciona'; b.setAttribute('aria-label', 'Ver cómo funciona: ' + t.n); } else b.appendChild(mk('span', null, 'Ver cómo funciona')); b.addEventListener('click', function (e) { e.stopPropagation(); abre(id); }); return b; }
-U.tutor = { abre: abre, boton: boton, lista: T, _x: function () { return V; } };
+function boton(id, corto) { var t = de(id); if (!t) return null; var b = mk('button', 'tutb' + (corto ? ' corto' : '')); b.type = 'button'; b.innerHTML = ICO; if (corto) { b.title = 'Ver cómo funciona'; b.setAttribute('aria-label', 'Ver cómo funciona: ' + t.n); } else b.appendChild(mk('span', null, 'Ver cómo funciona')); b.addEventListener('click', function (e) { e.stopPropagation(); try { b.focus({ preventScroll: true }); } catch (x) { } abre(id); }); return b; }
+// cuáles ya se miraron en este equipo (la franja de estacionados deja de ofrecerlo)
+var VI = 'endoinforme.v1.tutor'; function vistos() { try { return JSON.parse(localStorage.getItem(VI) || '[]') || []; } catch (e) { return []; } }
+function marca(id) { var L = vistos(); if (L.indexOf(id) < 0) { L.push(id); try { localStorage.setItem(VI, JSON.stringify(L)); } catch (e) { } if (id === 'mesa' && U.mesa) U.mesa.pinta(); } }
+// teclado: lo llama core.js antes que nadie, esté lo que esté detrás (galería, sala, tablero…)
+function tecla(e) {
+  if (!V) return; if (e.key === 'Escape') { e.preventDefault(); V.cierra(); return; } if ((e.ctrlKey || e.metaKey) && !/^[cr+\-0]$/i.test(e.key)) { e.preventDefault(); return; }
+  if (e.key === 'Tab') { var f = [].filter.call(V.win.box.querySelectorAll('button'), function (x) { return !x.disabled && x.getClientRects().length; }), i = f.indexOf(DOC.activeElement); if (f.length && (i < 0 || (e.shiftKey ? i === 0 : i === f.length - 1))) { e.preventDefault(); (i < 0 && !e.shiftKey ? f.filter(function (x) { return DOC.activeElement && DOC.activeElement.compareDocumentPosition(x) & 4; })[0] || f[0] : f[e.shiftKey ? f.length - 1 : 0]).focus(); } }
+}
+U.tutor = { abre: abre, boton: boton, tecla: tecla, lista: T, visto: function (id) { return vistos().indexOf(id) >= 0; }, _x: function () { return V; } };
+
+// ---------- la lista completa: en el inicio y en Ajustes (y en el buscador, core.js) ----------
+var N = T.length + ' ejemplos cortos, con datos inventados';
+function casa() {
+  var h = DOC.getElementById('home'), hin = h && (h.querySelector('.hin') || h); if (!hin || hin.querySelector('.tuthome')) return; var b = mk('button', 'calhome tuthome'); b.type = 'button'; b.innerHTML = ICO; b.appendChild(mk('span', null, 'Ver cómo funciona')); b.appendChild(mk('small', null, N)); b.addEventListener('click', function () { abre(); });
+  hin.insertBefore(b, hin.querySelector('.hfoot') || null);
+}
+DOC.addEventListener('endo:settings', function (e) {
+  var m = e.detail && e.detail.box; if (!m || m.querySelector('.tutset')) return; var s = mk('div', 'repset tutset'), i = mk('span', 'repsi'), t = mk('span', 'repst'), b = mk('button', 'btn sm', 'Ver'); i.innerHTML = ICO; t.appendChild(mk('b', null, 'Ver cómo funciona')); t.appendChild(mk('small', null, N + '.')); b.type = 'button';
+  b.addEventListener('click', function () { abre(); }); [i, t, b].forEach(function (x) { s.appendChild(x); }); var R = m.querySelectorAll(':scope > .row'), u = m.querySelector(':scope > .repset:not(.tutset)') || R[R.length - 1]; m.insertBefore(s, u || null);
+});
+var pend = 0; new MutationObserver(function () { if (!pend) pend = setTimeout(function () { pend = 0; casa(); }, 60); }).observe(DOC.body, { childList: true, subtree: true }); casa();

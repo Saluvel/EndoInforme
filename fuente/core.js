@@ -292,6 +292,7 @@
     var cp0 = state._cp, r0 = state._rid; state = ensure(popUndo()); if (cp0 && state._rid === r0) state._cp = cp0; /* lo último copiado sigue siendo lo último copiado */ var ea = estSaca(state._rid); renderAll(); if (ea) estFotos(ea); toast(sal ? 'Deshecho · ' + estNombre(sal).exam + ' quedó estacionada' : 'Deshecho'); }
   // Con «Informe vivo» o «El primer minuto» abiertos, los atajos de la app no actúan detrás (auditoría 1.2.80)
   window.addEventListener('keydown', function (e) {
+    if (document.querySelector('.tutov')) { e.stopImmediatePropagation(); window.EndoUI.tutor.tecla(e); return; } // «Ver cómo funciona» va encima de todo: sus teclas son solo suyas
     if (!document.querySelector('.vivo,.prim') || document.querySelector('.nubov') || /^(Escape|Tab|Control|Meta|Alt|Shift|AltGraph)$/.test(e.key)) return;
     var t = e.target || {}, campo = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '') && t.type !== 'number', gr = e.getModifierState && e.getModifierState('AltGraph'), z = (e.ctrlKey || e.metaKey) && !gr, k = String(e.key).toLowerCase();
     if (z && k === 'enter' && document.querySelector('.prim')) return; // «Leer mi informe»
@@ -2918,6 +2919,7 @@
       A('Imprimir', 'imprimir pdf', function () { doPrint(); });
       if (window.EndoUI && EndoUI.mapaFeature) A('Mapa anatómico', 'mapa anatomico esquema dibujo segmento', function () { EndoUI.mapaFeature.openBig(); });
       if (window.EndoUI && EndoUI.recorrido) A('Recorrido del examen', 'recorrido luz mapa organo resumen mostrar', function () { EndoUI.recorrido.abre(); });
+      if (window.EndoUI && EndoUI.tutor && EndoUI.tutor.abre) A('Ver cómo funciona', 'tutorial tutoriales ayuda ejemplo ejemplos demo video aprender como se usa', function () { EndoUI.tutor.abre(); }, 'Ayuda');
       A('Ajustes', 'ajustes firma membrete logo institucion', function () { openSettings(); });
       A('Calculadoras EII', 'calculadora eii mayo uceis ses-cd sescd rutgeerts colitis ulcerosa crohn score puntaje', function () { openEII(); });
       A('Calculadora SES-CD (Crohn)', 'ses-cd sescd crohn calculadora', function () { openEII('cd'); });

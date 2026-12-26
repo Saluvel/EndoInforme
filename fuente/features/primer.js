@@ -292,7 +292,7 @@ function nota(x) { // tal cual, al final del órgano que nombra
 // ---------- 3) la pantalla ----------
 function cierra() { if (!OV) return; var o = OV; OV = null; clearInterval(o.rel); document.removeEventListener('keydown', o.key, true); if (o.det) o.det.inert = false; document.documentElement.classList.remove('prim-on'); o.el.remove(); }
 function teclas(e) {
-  if (!OV || document.querySelector('.nubov')) return; var t = e.target, dentro = OV.el.contains(t), esc = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '');
+  if (!OV || document.querySelector('.nubov,.tutov')) return; var t = e.target, dentro = OV.el.contains(t), esc = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '');
   if (!dentro || e.ctrlKey || e.metaKey) e.stopPropagation();
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!OV.locked) sale(); else if (D) inicio(D.tx); return; }
   if (e.key === 'Tab') { var Q = [].filter.call(OV.el.querySelectorAll('button,textarea,input,select,summary,a[href],[tabindex="0"]'), function (x) { return !x.disabled && x.getClientRects().length; }), qi = Q.indexOf(document.activeElement); if (Q.length && (e.shiftKey ? qi <= 0 : qi === Q.length - 1 || qi < 0)) { e.preventDefault(); e.stopPropagation(); Q[e.shiftKey ? Q.length - 1 : 0].focus(); } return; }
@@ -319,7 +319,7 @@ function inicio(txt) {
   b.appendChild(mk('h1', null, 'Pega un informe tuyo')); b.appendChild(mk('p', 'prsu', 'Tal como lo escribes siempre. En un minuto lo ves al día: ordenado, con su mapa y con lo que falta.'));
   ta.placeholder = 'Pega aquí el texto de una EDA o una colonoscopia'; ta.setAttribute('aria-label', 'Texto de tu informe'); ta.spellcheck = false; ta.value = typeof txt === 'string' ? txt : ''; b.appendChild(ta);
   var f = mk('div', 'prac'), ok = btn('btn primary', 'Leer mi informe', function () { OV.lee(); }), arB = btn('btn', 'Elegir Word o PDF', function () { ar.click(); }), ej = btn('btn ghost', 'Prueba con este', function () { ta.value = EJ; mira(); OV.lee(); });
-  ar.type = 'file'; ar.accept = EP.ACEPTA; ar.hidden = true; f.appendChild(ok); if (window.EndoLeer) f.appendChild(arB); f.appendChild(ej); b.appendChild(f); b.appendChild(ar); b.appendChild(msg);
+  ar.type = 'file'; ar.accept = EP.ACEPTA; ar.hidden = true; f.appendChild(ok); if (window.EndoLeer) f.appendChild(arB); f.appendChild(ej); if (U.tuto) U.tuto(f, null, 'primer'); b.appendChild(f); b.appendChild(ar); b.appendChild(msg);
   b.appendChild(mk('p', 'prpr', 'Se lee aquí mismo, sin internet. No hace falta el nombre ni el RUT: si vienen, se borran antes de leer y no se guardan.'));
   var mira = function () { ok.disabled = ta.value.trim().length < 12; msg.textContent = ''; }; ta.addEventListener('input', mira); mira();
   var trae = function (fl) { if (!fl) return; msg.textContent = 'Leyendo ' + fl.name + '…'; window.EndoLeer.leer(fl).then(function (r) { if (!OV) return; ta.value = r.texto || ''; mira(); if (!ok.disabled) OV.lee(); else msg.textContent = 'No encontré texto en ese archivo.'; }, function (e) { msg.textContent = e && e.claro ? e.message : 'No pude leer ese archivo. Copia el texto y pégalo aquí.'; }); };

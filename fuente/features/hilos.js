@@ -274,7 +274,7 @@ function medida(e, n) { var h = V.host.parentNode ? V.host.parentNode.clientHeig
 function vista(host) {
   if (!T3()) return; if (!V || V.host !== host) {
     host.innerHTML = ''; V = { host: host, k: {}, t: {}, vuelo: {}, arm: null, pt: '', pista: mk('div', 'hlpi'), esc: mk('div', 'hles'), cnt: mk('div', 'hlcn'), tray: mk('div', 'hltr') };
-    V.pista.setAttribute('aria-live', 'polite'); V.tray.setAttribute('role', 'group'); V.tray.setAttribute('aria-label', 'Fotos sin ubicar'); [V.pista, V.esc, V.cnt, V.tray].forEach(function (x) { host.appendChild(x); });
+    V.pista.setAttribute('aria-live', 'polite'); V.tray.setAttribute('role', 'group'); V.tray.setAttribute('aria-label', 'Fotos sin ubicar'); [V.pista, V.esc, V.cnt, V.tray].forEach(function (x) { host.appendChild(x); }); var tu = U.tuto && U.tuto(host, null, 'hilos', 1); if (tu) tu.classList.add('hltu');
   }
   pinta();
 }

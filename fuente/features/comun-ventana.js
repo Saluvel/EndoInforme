@@ -55,4 +55,6 @@ function puerta(bx, o, win) {
   if (!P.data()) { pin('🔒 Historial cifrado: ingresa tu clave para abrirlo.', 'Abrir', function (v) { P.unlock(id, v).then(function (ok) { if (ok) win.draw(); }); }); return false; }
   return true;
 }
+// botón «Ver cómo funciona» de cada función (tutoriales.js), puesto antes de `antes` o al final de `p`
+U.tuto = function (p, antes, id, corto) { var b = p && U.tutor && U.tutor.boton(id, corto); if (b) p.insertBefore(b, antes || null); return b; };
 U.ventana = ventana; U.ventana.mk = mk; U.ventana.btn = btn; U.ventana.cerrarTodo = function () { pila.slice().forEach(cerrar); };

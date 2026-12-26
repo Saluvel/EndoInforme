@@ -30,6 +30,7 @@ function open(ex) {
   document.documentElement.setAttribute('data-theme', 'dark'); // sala en penumbra; al salir vuelve el tema de siempre
   var hd = mk('div', 'sahd'); S.ttl = mk('b'); hd.appendChild(S.ttl); S.track = mk('div', 'satrk'); hd.appendChild(S.track);
   if (both) { S.swap = btn('btn', '', '', function () { S.part = colon() ? 'eda' : 'colono'; S.seg = ''; track(); paint(); }); hd.appendChild(S.swap); }
+  if (U.tuto) U.tuto(hd, null, 'sala', 1);
   hd.appendChild(btn('btn ghost', 'Salir', 'Volver al informe (Esc). No se pierde nada', close)); hd.appendChild(btn('btn primary', 'Terminar examen', 'Cierra el retiro y muestra el resumen', finish));
   // izquierda: torre + conclusión
   var L = mk('div', 'saleft'); S.host = mk('div', 'savid'); S.none = mk('div', 'sanone');

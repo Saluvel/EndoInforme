@@ -121,7 +121,7 @@ function corta2(m) {
 }
 function panel(ov, m) {
   PN = { ov: ov, m: m }; var to = document.getElementById('toast'); if (to) to.classList.remove('show'); var L = m.querySelector('.dclee'), hoja = document.querySelector('.sheet'), rv = document.querySelector('.rvov');
-  if (!m.querySelector('.dcrow')) return;
+  if (!m.querySelector('.dcrow')) return; var tu = U.tuto && U.tuto(m, m.firstChild, 'trazo', 1); if (tu) tu.classList.add('trztu');
   // sin las biopsias a la mitad del trazo: «Sí» sin frascos lleva a otra parte
   [].forEach.call(m.querySelectorAll('.dcrow:not(.dcf)'), function (r) { if (r._k === 'bx') [].forEach.call(r.querySelectorAll('.chip'), function (c) { c.setAttribute('data-fin', ''); }); });
   sobre(m, { fila: '.dcrow', op: '.chip:not(.chipmore)', rollo: function () { return m; }, lee: function (e, r) { lee(L, e, r); } });

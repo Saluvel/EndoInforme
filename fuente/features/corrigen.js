@@ -100,7 +100,7 @@ function barra() { if (window.EndoBitacora) EndoBitacora.bar(); }
 function pone(b) { // la llama bitacora.js cada vez que dibuja su barra; devuelve true si la barra pasa a ser la de la revisión
   if (C.plantilla() || !sup()) return false; var id = rid(), R = REV[id];
   if (R) {
-    var L = cambios(), l = mk('div', 'corl'); b.classList.add('corfi', 'cortu'); b.setAttribute('aria-live', 'polite'); b.appendChild(mk('b', 'corq', 'Turno de tu tutor'));
+    var L = cambios(), l = mk('div', 'corl'); b.classList.add('corfi', 'cortu'); b.setAttribute('aria-live', 'polite'); b.appendChild(mk('b', 'corq', 'Turno de tu tutor')); if (U.tuto) U.tuto(b, null, 'corrigen', 1);
     if (!L.length) l.appendChild(mk('span', 'corn0', 'Lo que cambie queda guardado para ti.'));
     L.slice(0, 4).forEach(function (e) { var f = e.f, s = mk('span', 'corc'), d = dice(e); if (e.k === '+' || e.k === '-') s.appendChild(mk(e.k === '+' ? 'ins' : 'del', '', d[1])); else { s.appendChild(document.createTextNode(nom(f) + ' ')); if (e.a !== '') s.appendChild(mk('del', '', rotulo(f, e.a, e.c))); if (e.b !== '') { s.appendChild(document.createTextNode(' ')); s.appendChild(mk('ins', '', rotulo(f, e.b, e.c))); } } l.appendChild(s); });
     if (L.length > 4) l.appendChild(mk('span', 'corn0', 'y ' + (L.length - 4) + ' más')); b.appendChild(l);

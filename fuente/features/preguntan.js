@@ -120,7 +120,7 @@ function pinta(q) {
   var g = t.g, fi = g.fi, p = t.q.p, f = t.q.def, k = fi.uid + '|' + t.q.f, nace = CAJA.k !== k; CAJA.k = k;
   var c = mk('div', 'pgc' + (nace && !quieto() ? ' nace' : '')), cab = mk('div', 'pgq'), cara = mk('span', 'pgcara'); cara.innerHTML = CARA.replace('%%', g.quien === CIR ? GORRO : PELO); cab.appendChild(cara);
   var tx = mk('div'), sm = mk('small'), nm = String(M.FIND[fi.fid].label).replace(/\s*[(\/].*$/, ''); sm.appendChild(mk('span', null, g.quien + ' · ' + (fi._tag ? fi._tag + ' ' : '') + nm)); var pt = mk('i', 'pgp'); pt.setAttribute('aria-hidden', 'true'); g.L.forEach(function (x) { pt.appendChild(mk('b', x.ok ? 'si' : salt(fi, x.f) ? 'no' : null)); }); if (g.L.length > 1) sm.appendChild(pt); tx.appendChild(sm);
-  var st = mk('strong', null, p.q); st.setAttribute('aria-live', 'polite'); tx.appendChild(st); cab.appendChild(tx); c.appendChild(cab); q.insertBefore(c, q.firstChild);
+  var st = mk('strong', null, p.q); st.setAttribute('aria-live', 'polite'); tx.appendChild(st); cab.appendChild(tx); if (U.tuto) U.tuto(cab, null, 'preguntan', 1); c.appendChild(cab); q.insertBefore(c, q.firstChild);
   if (p.d) dibujo(c, t);
   var O = opsDe(t), r = mk('div', 'pgr'), lz = C.enLapiz(fi, t.q.f), act = fi.v[t.q.f];
   O.forEach(function (o) {

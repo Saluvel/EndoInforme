@@ -247,6 +247,7 @@ function abre(e, paseo) {
   var pie = mk('div', 'dzp'), ver = mk('button', 'dzv', 'Ver en la tarjeta'); ver.type = 'button'; ver.onclick = function () { cierra(); U.hoja.goField(q[0], q[2], q[1] || undefined); }; pie.appendChild(ver);
   if (lz) { var b = mk('button', 'btn sm primary dzok', a.paseo ? 'Está bien, siguiente' : 'Está bien así'); b.type = 'button'; b.onclick = function () { bien(k); }; pie.appendChild(b); }
   else if (!uno) { var c = mk('button', 'btn sm primary', 'Listo'); c.type = 'button'; c.onclick = function () { cierra(true); }; pie.appendChild(c); }
+  var tu = U.tuto && U.tuto(pie, pie.children[1], lz ? 'lapiz' : 'hoja', 1); if (tu) tu.addEventListener('click', function () { cierra(); });
   globo.appendChild(pie); document.body.appendChild(globo); abierta = a; var to = document.getElementById('toast'); if (to && !to.classList.contains('act')) to.classList.remove('show'); marca(k, true); ubica(); if (globo) { void globo.offsetWidth; globo.classList.add('si'); }
   window.addEventListener('scroll', ubica, true); window.addEventListener('resize', ubica);
   var tactil = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches, t = globo && (globo.querySelector('.chip.on') || (!tactil && globo.querySelector('input,select')) || globo.querySelector('.chip,.tgl,button'));

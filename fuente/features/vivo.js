@@ -108,6 +108,7 @@ function sync() {
       var t = mk('div', 'vivtx'); t.appendChild(mk('b', null, 'Este examen, en el teléfono')); t.appendChild(mk('span', null, 'Apunta la cámara: se abre con su mapa, sus hallazgos y sus medidas. No lleva nombre ni RUT.')); n.appendChild(t);
     }
     if (!si || c) n.appendChild(btn('vivsw', si ? 'Quitar código' : 'Poner código', function (e) { e.stopPropagation(); var s = U.state(); delete s._vivo; if (on() === si && !U.gustos.set('vivo', !si, 'Tus próximos informes vuelven a llevar el código', 'Lo recuerdo: tus próximos informes van sin código', function () { s._vivo = !si; sync(); })) s._vivo = !si; sync(); }));
+    if (si && c && U.tuto) { var tu = U.tuto(n, null, 'vivo', 1); if (tu) tu.classList.add('vivtu'); }
     n.addEventListener('click', function (e) { e.stopPropagation(); }); if (blk && blk.parentNode) blk.parentNode.replaceChild(n, blk); blk = n; ult = sg;
   }
   coloca(P);
