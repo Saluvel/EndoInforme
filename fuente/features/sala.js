@@ -253,17 +253,17 @@ function concuerda() {
   var c = st._nxc, hayE = SEGS.eda.some(function (id) { return S0[SECD[id]] && S0[SECD[id]].findings.length; }), enN = HAS(c) && st.conclNormOv && st.conclNormOv.eda === c, enX = HAS(c) && (st.conclExtra || []).some(function (y) { return y.text === c; });
   if (toca && (enN || enX || !HAS(c)) || enN && hayE || enX && !hayE) noViC();
 }
-function noVi(k, N, T) { // escribe (o reescribe) la frase de lo que no se exploró en ese órgano
-  var s = U.state().sections[k], a = s && s.nx; if (!s) return; if (a) { if (HAS(s.note) && HAS(a.no)) s.note = String(s.note).replace(a.no, '').replace(/\s+/g, ' ').trim(); if (HAS(a.ov) && s.ovNormal === a.ov) delete s.ovNormal; } delete s.nx; T = T || N; if (!T.length) return; if (!N.length) { s.nx = { ids: [], no: '', todo: T }; return; }
+function noVi(k, N, T, fr) { // escribe (o reescribe) la frase de lo que no se exploró en ese órgano. fr: la frase dicha tal cual («no se visualiza bien el fondo por coágulos»)
+  var s = U.state().sections[k], a = s && s.nx; if (!s) return; if (a) { if (HAS(s.note) && HAS(a.no)) s.note = String(s.note).replace(a.no, '').replace(/\s+/g, ' ').trim(); if (HAS(a.ov) && s.ovNormal === a.ov) delete s.ovNormal; } delete s.nx; T = T || N; if (!T.length) return; if (!fr && a && a.fr && a.ids.join() === N.join()) fr = a.fr; if (!N.length) { s.nx = { ids: [], no: '', todo: T }; return; }
   var V = segs(k).filter(function (id) { return N.indexOf(id) < 0; }), corto = function (L) { return L.map(function (id) { return NOM[id].replace(/ del esófago$/, ''); }); };
-  var no = !V.length ? 'No se explora' + (k === 'piloro' ? '' : k === 'esofago' ? ' el esófago' : ' el estómago') + '.' : 'No se explora' + (N.length > 1 ? 'n ' : N[0] === 'ueg' ? ' la ' : ' el ') + ni(corto(N)) + '.', x = s.nx = { ids: N, no: no, todo: T };
+  var no = !V.length ? 'No se explora' + (k === 'piloro' ? '' : k === 'esofago' ? ' el esófago' : ' el estómago') + '.' : 'No se explora' + (N.length > 1 ? 'n ' : N[0] === 'ueg' ? ' la ' : ' el ') + ni(corto(N)) + '.', x; if (fr) no = fr; x = s.nx = { ids: N, no: no, todo: T }; if (fr) x.fr = fr;
   if (hayH(s)) s.note = (HAS(s.note) ? String(s.note).replace(/\s*$/, ' ') : '') + no; else x.ov = s.ovNormal = (V.length ? 'Mucosa de ' + lista(corto(V)) + ' de aspecto normal. ' : '') + no;
 }
 function noViC() { // y la conclusión: examen incompleto
-  var st = U.state(), sec = st.sections, fuera = [], hay = SEGS.eda.some(function (id) { return sec[SECD[id]] && sec[SECD[id]].findings.length; });
+  var st = U.state(), sec = st.sections, fuera = [], lim = [], hay = SEGS.eda.some(function (id) { return sec[SECD[id]] && sec[SECD[id]].findings.length; });
   if (HAS(st._nxc)) { st.conclExtra = (st.conclExtra || []).filter(function (c) { return c.text !== st._nxc; }); if (st.conclNormOv && st.conclNormOv.eda === st._nxc) delete st.conclNormOv.eda; } delete st._nxc;
-  NVK.forEach(function (k) { var x = sec[k] && sec[k].nx; if (x) fuera = fuera.concat(x.ids.length < segs(k).length ? x.ids.map(function (id) { return NOM[id]; }) : [{ esofago: 'esófago', estomago: 'estómago', piloro: 'píloro' }[k]]); }); if (!fuera.length) return;
-  var tx = st._nxc = 'Examen incompleto: no se explora' + (fuera.length > 1 ? 'n ' : ' ') + ni(fuera) + '.'; if (hay) st.conclExtra.push({ uid: 'sala' + Date.now().toString(36), text: tx, exam: 'eda' }); else { st.conclNormOv = st.conclNormOv || {}; st.conclNormOv.eda = tx; }
+  NVK.forEach(function (k) { var x = sec[k] && sec[k].nx; if (x && x.fr) { lim = lim.concat(x.ids.map(function (id) { return NOM[id]; })); return; } if (x) fuera = fuera.concat(x.ids.length < segs(k).length ? x.ids.map(function (id) { return NOM[id]; }) : [{ esofago: 'esófago', estomago: 'estómago', piloro: 'píloro' }[k]]); }); if (!fuera.length && !lim.length) return;
+  var tx = st._nxc = 'Examen incompleto: ' + [fuera.length ? 'no se explora' + (fuera.length > 1 ? 'n ' : ' ') + ni(fuera) : '', lim.length ? 'evaluación limitada de ' + lista(lim) : ''].filter(Boolean).join('; ') + '.'; if (hay) st.conclExtra.push({ uid: 'sala' + Date.now().toString(36), text: tx, exam: 'eda' }); else { st.conclNormOv = st.conclNormOv || {}; st.conclNormOv.eda = tx; }
 }
 // lo que siga sin responder queda «por confirmar» antes de copiar
 function pendientes() {
@@ -313,4 +313,4 @@ function scan() {
   tb.insertBefore(t, tb.firstChild);
 }
 (function boot() { var t = document.querySelector('.top'); if (!t) return setTimeout(boot, 50); scan(); try { new MutationObserver(scan).observe(document.body, { childList: true }); new MutationObserver(scan).observe(t, { childList: true, subtree: true }); } catch (e) { } })();
-U.sala = { noexplora: function (k) { noVi(k, segs(k)); if (k === 'estomago') noVi('piloro', segs('piloro')); noViC(); }, alDia: function () { var S = U.state().sections, hay = 0; NVK.forEach(function (k) { var x = S[k] && S[k].nx; if (x && x.ids.length === segs(k).length) { hay = 1; noVi(k, x.ids); } }); if (hay) noViC(); }, concuerda: concuerda, open: open, close: close, go: function (id) { if (S) go(id); }, fichas: function () { return S ? fichas() : []; }, suma: suma, isOpen: function () { return !!S; } };
+U.sala = { noexplora: function (k, ids, fr) { var s = U.state().sections[k], a = s && s.nx, T = segs(k), N = ids && ids.length ? T.filter(function (id) { return ids.indexOf(id) >= 0 || a && a.ids.indexOf(id) >= 0; }) : T; if (!s) return; noVi(k, N, null, N.length < T.length || k === 'piloro' ? fr : ''); if (k === 'estomago' && N.length === T.length) noVi('piloro', segs('piloro')); noViC(); }, alDia: function () { var S = U.state().sections, hay = 0; NVK.forEach(function (k) { var x = S[k] && S[k].nx; if (x && x.ids.length === segs(k).length) { hay = 1; noVi(k, x.ids); } }); if (hay) noViC(); }, concuerda: concuerda, open: open, close: close, go: function (id) { if (S) go(id); }, fichas: function () { return S ? fichas() : []; }, suma: suma, isOpen: function () { return !!S; } };

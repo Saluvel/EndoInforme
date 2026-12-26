@@ -311,9 +311,9 @@
     ],
     text: function (v, h) {
       var yux = /fondo|cardias/.test(String(v.loc || ''));
-      var ubic = en(v.loc) || 'en la pared posterior del fondo gástrico';
+      var ubic = en(v.loc) || 'en el estómago'; // sin sitio dicho no se supone la pared posterior del fondo (v1.2.80)
       var cont = { vacio: 'sin contenido', restos: 'con restos alimentarios en su interior', bezoar: 'ocupado por material compactado tipo bezoar' }[v.cont] || '';
-      return h.sent(h.cap(ubic), yux ? ', en situación yuxtacardial,' : '', 'se observa un divertículo de boca amplia', has(v.size) ? 'de aprox. ' + h.mm(v.size) : '',
+      return h.sent(h.cap(ubic), yux ? ', en situación yuxtacardial,' : '', 'se observa un divertículo' + (has(v.cont) ? ' de boca amplia' : ''), has(v.size) ? 'de aprox. ' + h.mm(v.size) : '',
         cont ? ', ' + cont : '', v.mucosa && v.cont !== 'bezoar' ? ', con mucosa interior de aspecto normal' : '');
     },
     concl: function (v, h) {

@@ -2985,7 +2985,7 @@
     var parseVals = function (it, toks, neg) {
       neg = neg || {};
       var vals = {}, desc = [], used = {}, F = it.f.fields || [];
-      var free = function (f) { return vals[f.id] === undefined; };
+      var free = function (f) { return vals[f.id] === undefined && !(f.solo && !toks.some(function (w) { return f.solo.test(w); })); }; // solo: el campo se lee únicamente si se nombró («íleon con sangre»)
       var optsFor = function (f) { return (f.type === 'loc' || f.type === 'locs') && !f.options ? (it.s.locations || []).map(function (l) { return { v: l, label: l }; }) : optsOf(f); };
       var setOpt = function (f, o, t) { vals[f.id] = (f.type === 'multi' || f.type === 'locs') ? [o.v] : o.v; desc.push(o.label); used[t] = 1; };
       var classField = function (w) { // campo de clasificación nombrado por la palabra anterior (Borrmann, Forrest, París, NICE…)
@@ -3028,6 +3028,8 @@
           if (fd) { vals[fd.id] = Number(dm[1].replace(',', '.')); desc.push('a ' + dm[1] + ' cm'); }
           used[t] = 1; return;
         }
+        var wt = t.match(/^(\d+(?:[.,]\d+)?)w$/); // «argón 40 W»: solo a una potencia
+        if (wt) { var fw = F.filter(function (f) { return f.type === 'num' && free(f) && f.unit === 'W' && (!f.show || true); })[0]; if (fw) { vals[fw.id] = Number(wt[1].replace(',', '.')); desc.push(wt[1] + ' W'); } used[t] = 1; return; }
         var nm = t.match(/^(\d+(?:[.,]\d+)?)(mm|cm)?$/);
         if (nm) {
           var x = Number(nm[1].replace(',', '.')), un = nm[2] || '';

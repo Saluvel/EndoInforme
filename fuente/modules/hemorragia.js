@@ -195,6 +195,11 @@
     return ind.indexOf('control') >= 0 && (!hs(v.control) || v.control === 'auto');
   }
   function lowRisk(v) { return /^(IIc|III)$/.test(v.forrest || ''); }
+  // ¿el informe ya cuenta una terapia en otra parte (una nota, otro hallazgo)? Entonces la conclusión no dice «sin terapia» (v1.2.80)
+  function otraTx(ctx) {
+    var S = (ctx && ctx.sections) || {}, re = /adrenalin|epinefrin|clip|arg[oó]n|\bapc\b|hemospray|polvo hemost|coagulaci|coagrasp|termocoag|electrocoag|gold probe|ligadura|\bbandas?\b|cianoacril|ovesco|terapia (?:dual|combinada|endosc)|hemostasia|etanolamina|esclero/i;
+    return Object.keys(S).some(function (k) { var s = S[k] || {}; return re.test(String(s.note || '').replace(/\b(?:sin|no)\b[^.,;]*/gi, ' ')) || (s.findings || []).some(function (f) { return /^tx_/.test(f.fid) || re.test(String((f.v || {}).nota || '')); }); });
+  }
   function ulcV(v) { return lowRisk(v) ? Object.assign({}, v, { tx: [] }) : v; }
   var G = 'Hemorragia digestiva';
   var GV = 'Várices e hipertensión portal';
@@ -367,7 +372,7 @@
       if (v.forrest === 'IIb' && v.coag && v.coag !== 'no') f += { vaso: ' (vaso visible tras remoción del coágulo)', activo: ' (sangrado activo tras remoción del coágulo)', plano: ' (base plana tras remoción del coágulo)' }[v.coag];
       var main = h.join(head, et, size, d ? 'en ' + d : '') + (f ? ', ' + f : '');
       // estigma de alto riesgo sin terapia marcada: se dice (así se nota si faltó registrarla)
-      if (!gNoHem && /^(Ia|Ib|IIa)$/.test(v.forrest) && !arr(v.tx).length) main += ', sin terapia endoscópica';
+      if (!gNoHem && /^(Ia|Ib|IIa)$/.test(v.forrest) && !arr(v.tx).length && !otraTx(ctx)) main += ', sin terapia endoscópica';
       return joinConcl(h, main, txConcl(v, h));
     },
     biopsy: function (v, h, ctx) {
@@ -947,11 +952,11 @@
     fields: [
       { id: 'tipo', label: 'Contenido', type: 'chips', default: 'oscura', options: [
         o('roja', 'Sangre roja', 'Sangre fresca: sangrado activo o reciente'), o('oscura', 'Sangre oscura y coágulos'),
-        o('melena', 'Contenido melénico', 'Heces negras: sugiere origen alto o intestino delgado'), o('antiguos', 'Restos hemáticos antiguos')] },
+        o('melena', 'Melénico', 'Heces negras: sugiere origen alto o intestino delgado'), o('antiguos', 'Restos hemáticos antiguos')] },
       { id: 'cant', label: 'Cantidad', type: 'chips', default: 'moderada', options: [o('escasa', 'Escasa'), o('moderada', 'Moderada'), o('abundante', 'Abundante')] },
       { id: 'desde', label: 'Desde', type: 'chips', default: 'recto', options: SEGS },
       { id: 'hasta', label: 'Hasta', type: 'chips', default: 'ciego', options: SEGS },
-      { id: 'ileon', label: 'Íleon terminal', type: 'chips', default: '', options: [
+      { id: 'ileon', label: 'Íleon terminal', type: 'chips', default: '', solo: /^(ileon|ileal)$/, options: [ // «con sangre» solo es del íleon si se dijo íleon (v1.2.80)
         o('limpio', 'Sin sangre', 'Orienta a origen colónico'), o('sangre', 'Con sangre', 'Orienta a origen en intestino delgado o alto'), o('no', 'No intubado')] },
       { id: 'lavado', label: 'Lavado', type: 'chips', default: 'adecuada', options: [o('adecuada', 'Visión adecuada'), o('parcial', 'Visión parcial'), o('limitada', 'Visión limitada')] },
       { id: 'fuente', label: 'Fuente', type: 'chips', default: 'no', options: [o('no', 'Sin fuente identificable'), o('otra', 'Fuente descrita aparte')] },
@@ -963,9 +968,9 @@
     ],
     text: function (v, h, ctx) {
       var cont = { roja: 'sangre roja fresca', oscura: 'sangre oscura y coágulos', melena: 'contenido melénico', antiguos: 'restos hemáticos antiguos' }[v.tipo] || 'restos hemáticos';
-      var cnt = hs(v.cant) ? { escasa: 'escasa cantidad de ', moderada: 'moderada cantidad de ', abundante: 'abundante ' }[v.cant] : '';
+      var cnt = hs(v.cant) ? { escasa: 'escasa cantidad de ', moderada: 'moderada cantidad de ', abundante: /^restos/.test(cont) ? 'abundantes ' : 'abundante ' }[v.cant] : '';
       var tramo = hs(v.desde) && hs(v.hasta) && v.desde !== v.hasta ? ' desde ' + v.desde + ' hasta ' + v.hasta : (hs(v.desde) ? ' en ' + v.desde : (hs(v.hasta) ? ' hasta ' + v.hasta : ''));
-      var s1 = h.sent('Se observa ' + cnt + cont + tramo);
+      var s1 = h.sent((/^(?:abundantes )?restos/.test(cnt + cont) ? 'Se observan ' : 'Se observa ') + cnt + cont + tramo);
       var s2 = { adecuada: 'Se realiza lavado y aspiración, logrando visualización adecuada de la mucosa', parcial: 'Se realiza lavado y aspiración, logrando visualización parcial de la mucosa',
         limitada: 'Pese al lavado, el contenido hemático limita significativamente la evaluación de la mucosa' }[v.lavado] || '';
       var s3 = { limpio: 'Íleon terminal sin restos hemáticos', sangre: 'Se observa contenido hemático proveniente del íleon terminal, lo que sugiere origen proximal', no: '' }[v.ileon] || '';

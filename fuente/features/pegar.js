@@ -80,6 +80,11 @@ var CORREO = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
 var LET = 'A-Za-zÁÉÍÓÚÜÑáéíóúüñ';
 // palabras con mayúscula que no son personas (epónimos, clasificaciones) y vocabulario del informe
 var NOPERS = /^(tercios?|superior|inferior|medi[ao]|proximal|distal|anterior|posterior|derech[ao]|izquierd[ao]|ascendente|descendente|transverso|sigmoides|mayor|menor|los|las|la|el|de|del|y|e|en|con|sin|se|a|angeles|kimura|takemoto|helicobacter|pylori|barrett|forrest|paris|boston|praga|prague|hill|roux|billroth|treitz|vater|winslow|schatzki|zenker|mallory|weiss|dieulafoy|crohn|sydney|toronto|borrmann|siewert|brunner|lugol|olympus|fuji|fujifilm|pentax|chicago|spigelman|kudo|sano|haggitt|zargar|sarin|cameron|meckel|bauhin|houston|morgagni|kaposi|whipple|nissen|heller|hartmann|mayo|rutgeerts|goligher|peg|eggim|operative|olga|olgim|usmstf|esge|maps|servicio|urgencias?|endoscopi[ao]s?|colonoscopi[ao]s?|digestiva|alta|unidad|clinica|hospital|centro|instituto|universidad|medico|tratante|control|regimen|liviano|dieta|biopsias?|ureasa|test|nbi|bli|lci|evis|exera|normal|gastroenterolog[ia]a?|policlinico|informe|conclusion|indicaciones|recomendaciones|esofago|estomago|duodeno|piloro|bulbo|antro|cuerpo|fondo|incisura|angulo|colon|ciego|recto|ileon|sigmoides|ascendente|descendente|transverso|mucosa|hernia|hiatal|reposo|relativo|ayuno|horas)$/;
+// «balón 10-11-12 mm», «Savary 9-11-12,8», «27-33-38 Fr»: son calibres, no una fecha (v1.2.80)
+function esFecha(m, off, t) {
+  var g = /^(\d{1,2})\s?[\/.-]\s?(\d{1,2})\s?[\/.-]\s?(\d{2,4})$/.exec(m); if (!g) return true; if (+g[1] > 31 || +g[2] > 12 || !+g[1] || !+g[2]) return false; if (g[3].length === 4) return true;
+  return !/^\s*(?:[.,]\d|mm\b|cm\b|fr\b|french|-\s?\d)/i.test(t.slice(off + m.length)) && !/(?:\bcre\b|bal[oó]n\w*|savary|buj[ií]as?|dilat\w*|maloney|boston|bbps|hidrost[aá]tico)[^\n.;]{0,40}$/i.test(t.slice(0, off)) && !(+g[1] < +g[2] && +g[2] < +g[3] && +g[3] < 21 && +g[3] - +g[1] < 5 && /-/.test(m));
+}
 function palabras(s) { return String(s || '').match(new RegExp('[' + LET + ']+', 'g')) || []; }
 function mayus(w) { return /^[A-ZÁÉÍÓÚÜÑ]/.test(w); }
 function quitaRut(t, Q) { return t.replace(RUT, function (m, off) { // 9 dígitos después de «fono» o «llamar al» son un teléfono, no un RUT
@@ -112,7 +117,7 @@ function limpiar(t) {
   t = quitaRut(t, Q); if (Q.ruts) Q.real = true;
   t = t.replace(FICHA, function () { Q.fichas++; Q.real = true; return ''; });
   t = t.replace(CORREO, function () { Q.correos++; return ''; });
-  t = t.split('\n').map(function (l) { return FIRMA.test(l.trim()) || /^\s*fecha\b/i.test(l) ? l : l.replace(FECHA, function () { Q.fechas++; return '____'; }); }).join('\n');
+  t = t.split('\n').map(function (l) { return FIRMA.test(l.trim()) || /^\s*fecha\b/i.test(l) ? l : l.replace(FECHA, function (m) { var off = arguments[arguments.length - 2]; if (!esFecha(m, off, l)) return m; Q.fechas++; return '____'; }); }).join('\n');
   t = t.replace(/(paciente[^.\n]{0,30}?)\b\d{1,3}(\s+años)/gi, '$1____$2');
   return { texto: t, q: Q };
 }
