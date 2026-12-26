@@ -371,8 +371,8 @@
         }
         // texto de sección con marcador \u0001: lo que sigue se escribe después de los hallazgos (orden anatómico)
         var bi = base.indexOf('\u0001'), after = '';
-        if (bi >= 0) { after = base.slice(bi + 1).trim(); base = base.slice(0, bi).trim(); if (!fs.length) { base = (base + ' ' + after).trim(); after = ''; } }
-        var parts = [base].concat(fs.map(function (x) { return x.text; })).concat([after, ss.note]).filter(h.has);
+        if (bi >= 0) { after = base.slice(bi + 1).trim(); base = base.slice(0, bi).trim(); if (!fs.length && !nh) { base = (base + ' ' + after).trim(); after = ''; } }
+        var parts = [base].concat(fs.map(function (x) { return x.text; })).concat(nh ? [ss.note, after] : [after, ss.note]).filter(h.has);
         if (parts.length) blk.body.push({ id: s.id, title: h.has(ss.title) ? ss.title : s.title, text: parts.join(' ').replace(/\s+\n/g, '\n') });
         if (fs.length || nh) blk.hasFind = true;
         var lines = [];

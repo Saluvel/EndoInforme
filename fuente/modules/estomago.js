@@ -329,6 +329,7 @@
       if (otros.length) return '\u0001' + h.sent('Resto de la mucosa gástrica de color y relieve conservados');
       return bill ? '' : '\u0001' + h.sent('Mucosa gástrica de color y relieve conservados');
     }
+    if (ctx.nHall) return neoTope(ctx) < 9 ? '' : '\u0001Resto de la mucosa gástrica de color y relieve conservados.'; // el hallazgo viene en el texto libre: no se sabe qué región compromete
     if (!muc.length) return nodular ? 'Mucosa de fondo, cuerpo y ángulo de color y relieve conservados.' : 'Mucosa de fondo, cuerpo, ángulo y antro de color y relieve conservados.';
     var hit = {}, unknown = false;
     muc.forEach(function (fi) { var r = regionsOf(fi); if (!r.length) unknown = true; r.forEach(function (x) { hit[x] = 1; }); });
@@ -869,9 +870,9 @@
     text: function (v, h) {
       var base = v.sev === 'grave'
         ? 'patrón en mosaico con manchas rojas y rojo cereza superpuestas' + (v.sangrado ? ', con sangrado activo en napa' : ', sin sangrado activo')
-        : 'patrón en mosaico, sin signos rojos';
+        : 'patrón en mosaico' + (v.sev ? ', sin signos rojos' : ''); // sin severidad elegida no se afirma nada de los signos rojos
       return h.sent(enArt(h, v.locs, true), 'se observa', base,
-        ', compatible con gastropatía portal hipertensiva', v.sev ? v.sev : '', '(McCormack)');
+        ', compatible con gastropatía portal hipertensiva', v.sev ? v.sev + ' (McCormack)' : '');
     },
     concl: function (v) { return 'Gastropatía portal hipertensiva' + (v.sev ? ' ' + v.sev : '') + (v.sangrado && v.sev === 'grave' ? ' con sangrado activo' : ''); },
   });

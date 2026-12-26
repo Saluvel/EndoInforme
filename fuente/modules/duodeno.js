@@ -195,6 +195,7 @@
       if (!reg.length) unknown = true;
       reg.forEach(function (x) { hit[x] = 1; });
     });
+    if (ctx.nHall) { nmuc++; unknown = true; } // el hallazgo viene en el texto libre (v1.2.80)
     var NOM = { bulbo: 'bulbo', segunda: 'segunda', tercera: 'tercera' };
     if (!tramos.length) return r; // no se franquea el píloro: no se describe mucosa duodenal
     if (!nmuc) {

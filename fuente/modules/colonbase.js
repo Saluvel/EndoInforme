@@ -703,6 +703,7 @@
       var own = S.all.ileon;
       if (own.some(function (f) { return SELF_DESC[f.fid]; })) return '';
       if (volvulo(ctx)) return '';
+      if (H.ileo === '' && !own.length && !S.ileon.length && !(ctx && ctx.nHall)) return ''; // en blanco: no se dice que se intubó (v1.2.80)
       if (d(H, 'ileo', 'Sí') === 'No' || sc.alcance === 'incompleto' || sc.alcance === 'muñón' || sc.alcance === 'reservorio') return '';
       var cm = d(H, 'ileo_cm', ''); // dato medido: sin valor no se escribe la longitud
       var atI = sc.anast || d(H, 'anast_tipo', '');
@@ -712,7 +713,7 @@
       if (cu) return h.sent(lead, ', con eritema y edema mucoso leve en continuidad con la válvula ileocecal, compatible con ileítis por reflujo (backwash ileitis)');
       if (S.ileon.length && S.ileon.every(function (x) { return x.r.kind === 'crohn' && arr(x.r.ne).indexOf('íleon') >= 0; })) return '';
       if (S.ileon.length) return h.sent(lead);
-      if (own.length) return h.sent(lead, ', con mucosa de aspecto normal' + SALVO);
+      if (own.length || (ctx && ctx.nHall)) return h.sent(lead, own.length ? ', con mucosa de aspecto normal' + SALVO : '');
       return h.sent(lead, ', con mucosa y vellosidades de aspecto normal');
     },
     conclNormal: function () { return null; }
@@ -752,7 +753,7 @@
         s1 = h.sent(via + ' hasta la anastomosis' + h.opt(at, ' '));
         region = 'del colon remanente';
       } else {
-        s1 = h.sent(via + ' hasta ciego, identificando válvula ileocecal y orificio apendicular');
+        s1 = H.alcance === '' ? (ostomy ? h.sent(via + ' a través del colon') : '') : h.sent(via + ' hasta ciego, identificando válvula ileocecal y orificio apendicular');
         region = 'colónica';
       }
       if (low) s2 = h.sent('La preparación inadecuada limita la evaluación de la mucosa' + (low.segs.length ? ', especialmente en ' + segs(low.segs) : '') + ', con restos fecales que no se logran aspirar completamente');
@@ -793,7 +794,7 @@
       var own = S.all.recto;
       if (sc.alcance === 'reservorio' || own.some(function (f) { return SELF_DESC[f.fid]; })) return '';
       if (sc.alcance === 'muñón') return h.sent('Muñón rectal de mucosa de aspecto normal' + (own.length ? SALVO : ', hasta su fondo ciego'));
-      var retro = d(H, 'retro', 'Sí');
+      var retro = d(H, 'retro', H.retro === '' ? '' : 'Sí');
       var ownDiffuse = own.some(function (f) { return DIFFUSE[f.fid]; });
       var ext = S.recto.filter(function (x) { return x.sec !== 'recto'; });
       var focal = S.focal.recto.length > 0 || !!(ctx && ctx.nHall);
@@ -806,10 +807,11 @@
         else if (e.kind === 'crohn' && arr(e.ne).indexOf('recto') >= 0) s1 = h.sent('Recto no explorado, según lo descrito');
         else if (e.kind === 'crohn') s1 = h.sent('Recto comprometido por la enfermedad de Crohn, según lo descrito');
         else s1 = h.sent('Recto comprometido en continuidad por el proceso inflamatorio descrito');
-      } else if (focal) s1 = h.sent('Mucosa rectal de aspecto normal' + (retro === 'No' || (sc.derived && /^recto/.test(sc.hasta || '')) ? '' : ' en visión frontal y en retrovisión') + SALVO);
+      } else if (focal) s1 = h.sent('Mucosa rectal de aspecto normal' + (retro !== 'Sí' || (sc.derived && /^recto/.test(sc.hasta || '')) ? '' : ' en visión frontal y en retrovisión') + SALVO);
       else s1 = h.sent('Mucosa rectal de aspecto normal, con patrón vascular conservado');
       if (volvulo(ctx)) s2 = '';
       else if (retro === 'No') s2 = h.sent('No se realiza retrovisión rectal');
+      else if (!retro) s2 = '';
       else if (retroF || ownDiffuse || focal) s2 = '';
       else if (ext.length && ext[0].r.kind === 'crohn' && arr(ext[0].r.ne).indexOf('recto') >= 0) s2 = '';
       else s2 = h.sent(ext.length ? 'Retrovisión rectal sin otros hallazgos' : 'Retrovisión rectal sin hallazgos');

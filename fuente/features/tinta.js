@@ -334,7 +334,7 @@ document.addEventListener('click', function (e) {
 }, true);
 window.addEventListener('keydown', function (e) { // un atajo abre otra cosa: el globito no se queda encima
   if (!abierta || /^(Control|Meta|Alt|Shift|AltGraph|Escape|Tab)$/.test(e.key) || (e.getModifierState && e.getModifierState('AltGraph'))) return; var t = e.target || {}, campo = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''), z = e.ctrlKey || e.metaKey;
-  if (z && (e.key === 'Enter' && globo.contains(t) || campo && /^[acvxz]$/i.test(e.key) && !e.shiftKey || /^c$/i.test(e.key) && !e.shiftKey)) return;
+  if (z && (campo && /^[acvxz]$/i.test(e.key) && !e.shiftKey || /^c$/i.test(e.key) && !e.shiftKey)) return;
   if (z || e.altKey || /^F\d+$/.test(e.key) || /^[\/?]$/.test(e.key) && (!campo || t.type === 'number')) cierra(true);
 }, true);
 document.addEventListener('keydown', function (e) {

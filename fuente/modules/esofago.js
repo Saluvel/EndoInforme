@@ -350,6 +350,7 @@
       if (/inferior|unión|distal|ueg/.test(tt)) { hit.inferior = 1; any = true; }
       if (!any) unknown = true;
     });
+    if (ctx.nHall) { n0++; unknown = true; } // el hallazgo viene en el texto libre (v1.2.80)
     if (ceTxt && ceTxt !== 'post') return ceTxt;
     // el equipo no franquea una estenosis / tumor: solo los tercios proximales al obstáculo se evalúan
     var st = noAvanzaInfo(ctx);
@@ -594,7 +595,7 @@
       if (h.has(v.z) && h.has(v.pinz) && parseFloat(v.pinz) > parseFloat(v.z))
         med = ', con ' + (efids.indexOf('eso_barrett') >= 0 ? 'fin de los pliegues gástricos' : 'línea Z' + za) + ' a ' + h.cm(v.z) + ' y pinzamiento hiatal a ' + h.cm(v.pinz) + ' de la arcada dentaria';
       else if (h.has(v.pinz)) med = ', con ' + (za ? 'línea Z' + za + ' y ' : '') + 'pinzamiento hiatal a ' + h.cm(v.pinz) + ' de la arcada dentaria';
-      else if (za) med = ', con línea Z' + za;
+      else if (za || h.has(v.z)) med = ', con ' + (efids.indexOf('eso_barrett') >= 0 ? 'fin de los pliegues gástricos' : 'línea Z' + za) + (h.has(v.z) ? ' a ' + h.cm(v.z) + ' de la arcada dentaria' : '');
       var s1 = v.tipo === 'II'
         ? h.sent('Se observa hernia hiatal paraesofágica (tipo II)', h.has(cm) ? 'de aprox. ' + h.cm(cm) : '', ', con herniación del fondo gástrico a través del hiato y la unión esofagogástrica en posición habitual')
         : h.sent('Se observa hernia hiatal', tipo, h.has(cm) ? 'de ' + h.cm(cm) : '', med);

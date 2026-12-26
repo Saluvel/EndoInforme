@@ -19,7 +19,7 @@ module.exports = [
     var p = t.page, r = await lee(t, CA); t.exam = 'colono';
     t.ok(r.ex === 'colono' && r.borra >= 3 && !/Persona|11\.111|02\/03/.test(r.tx), 'identificación: ' + r.borra); t.ok(r.v.col_datos.v.propo === 120 && r.v.col_datos.v.premed.join() === 'Propofol', 'propofol y su dosis: ' + r.v.col_datos.v.propo);
     t.must(/Indicación: .*[Rr]ectorragia de 2 meses/, 'la indicación', r.tx); t.must(/INCOMPLETA, HASTA COLON SIGMOIDES/, 'examen incompleto', r.tx);
-    t.ok(r.ver.length === 2 && /^!.*lesión neoplásica.*→ Neoplasia/.test(r.ver[0]) && /^tatúa/.test(r.ver[1]), 'no pregunta por la neoplasia: ' + r.ver.join(' | '));
+    t.ok(r.ver.length === 2 && /^!.*lesión neoplásica.*→ Neoplasia/.test(r.ver[0]) && /tatúa distal a la lesión$/.test(r.ver[1]), 'no pregunta por la neoplasia: ' + r.ver.join(' | '));
     await t.st(function (x) { EndoPrimer.abre(x); }, CA); await p.locator('.prim .btn.primary').first().click(); await p.locator('.prdu').waitFor({ timeout: 8000 });
     t.ok(/Falta/.test(await p.locator('.prpc b').last().textContent()) && /neoplasia/i.test(await p.locator('.prdu .btn.primary').textContent()) && /lesión neoplásica/.test(await p.locator('.prdu blockquote').textContent()), 'la primera pregunta no es el hallazgo');
     t.ok(await p.locator('.prfin').count() === 0, 'dice terminado con un hallazgo pendiente'); await p.locator('.prdu .btn.primary').click(); await p.waitForTimeout(400);
@@ -32,7 +32,7 @@ module.exports = [
     r = await lee(t, 'Colonoscopia: Se avanza hasta el ciego y se explora el íleon terminal, de aspecto normal. Buena preparación. La mucosa del colon es de aspecto normal. No se observan pólipos ni otras lesiones. Recto y canal anal sin alteraciones.\nConclusión: Colonoscopia normal.');
     t.ok(!r.ver.length, 'un informe normal deja dudas: ' + r.ver.join(' | ')); t.must(/COLONOSCOPIA SIN HALLAZGOS PATOLÓGICOS/, 'normal', r.tx);
     r = await lee(t, 'COLONOSCOPIA. Antecedente de hemicolectomía derecha. Se llega a anastomosis ileocólica de aspecto normal. Pólipo de 4 mm en descendente resecado con pinza y un clip. Resto sin lesiones.'); t.exam = 'colono';
-    t.must(/Se progresa hasta la anastomosis ileocólica/, 'alcance operado', r.tx); t.mustNot(/válvula ileocecal y orificio/, 'ciego en un operado', r.tx); t.must(/clip/, 'el clip', r.tx); t.ok(r.ver.some(function (y) { return /hemicolectomía/.test(y); }), 'esconde la cirugía');
+    t.must(/Se progresa hasta la anastomosis ileocólica/, 'alcance operado', r.tx); t.mustNot(/válvula ileocecal y orificio/, 'ciego en un operado', r.tx); t.must(/clip/, 'el clip', r.tx); t.must(/Indicación: .*hemicolectomía derecha/, 'esconde la cirugía', r.tx);
     // lo que concluyó y no está en el cuerpo se pregunta
     r = await lee(t, 'COLONOSCOPIA. Se avanza hasta ciego. Mucosa normal.\nCONCLUSIÓN: Angiodisplasia de ciego.'); t.ok(r.ver.some(function (y) { return /^!Angiodisplasia de ciego/.test(y); }), 'calla lo que dice la conclusión: ' + r.ver.join(' | '));
   } },
