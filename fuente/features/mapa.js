@@ -831,4 +831,9 @@ function ruta(kind) {
 function lugar(regId) { var r = BYID[regId], e = EDA.indexOf(r) >= 0; return r ? { x: e ? 130 - r.m[0] : r.m[0], y: r.m[1], kind: e ? 'eda' : 'colono', name: r.name } : null; }
 // dónde queda la marca de una región en el dibujo que se está viendo
 function donde(id) { var T = window.EndoArte && EndoArte.estilo() === 'transparente' && window.EndoMapa3D, l = lugar(id); return T ? T.marca(id).slice(0, 2) : [l.x, l.y]; }
-UI.mapaFeature = { donde: donde, ruta: ruta, lugar: lugar, geo: GEO, workspace: workspace, finds: mapFinds, sum: sumOf, miss: missOf, addAt: addAt, sinSitio: sinSitio, regionOf: regionFor, regions: ALL, openBig: openBig, segments: segments, preview: preview, kimura: kimuraD };
+// los hallazgos informados, en las coordenadas del dibujo «Transparente» (hilos.js, recorrido.js)
+function puntos3(k) {
+  var T3 = window.EndoMapa3D; if (!T3) return [];
+  return markers(k === 'eda' ? EDA : COL).map(function (m) { var q = m.mp ? m.mp.t || T3.de(m.r, k === 'eda' ? 130 - m.mp.x : m.mp.x, m.mp.y) : T3.marca(m.r).slice(0, 2); return { uid: m.uid, fid: m.fid, r: m.r, n: m.n, label: m.label, x: q[0] + (m.mp ? 0 : m.o[0]), y: q[1] + (m.mp ? 0 : m.o[1]) }; });
+}
+UI.mapaFeature = { puntos3: puntos3, donde: donde, ruta: ruta, lugar: lugar, geo: GEO, workspace: workspace, finds: mapFinds, sum: sumOf, miss: missOf, addAt: addAt, sinSitio: sinSitio, regionOf: regionFor, regions: ALL, openBig: openBig, segments: segments, preview: preview, kimura: kimuraD };

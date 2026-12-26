@@ -93,6 +93,6 @@ function grupo(k, papel, ls, MM) {
     '</defs><g clip-path="url(#' + u + 'c)">' + ls.map(function (l) { return lesion(l, u, papel, MM); }).join('') + '</g>';
   return h + '</g>';
 }
-window.EndoMapa3D = { id: 'transparente', VB: VB, L: L, marca: marca, zona: function (id) { return R[id].z; }, malla: malla, grupo: grupo,
+window.EndoMapa3D = { id: 'transparente', foto: foto, caja: function (k) { return D[k].i; }, eje: function (id) { return R[id].a; }, VB: VB, L: L, marca: marca, zona: function (id) { return R[id].z; }, malla: malla, grupo: grupo,
   de: function (id, x, y) { return pasa(R[id].c, R[id].a, x, y); }, // del dibujo de siempre (como se ve en pantalla) a este
   a: function (id, x, y) { return pasa(R[id].a, R[id].c, x, y); } };
