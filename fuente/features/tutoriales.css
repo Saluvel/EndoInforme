@@ -51,8 +51,8 @@
 .dzp .tutb{margin:0 -2px 0 auto}
 .dzp .dzv+.tutb{margin-left:-4px;margin-right:auto}
 .dzg .dzv:has(+.tutb){margin-right:0}
-.rec .recf .tutb{position:absolute;right:46px;top:8px;color:#a9bcca}
-.recf .tutb:hover{background:rgba(255,255,255,.08);color:#fff}
+.rec>.tutb{position:absolute;right:46px;top:8px;color:#a9bcca}
+.rec>.tutb:hover{background:rgba(255,255,255,.08);color:#fff}
 .sahd .tutb{color:#7fd4dc}
 .vivblk .vivtu{opacity:0;align-self:flex-end;transition:opacity .15s}
 .vivblk:hover .vivtu,.vivblk:focus-within .vivtu{opacity:1}

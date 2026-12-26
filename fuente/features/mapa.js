@@ -120,7 +120,7 @@ function capaEst(kind, u, T3) {
   }).join('') + '</g>';
   return h;
 }
-function regionFor(secId, fi) {
+function regionFor(secId, fi, dicha) { // dicha: solo si el hallazgo dice dónde está (sin la región habitual del órgano)
   if (fi.reg && BYID[fi.reg] && BYID[fi.reg].sec === secId) return BYID[fi.reg]; // región fija (escalas dictadas: Kimura en antro, Hill en la UEG)
   var def = M.FIND[fi.fid] || {}, loc = M.norm(locOf(def, fi)), tr = tramo(fi);
   if (tr.length) { var en = tr.filter(function (id) { return BYID[id].sec === secId; }); if (fi.mp && en.indexOf(fi.mp.r) >= 0) return BYID[fi.mp.r]; return BYID[en[en.length >> 1] || tr[tr.length - 1]]; } // el número va dentro del tramo comprometido
@@ -132,7 +132,7 @@ function regionFor(secId, fi) {
   }
   var regs = ALL.filter(function (r) { return r.sec === secId; });
   if (loc) for (var i = 0; i < regs.length; i++) { if (regs[i].re.test(loc) || regs[i].re.test(locOf(def, fi).toLowerCase())) return regs[i]; }
-  return BYID[DEFREG[secId]] || regs[0];
+  return dicha ? null : BYID[DEFREG[secId]] || regs[0];
 }
 // marcadores: un punto por hallazgo, numerado como en el informe (#n)
 // marcadores: un punto por hallazgo, numerado como en el informe (#n), agrupados sobre su región
@@ -870,4 +870,4 @@ function puntos3(k) {
   var T3 = window.EndoMapa3D; if (!T3) return [];
   return markers(k === 'eda' ? EDA : COL).map(function (m) { var q = m.mp ? m.mp.t || T3.de(m.r, k === 'eda' ? 130 - m.mp.x : m.mp.x, m.mp.y) : T3.marca(m.r).slice(0, 2); return { uid: m.uid, fid: m.fid, r: m.r, n: m.n, label: m.label, x: q[0] + (m.mp ? 0 : m.o[0]), y: q[1] + (m.mp ? 0 : m.o[1]) }; });
 }
-UI.mapaFeature = { puntos3: puntos3, rango: rangeOf, donde: donde, ruta: ruta, caminoVisto: caminoVisto, lugar: lugar, geo: GEO, workspace: workspace, finds: mapFinds, sum: sumOf, miss: missOf, addAt: addAt, sinSitio: sinSitio, regionOf: regionFor, regions: ALL, openBig: openBig, segments: segments, preview: preview, kimura: kimuraD };
+UI.mapaFeature = { puntos3: puntos3, rango: rangeOf, donde: donde, ruta: ruta, caminoVisto: caminoVisto, lugar: lugar, geo: GEO, workspace: workspace, finds: mapFinds, sum: sumOf, miss: missOf, addAt: addAt, sinSitio: sinSitio, regionOf: regionFor, tramo: tramo, regions: ALL, openBig: openBig, segments: segments, preview: preview, kimura: kimuraD };

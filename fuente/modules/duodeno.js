@@ -93,6 +93,11 @@
   }
   function noAvanzaDil(ctx) { return ((ctx && ctx.sections && ctx.sections.eda_proc && ctx.sections.eda_proc.findings) || []).some(function (x) { return x && x.fid === 'tx_dilatacion' && (x.v || {}).resultado === 'paso'; }); }
   function noAvanza(ctx) { var r = noAvanzaInfo(ctx); return r ? r.seg : ''; }
+  // la segunda porción no se alcanzó: ni se biopsia ni lleva frasco
+  function sinD2(ctx) {
+    var S = (ctx && ctx.sections) || {}, d = S.duodeno || {}, L = [].concat(d.findings || [], (S.piloro || {}).findings || []);
+    return noAvanza(ctx) === 'bulbo' || !!(d.v && d.v.alcance === 'bulbo') || L.some(function (x) { return x && x.fid === 'duo_limitacion' && /^(?:bulbo|rodilla)$/.test((x.v || {}).hasta || ''); });
+  }
   function postQx(ctx) {
     var f = (ctx && ctx.sections && ctx.sections.estomago && ctx.sections.estomago.findings) || [];
     var ids = f.map(function (x) { return x && x.fid; });
@@ -272,17 +277,17 @@
     conclNormal: function () { return null; },
     concl: function (v, h, ctx) {
       v = v || {};
-      var out = [];
+      var out = [], vell = true;
       var stC = noAvanza(ctx);
       if ((stC === 'esofago' || stC === 'estomago') && !(ctx && ctx.hasFindings)) return []; // (EDA-1) duodeno no evaluado
       if (ctx && ctx.hasFindings) {
         // con hallazgos solo se conserva la atrofia vellositaria vista en inmersión (salvo que un hallazgo ya describa las vellosidades)
         var dfs = (ctx.sections && ctx.sections.duodeno && ctx.sections.duodeno.findings) || [];
-        if (dfs.some(function (fi) { return fi && D_VELL.indexOf(fi.fid) >= 0; })) return [];
+        vell = !dfs.some(function (fi) { return fi && D_VELL.indexOf(fi.fid) >= 0; });
       }
-      if (v.inmersion !== false && v.vellos === 'atrofia parcial') out.push('Mucosa duodenal de aspecto endoscópico de atrofia vellositaria parcial (inmersión en agua); se sugieren biopsias');
-      if (v.inmersion !== false && v.vellos === 'atrofia total') out.push('Mucosa duodenal de aspecto endoscópico de atrofia vellositaria total (inmersión en agua); se sugieren biopsias');
-      if (v.alcance === 'bulbo' && !(ctx && ctx.hasFindings && ['duodeno', 'piloro'].some(function (k) { return ((ctx.sections && ctx.sections[k] && ctx.sections[k].findings) || []).some(function (x) { return x && /^duo_(?:limitacion|estenosis)$/.test(x.fid); }); })) && !stC) out.push('Examen incompleto: exploración duodenal limitada al bulbo');
+      if (vell && v.inmersion !== false && v.vellos === 'atrofia parcial') out.push('Mucosa duodenal de aspecto endoscópico de atrofia vellositaria parcial (inmersión en agua); se sugieren biopsias');
+      if (vell && v.inmersion !== false && v.vellos === 'atrofia total') out.push('Mucosa duodenal de aspecto endoscópico de atrofia vellositaria total (inmersión en agua); se sugieren biopsias');
+      if (v.alcance === 'bulbo' && !(ctx && ctx.hasFindings && ['duodeno', 'piloro'].some(function (k) { return ((ctx.sections && ctx.sections[k] && ctx.sections[k].findings) || []).some(function (x) { return x && x.fid === 'duo_limitacion'; }); })) && !stC) out.push('Examen incompleto: exploración duodenal limitada al bulbo');
       return out;
     }
   });
@@ -482,8 +487,8 @@
         { v: 'no', label: 'No' }
       ] }
     ],
-    text: function (v, h) {
-      var all = arr(v.signos);
+    text: function (v, h, ctx) {
+      var all = arr(v.signos), solo = sinD2(ctx);
       var pl = all.indexOf('pérdida de pliegues') >= 0 ? 'pérdida de pliegues' : (all.indexOf('disminución de pliegues') >= 0 ? 'disminución del número de pliegues' : '');
       var fest = all.indexOf('festoneado de pliegues') >= 0;
       var signos = [];
@@ -505,7 +510,7 @@
       var s3 = (signos.length || atrof) ? h.sent('Hallazgos sugerentes de enteropatía, a descartar enfermedad celíaca')
         : h.sent(h.cap(where), 'se observan signos endoscópicos sugerentes de enteropatía, a descartar enfermedad celíaca');
       var s4 = '';
-      if (v.biopsias === 'tomadas') s4 = h.sent('Se toman biopsias duodenales según protocolo: bulbo (1-2 muestras) y segunda porción (4 muestras), en frascos separados');
+      if (v.biopsias === 'tomadas') s4 = h.sent(solo ? 'Se toman biopsias del bulbo duodenal' : 'Se toman biopsias duodenales según protocolo: bulbo (1-2 muestras) y segunda porción (4 muestras), en frascos separados');
       if (v.biopsias === 'sugeridas') s4 = h.sent('Se sugiere toma de biopsias duodenales: bulbo (1-2 muestras) y segunda porción (4 muestras), en frascos separados');
       return h.join(s1, s2, s3, s4);
     },
@@ -514,8 +519,8 @@
       return 'Signos endoscópicos de enteropatía duodenal, sospecha de enfermedad celíaca' + b;
     },
     // dos frascos con los mismos rótulos que la sugerencia del motor (bulbo 1-2 + D2 4), para no duplicarlos
-    frascos: function (v) { return v && v.biopsias === 'tomadas' ? [['bulbo duodenal', 2], ['segunda porción duodenal', 4]] : []; },
-    biopsy: function () { return 'segunda porción duodenal'; }
+    frascos: function (v, h, ctx) { return v && v.biopsias === 'tomadas' ? [['bulbo duodenal', 2]].concat(sinD2(ctx) ? [] : [['segunda porción duodenal', 4]]) : []; },
+    biopsy: function (v, h, ctx) { return sinD2(ctx) ? 'bulbo duodenal' : 'segunda porción duodenal'; }
   });
 
   // ---- Linfangiectasias

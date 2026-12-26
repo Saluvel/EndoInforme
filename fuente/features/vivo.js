@@ -70,7 +70,7 @@ function empaca(o, nivel) { // nivel 0: todo · 1: sin el punto exacto en el map
     var V = {}; ks.forEach(function (k) { V[k] = e.v[k]; }); var A = mismo ? pa.V : {};
     ks.forEach(function (k) { if (igual(A[k], V[k])) return; w.n(1, 1); w.t(k); val(w, V[k], e.num[k]); }); Object.keys(A).forEach(function (k) { if (has(A[k]) && !has(V[k])) { w.n(1, 1); w.t(k); val(w, ''); } }); w.n(0, 1);
     if (e.p && nivel < 1) { w.n(1, 1); w.t(e.p.r); w.n(Math.max(0, Math.min(1023, Math.round((e.p.x + 40) * 4))), 10); w.n(Math.max(0, Math.min(1023, Math.round((e.p.y + 40) * 4))), 10); } else w.n(0, 1); pa = { s: e.s, d: e.d, V: V };
-  }); return aDig(w.b);
+  }); w.n(nivel > 1 ? 1 : 0, 1); return aDig(w.b); // última marca: van solo los datos principales, así que al leerlo no se arma la frase (le faltaría la mitad)
 }
 function abre(dig) { // → { x, f, mano, mas, sec, h } · 'cortado' · 'nuevo'
   var b = deDig(String(dig || '')); if (!b) return 'cortado';
@@ -80,7 +80,7 @@ function abre(dig) { // → { x, f, mano, mas, sec, h } · 'cortado' · 'nuevo'
     for (i = r.n(6); i > 0; i--) {
       var e = r.n(1) && pa ? { s: pa.s, d: pa.d, v: Object.assign({}, pa.v) } : { s: r.t(), d: r.t(), v: {} }; while (r.n(1)) { s = r.t(); e.v[s] = lee(r); if (!has(e.v[s])) delete e.v[s]; }
       if (r.n(1)) e.p = { r: r.t(), x: r.n(10) / 4 - 40, y: r.n(10) / 4 - 40 }; o.h.push(e); pa = e;
-    } return o;
+    } o.corto = r.p < r.b.length && !!r.n(1); return o;
   } catch (e) { return e.message === 'nuevo' ? 'nuevo' : 'cortado'; }
 }
 function base() { return (window.ENDO_WEB_URL || 'https://saluvel.github.io/EndoInforme/').replace(/#.*$/, ''); }
@@ -124,6 +124,8 @@ document.addEventListener('endo:refresh', function () { var P = document.getElem
 window.addEventListener('beforeprint', function () { try { sync(); } catch (e) { } }); document.addEventListener('endo:gustos', luego); document.addEventListener('endo:patient', luego);
 
 // ---------- de vuelta: el examen leído, con las palabras de la app ----------
+// código de un informe muy largo: nombre del hallazgo, lugar y tamaño. Con los datos a medias la frase podía decir otra cosa que el papel
+function breve(def, S, ex, v, fi) { var L = visibles(def, S, ex, v, fi), de = function (re) { return L.filter(function (f) { return re.test(f.type); }).map(function (f) { return lab(f, v[f.id], S); }).filter(Boolean).join(', '); }; return [def.label.replace(/\s*\(.*$/, ''), de(/^locs?$/), de(/^size$/)].filter(Boolean).join(' · '); }
 function lab(f, v, S) { if (v === true) return ''; var L = []; try { L = U.campo.opts(f, (S && S.locations) || []); } catch (e) { } var uno = function (x) { var o = L.filter(function (z) { return String(z.v) === String(x); })[0]; return String(o ? o.label : x); }; return Array.isArray(v) ? v.map(uno).join(', ') : uno(v) + (typeof v === 'number' && f.unit ? (f.unit === 'mm' || f.unit === 'cm' ? '' : ' ') + f.unit : ''); }
 function fila(def, S, ex, v, fi) { return visibles(def, S, ex, v, fi).filter(function (f) { return OK[f.type] && v[f.id] !== 'auto'; }).map(function (f) { return { id: f.id, l: f.label || f.id, t: lab(f, v[f.id], S) }; }); }
 function arma(o) { // carga el examen en un informe de prueba (el tuyo no se toca) y saca frases, medidas y lugares
@@ -136,7 +138,7 @@ function arma(o) { // carga el examen en un informe de prueba (el tuyo no se toc
       ss.findings.push({ uid: 'viv' + i++, fid: e.d, v: v, mp: e.p || undefined });
     });
     var pa = ''; try { pa = papel(); } catch (e) { }
-    var h = MF.finds().map(function (x, k) { var r = MF.regionOf(x.sec, x.fi) || {}, S = secD(x.sec); return { uid: x.fi.uid, s: x.sec, d: x.fi.fid, r: r.id || '', rn: r.name || S.title, n: k + 1, k: S.exam, t: MF.sum(x) || x.def.label, p: x.fi.mp && x.fi.mp.r === r.id ? [x.fi.mp.x, x.fi.mp.y] : null, v: x.fi.v, det: fila(x.def, S, ex1(S, o.x), x.fi.v, x.fi) }; });
+    var h = MF.finds().map(function (x, k) { var r = MF.regionOf(x.sec, x.fi) || {}, S = secD(x.sec); return { uid: x.fi.uid, s: x.sec, d: x.fi.fid, r: r.id || '', rn: r.name || S.title, n: k + 1, k: S.exam, t: o.corto ? breve(x.def, S, ex1(S, o.x), x.fi.v, x.fi) : MF.sum(x) || x.def.label, p: x.fi.mp && x.fi.mp.r === r.id ? [x.fi.mp.x, x.fi.mp.y] : null, v: x.fi.v, det: fila(x.def, S, ex1(S, o.x), x.fi.v, x.fi) }; });
     var g = function (a, b) { return (s.sections[a] || { v: {} }).v[b]; }, dat = [], b = ['bost_d', 'bost_t', 'bost_i'].map(function (k) { return g('col_datos', k); }), m = window.EndoPrevio ? EndoPrevio.measures() : {};
     if (b.every(has)) dat.push('Boston ' + b.join(' + ') + ' = ' + b.reduce(function (z, x) { return z + (+x || 0); }, 0)); if (m.eggim != null) dat.push('EGGIM ' + m.eggim + '/10');
     o.sec.forEach(function (x) { if (/^bost_|^eg/.test(x.f)) return; var S = secD(x.s), f = S && (S.fields || []).filter(function (z) { return z.id === x.f; })[0]; if (f && s.sections[x.s]) { var t = lab(f, x.v, S); dat.push((x.f === 'kimura' ? 'Kimura-Takemoto' : f.label || x.f) + (t ? ': ' + t : '')); } });

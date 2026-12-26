@@ -615,10 +615,10 @@
   EndoApp.finding({
     id: 'eso_barrett', label: 'Esófago de Barrett (Praga)', group: 'Unión esofagogástrica', where: W,
     keywords: 'barrett praga seattle metaplasia columnar salmon',
-    warn: function (v) { var m = parseFloat(v.m), c = parseFloat(v.c); return isNaN(m) ? (c > 0 ? { text: 'Praga M (extensión máxima)', field: 'm' } : '') : isNaN(c) && m >= 1 ? { text: 'Praga C (extensión circunferencial)', field: 'c' } : ''; },
+    warn: function (v) { var m = parseFloat(v.m), c = parseFloat(v.c); return isNaN(m) ? { text: isNaN(c) ? 'Praga (C y M)' : 'Praga M (extensión máxima)', field: 'm' } : isNaN(c) && m >= 1 ? { text: 'Praga C (extensión circunferencial)', field: 'c' } : ''; },
     fields: [
-      { id: 'c', label: 'Praga C (circunferencial)', type: 'num', unit: 'cm', min: 0, max: 20, step: 1, default: 0, hint: 'Extensión circunferencial sobre el fin de los pliegues gástricos' },
-      { id: 'm', label: 'Praga M (máxima)', type: 'num', unit: 'cm', min: 0, max: 20, step: 1, default: 2, hint: 'Extensión máxima (incluye lengüetas) sobre el fin de los pliegues gástricos' },
+      { id: 'c', label: 'Praga C (circunferencial)', type: 'num', unit: 'cm', min: 0, max: 20, step: 1, default: '', hint: 'Extensión circunferencial sobre el fin de los pliegues gástricos' },
+      { id: 'm', label: 'Praga M (máxima)', type: 'num', unit: 'cm', min: 0, max: 20, step: 1, default: '', hint: 'Extensión máxima (incluye lengüetas) sobre el fin de los pliegues gástricos' },
       { id: 'pliegues', label: 'Fin de pliegues gástricos', type: 'num', unit: 'cm', min: 20, max: 50, step: 1, hint: 'cm desde la arcada dentaria (punto de referencia de Praga)' },
       { id: 'islotes', label: 'Islotes proximales', type: 'bool', default: false, hint: 'Islotes de mucosa columnar separados del segmento (no se suman a C/M)' },
       { id: 'islotes_cm', label: 'Islote más proximal a', type: 'num', unit: 'cm', min: 15, max: 50, step: 1, show: function (v) { return !!v.islotes; } },

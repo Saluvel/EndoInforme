@@ -41,7 +41,7 @@
 .rec.abajo .recor{order:2;margin:6px 0 0}.rec.abajo .recl{display:contents}
 .rec.abajo h2{order:0}.rec.abajo .recs{order:1}.rec.abajo .recn{order:3;max-height:172px}.rec.abajo .recf{order:4}
 .rec.abajo .rco{max-width:min(62vw,250px)}.rec.abajo.dos .rco{max-width:44vw}
-.rec.abajo .recn button{min-height:44px;align-items:center}.rec.abajo .recf .btn{min-height:46px;flex:1 1 150px;justify-content:center}.rec.abajo .recno{min-height:44px;display:grid;place-items:center;padding:0 6px}.rec.abajo .recx{width:44px;height:44px}
+.rec.abajo .recn button{min-height:44px;align-items:center}.rec.abajo .recf .btn{min-height:46px;flex:1 1 150px;justify-content:center}.rec.abajo .recno{min-height:44px;display:grid;place-items:center;padding:0 6px}.rec.abajo .recx{width:44px;height:44px;position:sticky;top:-10px;order:-1;align-self:flex-end;margin:-10px -12px -34px 0}
 @media (prefers-reduced-motion:reduce){.rec,.recn li,.rco .rcd{transition:none!important}.rcp.ve span{animation:none}}
 html[data-mov="min"] :is(.rec,.recn li,.rco .rcd){transition:none!important}html[data-mov="min"] .rcp.ve span{animation:none}
 @media print{.rec{display:none!important}}

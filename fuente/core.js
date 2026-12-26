@@ -1377,7 +1377,7 @@
     } else {
       var fsAvail = findingsFor(s.id);
       // "Normal" solo cuando hay algo que volver a normal (hallazgos, datos cambiados o nota); se actualiza en refresh()
-      var nrm = el('button', { class: 'btn sm nrmbtn', type: 'button', html: SVG.reset + 'Normal', title: 'Quitar hallazgos y volver a valores normales', onclick: function () { snapshot(); ss.findings = []; ss.v = secDefaults(s, state.exam); ss.note = ''; try { if (ss.nx) window.EndoUI.sala.olvida(s.id); } catch (e) { } renderAll(); toast(s.title + ': normal'); } }); // también deja de decir que no se exploró, aquí y en la conclusión
+      var nrm = el('button', { class: 'btn sm nrmbtn', type: 'button', html: SVG.reset + 'Normal', title: 'Quitar hallazgos y volver a valores normales', onclick: function () { snapshot(); ss.findings = []; ss.v = secDefaults(s, state.exam); ss.note = ''; try { if (ss.nx || s.id === 'duodeno') window.EndoUI.sala.olvida(s.id); } catch (e) { } renderAll(); toast(s.title + ': normal'); } }); // también deja de decir que no se exploró, aquí y en la conclusión
       nrm.style.display = secChanged(s, ss) ? '' : 'none'; hd.appendChild(nrm);
       if (fsAvail.length) hd.appendChild(el('button', { class: 'btn primary sm', type: 'button', html: SVG.plus + 'Hallazgo', onclick: function () { openPalette(s.id); } }));
     }
@@ -4259,7 +4259,7 @@
       if (!$('#home')) { homeKeyH = null; return document.removeEventListener('keydown', keyH, true); }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       var tg = e.target; if (tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable)) return; // escribiendo (p. ej. renombrar plantilla): no son atajos
-      if (document.querySelector('.acclock, .usrov, .ov')) return; // teclas de la clave o de un diálogo: no elegir examen
+      if (document.querySelector('.acclock, .usrov, .ov, .calov, .repov')) return; // teclas de la clave o de otra ventana (Espejo, Línea de vida, Reportar…): no elegir examen
       var m = { '1': 'eda', '2': 'colono', '3': 'ambos' }[e.key];
       if (m) { e.preventDefault(); e.stopPropagation(); go(m); }
       else if ((e.key === 'c' || e.key === 'C') && di) { e.preventDefault(); e.stopPropagation(); go(di.exam, true); }
