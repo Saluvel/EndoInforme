@@ -575,7 +575,7 @@
       { id: 'nice', key: true, label: 'NICE', type: 'chips', options: NICE, default: '' },
       { id: 'jnet', key: true, label: 'JNET', type: 'chips', options: JNET, default: '' },
       { id: 'kudo', label: 'Kudo', type: 'chips', options: KUDO, default: '' },
-      { id: 'invasion', label: 'Signos de invasión profunda', type: 'multi', options: INVASION, default: [] },
+      { id: 'invasion', label: 'Signos de invasión profunda', type: 'multi', nulo: /invasi/, options: INVASION, default: [] },
       { id: 'smsa', label: 'Calcular SMSA', type: 'bool', default: true, hint: 'Size, Morphology, Site, Access (Gupta 2012): nivel I (4-5), II (6-9), III (10-12), IV (> 12)' },
       { id: 'smsa_morf', label: 'SMSA morfología', type: 'chips', options: [{ v: 'pediculada', label: 'Pediculada (1)' }, { v: 'sésil', label: 'Sésil (2)' }, { v: 'plana', label: 'Plana (3)' }], default: 'plana', show: function (v) { return !!v.smsa; } },
       { id: 'smsa_acceso', label: 'SMSA acceso', type: 'chips', options: [{ v: 'fácil', label: 'Fácil (1)' }, { v: 'difícil', label: 'Difícil (3)', hint: 'Posición inestable, tras pliegue, ángulo, válvula, orificio apendicular' }], default: 'fácil', show: function (v) { return !!v.smsa; } },
@@ -624,7 +624,7 @@
       var s3 = cl ? h.sent('A la evaluación con NBI presenta ' + cl) : '';
       var inv = (v.invasion || []).filter(has);
       var deep = v.nice === '3' || v.jnet === '3' || v.jnet === '2B' || v.kudo === 'Vi' || v.kudo === 'Vn';
-      var s4 = inv.length ? h.sent('Se identifican signos sugerentes de invasión submucosa: ' + h.list(inv)) : (deep ? '' : 'Sin signos endoscópicos de invasión submucosa profunda.');
+      var s4 = inv.length ? h.sent('Se identifican signos sugerentes de invasión submucosa: ' + h.list(inv)) : (deep || v.invasion === null ? '' : 'Sin signos endoscópicos de invasión submucosa profunda.');
       var sm = v.smsa ? smsa(v, ctx) : null;
       var s5 = sm ? h.sent('Puntaje SMSA ' + sm.tot + ' (nivel ' + sm.lvl + ')') : '';
       var s6 = '';

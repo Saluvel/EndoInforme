@@ -711,6 +711,7 @@
     var m = parseFloat(f.m), c = parseFloat(f.c); if (!isNaN(c) && !isNaN(m) && c > m) m = c; return m;
   }
   // ---- Esofagitis eosinofílica (EREFS) ----
+  function sinEr(v) { return ['edema', 'anillos', 'exudados', 'surcos', 'estenosis'].some(function (k) { return v[k] === '' || v[k] === null; }); } // con un ítem sin puntuar no se escribe un puntaje total (v1.2.80)
   EndoApp.finding({
     id: 'eso_eoe', label: 'Esofagitis eosinofílica (EREFS)', group: 'Esofagitis', where: W,
     keywords: 'eosinofilica eoe erefs anillos surcos traquealizacion exudados',
@@ -745,26 +746,28 @@
       var ex = { '1': 'exudados blanquecinos en menos del 10% de la superficie', '2': 'abundantes exudados blanquecinos en más del 10% de la superficie' };
       var an = { '1': 'anillos concéntricos leves', '2': 'anillos concéntricos moderados que permiten el paso del equipo', '3': 'anillos concéntricos severos que impiden el paso del endoscopio estándar' };
       var su = { '1': 'surcos longitudinales', '2': 'surcos longitudinales profundos' };
-      if (su[v.surcos]) hall.push(su[v.surcos]);
-      if (an[v.anillos]) hall.push(an[v.anillos]);
-      if (ex[v.exudados]) hall.push(ex[v.exudados]);
-      if (v.edema === '1') hall.push('edema con pérdida del patrón vascular');
+      var er = function (k) { return (v[k] === '' || v[k] === null) && Array.isArray(v._er) && v._er.indexOf(k) >= 0; }; // nombrado sin grado
+      if (su[v.surcos] || er('surcos')) hall.push(su[v.surcos] || 'surcos longitudinales');
+      if (an[v.anillos] || er('anillos')) hall.push(an[v.anillos] || 'anillos concéntricos');
+      if (ex[v.exudados] || er('exudados')) hall.push(ex[v.exudados] || 'exudados blanquecinos');
+      if (er('edema')) hall.push('edema de la mucosa'); else if (v.edema === '1') hall.push('edema con pérdida del patrón vascular');
       if (v.estenosis === '1') hall.push('una estenosis' + (h.has(v.diam) ? ' con lumen estimado de ' + h.mm(v.diam) : ''));
       if (v.crepe) hall.push('mucosa en papel crepé, que se desgarra al paso del equipo');
       if (v.calibre) hall.push('calibre esofágico globalmente reducido');
       var sc = ['edema', 'anillos', 'exudados', 'surcos', 'estenosis'].map(function (k) { return parseInt(v[k], 10) || 0; });
       var tot = sc.reduce(function (a, b) { return a + b; }, 0);
-      var erefs = '(EREFS: E' + sc[0] + ' R' + sc[1] + ' Ex' + sc[2] + ' F' + sc[3] + ' S' + sc[4] + '; puntaje ' + tot + '/9)';
+      var erefs = sinEr(v) ? '' : '(EREFS: E' + sc[0] + ' R' + sc[1] + ' Ex' + sc[2] + ' F' + sc[3] + ' S' + sc[4] + '; puntaje ' + tot + '/9)';
       var loc = dondeVarios(h, v.locs);
       var s1 = hall.length
-        ? h.sent(h.cap(loc || 'en el esófago') + (hall.length > 1 || /^(surcos|anillos|abundantes|exudados)/.test(hall[0]) ? ' se aprecian ' : ' se aprecia ') + h.list(hall) + ', hallazgos sugerentes de esofagitis eosinofílica ' + erefs)
-        : h.sent(h.cap(loc || 'en el esófago') + ' no se aprecian signos endoscópicos de esofagitis eosinofílica ' + erefs);
+        ? h.sent(h.cap(loc || 'en el esófago') + (hall.length > 1 || /^(surcos|anillos|abundantes|exudados)/.test(hall[0]) ? ' se aprecian ' : ' se aprecia ') + h.list(hall) + ', hallazgos sugerentes de esofagitis eosinofílica' + (erefs ? ' ' + erefs : ''))
+        : sinEr(v) ? h.sent(h.cap(loc || 'en el esófago') + ' se aprecian hallazgos sugerentes de esofagitis eosinofílica')
+        : h.sent(h.cap(loc || 'en el esófago') + ' no se aprecian signos endoscópicos de esofagitis eosinofílica' + (erefs ? ' ' + erefs : ''));
       var s2 = v.biopsia ? h.sent('Se toman biopsias escalonadas de los tercios proximal y distal para recuento de eosinófilos') : '';
       return h.join(s1, s2);
     },
     concl: function (v) {
       var tot = ['edema', 'anillos', 'exudados', 'surcos', 'estenosis'].reduce(function (a, k) { return a + (parseInt(v[k], 10) || 0); }, 0);
-      return tot ? 'Hallazgos sugerentes de esofagitis eosinofílica (EREFS ' + tot + '/9)' + (v.anillos === '3' ? ', con anillos infranqueables' : '') : 'Esófago sin signos endoscópicos de esofagitis eosinofílica (EREFS 0/9)';
+      return tot || sinEr(v) ? 'Hallazgos sugerentes de esofagitis eosinofílica' + (sinEr(v) ? '' : ' (EREFS ' + tot + '/9)') + (v.anillos === '3' ? ', con anillos infranqueables' : '') : 'Esófago sin signos endoscópicos de esofagitis eosinofílica (EREFS 0/9)';
     },
     biopsy: function () { return 'esófago distal (3 muestras); esófago medio y proximal (3 muestras)'; },
   });
@@ -913,11 +916,11 @@
       { id: 'size', label: 'Tamaño (boca)', type: 'size' },
       { id: 'pared', label: 'Pared', type: 'chips', default: '', options: ['anterior', 'posterior', 'derecha', 'izquierda'], show: function (v) { return v.tipo !== 'zenker'; } },
       { id: 'septo', label: 'Septo', type: 'num', unit: 'mm', min: 0, max: 80, step: 5, show: function (v) { return v.tipo === 'zenker'; } },
-      { id: 'contenido', label: 'Con restos alimentarios', type: 'bool', default: false },
+      { id: 'contenido', label: 'Con restos alimentarios', type: 'bool', nulo: /resto|contenido|vaci|lesiones en su/, default: false },
     ],
     text: function (v, h) {
       var size = h.has(v.size) ? 'de aprox. ' + h.mm(v.size) + ' de boca' : '';
-      var cont = v.contenido ? ', con restos alimentarios en su interior' : ', sin contenido ni lesiones en su interior';
+      var cont = v.contenido ? ', con restos alimentarios en su interior' : v.contenido === null ? '' : ', sin contenido ni lesiones en su interior';
       if (v.tipo === 'zenker') {
         return h.join(
           h.sent((h.has(v.cm) ? 'A ' + h.cm(v.cm) + ' de la arcada dentaria, a' : 'A') + ' nivel faringoesofágico, en la pared posterior, se observa divertículo de Zenker', size, h.has(v.septo) ? ', con septo cricofaríngeo de aprox. ' + h.mm(v.septo) : '', cont),

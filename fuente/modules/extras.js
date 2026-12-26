@@ -702,7 +702,7 @@
         o('colopatia', 'Colopatía portal hipertensiva', 'Eritema, patrón en mosaico, lesiones vasculares tipo angiectasia y/o puntos rojos en contexto de hipertensión portal')] },
       { id: 'locs', label: 'Ubicación', type: 'locs', default: [] },
       { id: 'tam', label: 'Tamaño', type: 'chips', default: 'pequeñas', show: function (v) { return v.tipo === 'varices'; }, options: [o('pequeñas', 'Pequeñas'), o('grandes', 'Grandes / tortuosas')] },
-      { id: 'rojos', label: 'Signos rojos', type: 'bool', default: false },
+      { id: 'rojos', label: 'Signos rojos', type: 'bool', nulo: /roj/, default: false },
       { id: 'sangrado', label: 'Sangrado activo', type: 'bool', default: false },
     ],
     text: function (v, h, ctx) {
@@ -715,7 +715,7 @@
       }
       return h.join(
         h.sent(h.cap(ubic), 'se observan', v.tam === 'grandes' ? 'cordones venosos submucosos grandes y tortuosos' : 'cordones venosos submucosos pequeños', ', de coloración azulada, que no se colapsan con la insuflación',
-          col ? '' : ', extendidos por sobre la línea pectínea', v.rojos ? ', con signos rojos' : ', sin signos rojos', col ? ', compatibles con várices colónicas (ectópicas)' : ', compatibles con várices rectales'),
+          col ? '' : ', extendidos por sobre la línea pectínea', v.rojos ? ', con signos rojos' : v.rojos === null ? '' : ', sin signos rojos', col ? ', compatibles con várices colónicas (ectópicas)' : ', compatibles con várices rectales'),
         v.sangrado ? h.sent('Se observa sangrado activo desde una de ellas') : '');
     },
     concl: function (v, h, ctx) {

@@ -842,7 +842,7 @@
         { v: 'abundantes', label: 'Abundantes', hint: '> 15 por segmento' }
       ] },
       { id: 'bocas', label: 'Bocas amplias', type: 'bool', default: false },
-      { id: 'inflam', label: 'Signos inflamatorios', type: 'multi', default: [], options: [
+      { id: 'inflam', label: 'Signos inflamatorios', type: 'multi', nulo: /inflam|diverticulitis|eritem|edema|complic/, default: [], options: [
         { v: 'eritema peridiverticular', label: 'Eritema peridiverticular' },
         { v: 'edema', label: 'Edema' },
         { v: 'erosiones', label: 'Erosiones' },
@@ -866,7 +866,7 @@
       var cant = d(v, 'cant', '');
       return h.join(
         h.sent(enLocs(v.locs), /cantidad/.test(cant) ? 'se observa' : 'se observan', cant ? cant + ' divertículos' : 'divertículos', v.bocas ? 'de bocas amplias' : '',
-          inf.length ? ', con ' + h.list(inf) : ', sin signos inflamatorios'),
+          inf.length ? ', con ' + h.list(inf) : v.inflam === null ? '' : ', sin signos inflamatorios'),
         co.length ? h.sent('Se aprecia además', h.list(co)) : '',
         has(v.dica) ? h.sent('Clasificación', v.dica) : ''
       );

@@ -442,7 +442,7 @@
         if (has(v.sangrado) && v.sangrado !== 'no') o.varBleed = true;
         // F2-F3 o con signos rojos, sin ligadura: profilaxis primaria
         else if (arr(v.txv).indexOf('ligadura') < 0 && (v.tam === 'medianas' || v.tam === 'grandes' || arr(v.rojos).length)) o.varPP = true;
-        else if (!arr(v.txv).length && v.tam === 'pequeñas') o.varSmall = true;
+        else if (!arr(v.txv).length && v.tam === 'pequeñas') o.varSmall = v.rojos === null ? 2 : 1; /* 2 = nadie dijo si hay signos rojos */
       } else if (f.fid === 'hem_varices_gas') {
         if (arr(v.txg).indexOf('ligadura') >= 0) o.lig = true; else if (arr(v.txg).length) o.varTx = true;
         if (/^(GOV2|IGV1)$/.test(v.sarin || '') && v.rojos && !arr(v.txg).length && (!has(v.sangrado) || v.sangrado === 'no')) o.varGasR = v.sarin;
@@ -528,7 +528,7 @@
     if (ei.bolo) out.push('Impactación de bolo alimentario sin biopsias de esófago en este examen: estudiar la causa con histología del esófago, para buscar esofagitis eosinofílica (ESGE 2016), con al menos 6 muestras de 2 niveles (ACG/ASGE 2025).');
     // várices gástricas con cianoacrilato fuera de hemorragia, y várices pequeñas sin tratar (Baveno VII 2022)
     if (ei.varTx && !ei.varHDA && !ei.lig) out.push('Várices tratadas con cianoacrilato: control endoscópico para evaluar la obliteración y la necesidad de nuevas sesiones, según equipo tratante.');
-    if (ei.varSmall && !ei.varPP && !ei.lig && !ei.varBleed && !ei.varErr && !ei.varTx) out.push('Várices esofágicas pequeñas sin signos rojos: con hipertensión portal clínicamente significativa, betabloqueo no selectivo (de preferencia carvedilol) para prevenir la descompensación; sin betabloqueo, EDA de vigilancia cada 1 a 2 años.');
+    if (ei.varSmall && !ei.varPP && !ei.lig && !ei.varBleed && !ei.varErr && !ei.varTx) out.push('Várices esofágicas pequeñas' + (ei.varSmall === 2 ? '' : ' sin signos rojos') + ': con hipertensión portal clínicamente significativa, betabloqueo no selectivo (de preferencia carvedilol) para prevenir la descompensación; sin betabloqueo, EDA de vigilancia cada 1 a 2 años.');
     if (ei.ulcMarg && !ei.ulcGas) out.push('EDA de control en 8 a 12 semanas para documentar cicatrización de la úlcera marginal.');
     if (ei.ulcGas) out.push('EDA de control con biopsias en 8 a 12 semanas para documentar cicatrización de la úlcera gástrica.');
     var b = ei.barrett;

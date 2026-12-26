@@ -76,7 +76,7 @@
   function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
   // Normaliza un valor guardado al tipo del campo (estado/plantillas viejas o corruptas)
   function coerce(f, x) {
-    var t = f.type;
+    var t = f.type; if (x === null && f.nulo) return null; // «su texto no lo dice» (v1.2.80)
     if (t === 'multi' || t === 'locs') { if (Array.isArray(x)) return x.filter(function (a) { return a != null && a !== ''; }).map(String); return h.has(x) && typeof x !== 'object' ? [String(x)] : []; }
     if (t === 'bool') return x === true || x === 'true' || x === 1;
     if (t === 'num' || t === 'size') { if (x === '' || x == null) return ''; var n = typeof x === 'number' ? x : parseFloat(String(x).replace(',', '.')); return isNaN(n) ? '' : n; }
@@ -348,6 +348,7 @@
           var ctx = ctxOf(s, ex);
           var at = String(call(def.text, [v, h, ctx], def.id + '.text')).trim(), ac = String(call(def.concl, [v, h, ctx], def.id + '.concl')).trim();
           if (v._ucm) { at = mmToCm(at); ac = mmToCm(ac); } // dictado en cm: el informe lo dice en cm (Lucho)
+          if (v._tal) at = sinCort(at); // traído de un texto: sin las frases de cortesía que ese texto no dijo
           at = pulir(at); ac = pulir(ac);
           fi._at = at; fi._ac = ac;
           // rango de gravedad declarativo opcional (def.rank número o función (v, ctx)); si no, lo infiere el texto
@@ -518,6 +519,7 @@
     return t;
   }
   // tamaños guardados en mm de un hallazgo dictado en cm → se escriben en cm («3 × 3 cm», no «30 × 30 mm»)
+  function sinCort(t) { return String(t).replace(/(?:,? (?:con |y )?(?:lechos?|quedando[^,.;]{0,30}))? ?,? sin incidentes(?= *[.,;]|$)/g, '').replace(/,? sin resistencia(?= *[.,;]|$)/g, '').replace(/(^|\. )Procedimiento\.\s*/g, '$1').trim(); }
   function mmToCm(t) {
     if (typeof t !== 'string') return t;
     var c = function (n) { return numES(parseFloat(n.replace(',', '.')) / 10); };
@@ -1470,7 +1472,7 @@
     var s = SEC[secId], ss = state.sections[secId], ex = s.exam === 'both' ? examList(state.exam)[0] : s.exam;
     var cc = function (x) { return unitTight(upper(pulir(x)).replace(/\.\s*$/, '')); };
     if (fi) {
-      var def = FIND[fi.fid], v = Object.assign({}, fi.v, { _tag: fi._tag || '' }), cx = ctxOf(s, ex), k = v._ucm ? mmToCm : function (x) { return x; };
+      var def = FIND[fi.fid], v = Object.assign({}, fi.v, { _tag: fi._tag || '' }), cx = ctxOf(s, ex), k = function (x) { if (v._ucm) x = mmToCm(x); return v._tal ? sinCort(x) : x; };
       return { t: fi.ot != null ? null : unitTight(pulir(k(String(call(def.text, [v, h, cx], def.id + '.text')).trim()))), c: [fi.oc != null ? null : cc(k(String(call(def.concl, [v, h, cx], def.id + '.concl')).trim()))] };
     }
     var c2 = ctxOf(s, ex, { hasFindings: ss.findings.length > 0, findingIds: ss.findings.map(function (x) { return x.fid; }) }), sc = call(s.concl, [ss.v, h, c2], s.id + '.concl');
@@ -3100,6 +3102,7 @@
       desc = desc.concat(late);
       var cnt = vals._cnt; delete vals._cnt;
       if (vals.siewert !== undefined && F.some(function (f) { return f.id === 'ueg'; })) vals.ueg = true; // Siewert solo existe en la unión esofagogástrica
+      if (vals.forrest && toks.some(function (t) { return t.indexOf('forrest') === 0; })) vals._fd = 1; // dicho con todas sus letras: se escribe también en la úlcera gástrica sin hemorragia
       return { vals: vals, desc: desc, used: used, cnt: cnt };
     };
     var draw = function (qq) {

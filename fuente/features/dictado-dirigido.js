@@ -177,6 +177,7 @@ function hdrApply(st, ex, kind, a) {
     if (skip) return true; // la premedicación de siempre (viene marcada «por confirmar»)
     var q = UI.dxLex ? UI.dxLex.base(t) : fold(t);
     if (/\b(habitual|de siempre|la misma|lo mismo|normal|estandar)\b/.test(q)) return true;
+    if (window.EndoPegar && EndoPegar.sinUso) q = EndoPegar.sinUso(q); // «sin anestesista», «no se usó propofol»
     var F = isCol ? { lido: 'Lidocaína gel', mid: 'Midazolam', fen: 'Fentanilo', pro: 'Propofol', sin: 'Sin sedación', fm: 'sedacion' } : { lido: 'lidocaina', mid: 'midazolam', fen: 'fentanilo', pro: 'propofol', anest: 'anestesista', sin: 'sin', sim: 'simeticona' };
     var key = isCol ? 'premed' : 'sedacion', L = [];
     if (/\bsin (sedacion|sedantes)\b|\bvigil\b/.test(q)) L.push(F.sin);

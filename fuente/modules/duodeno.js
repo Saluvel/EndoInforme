@@ -471,6 +471,7 @@
         { v: 'patrón en mosaico', label: 'Patrón en mosaico', hint: 'Superficie nodular en "empedrado" por surcos' },
         { v: 'fisuras', label: 'Fisuras', hint: 'Surcos lineales que dan aspecto agrietado' },
         { v: 'nodularidad', label: 'Nodularidad', hint: 'Micronodularidad difusa de la mucosa' },
+        { v: 'atrofia vellositaria', label: 'Atrofia vellositaria', hint: 'Vellosidades ausentes o acortadas' },
         { v: 'atrofia vellositaria en inmersión', label: 'Atrofia vellositaria (inmersión)', hint: 'Vellosidades ausentes o acortadas bajo inmersión en agua' }
       ] },
       { id: 'loc', label: 'Ubicación', type: 'locs', default: ['segunda porción'] },
@@ -492,6 +493,7 @@
         if (x === 'patrón en mosaico') signos.push('patrón en mosaico de la superficie mucosa');
         if (x === 'fisuras') signos.push('fisuras');
         if (x === 'nodularidad') signos.push('micronodularidad');
+        if (x === 'atrofia vellositaria' && all.indexOf('atrofia vellositaria en inmersión') < 0) signos.push('aspecto endoscópico de atrofia vellositaria');
       });
       var atrof = arr(v.signos).indexOf('atrofia vellositaria en inmersión') >= 0;
       var where = enLoc(v.loc, h) || 'en el duodeno';

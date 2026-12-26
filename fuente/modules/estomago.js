@@ -919,15 +919,15 @@
       { id: 'size', label: 'Tamaño (cm)', type: 'num', unit: 'cm', default: '', show: function (v) { return v.tipo && v.tipo !== 'retenido' && v.tipo !== 'restos'; } },
       { id: 'manejo', label: 'Manejo', type: 'chips', default: 'ninguno', options: [
         { v: 'ninguno', label: 'Sin maniobras' }, { v: 'aspira', label: 'Aspiración/lavado' }, { v: 'fragmenta', label: 'Fragmentación con asa/canastillo' }] },
-      { id: 'limita', label: 'Limita la evaluación', type: 'bool', default: true },
+      { id: 'limita', label: 'Limita la evaluación', type: 'bool', nulo: /limit|impid|dificult|permit/, default: true },
     ],
     text: function (v, h) {
       var B = { fito: 'fitobezoar', trico: 'tricobezoar', farmaco: 'farmacobezoar' };
       if (v.tipo === 'restos') {
-        var rc = v.rcant || 'abundantes';
-        return h.join(h.sent('Se observan', rc === 'escasos' ? 'escasos restos alimentarios' : 'restos alimentarios ' + rc, 'en el lumen gástrico'),
+        var rc = v.rcant || ''; // sin cantidad dicha no se inventa
+        return h.join(h.sent('Se observan', rc === 'escasos' ? 'escasos restos alimentarios' : 'restos alimentarios' + (rc ? ' ' + rc : ''), 'en el lumen gástrico'),
           { aspira: 'Se realiza aspiración y lavado parcial.' }[v.manejo] || '',
-          v.limita ? 'Lo anterior limita la evaluación completa de la mucosa gástrica.' : 'No impiden la evaluación de la mucosa.');
+          v.limita ? 'Lo anterior limita la evaluación completa de la mucosa gástrica.' : v.limita === null ? '' : 'No impiden la evaluación de la mucosa.');
       }
       var t = v.tipo === 'retenido' || !B[v.tipo]
         ? h.sent('Se observa', (v.cant ? v.cant + ' cantidad de ' : '') + 'contenido alimentario retenido en el lumen gástrico, pese a ayuno referido')
@@ -936,7 +936,7 @@
       return h.join(t, m, v.limita ? 'Lo anterior limita la evaluación completa de la mucosa gástrica.' : '');
     },
     concl: function (v) {
-      if (v.tipo === 'restos') return v.limita ? 'Restos alimentarios en estómago, que limitan la evaluación' : '';
+      if (v.tipo === 'restos') return v.limita ? 'Restos alimentarios en estómago, que limitan la evaluación' : v.limita === null ? 'Restos alimentarios en estómago' : '';
       var B = { fito: 'Fitobezoar gástrico', trico: 'Tricobezoar gástrico', farmaco: 'Farmacobezoar gástrico' };
       return (B[v.tipo] || 'Contenido alimentario retenido en estómago') + (v.limita ? ', que limita la evaluación' : '');
     },

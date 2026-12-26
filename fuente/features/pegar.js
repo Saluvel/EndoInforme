@@ -73,7 +73,7 @@ function sinPuntos(l) {
 function capHead(s) { s = String(s).trim(); if (s.length > 3 && s === s.toUpperCase()) s = s.toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); }
 
 // ---------- 1) datos del paciente: fuera ----------
-var FICHA = /\b(?:n[°º.]?\s*(?:de\s+)?)?(?:ficha|historia cl[ií]nica|HC)\s*(?:n[°º.]?)?\s*:?\s*\d[\d.\-]*/gi;
+var FICHA = /\b(?:n[°º.]?\s*(?:de\s+)?)?(?:ficha(?:\s+cl[ií]nica)?|historia cl[ií]nica|HC)\s*(?:n[°º.]*)?\s*:?\s*\d[\d.\-]*/gi;
 var MESES = 'enero|febrero|marzo|abril|mayo|junio|julio|agosto|sep?tiembre|octubre|noviembre|diciembre';
 var FECHA = new RegExp('\\b\\d{1,2}\\s?[\\/.-]\\s?\\d{1,2}\\s?[\\/.-]\\s?(?:19|20)?\\d{2}\\b|\\b(?:19|20)\\d{2}-\\d{2}-\\d{2}\\b|\\b\\d{1,2}\\s+de\\s+(?:' + MESES + ')(?:\\s+(?:de|del)\\s+\\d{4})?', 'gi');
 var CORREO = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
@@ -391,8 +391,11 @@ function parrafos(lines) {
 }
 function joinSent(lines) { return lines.map(function (l) { l = l.trim(); l = l.charAt(0).toUpperCase() + l.slice(1); return /[.:;]$/.test(l) ? l : l + '.'; }).join(' ').replace(/:\s*\./g, ':').replace(/\s+/g, ' ').trim(); }
 
+// «no se administra propofol», «sin anestesiólogo»: lo que no se usó no se informa como usado (v1.2.80)
+var DROG = '(?:midazolam|fentan\\w+|propofol|lidoca\\w+|xiloca\\w+|ketamina|dexmedetomidina|anestesi\\w+)', SEDNO = new RegExp('\\b(?:sin|no se (?:administr|us|utiliz|requ|neces|indic|emple)\\w*|no (?:requ|recib|us|neces)\\w*|ni)(?: (?:uso|apoyo|presencia|necesidad|administracion|ayuda))?(?: de)?(?: (?:un|una|medico))? ' + DROG + '(?:(?:,| y| ni| o) ' + DROG + ')*', 'g');
+function sinUso(t) { return nrm(t).replace(SEDNO, ' '); }
 function sedVals(t, ex) {
-  var n = nrm(t), v = [];
+  var n = sinUso(t), v = [];
   if (ex === 'eda') {
     if (/lidoca|xiloca/.test(n)) v.push('lidocaina'); if (/midazol/.test(n)) v.push('midazolam'); if (/fentan/.test(n)) v.push('fentanilo');
     if (/propofol/.test(n)) v.push('propofol'); if (/anestesi/.test(n)) v.push('anestesista'); if (/simetic/.test(n)) v.push('simeticona');
@@ -542,7 +545,7 @@ function open(files) {
   }
   if (files && files.length) traer(files); else paso1(null, null);
 }
-window.EndoPegar = { open: open, anormal: anormal, parse: parse, toState: toState, analizar: analizar, aEstado: aEstado, limpiar: limpiar, medidas: medidas, espacios: espacios, sospechas: sospechas, esTitulo: esTitulo, empiezaTitulo: empiezaTitulo, sedVals: sedVals, prepVal: prepVal, tolVal: tolVal, sinEv: sinEv, ACEPTA: ACEPTA, FIRMA: FIRMA };
+window.EndoPegar = { open: open, anormal: anormal, parse: parse, toState: toState, analizar: analizar, aEstado: aEstado, limpiar: limpiar, medidas: medidas, espacios: espacios, sospechas: sospechas, esTitulo: esTitulo, empiezaTitulo: empiezaTitulo, sedVals: sedVals, sinUso: sinUso, prepVal: prepVal, tolVal: tolVal, sinEv: sinEv, ACEPTA: ACEPTA, FIRMA: FIRMA };
 
 // ---------- botón en el Inicio ----------
 function boton(cls, txt) { var b = mk('button', cls); b.type = 'button'; b.innerHTML = ICB; b.appendChild(mk('span', null, txt)); b.title = 'Trae tu plantilla o un informe tuyo en Word, PDF u otro formato y queda como plantilla tuya'; b.onclick = function (e) { e.stopPropagation(); open(); }; b.addEventListener('keydown', function (e) { e.stopPropagation(); }); return b; }

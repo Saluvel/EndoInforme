@@ -128,7 +128,7 @@
     cfg = cfg || {};
     var opts = cfg.opts || ['adrenalina', 'clips', 'bipolar', 'coagrasp', 'polvo', 'otsc', 'apc'];
     return [
-      { id: 'tx', label: 'Terapia endoscópica', type: 'multi', wide: true, default: cfg.def || [],
+      { id: 'tx', label: 'Terapia endoscópica', type: 'multi', nulo: arr(cfg.def).length ? undefined : /terap|tratam|hemosta|sin (?:realiz|requer)/, wide: true, default: cfg.def || [],
         options: opts.map(function (k) { return o(k, TXO[k].label, TXO[k].hint); }) },
       { id: 'adr_dil', label: 'Dilución adrenalina', type: 'chips', default: '1:10.000', show: function (v) { return inc(v.tx, 'adrenalina'); },
         options: [o('1:10.000', '1:10.000', '1 ml de adrenalina 1 mg/ml + 9 ml SF; dilución estándar en hemostasia'), o('1:20.000', '1:20.000', '1 ml + 19 ml SF')] },
@@ -306,7 +306,7 @@
     }))),
     text: function (v, h, ctx) {
       v = ulcV(v);
-      var noHem = !hemCtx(v, ctx), gNoHem = noHem && ctx && ctx.section === 'estomago';
+      var noHem = !hemCtx(v, ctx), gNoHem = noHem && !v._fd && ctx && ctx.section === 'estomago';
       var plural = hs(v.numero) && v.numero !== 'unica';
       // Sakita-Miwa S1/S2: cicatriz (roja/blanca), sin Forrest ni fibrina
       var scar = lowRisk(v) && (v.sakita === 'S1' || v.sakita === 'S2');
@@ -364,7 +364,7 @@
       var size = hs(v.size) ? (plural ? ', la mayor de ' : 'de ') + h.mm(v.size) + (plural ? ',' : '') : '';
       var d = sinArt(donde(v, ctx));
       if (/^duodenal/.test(adj)) d = d.replace(/ del bulbo duodenal$/, ' del bulbo').replace(/ porción duodenal$/, ' porción');
-      var gNoHem = !hemCtx(v, ctx) && ctx && ctx.section === 'estomago';
+      var gNoHem = !hemCtx(v, ctx) && !v._fd && ctx && ctx.section === 'estomago';
       var sak = hs(v.sakita) && lowRisk(v) ? 'Sakita-Miwa ' + v.sakita : '';
       var f = gNoHem || scar ? sak : (hs(v.forrest) ? 'Forrest ' + v.forrest + (sak ? ', ' + sak : '') : sak);
       // úlcera gástrica de bordes irregulares/sobreelevados (sospecha de malignidad): se consigna en la conclusión
@@ -372,7 +372,7 @@
       if (v.forrest === 'IIb' && v.coag && v.coag !== 'no') f += { vaso: ' (vaso visible tras remoción del coágulo)', activo: ' (sangrado activo tras remoción del coágulo)', plano: ' (base plana tras remoción del coágulo)' }[v.coag];
       var main = h.join(head, et, size, d ? 'en ' + d : '') + (f ? ', ' + f : '');
       // estigma de alto riesgo sin terapia marcada: se dice (así se nota si faltó registrarla)
-      if (!gNoHem && /^(Ia|Ib|IIa)$/.test(v.forrest) && !arr(v.tx).length && !otraTx(ctx)) main += ', sin terapia endoscópica';
+      if (!gNoHem && /^(Ia|Ib|IIa)$/.test(v.forrest) && !arr(v.tx).length && v.tx !== null && !otraTx(ctx)) main += ', sin terapia endoscópica';
       return joinConcl(h, main, txConcl(v, h));
     },
     biopsy: function (v, h, ctx) {
@@ -634,7 +634,7 @@
       { show: noErr, id: 'ext', label: 'Extensión', type: 'chips', default: 'tercio inferior', options: [o('tercio inferior'), o('tercios medio e inferior'), o('los tres tercios')] },
       { show: noErr, id: 'desde_cm', label: 'Desde (cm de ADS)', type: 'num', unit: 'cm', min: 15, max: 45, step: 1, default: '', hint: 'Distancia desde la arcada dentaria superior donde comienzan las várices' },
       { show: noErr, id: 'cordones', label: 'Nº de cordones', type: 'chips', default: '', options: [o('1'), o('2'), o('3'), o('4', '4 o más')] },
-      { show: noErr, id: 'rojos', label: 'Signos rojos', type: 'multi', default: [], key: true, hint: 'Sin marcar = «sin signos rojos»', options: [
+      { show: noErr, id: 'rojos', label: 'Signos rojos', type: 'multi', nulo: /roj|red w|\bpr\b/, default: [], key: true, hint: 'Sin marcar = «sin signos rojos»', options: [
         o('puntos rojos', 'Puntos rojos', 'Manchas rojas sobre la várice (término general); el informe dirá «con puntos rojos»'),
         o('red wale', 'Red wale', 'Dilataciones venosas longitudinales rojas sobre la várice'),
         o('cherry red spots', 'Cherry red spots', 'Manchas rojo cereza, de 2-3 mm, sobre la várice'),
@@ -677,7 +677,7 @@
         hs(v.ext) ? (v.ext === 'los tres tercios' ? 'que se extienden por los tres tercios' : 'en ' + (v.ext.indexOf('tercios') === 0 ? 'los ' : 'el ') + v.ext) : '',
         hs(v.desde_cm) ? 'a partir de los ' + h.cm(v.desde_cm) + ' de la arcada dentaria' : '',
         cord ? (cord.indexOf('un ') === 0 ? 'de ' + cord : 'de ' + cord) : '',
-        arr(v.rojos).length ? rojosTxt(h, arr(v.rojos)) : 'sin signos rojos',
+        arr(v.rojos).length ? rojosTxt(h, arr(v.rojos)) : v.rojos === null ? '' : 'sin signos rojos',
         { jet: 'con sangrado activo en jet', napa: 'con sangrado activo en napa', pezon: 'con estigma de sangrado reciente', coagulo: 'con coágulo adherido' }[v.sangrado] || '',
       ]);
       var s1 = h.sent('Se observan ' + desc);
