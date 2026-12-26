@@ -671,7 +671,7 @@
       }
       var alto = v.tam === 'medianas' || v.tam === 'grandes' || arr(v.rojos).length > 0;
       var tamTxt = { pequeñas: 'pequeñas (F1)', medianas: 'medianas (F2)', grandes: 'grandes (F3)' }[v.tam] || '';
-      var cord = hs(v.cordones) ? (v.cordones === '1' ? 'un cordón varicoso' : (v.cordones === '4' ? '4 o más cordones varicosos' : v.cordones + ' cordones varicosos')) : '';
+      var cord = hs(v.cordones) ? (v.cordones === '1' ? 'un cordón varicoso' : (v.cordones === '4' && !v._c4 ? '4 o más cordones varicosos' : v.cordones + ' cordones varicosos')) : '';
       var desc = cl([
         h.join('várices esofágicas', v.estado === 'remanentes' ? 'remanentes' : '', tamTxt, v.color === 'blancas' ? 'blancas (Cw)' : (v.color === 'azules' ? 'azules (Cb)' : '')),
         hs(v.ext) ? (v.ext === 'los tres tercios' ? 'que se extienden por los tres tercios' : 'en ' + (v.ext.indexOf('tercios') === 0 ? 'los ' : 'el ') + v.ext) : '',

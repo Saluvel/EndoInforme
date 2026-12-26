@@ -666,6 +666,7 @@
     hemorragica: ['Se observan petequias y hemorragias subepiteliales, sin sangrado activo', 'gastropatía hemorrágica', 'Gastropatía hemorrágica'],
     hiperplasica: ['Se aprecian pliegues engrosados que no se aplanan con la insuflación', 'gastropatía hiperplásica de pliegues', 'Gastropatía hiperplásica de pliegues'],
     nodular: ['Se aprecia patrón nodular fino de la mucosa', 'gastropatía nodular', 'Gastropatía nodular'],
+    congestiva: ['Se observa mucosa edematosa y congestiva', 'gastropatía congestiva', 'Gastropatía congestiva'],
     reflujo: ['Se observa eritema y edema de la mucosa con lago bilioso', 'gastropatía por reflujo enterogástrico', 'Gastropatía por reflujo enterogástrico'],
   };
   EndoApp.finding({
@@ -681,6 +682,7 @@
         { v: 'hiperplasica', label: 'Hiperplásica de pliegues', hint: 'Pliegues gruesos que no se aplanan con insuflación' },
         { v: 'nodular', label: 'Nodular', hint: 'Patrón nodular fino (folicular) de la mucosa' },
         { v: 'reflujo', label: 'Reflujo enterogástrico', hint: 'Eritema/edema con bilis, típico de estómago operado' },
+        { v: 'congestiva', label: 'Congestiva', hint: 'Mucosa edematosa y congestiva, sin erosiones' },
       ] },
       { id: 'distr', label: 'Distribución', type: 'chips', default: 'antral', options: DISTR },
       { id: 'sev', label: 'Intensidad', type: 'chips', default: 'leve', options: SEV },
@@ -722,7 +724,7 @@
       var t = v.tipo === 'elevadas' ? (pl ? 'elevadas, de aspecto varioliforme' : 'elevada, de aspecto varioliforme') : (v.tipo === 'planas' ? (pl ? 'planas' : 'plana') : '');
       return h.sent('Se observa' + (pl ? 'n' : ''), n, t, enArt(h, v.locs) + ',',
         h.has(v.size) ? (pl ? 'la mayor de ' : 'de ') + h.mm(v.size) + ',' : '',
-        'con fondo de fibrina' + (v.hematina ? ', restos de hematina' : '') + ' y halo eritematoso, sin sangrado activo');
+        v._tal ? (v.hematina ? 'con restos de hematina' : '') : 'con fondo de fibrina' + (v.hematina ? ', restos de hematina' : '') + ' y halo eritematoso, sin sangrado activo'); // traído de un texto: solo lo que ese texto dijo (v1.2.80)
     },
     concl: function (v, h) {
       var t = v.tipo === 'elevadas' ? 'Erosiones gástricas elevadas' : 'Erosiones gástricas';

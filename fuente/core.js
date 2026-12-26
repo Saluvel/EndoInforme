@@ -2092,7 +2092,7 @@
     var F = {}; (def.fields || []).forEach(function (f) { F[f.id] = f; });
     // LST: pieza si se resecó; si no se resecó pero se tomaron biopsias dirigidas, frasco de biopsias (auditoría v1.2.45)
     if (def.id === 'col_subepitelial' && (v.manejo === 'EMR-L' || v.manejo === 'ESD')) return { kind: 'pieza' };
-    if (def.id === 'col_lst') return h.has(v.manejo) && v.manejo !== 'no' ? { kind: 'pieza' } : (v.biopsias === true ? { kind: 'bx', n: 2 } : null);
+    if (def.id === 'col_lst') return h.has(v.manejo) && v.manejo !== 'no' ? (v.recup === '' ? null : { kind: 'pieza' }) : (v.biopsias === true ? { kind: 'bx', n: 2 } : null);
     // hallazgos cuyo texto escribe «Se toman biopsias» según otra opción (p. ej. fístula con bordes infiltrados)
     if (typeof def.wantsBx === 'function' && def.wantsBx(v, cx)) return { kind: 'bx', n: 2 };
     if (F.recup && fldOn(F.recup, v, cx) && (v.recup === 'sí' || v.recup === true || v.recup === 'todas' || v.recup === 'parcial') && (!h.has(v.reseccion) || v.reseccion !== 'no')) return { kind: 'pieza' };

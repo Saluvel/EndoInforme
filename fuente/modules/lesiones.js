@@ -65,12 +65,13 @@
   // "de aprox. 15 mm" | "la mayor de aprox. 15 mm"
   function sizeP(v, masc) {
     var d = dim(v); if (!d) return '';
+    if (pl(v) && has(v.smin) && +v.smin < +v.size) return 'de ' + num(v.smin) + ' a ' + d; // «tres pólipos de 4 a 8 mm en fondo» (v1.2.80)
     return pl(v) ? (masc ? 'el mayor' : 'la mayor') + ' de aprox. ' + d : 'de aprox. ' + d;
   }
   // concl: "de 15 mm" | "la mayor de 15 mm"
   function sizeC(v, masc) {
     var d = dim(v); if (!d) return '';
-    return pl(v) ? 'de hasta ' + d : 'de ' + d;
+    return pl(v) ? (has(v.smin) && +v.smin < +v.size ? 'de ' + num(v.smin) + ' a ' + d : 'de hasta ' + d) : 'de ' + d;
   }
   function cmArc(v) { return has(v.cm) ? 'a ' + num(v.cm) + ' cm de la arcada dentaria' : ''; }
   // ubicación con artículo: "la curvatura menor del antro, a 30 cm de la arcada dentaria"
@@ -660,6 +661,7 @@
       fN('múltiples'),
       fLocs(LOC_G, ['fondo', 'cuerpo alto']),
       fSize('', 'Tamaño (el mayor)'),
+      { id: 'smin', label: 'Tamaño (el menor)', type: 'size', default: '', more: true, show: function (v) { return pl(v); } },
       fParis('0-Is'),
       { id: 'desc', label: 'Describir superficie', type: 'bool', default: true, hint: 'Agrega la descripción típica del tipo elegido' }
     ].concat(txFields(['no', 'bx', 'pinza', 'asaf', 'asac', 'emr'], 'no', { tattoo: false })),
@@ -892,10 +894,11 @@
     label: 'Adenoma duodenal / ampular (ampuloma)',
     group: 'Lesiones neoplásicas',
     where: ['duodeno'],
-    keywords: 'adenoma duodenal no ampular ampular papila ampuloma papilectomia EMR duodenoscopio',
+    keywords: 'adenoma duodenal no ampular ampular papila ampuloma papilectomia EMR duodenoscopio polipo lesion',
     numbered: true,
     fields: [
       { id: 'tipo', label: 'Tipo', type: 'chips', default: 'noamp', options: [{ v: 'noamp', label: 'No ampular', hint: 'Adenoma duodenal superficial no ampular (SNADET)' }, { v: 'amp', label: 'Ampular (papila)', hint: 'Lesión de la papila mayor' }] },
+      { id: 'imp', label: 'Impresión', type: 'chips', default: 'aden', show: function (v) { return !isAmp(v); }, options: [{ v: 'aden', label: 'Adenoma' }, { v: 'pol', label: 'Pólipo, sin precisar', hint: 'Sin impresión histológica endoscópica' }, { v: 'les', label: 'Lesión, sin precisar', hint: 'Sin impresión histológica endoscópica' }] },
       fLoc(LOC_D, 'segunda porción duodenal'),
       fPared(PARED_D, ''),
       fSize(), fSize2(),
@@ -918,7 +921,7 @@
       if (!amp) {
         var sp = arr(v.sup), tex = sp.filter(function (x) { return x === 'granular' || x === 'vellosa'; }), oth = sp.filter(function (x) { return tex.indexOf(x) < 0; });
         var supT = comma(tex.length ? 'de superficie ' + listY(tex, 'o') : '', listY(oth));
-        s1 = h.sent(enLoc(v), 'se observa una lesión superficial', h.tag(v), has(v.paris) ? 'París ' + v.paris + ',' : '', sizeP(v) ? sizeP(v) + ',' : '', supT ? supT + ',' : '', 'sugerente de adenoma duodenal no ampular');
+        s1 = h.sent(enLoc(v), v.imp === 'pol' ? 'se observa un pólipo' : 'se observa una lesión' + (v.imp === 'les' ? '' : ' superficial'), h.tag(v), has(v.paris) ? 'París ' + v.paris + ',' : '', sizeP(v) ? sizeP(v) + ',' : '', supT ? supT + ',' : '', v.imp === 'pol' || v.imp === 'les' ? '' : 'sugerente de adenoma duodenal no ampular');
       } else {
         var T = h.tag(v) ? ' ' + h.tag(v) : '', S = dim(v) ? ' (aprox. ' + dim(v) + ')' : '', S2 = dim(v) ? ', de aprox. ' + dim(v) : '';
         var a = { aden: 'papila mayor' + T + ' aumentada de tamaño' + S + ', de superficie granular y vellosa, sin ulceración, sugerente de adenoma ampular',
@@ -932,15 +935,16 @@
     recPie: function (v, h) { return pieLine(isAmp(v) ? 'Lesión ampular' : 'Lesión duodenal', v, h, AD_REC(v)); },
     concl: function (v, h, ctx) {
       var amp = isAmp(v);
-      var head = amp ? 'Lesión ampular' : 'Lesión duodenal' + (has(v.paris) ? ' París ' + v.paris : '');
+      var head = amp ? 'Lesión ampular' : (v.imp === 'pol' ? 'Pólipo duodenal' : 'Lesión duodenal') + (has(v.paris) ? ' París ' + v.paris : '');
       var lc = amp ? '' : locC(v);
       var rk = recD(v);
       var rec = isRes(v) ? txConcl(v) : altaCtrl(ctx) ? '' : { emr: 'candidata a resección endoscópica', eus: 'se sugiere EUS/CPRE', qx: 'se sugiere etapificación', none: '' }[rk];
-      return comma(head + (sizeC(v) ? ' ' + sizeC(v) : '') + (lc ? ' ' + lc : '') + (h.tag(v) ? ' ' + h.tag(v) : ''), amp ? (v.amp === 'aden' ? 'sugerente de adenoma' : 'sugerente de ampuloma') : 'sugerente de adenoma', rec);
+      return comma(head + (sizeC(v) ? ' ' + sizeC(v) : '') + (lc ? ' ' + lc : '') + (h.tag(v) ? ' ' + h.tag(v) : ''), amp ? (v.amp === 'aden' ? 'sugerente de adenoma' : 'sugerente de ampuloma') : v.imp === 'pol' || v.imp === 'les' ? '' : 'sugerente de adenoma', rec);
     },
-    biopsy: function (v, h) { return (isAmp(v) ? 'Lesión de papila mayor' : 'Lesión duodenal' + (v.loc ? ' de ' + v.loc : '')) + (h.tag(v) ? ' ' + h.tag(v) : ''); }
+    biopsy: function (v, h) { return (isAmp(v) ? 'Lesión de papila mayor' : (v.imp === 'pol' ? 'Pólipo duodenal' : 'Lesión duodenal') + (v.loc ? ' de ' + v.loc : '')) + (h.tag(v) ? ' ' + h.tag(v) : ''); }
   });
   function recD(v) {
+    if (v.rec === '') return 'none'; // sin elegir: no se recomienda nada por cuenta de la app (v1.2.80)
     if (v.rec && v.rec !== 'auto') return v.rec;
     if (isAmp(v)) return v.amp === 'aden' ? 'eus' : 'qx';
     return 'emr';

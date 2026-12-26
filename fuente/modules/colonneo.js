@@ -351,7 +351,7 @@
       var r = v.reseccion;
       var pl = multi;
       if (r === 'no') {
-        s4 = h.sent((pl ? 'No se resecan' : 'No se reseca') + ' en este procedimiento', has(v.motivo) ? 'por ' + v.motivo : '');
+        s4 = h.sent((pl ? 'No se resecan' : 'No se reseca') + ' en este procedimiento' + (/^se /.test(v.motivo || '') ? '; ' + v.motivo : ''), has(v.motivo) && !/^se /.test(v.motivo) ? 'por ' + v.motivo : '');
         if (v.biopsias) s5 = 'Se toman biopsias.';
         s6 = tatTxt(v, h);
       } else if (has(r)) {
@@ -363,7 +363,7 @@
         var enB = v.bloque === 'en bloque' && r !== 'pinza fría' ? (r === 'ESD' ? '' : ' en bloque') : '';
         var tech = TP[0] + enB + TP[1];
         var inj = (r === 'EMR' || r === 'asa caliente' || r === 'ESD') ? injTxt(v, h) : '';
-        if (!inj && (r === 'EMR' || r === 'ESD')) inj = 'previa inyección submucosa';
+        if (!inj && (r === 'EMR' || r === 'ESD') && (!v._tal || v._iny)) inj = 'previa inyección submucosa';
         var lift = inj && paris !== '0-Ip' ? liftTxt(v) : '';
         if (lift && multi) lift = lift.replace('de la lesión', 'de las lesiones');
         var pre = loop && inj ? (paris === '0-Ip' && / en el pedículo$/.test(inj) ? loop.replace(/ en el pedículo$/, '') : loop) + ' e ' + inj.replace(/^previa /, '') : (loop || inj);
@@ -425,7 +425,7 @@
       var bl = v.bloque === 'en bloque' ? (bigOrAdv ? ' en bloque' : '') : (v.bloque === 'fragmentada' ? ' fragmentada (piecemeal)' : '');
       var deepS = v.nice === '3' || v.jnet === '3' || v.kudo === 'Vn';
       if (r === 'no') out += ', ' + (multi ? (fem ? 'no resecadas' : 'no resecados') : (fem ? 'no resecada' : 'no resecado')) +
-        (has(v.motivo) ? ' por ' + v.motivo : deepS ? ' por sospecha endoscópica de invasión submucosa profunda' : '');
+        (has(v.motivo) ? (/^se /.test(v.motivo) ? '; ' : ' por ') + v.motivo : deepS ? ' por sospecha endoscópica de invasión submucosa profunda' : '');
       if (r === 'no') { var ex = []; if (v.biopsias) ex.push(fem ? 'biopsiada' : 'biopsiado'); if (has(v.tatuaje) && v.tatuaje !== 'no') ex.push(fem ? 'tatuada' : 'tatuado'); if (ex.length) out += ', ' + h.list(ex); }
       else if (r === 'pinza fría' || r === 'asa fría' || r === 'asa caliente') out += ', ' + ad + ' con ' + r + bl;
       else if (r === 'EMR') out += ', ' + ad + ' mediante EMR' + bl;
@@ -589,7 +589,7 @@
       { id: 'derivar', label: 'Derivar a', type: 'chips', options: ['EMR', 'ESD', 'evaluación quirúrgica'], default: 'EMR', show: function (v) { return v.manejo === 'no'; } },
       { id: 'inyeccion', label: 'Inyección submucosa', type: 'multi', options: INYECCION, default: ['suero fisiológico', 'índigo carmín'], show: function (v) { return v.manejo === 'EMR' || v.manejo === 'EMRp' || v.manejo === 'ESD'; } },
       // EMR bajo agua: no afirmar «en bloque» ni «fragmentada» si no se registró (COLON-6)
-      { id: 'bloque', label: 'Pieza', type: 'chips', options: [{ v: 'en bloque', label: 'En bloque' }, { v: 'fragmentada', label: 'Piecemeal' }], default: '', show: function (v) { return v.manejo === 'UEMR'; } },
+      { id: 'bloque', label: 'Pieza', type: 'chips', options: [{ v: 'en bloque', label: 'En bloque' }, { v: 'fragmentada', label: 'Piecemeal' }], default: '', show: function (v) { return v.manejo === 'UEMR' || !!v._sb && (v.manejo === 'EMR' || v.manejo === 'ESD'); } }, /* _sb: dictada o pegada sin decir si fue en bloque (v1.2.80) */
       { id: 'nfrag', label: 'Nº fragmentos', type: 'num', min: 2, max: 40, step: 1, default: '', show: function (v) { return v.manejo === 'EMRp' || (v.manejo === 'UEMR' && v.bloque !== 'en bloque'); } },
       { id: 'margen', label: 'Márgenes', type: 'chips', default: '', show: function (v) { return has(v.manejo) && v.manejo !== 'no'; }, options: [
         { v: 'sin lesión residual', label: 'Sin residual' },
@@ -636,7 +636,7 @@
         var tech = m === 'ESD' ? 'Se realiza disección submucosa endoscópica (ESD)' : m === 'UEMR' ? 'Se realiza mucosectomía bajo agua (underwater EMR)' : 'Se realiza mucosectomía (EMR)';
         var inj = m !== 'UEMR' ? injTxt(v, h) : '';
         var uFrag = m === 'UEMR' && (v.bloque === 'fragmentada' || (v.bloque !== 'en bloque' && (Number(v.nfrag) || 0) >= 2));
-        var bl = m === 'EMR' || m === 'ESD' || (m === 'UEMR' && v.bloque === 'en bloque') ? 'resección en bloque' : (m === 'EMRp' || uFrag) ? 'resección fragmentada (piecemeal)' + (has(v.nfrag) ? ' en ' + n2s(v.nfrag) + ' fragmentos' : '') : '';
+        var bl = v._sb && (m === 'EMR' || m === 'ESD') ? (v.bloque === 'en bloque' ? 'resección en bloque' : v.bloque === 'fragmentada' ? 'resección fragmentada (piecemeal)' : '') : m === 'EMR' || m === 'ESD' || (m === 'UEMR' && v.bloque === 'en bloque') ? 'resección en bloque' : (m === 'EMRp' || uFrag) ? 'resección fragmentada (piecemeal)' + (has(v.nfrag) ? ' en ' + n2s(v.nfrag) + ' fragmentos' : '') : '';
         s6 = h.sent(tech + (inj ? ', ' + inj : '') + (bl ? ', con ' + bl : ''));
         var cw0 = num(v.clips), cwl = cw0 !== null && cw0 > 0 ? (cw0 === 1 ? '1 clip' : n2s(cw0) + ' clips') : '';
         var lch = '';
@@ -655,7 +655,7 @@
         if (mg && ccl) s6 += ' ' + h.sent(mg + ' y ' + ccl);
         else if (mg) s6 += ' ' + h.sent(mg);
         else if (ccl) s6 += ' ' + h.sent('Se realiza ' + ccl);
-        s6 += v.recup === 'no' ? (v.manejo === 'EMRp' || uFrag ? ' No se recuperan los fragmentos.' : ' No se recupera la pieza.') : (v.manejo === 'EMRp' || uFrag ? ' Se recuperan los fragmentos para estudio histológico.' : ' Se recupera la pieza para estudio histológico.');
+        s6 += v.recup === '' ? '' : v.recup === 'no' ? (v.manejo === 'EMRp' || uFrag ? ' No se recuperan los fragmentos.' : ' No se recupera la pieza.') : (v.manejo === 'EMRp' || uFrag ? ' Se recuperan los fragmentos para estudio histológico.' : ' Se recupera la pieza para estudio histológico.');
       }
       var s7 = v.biopsias ? 'Se toman biopsias dirigidas.' : '';
       return h.join(s1, s2, s3, s4, s5, s6, s7, tatTxt(v, h));
@@ -666,7 +666,7 @@
       var sm = v.smsa ? smsa(v, ctx) : null; if (sm) out += ', SMSA nivel ' + sm.lvl;
       var m = v.manejo;
       if (m === 'no') out += ', no resecada';
-      else if (m === 'EMR') out += ', resecada mediante EMR en bloque';
+      else if (m === 'EMR') out += ', resecada mediante EMR' + (!v._sb || v.bloque === 'en bloque' ? ' en bloque' : v.bloque === 'fragmentada' ? ' fragmentada (piecemeal)' : '');
       else if (m === 'EMRp') out += ', resecada mediante EMR fragmentada (piecemeal)';
       else if (m === 'UEMR') out += ', resecada mediante EMR bajo agua' + (v.bloque === 'en bloque' ? ' en bloque' : v.bloque === 'fragmentada' || (Number(v.nfrag) || 0) >= 2 ? ' fragmentada (piecemeal)' : '');
       else if (m === 'ESD') out += ', resecada mediante ESD';
@@ -795,7 +795,7 @@
         else if (v.rec_tto === 'asa fría') s2 += ' Se reseca con asa fría, lecho sin incidentes.';
         else if (v.rec_tto === 'EMR') s2 += ' Se reseca mediante mucosectomía (EMR), lecho sin incidentes.';
         else if (has(v.rec_tto)) s2 += ' ' + h.sent('Se trata mediante ' + v.rec_tto);
-        if (cicRes(v)) s2 += v.recup === 'no' ? ' No se recupera la pieza.' : ' Se recupera la pieza para estudio histológico.';
+        if (cicRes(v)) s2 += v.recup === '' ? '' : v.recup === 'no' ? ' No se recupera la pieza.' : ' Se recupera la pieza para estudio histológico.';
       }
       var s3 = v.biopsias ? 'Se toman biopsias de la cicatriz.' : '';
       return h.join(s1, s2, s3);
