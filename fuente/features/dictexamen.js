@@ -1133,7 +1133,7 @@ function interpret0(src, ctx) {
   if (!res) {
     // "lesión de 30 mm en recto": sin un hallazgo nombrado no se elige uno, pero tampoco se pierde lo dicho
     if ((noun && !normalish) || (!normalish && /\b(lesion|lesiones|masa|tumor|tumoracion|formacion|imagen|neoplasia)\b/.test(rest) && (/\b\d+(?:[.,]\d+)? ?(?:mm|cm)\b/.test(rest) || locSec(rest, '')))
-      || !normalish && !CNADA.test(rest.trim()) && !CNADA.test(norm(src).replace(/[.;: ]+$/, '')) && !(isLoc(rest) && items.some(function (x) { return x.src === src; })) && (hasClin(rest) || /\b\d+(?:[.,]\d+)? ?(?:mm|cm|ml|mg|clips?|bandas?|muestras?)\b/.test(rest) || !rest && rc)) items.push({ kind: 'bad', src: src, sec: sec, q: rest || q, lk: lk, noteDef: own(LRN.note, lk) }); // con vocabulario clínico o una cifra: se muestra, no se calla
+      || !normalish && !CNADA.test(rest.trim()) && !CNADA.test(norm(src).replace(/[.;: ]+$/, '')) && !(isLoc(rest) && items.some(function (x) { return x.src === src; })) && (hasClin(sinTit(rest)) || /\b\d+(?:[.,]\d+)? ?(?:mm|cm|ml|mg|clips?|bandas?|muestras?)\b/.test(rest) || !rest && rc)) items.push({ kind: 'bad', src: src, sec: sec, q: rest || q, lk: lk, noteDef: own(LRN.note, lk) }); // con vocabulario clínico o una cifra: se muestra, no se calla
     return;
   }
   res.recup = rc; res.full = rest;
@@ -1341,9 +1341,10 @@ var CTIT = /^(?:preparacion|diagnostico previo|antecedentes?|indicacion|motivo)$
 var CMOTIVO = /^(?:informe (?:de )?)?(?:video ?)?(?:colonoscopia|colono|endoscopia|gastroscopia|eda|edb|veda|vcc)(?: (?:digestiva|alta|baja|de|urgencia|urg|electiva|ambulatoria))*(?: (?:por|control|post|pre|previa?|descompresiva|terapeutica|tamizaje|pesquisa|screening|vigilancia|seguimiento|para|en contexto)\b[a-z ]*)+$/;
 var CNADA = /^(?:(?:en )?(?:el )?(?:resto|demas)[a-z ]*,? )?(?:no (?:se |hay |existen )?|sin |ausencia de )(?:(?:logran? )?(?:observ|apreci|identific|evidenci|visualiz|encuentr|encontr|constat|detect|ve|describ|reconoc)[a-z]* )?(?:otr[oa]s? |mas )?(?:lesion(?:es)?|alteracion(?:es)?|hallazgos?|anormalidad(?:es)?|cambios?|particularidades)\b(?: (?:patologic|significativ|relevante|mucos|endoscopic|evidente|que|describir|destacar|en|el|la|los|las|resto|del?|colon|recto|examen|mucosa|estudio)[a-z]*)*$/;
 var CFICHA = /\b(?:rut|run|dni|pasaporte|ficha|folio|fono|telefono|celular|correo|email|direccion|nombre|edad|fecha|nacimiento|nac|dra?|doctora?|operador\w*|ayudante|medico|tens|enfermer\w*|prevision|fonasa|isapre|cama|informo|realizad[oa] (?:por|el))\b/;
+function sinTit(s) { return s.replace(/\b(?:video ?)?(?:colonoscopia|colono|endoscopia|gastroscopia|eda|edb|veda|vcc|examen|informe)\b/g, ' ').replace(/\s+/g, ' ').trim(); } // «ya, a ver, eda»: el nombre del examen no es un hallazgo
 function callada(gt) {
   var n = norm(gt.replace(/qq\w+qq/g, ' ')).replace(/[^a-z0-9ñ.,+()#\/-]+/g, ' ').replace(/^[\s.,:()-]+|[\s.,:()-]+$/g, ''), s = n.replace(/[^a-z0-9ñ]+/g, ' ').trim(); if (!s || CTIT.test(s) || CMOTIVO.test(s) || CNADA.test(s) || CFICHA.test(s) || LX.delTail(prep(gt))) return false;
-  if (!hasClin(prep(gt)) && !CLINX.test(s)) return false;
+  if (!hasClin(sinTit(prep(gt))) && !CLINX.test(s)) return false;
   if (/\b(?:normal(?:es)?|conservad[oa]s?|indemnes?|habitual(?:es)?|permeables?|sin (?:lesion(?:es)?|alteraciones|hallazgos|particularidades)|competente|bien|buena?|ok|completa|hasta ciego)\b/.test(s) && !/\b(?:no|pero|salvo|excepto|aunque|incomplet\w*|entreabiert\w*|incompetente|dificult\w*|detien\w*|detener|suspend\w*|incontinente|\d+)\b/.test(s)) return false;
   return s.split(' ').length > 1 || CLINX.test(s);
 }
