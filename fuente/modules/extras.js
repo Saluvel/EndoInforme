@@ -223,7 +223,7 @@
     keywords: 'menetrier pliegues gigantes engrosados gastropatia hipertrofica hiperplasia foveolar linitis zollinger',
     fields: [
       { id: 'distr', label: 'Distribución', type: 'chips', default: 'cuerpo', options: [
-        o('cuerpo', 'Cuerpo y fondo (respeta antro)'), o('difuso', 'Difusa'), o('focal', 'Focal')] },
+        o('cuerpo', 'Cuerpo y fondo (respeta antro)'), o('cuerpo y fondo', 'Cuerpo y fondo'), o('solo cuerpo', 'Cuerpo'), o('fondo', 'Fondo'), o('antro', 'Antro'), o('difuso', 'Difusa'), o('focal', 'Focal')] },
       { id: 'signos', label: 'Características', type: 'multi', wide: true, default: ['no_aplanan', 'moco'], options: [
         o('no_aplanan', 'No se aplanan con insuflación'), o('cerebriforme', 'Aspecto cerebriforme'),
         o('moco', 'Moco espeso abundante'), o('erosiones', 'Erosiones'), o('rigidez', 'Rigidez / poca distensibilidad', 'Sugiere infiltración (linitis, linfoma)')] },
@@ -233,7 +233,7 @@
         o('pinza', 'Biopsias con pinza (técnica de biopsia sobre biopsia)'), o('no', 'No se toman')] },
     ],
     text: function (v, h) {
-      var d = { cuerpo: 'en cuerpo y fondo gástrico, con respeto del antro', difuso: 'de distribución difusa', focal: 'de distribución focal' }[v.distr] || '';
+      var d = { cuerpo: 'en cuerpo y fondo gástrico, con respeto del antro', 'cuerpo y fondo': 'en cuerpo y fondo gástrico', 'solo cuerpo': 'en el cuerpo gástrico', fondo: 'en el fondo gástrico', antro: 'en el antro', difuso: 'de distribución difusa', focal: 'de distribución focal' }[v.distr] || '';
       var sig = arr(v.signos);
       var car = [sig.indexOf('cerebriforme') >= 0 ? 'de aspecto cerebriforme' : '', sig.indexOf('no_aplanan') >= 0 ? 'que no se aplanan con la insuflación' : '',
         sig.indexOf('rigidez') >= 0 ? 'con disminución de la distensibilidad de la pared' : ''].filter(has);
@@ -496,6 +496,7 @@
     keywords: 'ulcera ileocecal valvula tuberculosis intestinal tbc yersinia crohn patulosa',
     fields: [
       { id: 'sitios', label: 'Segmentos', type: 'multi', default: ['válvula ileocecal', 'íleon terminal'], options: ['íleon terminal', 'válvula ileocecal', 'ciego', 'colon ascendente'] },
+      { id: 'cuantas', label: 'Cuántas', type: 'chips', default: 'varias', options: [o('una', 'Una'), o('varias', 'Varias')] },
       { id: 'ulc', label: 'Úlceras', type: 'chips', default: 'transversales', options: [
         o('transversales', 'Transversales / circunferenciales', 'Orientadas según el eje transversal: sugieren TBC'),
         o('longitudinales', 'Longitudinales / serpiginosas', 'Sugieren Crohn'),
@@ -509,12 +510,13 @@
       { id: 'biopsia', label: 'Biopsias (histología, cultivo y PCR para M. tuberculosis)', type: 'bool', default: false, wide: true },
     ],
     text: function (v, h) {
-      var ulc = { transversales: 'úlceras de orientación transversal, algunas de disposición circunferencial', longitudinales: 'úlceras longitudinales de aspecto serpiginoso', aftoides: 'úlceras aftoides', irregulares: 'úlceras superficiales de bordes irregulares' }[v.ulc] || 'úlceras';
+      var una = v.cuantas === 'una', ulc = (una ? { transversales: 'una úlcera de orientación transversal', longitudinales: 'una úlcera longitudinal de aspecto serpiginoso', aftoides: 'una úlcera aftoide', irregulares: 'una úlcera superficial de bordes irregulares' }
+        : { transversales: 'úlceras de orientación transversal, algunas de disposición circunferencial', longitudinales: 'úlceras longitudinales de aspecto serpiginoso', aftoides: 'úlceras aftoides', irregulares: 'úlceras superficiales de bordes irregulares' })[v.ulc] || (una ? 'una úlcera' : 'úlceras');
       var val = { patulosa: 'La válvula ileocecal se aprecia deformada, engrosada y permanentemente abierta (patulosa).', estenotica: 'La válvula ileocecal se aprecia estenótica.' }[v.valvula] || '';
       var ot = arr(v.otros).map(function (x) { return { nodulos: 'nódulos inflamatorios y pseudopólipos', cicatrices: 'cicatrices atróficas con convergencia de pliegues', empedrado: 'patrón en empedrado', hnl: 'hiperplasia nodular linfoide' }[x]; }).filter(has);
       var imp = { tbc: 'tuberculosis intestinal', crohn: 'enfermedad de Crohn', yersinia: 'ileítis infecciosa (Yersinia)', aines: 'enteropatía por AINEs' }[v.imp];
       return h.join(
-        h.sent(has(v.sitios) ? 'En ' + artList(v.sitios) : '', has(v.sitios) ? 'se observan' : 'Se observan', ulc, ', con fondo fibrinoso y mucosa circundante edematosa'),
+        h.sent(has(v.sitios) ? 'En ' + artList(v.sitios) : '', (has(v.sitios) ? 'se' : 'Se') + (una ? ' observa' : ' observan'), ulc, has(v.ulc) ? ', con fondo fibrinoso y mucosa circundante edematosa' : ''), // sin la forma dicha, no se describe el fondo (v1.2.80)
         val,
         ot.length ? h.sent(ot.length > 1 ? 'Se asocian' : 'Se asocia', listY(ot)) : '',
         imp ? h.sent('Hallazgos sugerentes de', imp) : h.sent('Hallazgos de etiología a precisar (diagnóstico diferencial entre enfermedad de Crohn, tuberculosis intestinal e infección)'),
@@ -522,7 +524,7 @@
     },
     concl: function (v) {
       var imp = { tbc: ', sugerente de tuberculosis intestinal', crohn: ', sugerente de enfermedad de Crohn', yersinia: ', sugerente de ileítis infecciosa', aines: ', sugerente de enteropatía por AINEs' }[v.imp] || ' en estudio';
-      return 'Ulceración ileocecal' + (v.valvula === 'patulosa' ? ' con válvula patulosa' : '') + imp;
+      return 'Ulceración ' + (arr(v.sitios).length === 1 && v.sitios[0] === 'íleon terminal' ? 'del íleon terminal' : 'ileocecal') + (v.valvula === 'patulosa' ? ' con válvula patulosa' : '') + imp;
     },
     biopsy: function () { return 'Úlceras ileocecales (histología + cultivo/PCR TBC)'; },
   });

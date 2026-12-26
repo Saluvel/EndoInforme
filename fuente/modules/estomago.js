@@ -1096,7 +1096,7 @@
     ],
     text: function (v, h) {
       var t = { I: 'gastrectomía subtotal con reconstrucción tipo Billroth I', II: 'gastrectomía subtotal con reconstrucción tipo Billroth II', Roux: 'gastrectomía subtotal con reconstrucción en Y de Roux' }[v.tipo] || 'gastrectomía subtotal';
-      var an = v.tipo === 'I' ? 'Anastomosis gastroduodenal' : 'Anastomosis gastroyeyunal';
+      var an = v.tipo === 'I' ? 'Anastomosis gastroduodenal' : v.tipo ? 'Anastomosis gastroyeyunal' : 'Anastomosis'; // sin decir la reconstrucción no se nombra (v1.2.80)
       var m = { normal: 'Muñón gástrico de mucosa normal', gastritis: 'Muñón gástrico con eritema y edema de la mucosa perianastomótica, compatible con gastritis de muñón por reflujo biliar', bilis: 'Muñón gástrico con lago bilioso abundante' }[v['muñon']] || '';
       var a = v.tipo !== 'I' && v.permeable !== false ? ({ ambas: 'Se evalúan asas aferente y eferente, de aspecto normal', eferente: 'Se evalúa asa eferente, de aspecto normal' }[v.asas] || '') : '';
       return h.join(h.sent('Cambios postquirúrgicos de', t), h.sent(m), h.sent(an, v.permeable ? 'amplia y permeable' : 'estenótica, que no permite el paso del endoscopio'), h.sent(a));

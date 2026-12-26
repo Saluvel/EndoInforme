@@ -935,7 +935,7 @@
   // =====================================================================
   // 12) Restos hemáticos en colon / íleon
   // =====================================================================
-  var SEGS = [o('recto'), o('colon sigmoides', 'sigmoides'), o('colon descendente', 'descendente'), o('ángulo esplénico'), o('colon transverso', 'transverso'), o('ángulo hepático'), o('colon ascendente', 'ascendente'), o('ciego')];
+  var SEGL = [o('colon izquierdo'), o('colon derecho')], SEGS = [o('recto'), o('colon sigmoides', 'sigmoides'), o('colon descendente', 'descendente'), o('ángulo esplénico'), o('colon transverso', 'transverso'), o('ángulo hepático'), o('colon ascendente', 'ascendente'), o('ciego')];
   var RC_SUG = [o('capsula', 'Estudio de intestino delgado', 'Cápsula endoscópica / enteroscopia'), o('angio', 'AngioTC'), o('repetir', 'Repetir colonoscopia')];
   // la fuente ya está descrita en otro hallazgo del colon con sangrado o estigma: no se escribe «no se identifica fuente»
   function fuenteCol(v, ctx) {
@@ -954,7 +954,7 @@
         o('roja', 'Sangre roja', 'Sangre fresca: sangrado activo o reciente'), o('oscura', 'Sangre oscura y coágulos'),
         o('melena', 'Melénico', 'Heces negras: sugiere origen alto o intestino delgado'), o('antiguos', 'Restos hemáticos antiguos')] },
       { id: 'cant', label: 'Cantidad', type: 'chips', default: 'moderada', options: [o('escasa', 'Escasa'), o('moderada', 'Moderada'), o('abundante', 'Abundante')] },
-      { id: 'desde', label: 'Desde', type: 'chips', default: 'recto', options: SEGS },
+      { id: 'desde', label: 'Desde', type: 'chips', default: 'recto', options: SEGS.concat(SEGL) },
       { id: 'hasta', label: 'Hasta', type: 'chips', default: 'ciego', options: SEGS },
       { id: 'ileon', label: 'Íleon terminal', type: 'chips', default: '', solo: /^(ileon|ileal)$/, options: [ // «con sangre» solo es del íleon si se dijo íleon (v1.2.80)
         o('limpio', 'Sin sangre', 'Orienta a origen colónico'), o('sangre', 'Con sangre', 'Orienta a origen en intestino delgado o alto'), o('no', 'No intubado')] },
