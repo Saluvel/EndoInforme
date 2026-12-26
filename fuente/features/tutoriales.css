@@ -57,7 +57,7 @@
 .vivblk .vivtu{opacity:0;align-self:flex-end;transition:opacity .15s}
 .vivblk:hover .vivtu,.vivblk:focus-within .vivtu{opacity:1}
 @media (pointer:coarse){.vivblk .vivtu{opacity:1}}
-.vivblk.vjunto .vivtu{position:absolute;right:-8px;top:-10px}
+.vivblk.vjunto .vivtu{position:absolute;right:0;top:-10px}
 :has(>.hltu){position:relative}
 :has(>.hltu)>.hlpi{max-width:calc(100% - 100px)}
 .hltu{position:absolute;right:8px;top:8px;z-index:3;background:var(--panel)}

@@ -14,7 +14,7 @@
 .vivblk.vjunto .vivtx{flex:1 1 96px;font-size:11px}
 .vivblk.vjunto .vivsw{position:absolute;right:0;bottom:-6px;background:var(--panel,#fff)}
 @media (hover:hover){.vivblk .vivqr:hover{box-shadow:0 0 0 2px var(--accent),0 6px 18px rgba(13,60,70,.2);transform:translateY(-1px)}}
-@media (pointer:coarse){.vivblk .vivsw{opacity:1;min-height:40px}}
+@media (pointer:coarse){.vivblk .vivsw{opacity:1;min-height:40px}.vivblk.vjunto .vivsw{position:static}}
 @media (max-width:820px){.vivblk{max-width:none;flex-wrap:wrap}.vivblk .vivtx{flex:1 1 150px}}
 @media print{
   .vivblk .vivsw,.paper .vivblk.off{display:none!important}
