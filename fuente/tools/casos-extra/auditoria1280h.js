@@ -100,6 +100,11 @@ var TRAE = [
   ['Colonoscopia\nColon normal. Biopsias: ciego x2, sigma x2', /Ciego, 2 muestras[^]*sigmoides, 2 muestras/i, NADA],
   ['EDA\nEsófago normal. Bx esófago distal x2, medio x2, proximal x2', /distal, 2 muestras[^]*medio, 2 muestras[^]*proximal, 2 muestras/i, NADA],
   ['EDA\nBarrett C1M3. Mucosa de aspecto fúndico en bulbo. Se toman biopsias de bulbo x2', /Bulbo(?: duodenal)?, 2 muestras[^]*pregunta:[^\n]*f[úu]ndico/i, /Fondo[^\n]*2 muestras/i],
+  ['EDA a las 12 horas de ingesta de soda cáustica\nEsófago, estómago y duodeno normales.', /Indicaci[óo]n: A las 12 horas de ingesta de soda c[áa]ustica/i, NADA],
+  ['EDA sin sedación, embarazo 24 semanas\nEsófago, estómago y duodeno normales.', /Sin sedaci[óo]n[^]*pregunta:[^\n]*embarazo 24 semanas/i, NADA],
+  ['EDA Josefina Tapia melena\nEsófago, estómago y duodeno normales.', /melena/i, /Josefina|Tapia/i],
+  ['Colonoscopia paciente anticoagulado con rivaroxabán\nHasta ciego. Colon normal.', /pregunta:[^\n]*rivaroxab[áa]n/i, NADA],
+  ['EDA\nEsófago: tres cordones varicosos grandes en tercio inferior, con puntos rojos.\nEstómago: normal.\nDuodeno: normal.', /de 3 cordones varicosos[^]*pregunta: $/i, NADA],
   ['Colonoscopia\nPólipo plano de 12 mm en colon transverso, se eleva con suero y se reseca con asa fría en bloque. No se recupera.', /no se (?:logra )?recuper/i, NADA],
 ];
 var PARSE = function (L) { return L.map(function (x) { EndoUI.rapido.newReport(x[0]); var I = EndoUI.dictexamen.parse(x[1]).items, c = {}; I.forEach(function (i) { if (i.status === 'warn' && !i.low) c[i.key] = { on: true }; }); EndoUI.dictexamen.apply(I.filter(function (i) { return !i.low && i.kind !== 'cmd'; }), c); EndoUI.mapa.renderAll(); return { q: I.map(function (i) { return (i.kind === 'bad' ? 'bad' : i.status) + ' ' + i.src + ' ' + (i.guess || []).join('; '); }).join(' ¦ '), x: EndoUI.toText().split('\nRECOMENDACIONES')[0] }; }); };
