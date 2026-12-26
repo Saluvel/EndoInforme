@@ -737,7 +737,7 @@
       var ostomy = anyF(S.all.colon, 'cb_colostomia');
       var ost = ostomy && S.all.colon.filter(function (f) { return f.fid === 'cb_colostomia'; })[0], ov = (ost && ost.v) || {};
       var via = ostomy ? 'Se introduce el equipo a través de la colostomía' + h.opt(d(ov, 'tipo', ''), ' ') + h.opt(ov.sitio, ' en ') + h.opt(ov.estoma, ', estoma ') + (has(ov.estoma) ? ',' : '') + ' y se progresa' : 'Se progresa';
-      var focal = S.focal.colon.length > 0;
+      var focal = S.focal.colon.length > 0 || !!(ctx && ctx.nHall); // nHall: el hallazgo viene en el texto libre
       var low = bostonLow(H, ctx);
       var s1, s2 = '', s3 = '';
       var region;
@@ -796,7 +796,7 @@
       var retro = d(H, 'retro', 'Sí');
       var ownDiffuse = own.some(function (f) { return DIFFUSE[f.fid]; });
       var ext = S.recto.filter(function (x) { return x.sec !== 'recto'; });
-      var focal = S.focal.recto.length > 0;
+      var focal = S.focal.recto.length > 0 || !!(ctx && ctx.nHall);
       var retroF = own.some(function (f) { return RETRO_F[f.fid]; });
       var s1 = '', s2 = '';
       if (ownDiffuse) s1 = '';

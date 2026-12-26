@@ -82,7 +82,7 @@ function toast(m) { try { window.EndoUI.rapido.toast(m); } catch (e) { } }
 
 // ---------- pantalla completa reutilizable (bloqueo, crear clave, verificar) ----------
 var curKey = null;
-window.addEventListener('keydown', function (e) { if (curKey && document.querySelector('.acclock') && !document.querySelector('.nubov')) { curKey(e); e.stopPropagation(); } }, true);
+window.addEventListener('keydown', function (e) { if (curKey && document.querySelector('.acclock') && !document.querySelector('.nubov,.prim')) { curKey(e); e.stopPropagation(); } }, true);
 // mientras está bloqueado, nada de la app detrás puede recibir foco ni copiarse (Tab, Ctrl+A/C): se marca inert
 function syncInert() {
   if (!document.body) return;
@@ -264,7 +264,7 @@ function bloquea() {
   // Sin claves personales (instalación nueva o usuarios sin clave): se pide la clave maestra de instalación
   if (m !== 'users') {
     var nuevo = !usuarios().list.length;
-    padView(sc.box, { title: nuevo ? 'Bienvenido a EndoInforme' : 'EndoInforme', sub: nuevo ? 'Primera vez en este equipo: ingresa la <b>clave maestra</b> de instalación.' : 'Ingresa la clave maestra de acceso', auto: function (v) { return check(v); }, onEnter: function (v, ui) { if (tryGate(ui, check(v))) finishUnlock(sc, ''); }, foot: nubePie(h('div', 'accfoot')) });
+    padView(sc.box, { title: nuevo ? 'Bienvenido a EndoInforme' : 'EndoInforme', sub: nuevo ? 'Primera vez en este equipo: ingresa la <b>clave maestra</b> de instalación.' : 'Ingresa la clave maestra de acceso', auto: function (v) { return check(v); }, onEnter: function (v, ui) { if (tryGate(ui, check(v))) finishUnlock(sc, ''); }, foot: nuevo ? pruebaPie(nubePie(h('div', 'accfoot'))) : nubePie(h('div', 'accfoot')) });
     return;
   }
   var U = pinUsers(), act = usuarios().active, sel = U.filter(function (u) { return u.id === act; })[0] || U[0];
@@ -386,4 +386,9 @@ new MutationObserver(inject).observe(document.body, { childList: true, subtree: 
 inject();
 if (!unlocked()) lock();
 window.EndoUI = window.EndoUI || {}; window.EndoUI.acceso = { lock: lock, change: openChange, master: openMaster };
-window.EndoAcceso = { hasPin: hasPin, crearPara: crearPara, cambiarA: cambiarA, mode: mode, lock: lock, activeId: activeId, checkUser: checkUser, nameOf: nameOf };
+// «El primer minuto» (primer.js, v1.2.80): en un equipo recién instalado se puede probar con un informe propio ANTES de la clave.
+// La clave sigue haciendo falta para copiar, imprimir o entrar a la app. Con PRUEBA = false, vuelve a pedirse primero, como antes.
+var PRUEBA = true, PK = 'endoinforme.v1.primer';
+function primera() { try { return PRUEBA && mode() === 'none' && !localStorage.getItem(PK) && localStorage.getItem('endoinforme.v1.bienvenida') !== '1' && !localStorage.getItem('endoinforme.v1.nube') && !unlocked(); } catch (e) { return false; } }
+function pruebaPie(f) { if (PRUEBA && window.EndoPrimer) f.appendChild(linkBtn('Probar con un informe', function () { window.EndoPrimer.abre(); })); return f; }
+window.EndoAcceso = { primera: primera, PRUEBA: PRUEBA, hasPin: hasPin, crearPara: crearPara, cambiarA: cambiarA, mode: mode, lock: lock, activeId: activeId, checkUser: checkUser, nameOf: nameOf };

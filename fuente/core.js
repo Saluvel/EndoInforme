@@ -342,12 +342,13 @@
           var rk = typeof def.rank === 'function' ? call(def.rank, [v, ctx], def.id + '.rank') : def.rank;
           return { fi: fi, def: def, rank: typeof rk === 'number' ? rk : undefined, text: fi.ot != null ? ovTag(fi.ot, v._tag, fi.ob) : at, concl: fi.oc != null ? ovTag(fi.oc, v._tag, fi.ob) : ac };
         });
-        var ctx = ctxOf(s, ex, { hasFindings: fs.length > 0, findingIds: fs.map(function (x) { return x.def.id; }) });
+        var nh = !!ss.nHall && s.kind !== 'header' && h.has(ss.note); // la nota describe un hallazgo (texto traído tal cual, «Traer mi informe»): la sección no se dice normal y va en la conclusión
+        var ctx = ctxOf(s, ex, { hasFindings: fs.length > 0 || nh, nHall: nh, findingIds: fs.map(function (x) { return x.def.id; }) });
         var base = String(call(s.text, [ss.v, h, ctx], s.id + '.text')).trim();
         // texto normal propio del médico (pegado desde su plantilla): reemplaza la descripción normal si la sección no tiene hallazgos
         var sc = call(s.concl, [ss.v, h, ctx], s.id + '.concl'); sc = (Array.isArray(sc) ? sc : [sc]).filter(h.has).map(pulir);
         // …salvo que el médico haya marcado después un dato anormal (Kimura) o un examen incompleto: ahí manda lo marcado (auditoría 1.2.71)
-        if (s.kind !== 'header' && !fs.length && h.has(ss.ovNormal)) {
+        if (s.kind !== 'header' && !fs.length && !nh && h.has(ss.ovNormal)) {
           var ovOff = !ss.ovHall && (sc.length > 0 || (s.id === 'colon' && ((state.sections.col_datos || {}).v || {}).alcance === 'incompleto'));
           ovSkip[s.id] = ovOff; if (!ovOff) base = String(ss.ovNormal).trim();
         } else delete ovSkip[s.id];
@@ -363,11 +364,12 @@
         if (bi >= 0) { after = base.slice(bi + 1).trim(); base = base.slice(0, bi).trim(); if (!fs.length) { base = (base + ' ' + after).trim(); after = ''; } }
         var parts = [base].concat(fs.map(function (x) { return x.text; })).concat([after, ss.note]).filter(h.has);
         if (parts.length) blk.body.push({ id: s.id, title: h.has(ss.title) ? ss.title : s.title, text: parts.join(' ').replace(/\s+\n/g, '\n') });
-        if (fs.length) blk.hasFind = true;
+        if (fs.length || nh) blk.hasFind = true;
         var lines = [];
         sc.forEach(function (c, i) { lines.push({ key: s.id + ':' + i, text: c }); });
         fs.forEach(function (x) { if (h.has(x.concl)) lines.push({ key: x.fi.uid, text: x.concl, rank: x.rank, tag: x.fi._tag, fi: x.fi }); });
-        if (!fs.length && s.conclNormal) {
+        if (nh) String(ss.note).split(/\.\s+|\n+/).map(function (t) { return t.replace(/[.\s]+$/, '').trim(); }).filter(h.has).forEach(function (t, i) { lines.push({ key: s.id + ':nota' + i, text: t }); });
+        if (!fs.length && !nh && s.conclNormal) {
           var cn = call(s.conclNormal, [ss.v, h, ctx], s.id + '.conclNormal'); (Array.isArray(cn) ? cn : [cn]).filter(h.has).forEach(function (c, i) { blk.normals.push({ key: s.id + ':n' + i, text: c }); });
         }
         if (s.kind !== 'proc') blk.bodyConcl += lines.length;
@@ -1380,6 +1382,7 @@
     note.value = ss.note || ''; note.oninput = function () { ss.note = note.value; lazy(refresh); };
     // en el cierre ya está «Otra…»: el segundo texto libre solo se muestra si un informe o plantilla anterior lo trae escrito
     if (!isFoot || h.has(ss.note) || !(s.fields || []).some(function (f) { return f.id === 'otra'; })) bd.appendChild(note);
+    if (ss.nHall && h.has(ss.note)) bd.appendChild(el('p', { class: 'muted notah' }, [document.createTextNode('Este texto también va en la conclusión. '), el('button', { class: 'btn ghost sm', type: 'button', text: 'Quitarlo de ahí', onclick: function () { snapshot(); delete ss.nHall; renderAll(); } })]));
     secEls[s.id] = { card: card, badge: badge, nrm: card.querySelector('.hd .nrmbtn') };
     return card;
   }
@@ -2873,6 +2876,7 @@
       A('Copiar conclusión', 'copiar conclusion', function () { copy('concl'); });
       A('Nuevo informe (inicio)', 'nuevo inicio limpiar otro paciente', function () { showHome(); });
       A('Plantillas', 'plantilla guardar cargar preset', function () { openTemplates(); });
+      if (window.EndoUI && EndoUI.primer) A('Traer mi informe', 'pegar informe antiguo viejo word pdf texto importar leer', function () { EndoUI.primer.abre(); });
       A(NORMAL_LABEL.eda, 'eda normal endoscopia alta normal informe normal todo normal', function () { loadNormal('eda'); }, 'Informe normal');
       A(NORMAL_LABEL.colono, 'colonoscopia normal boston 9 informe normal todo normal', function () { loadNormal('colono'); }, 'Informe normal');
       A('Imprimir', 'imprimir pdf', function () { doPrint(); });
@@ -3259,6 +3263,7 @@
       box.innerHTML = '';
       box.appendChild(el('h2', { text: 'Plantillas' }));
       box.appendChild(el('div', { class: 'sub', text: 'Guarda el informe actual como plantilla (hallazgos, valores y frascos) para reutilizarlo en 1 clic. Se guardan en este navegador; usa Exportar para respaldarlas o llevarlas a otro PC.' }));
+      if (window.EndoUI.primer) box.appendChild(window.EndoUI.primer.boton(close));
       var name = el('input', { type: 'text', placeholder: 'Nombre de la plantilla (ej: EDA screening normal)', style: 'flex:1' });
       var doSave = function () { var nm = name.value.trim(); if (!nm) { name.focus(); toast('Escribe un nombre para la plantilla'); return; } var T = templates(); T.unshift({ id: uid(), name: nm, exam: state.exam, date: isoDay(), state: stripState(state) }); if (lsSet(LS.tpl, T)) toast('Plantilla guardada'); draw(); };
       name.onkeydown = function (e) { if (e.key === 'Enter') doSave(); };
@@ -4162,9 +4167,9 @@
   function copyBtnVis() { var c = [copyBtns.fab, copyBtns.all].filter(function (b) { return b && b.offsetParent !== null; })[0]; return c || null; }
   function maybeTour(force) {
     clearTimeout(tourT);
-    if (!force && (settings.noTour || tourDone || $('.tour'))) return;
+    if (!force && (settings.noTour || tourDone || $('.tour') || (window.EndoUI.primer && window.EndoUI.primer.hecho))) return;
     // esperar a que se cierre el inicio, el buscador o cualquier ventana; y a que el usuario no esté escribiendo
-    var busy = $('#home:not(.out)') || $('.ov') || $('.scpop') || $('.calcov') || $('.lbx') || $('#toast.show');
+    var busy = $('#home:not(.out)') || $('.ov') || $('.scpop') || $('.calcov') || $('.lbx') || $('#toast.show') || $('.prim') || $('.acclock');
     if (busy) { tourT = setTimeout(function () { maybeTour(force); }, 700); return; }
     tourDone = true;
     var steps = [
@@ -4324,7 +4329,7 @@
     renderAll();
     if (!window.ENDO_NOHOME) showHome();
     // Al abrir la app con clave: tras el primer desbloqueo siempre se parte en Inicio (el borrador queda en "Continuar informe en curso")
-    if (!window.ENDO_NOHOME) document.addEventListener('endo:desbloqueo', function () { setTimeout(function () { if (!$('#home:not(.out)') && !$('.ov')) showHome(); }, 60); }, { once: true });
+    if (!window.ENDO_NOHOME) document.addEventListener('endo:desbloqueo', function () { setTimeout(function () { if (window.EndoUI.primer && window.EndoUI.primer.trae()) return; if (!$('#home:not(.out)') && !$('.ov')) showHome(); }, 60); }, { once: true });
     // Pestañas Editar | Informe (pantallas angostas)
     if (!$('#mtabs')) {
       var mt = el('div', { id: 'mtabs', class: 'mtabs', role: 'tablist' }, [
@@ -4337,7 +4342,7 @@
     setTimeout(maybeTour, 400);
   }
   window.addEventListener('beforeprint', function () { logReg(); });
-  window.EndoUI = { patient: function () { return Object.assign({}, patient); }, openSettings: function (g) { openSettings(g); }, regPanel: regPanel, regCount: function () { return regList().length; }, showHome: showHome, hideHome: hideHome, state: function () { return state; }, build: build, toText: function (p) { return toText(build(), p); }, addFinding: addFinding, loadState: loadState, loadNormal: loadNormal };
+  window.EndoUI = { logo: function (n) { return APP_LOGO(n); }, patient: function () { return Object.assign({}, patient); }, openSettings: function (g) { openSettings(g); }, regPanel: regPanel, regCount: function () { return regList().length; }, showHome: showHome, hideHome: hideHome, state: function () { return state; }, build: build, toText: function (p) { return toText(build(), p); }, addFinding: addFinding, loadState: loadState, loadNormal: loadNormal };
   // Probar algo sobre un informe de mentira (features/pegar.js: reconocer hallazgos del Word), sin tocar el que está abierto
   window.EndoUI.probar = function (exam, fn) { var old = state; state = freshState(exam); try { return fn(state); } finally { state = old; } };
   window.EndoUI.huecos = huecos;

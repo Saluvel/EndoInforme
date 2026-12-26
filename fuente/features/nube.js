@@ -360,7 +360,7 @@ function vSalir() {
 }
 // al abrir en un equipo donde nadie entró con su cuenta: lo primero es preguntar si ya tiene una
 function vPregunta() {
-  if (!SUB || N0() || N.get('nubeNoPreg') || document.querySelector('.nubov') || !document.querySelector('.acclock.acclk')) return;
+  if (!SUB || N0() || N.get('nubeNoPreg') || (EndoAcceso.primera && EndoAcceso.primera()) || document.querySelector('.nubov') || !document.querySelector('.acclock.acclk')) return;
   var c = caja1('¿Ya tienes tu cuenta de EndoInforme?', 'Al entrar con ella, este equipo recuerda tu firma, tus plantillas y tus preferencias.'), hay = perfiles().list.length;
   var si = btn('btn primary accok', 'Sí, entrar con mi cuenta', function () { c.cerrar(); vEntrar('', vPregunta); });
   c.box.appendChild(si);
@@ -380,7 +380,7 @@ function nuevoAqui() {
     if (activo()) { clearInterval(nuevoAqui.t); vCrear(); } else if (!pedido) { pedido = true; try { EndoPerfil.addUser(); } catch (e) { } } else clearInterval(nuevoAqui.t);
   }, 700);
 }
-N.pregunta = vPregunta;
+N.pregunta = vPregunta; N.entra = function (atras) { vEntrar('', atras); }; N.hay = function () { return !!SUB; };
 // enlaces de la pantalla de clave (acceso.js los pide al armarla)
 N.pie = function (foot) {
   if (!SUB) return; var n = N0();

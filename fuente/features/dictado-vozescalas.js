@@ -35,7 +35,7 @@ var SCALES = [
   { id: 'ureasa', label: 'Test de ureasa', kind: 'field', sec: 'eda_proc', fid: 'ureasa', names: ['test rapido de ureasa', 'test de la ureasa', 'test de ureasa', 'test ureasa', 'prueba de ureasa', 'prueba rapida de ureasa', 'ureasa para pylori', 'ureasa', 'clo test', 'clotest'],
     val: '(positiv[oa]|\\+|mas|negativ[oa]|menos|no realizad[oa]|no se realiza|no se realizo|no se tomo|no)',
     map: function (m) { var x = m[1]; return /^(positiv|\+|mas)/.test(x) ? { v: 'pos', label: 'Positivo' } : /^(negativ|menos)/.test(x) ? { v: 'neg', label: 'Negativo' } : { v: 'no', label: 'No realizado' }; } },
-  { id: 'retiro', label: 'Tiempo de retiro', kind: 'field', sec: 'col_datos', fid: 'retiro', names: ['tiempo de retiro', 'tiempo retiro', 'retiro'], val: '(\\d+(?:,\\d+)?)(?:min)?',
+  { id: 'retiro', label: 'Tiempo de retiro', kind: 'field', sec: 'col_datos', fid: 'retiro', names: ['tiempo de retiro', 'tiempo de retirada', 'tiempo retiro', 'retiro'], val: '(\\d+(?:,\\d+)?)(?:min)?',
     map: function (m) { var x = +m[1].replace(',', '.'); return x > 0 && x <= 90 ? { v: x, label: m[1] + ' min' } : null; } },
   { id: 'vellos', label: 'Vellosidades', kind: 'field', sec: 'duodeno', fid: 'vellos', names: ['vellosidades'], val: '(normales|atrofia parcial|atrofia total|atrofia|aplanadas|atroficas)',
     map: function (m) { return m[1] === 'normales' ? { v: 'normales', label: 'Normales' } : /parcial/.test(m[1]) ? { v: 'atrofia parcial', label: 'Atrofia parcial' } : /total|aplanadas/.test(m[1]) ? { v: 'atrofia total', label: 'Atrofia total' } : { amb: 'Atrofia de vellosidades: ¿parcial o total?' }; } },

@@ -537,7 +537,7 @@ function open(files) {
   }
   if (files && files.length) traer(files); else paso1(null, null);
 }
-window.EndoPegar = { open: open, anormal: anormal, parse: parse, toState: toState, analizar: analizar, aEstado: aEstado, limpiar: limpiar, medidas: medidas, espacios: espacios, sospechas: sospechas, esTitulo: esTitulo, empiezaTitulo: empiezaTitulo };
+window.EndoPegar = { open: open, anormal: anormal, parse: parse, toState: toState, analizar: analizar, aEstado: aEstado, limpiar: limpiar, medidas: medidas, espacios: espacios, sospechas: sospechas, esTitulo: esTitulo, empiezaTitulo: empiezaTitulo, sedVals: sedVals, prepVal: prepVal, tolVal: tolVal, sinEv: sinEv, ACEPTA: ACEPTA, FIRMA: FIRMA };
 
 // ---------- botón en el Inicio ----------
 function boton(cls, txt) { var b = mk('button', cls); b.type = 'button'; b.innerHTML = ICB; b.appendChild(mk('span', null, txt)); b.title = 'Trae tu plantilla o un informe tuyo en Word, PDF u otro formato y queda como plantilla tuya'; b.onclick = function (e) { e.stopPropagation(); open(); }; b.addEventListener('keydown', function (e) { e.stopPropagation(); }); return b; }

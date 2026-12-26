@@ -4,8 +4,8 @@
    por informe, y también en «Terminar examen» del Modo sala. No quita el foco, no bloquea la app y se salta con un toque o Esc.
    Usa siempre el órgano «Transparente» sobre fondo oscuro, sea cual sea el estilo de mapa que use cada quien. */
 var U = window.EndoUI; if (!U || !U.mapaFeature) return;
-var MF = U.mapaFeature, CARD = null, VISTO = {}, TIT = { eda: 'Así quedó la EDA', colono: 'Así quedó la colonoscopia', ambos: 'Así quedaron los dos exámenes' }, NOM = { eda: 'EDA', colono: 'Colonoscopia' };
-var ORD = { eda: ['eso_sup', 'eso_med', 'eso_inf', 'ueg', 'fondo', 'cuerpo', 'angulo', 'antro', 'piloro', 'bulbo', 'd2'], colono: ['recto', 'sigma', 'desc', 'espl', 'transv', 'hep', 'asc', 'ciego'] }, ANCHO = { eda: 40, colono: 31 };
+var MF = U.mapaFeature, CARD = null, VISTO = {}, TIT = { eda: 'EDA', colono: 'Colonoscopia', ambos: 'EDA y colonoscopia' }, NOM = { eda: 'EDA', colono: 'Colonoscopia' };
+var ORD = { eda: ['eso_sup', 'eso_med', 'eso_inf', 'ueg', 'fondo', 'cuerpo', 'angulo', 'antro', 'piloro', 'bulbo', 'd2'], colono: ['recto', 'sigma', 'desc', 'espl', 'transv', 'hep', 'asc', 'ciego'] }, ANCHO = { eda: 40, colono: 31 }, MG = 24; // MG: aire alrededor del órgano para que el resplandor no se corte en el borde
 function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
 function btn(c, x, f) { var b = mk('button', c, x); b.type = 'button'; b.addEventListener('click', f); return b; }
 function T3() { return window.EndoMapa3D; }
@@ -37,7 +37,7 @@ function monta(caja, o) {
   var hecho = function (g) { if (g.ok) return; g.ok = 1; g.d.classList.add('luz'); g.pins.sort(function (a, b) { return a.s - b.s; }).forEach(function (p) { nace(p); }); g.cv.remove(); }, nace = function (p) { if (p.v) return; p.v = 1; p.b.classList.add('ve'); if (o.nace) o.nace(p.m); };
   var fin = function () { if (!vivo) return; vivo = false; G.forEach(hecho); if (o.fin) o.fin(); };
   var ms = o.ms == null ? 1700 : o.ms; if (!ms || quieto() || !caja.clientWidth || !document.body.animate) { G.forEach(function (g) { g.d.classList.add('fija'); }); fin(); return { salta: fin }; }
-  G.forEach(function (g) { var r = Math.min(2, window.devicePixelRatio || 1), w = g.d.clientWidth, h = g.d.clientHeight; g.cv.width = w * r; g.cv.height = h * r; g.e = g.cv.width / g.c[2]; g.w = g.cv.width; g.h = g.cv.height; g.g = g.cv.getContext('2d'); });
+  G.forEach(function (g) { var r = Math.min(2, window.devicePixelRatio || 1), w = g.d.clientWidth, h = g.d.clientHeight; g.e = w * r / g.c[2]; g.cv.width = w * r + 2 * MG * g.e; g.cv.height = h * r + 2 * MG * g.e; var px = MG / g.c[2] * 100, py = MG / g.c[3] * 100; g.cv.style.cssText = 'left:' + -px + '%;top:' + -py + '%;width:' + (100 + 2 * px) + '%;height:' + (100 + 2 * py) + '%'; g.w = g.cv.width; g.h = g.cv.height; g.g = g.cv.getContext('2d'); });
   var i = 0, t0 = 0, paso = function (t) {
     if (!vivo) return; var g = G[i]; t0 = t0 || t; var x = Math.min(1, (t - t0) / ms), e = x < .5 ? 2 * x * x * (1.5 - x) : 1 - Math.pow(1 - x, 2) * 2 * (.5 + x) , s = g.P.L * Math.max(0, Math.min(1, e)); pinta(g, s, x);
     g.pins.forEach(function (p) { if (s >= p.s - 1) nace(p); }); if (x >= 1) { hecho(g); i++; t0 = 0; if (i >= G.length) { fin(); return; } } requestAnimationFrame(paso);
@@ -47,7 +47,7 @@ function monta(caja, o) {
 function traza(g, P, a, b) { var v = 0; g.beginPath(); for (var i = 0; i < P.length; i++) { if (P[i][2] < a) continue; if (P[i][2] > b) break; if (v++) g.lineTo(P[i][0], P[i][1]); else g.moveTo(P[i][0], P[i][1]); } return v; }
 function pinta(G, s, x) {
   var g = G.g, c = G.c, P = G.P, q = P[0]; for (var i = 0; i < P.length && P[i][2] <= s; i++) q = P[i]; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.shadowBlur = 0; g.clearRect(0, 0, G.w, G.h);
-  g.setTransform(G.e, 0, 0, G.e, -c[0] * G.e, -c[1] * G.e); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#fff'; // 1. lo recorrido queda iluminado
+  g.setTransform(G.e, 0, 0, G.e, (MG - c[0]) * G.e, (MG - c[1]) * G.e); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#fff'; // 1. lo recorrido queda iluminado
   g.lineWidth = ANCHO[G.k]; if (traza(g, P, 0, s) > 1) g.stroke(); g.globalCompositeOperation = 'source-in'; try { g.drawImage(G.im, c[0], c[1], c[2], c[3]); } catch (e) { }
   g.globalCompositeOperation = 'lighter'; var al = x < .06 ? x / .06 : x > .93 ? (1 - x) / .07 : 1, gr = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], 24); gr.addColorStop(0, 'rgba(255,214,164,' + .62 * al + ')'); gr.addColorStop(.3, 'rgba(255,170,104,' + .3 * al + ')'); gr.addColorStop(1, 'rgba(255,140,80,0)'); g.fillStyle = gr; g.beginPath(); g.arc(q[0], q[1], 24, 0, 7); g.fill(); // 2. la linterna
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = .95 * al; g.shadowColor = '#ffb878'; g.shadowBlur = 5 * G.e; g.strokeStyle = '#ffe3c0'; g.lineWidth = 1.25; if (traza(g, P, s - 15, s) > 1) g.stroke(); g.shadowBlur = 0; g.globalAlpha = 1; // 3. la luz
