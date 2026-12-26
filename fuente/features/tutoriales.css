@@ -1,0 +1,46 @@
+/* ===== «Ver cómo funciona» (tutoriales.js) ===== */
+.tutov{z-index:12000}
+.tutov .calbox{width:min(1080px,100%)}
+.tutc{min-width:0}
+.tutli{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
+.tutit{width:100%;display:flex;align-items:flex-start;gap:12px;text-align:left;padding:12px 14px;min-height:64px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.tutit svg{width:24px;height:24px;flex:none;color:var(--accent);margin-top:1px}
+.tutit b{display:block;font-weight:650;font-size:14.5px}
+.tutit small{display:block;color:var(--ink2);font-size:13px;line-height:1.4;margin-top:2px}
+@media (hover:hover){.tutit:hover{border-color:var(--accent);background:var(--accentSoft)}}
+.tutver{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr);gap:22px;align-items:start}
+.tutesc{display:flex;justify-content:center;min-width:0}
+.tutcaja{position:relative;overflow:hidden;border-radius:18px;border:1px solid var(--line2);background:var(--panel);box-shadow:0 10px 34px rgba(12,30,46,.14)}
+.tutcaja iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;opacity:0;transition:opacity .25s;background:var(--bg)}
+.tutcaja.listo iframe{opacity:1}
+.tutpre{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--ink2);font-size:14px}
+.tutpre[hidden]{display:none}
+.tutcaja.mal{height:120px!important;width:100%!important}
+.tutcab h3{margin:0 0 4px;font-size:19px;line-height:1.25;font-weight:680}
+.tutcab h3:focus{outline:none}
+.tutcab p{margin:0;color:var(--ink2);font-size:14px;line-height:1.45}
+.tutps{list-style:none;counter-reset:t;margin:16px 0 0;padding:0;display:grid;gap:4px}
+.tutps li{counter-increment:t;position:relative;padding:9px 12px 9px 42px;border-radius:12px;font-size:14.5px;line-height:1.45;color:var(--ink2);transition:background .2s,color .2s}
+.tutps li:before{content:counter(t);position:absolute;left:10px;top:9px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:650;border:1.5px solid var(--line2);color:var(--ink2);background:var(--panel)}
+.tutps li.es{background:var(--accentSoft);color:var(--ink)}
+.tutps li.es:before{background:var(--accent);border-color:var(--accent);color:#fff}
+.tutps li.ya{color:var(--ink)}
+.tutps li.ya:before{border-color:var(--accent);color:var(--accent)}
+.tutdon{margin:14px 0 0;font-size:13px;color:var(--ink2);line-height:1.45}
+.tutdon b{color:var(--ink)}
+.tutpie{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tutpie .btn{min-height:40px}
+.tutpie .btn[hidden]{display:none}
+.tutvivo{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tutb{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 8px;border:0;border-radius:9px;background:transparent;color:var(--accent);font:600 13px/1.2 var(--font);cursor:pointer}
+.tutb svg{width:18px;height:18px;flex:none}
+.tutb.corto{width:32px;padding:0;justify-content:center}
+@media (hover:hover){.tutb:hover{background:var(--accentSoft)}}
+.tutb:focus-visible,.tutit:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:820px){.tutver{grid-template-columns:minmax(0,1fr);gap:14px}.tutps{margin-top:10px;gap:2px}.tutps li{padding-top:7px;padding-bottom:7px}.tutps li:before{top:7px}.tutpie{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(6px + env(safe-area-inset-bottom,0px));margin-top:8px}}
+@media (pointer:coarse){.tutb{min-height:40px}.tutb.corto{width:40px}}
+@media (prefers-reduced-motion:reduce){.tutcaja iframe,.tutps li,.tutit{transition:none}}
+/* dentro del marco: el dedo */
+#tutdedo{position:fixed;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:rgba(13,60,72,.28);border:2px solid rgba(255,255,255,.95);box-shadow:0 1px 7px rgba(0,0,0,.4);pointer-events:none;z-index:2147483647;opacity:0;transition:opacity .2s}
+#tutdedo.si{opacity:1}
+#tutdedo.ap{background:rgba(13,116,128,.5)}

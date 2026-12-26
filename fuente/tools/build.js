@@ -39,7 +39,7 @@ if (!process.env.DESKTOP) {
   });
   const CSP = ["default-src 'self'", "script-src 'self' " + hashes.join(' '), "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "font-src 'self' data:",
     "media-src 'self' data: blob:", "connect-src 'self' https://api.github.com https://saluvel.github.io" + (NUBE ? ' ' + NUBE : ''), "worker-src 'self'", "manifest-src 'self'",
-    "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-src 'none'"].join('; ');
+    "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-src about:"].join('; ');
   html = html.replace(/(<meta name="viewport"[^>]*>)/, function (m) { return m + '\n<meta http-equiv="Content-Security-Policy" content="' + CSP + '">'; });
   if (html.indexOf('http-equiv="Content-Security-Policy"') < 0) throw new Error('build: no se pudo insertar la CSP');
 }

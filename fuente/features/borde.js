@@ -202,11 +202,11 @@ function abre(modo) {
   var terr = Object.keys(TE).map(function (k) { var b = mk('button', 'bdterr'); b.type = 'button'; b._k = k; b.appendChild(mk('i', null, '0')); b.onclick = function () { var n = (B.d.eg[k] + 1) % 3; ponE(k, n); irE(k, n); }; esc.appendChild(b); return b; });
   var ctl = mk('div', 'bdctl'), pie = mk('div', 'tbpie'), nota = mk('small', 'bdnota', 'Esquema de referencia, no mide el área.'), ok = mk('button', 'btn primary', 'Listo'); ok.type = 'button'; ok.onclick = cierra; pie.appendChild(nota); pie.appendChild(ok); m.appendChild(esc); m.appendChild(ctl); m.appendChild(pie); ov.appendChild(m); document.body.appendChild(ov);
   ov.addEventListener('pointerdown', function (e) { if (e.target === ov) { e.preventDefault(); cierra(); } });
-  var d = lee(); B = { ov: ov, m: m, esc: esc, cv: cv, cx: cv.getContext('2d'), zona: zona, tabs: tabs, lk: lk, lg: lg, ls: ls, lp: lp, pk: pk, pc: pc, pm: pm, terr: terr, ctl: ctl, d: d, modo: modo || 'atrofia', t: d.k, tFin: d.k, tMeta: d.k, sPer: .5, cA: d.c, mA: d.m, reg: reglaDe(d.m), cam: modo === 'barrett' ? 1 : 0, rieles: 0, des: { k: '', a: 0 }, egA: {}, ult: '', tok: 0, tokB: 0, seg: 0, W: 1, H: 1, D: 1, V: [0, 0, 1, 1], antes: document.activeElement, vista: document.body.classList.contains('m-pv') ? 'pv' : 'ed' };
+  var d = lee(); B = { ov: ov, m: m, esc: esc, cv: cv, cx: cv.getContext('2d'), zona: zona, tabs: tabs, lk: lk, lg: lg, ls: ls, lp: lp, pk: pk, pc: pc, pm: pm, terr: terr, ctl: ctl, d: d, modo: modo || 'atrofia', t: d.k, tFin: d.k, tMeta: d.k, sPer: .5, cA: d.c, mA: d.m, reg: reglaDe(d.m), cam: modo === 'barrett' ? 1 : 0, rieles: 0, des: { k: '', a: 0 }, egA: {}, ult: '', tok: 0, tokB: 0, seg: 0, W: 1, H: 1, D: 1, V: [0, 0, 1, 1], antes: document.activeElement };
   Object.keys(EG).forEach(function (k) { B.egA[k] = [0, .3, 1][d.eg[k]]; });
   [[zona, ''], [pk, ''], [pc, 'c'], [pm, 'm']].forEach(function (a) { a[0].addEventListener('pointerdown', function (e) { baja(e, a[1]); }); a[0].addEventListener('pointermove', sigue); a[0].addEventListener('pointerup', suelta); a[0].addEventListener('pointercancel', suelta); });
   flecha(pk, function (z) { var k = lim(0, 6, Math.round(B.tFin) + z); ponK(k); irT(k, 220); }); flecha(pc, function (z) { pasoB('c', z); }); flecha(pm, function (z) { pasoB('m', z); });
-  var t = document.getElementById('toast'); if (t) t.classList.remove('show'); U.tablero.ubica(ov, m, 620); controles(); escribe(); document.addEventListener('keydown', teclas, true); window.addEventListener('resize', mide); m.focus({ preventScroll: true });
+  var t = document.getElementById('toast'); if (t) t.classList.remove('show'); U.tablero.ubica(ov, m, 620, modo === 'barrett' ? 'esofago|' : 'estomago|'); controles(); escribe(); document.addEventListener('keydown', teclas, true); window.addEventListener('resize', mide); m.focus({ preventScroll: true });
   var b = B; carga().then(function () { if (B !== b) return; B.listo = true; mide(); }, function (e) { console.error('borde', e); }); return true;
 }
 function mide() { if (!B) return; B.W = B.esc.clientWidth; B.H = B.esc.clientHeight; B.D = Math.min(2.5, window.devicePixelRatio || 1); var w = Math.round(B.W * B.D), h = Math.round(B.H * B.D); if (B.cv.width !== w || B.cv.height !== h) { B.cv.width = w; B.cv.height = h; } cuadro(); }
@@ -221,8 +221,8 @@ function vuelve() { // el informe cambió por otro lado (deshacer): el dibujo lo
   var cb = d.c !== B.d.c || d.m !== B.d.m; B.d = d; if (cb) irB(d.c, d.m, 260); escribe();
 }
 function cierra() {
-  if (!B) return; var b = B; B = null; document.removeEventListener('keydown', teclas, true); window.removeEventListener('resize', mide); b.ov.remove(); if (window.matchMedia && window.matchMedia('(max-width: 820px)').matches && b.vista === 'ed' && M.mview) M.mview('ed');
-  if (b.sucio) U.rapido.renderAll(); try { if (b.antes && b.antes.isConnected) b.antes.focus({ preventScroll: true }); } catch (e) { }
+  if (!B) return; var b = B; B = null; document.removeEventListener('keydown', teclas, true); window.removeEventListener('resize', mide); b.ov.remove(); if (b.sucio) U.rapido.renderAll(); U.tablero.vuelve(b.ov);
+  try { if (b.antes && b.antes.isConnected) b.antes.focus({ preventScroll: true }); } catch (e) { }
 }
 document.addEventListener('endo:refresh', function () { if (B) vuelve(); });
 // botón «En el mapa» junto a las opciones de Kimura, EGGIM y Praga

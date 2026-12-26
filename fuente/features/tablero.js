@@ -212,14 +212,15 @@ function abre(sec, fid) {
 }
 // al lado de la hoja en el PC; en el teléfono sube desde abajo y la hoja queda a la vista
 function coloca() { if (!B) return; ubica(B.ov, B.m); if (B.fi.firstChild) pinta(); }
-function ubica(ov, m, ancho) { // también lo usan otros paneles (borde.js)
+function ubica(ov, m, ancho, clave) { // también lo usan otros paneles (borde.js, entredos.js); clave: el dato que queda a la vista sobre el panel, en el teléfono
   var hoja = document.querySelector('.sheet'), P = document.querySelector('.pv'), ed = document.getElementById('ed'); ov.classList.remove('lado', 'abajo'); m.style.cssText = '';
-  if (movil()) { if (hoja && M.mview && !document.body.classList.contains('m-pv')) M.mview('pv'); ov.classList.add('abajo'); }
+  if (movil()) { if (hoja && M.mview && !document.body.classList.contains('m-pv')) { ov._y = window.scrollY; M.mview('pv'); var z = clave && document.querySelector('#paper [data-h^="' + clave + '"]') || hoja; window.scrollTo(0, Math.max(0, z.getBoundingClientRect().top + window.scrollY - (z === hoja ? 8 : 90))); } ov.classList.add('abajo'); }
   else if (P && ed) { var r = P.getBoundingClientRect(), q = ed.getBoundingClientRect(); if (r.width && q.width >= 420 && r.left > q.left) { var w = Math.min(ancho || 680, q.width - 20); ov.classList.add('lado'); ov.style.setProperty('--corte', Math.round(r.left - 7) + 'px'); m.style.width = w + 'px'; m.style.left = Math.round(q.left + (q.width - w) / 2) + 'px'; } }
 }
+function vuelve(ov) { if (ov._y == null || !movil() || !M.mview) return; var y = ov._y; M.mview('ed'); window.scrollTo(0, y); } // al mismo punto de la tarjeta donde se abrió
 function cierra(uid) {
   if (!B) return; var b = B; B = null; document.removeEventListener('keydown', teclas, true); window.removeEventListener('resize', coloca); b.ov.remove(); if (movil() && b.vista === 'ed' && M.mview) M.mview('ed');
   if (b.sucio) M.renderAll(); if (uid) { var fi = de(uid); if (fi && fi.fi._min) { fi.fi._min = false; M.renderAll(); } M.goFinding(uid); return; }
   if (movil()) { var s = document.getElementById('sec-' + b.sec); if (s) s.scrollIntoView({ block: 'start' }); } try { if (b.antes && b.antes.isConnected) b.antes.focus({ preventScroll: true }); } catch (e) { }
 }
-U.tablero = { ubica: ubica, abre: abre, cierra: cierra, abierto: function () { return !!B; }, franja: franja, tecDe: tecDe };
+U.tablero = { ubica: ubica, vuelve: vuelve, abre: abre, cierra: cierra, abierto: function () { return !!B; }, franja: franja, tecDe: tecDe };
