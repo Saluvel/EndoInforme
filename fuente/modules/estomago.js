@@ -914,6 +914,7 @@
         { v: 'fito', label: 'Fitobezoar', hint: 'Material vegetal compactado' },
         { v: 'trico', label: 'Tricobezoar', hint: 'Cabello compactado' },
         { v: 'farmaco', label: 'Farmacobezoar' },
+        { v: 'bezoar', label: 'Bezoar', hint: 'Sin precisar el material' },
       ] },
       { id: 'cant', label: 'Cantidad', type: 'chips', default: 'abundante', options: ['moderada', 'abundante'], show: function (v) { return v.tipo === 'retenido'; } },
       { id: 'rcant', label: 'Cantidad', type: 'chips', default: 'abundantes', options: ['escasos', 'moderados', 'abundantes'], show: function (v) { return v.tipo === 'restos'; } },
@@ -923,7 +924,7 @@
       { id: 'limita', label: 'Limita la evaluación', type: 'bool', nulo: /limit|impid|dificult|permit/, default: true },
     ],
     text: function (v, h) {
-      var B = { fito: 'fitobezoar', trico: 'tricobezoar', farmaco: 'farmacobezoar' };
+      var B = { fito: 'fitobezoar', trico: 'tricobezoar', farmaco: 'farmacobezoar', bezoar: 'bezoar' };
       if (v.tipo === 'restos') {
         var rc = v.rcant || ''; // sin cantidad dicha no se inventa
         return h.join(h.sent('Se observan', rc === 'escasos' ? 'escasos restos alimentarios' : 'restos alimentarios' + (rc ? ' ' + rc : ''), 'en el lumen gástrico'),
@@ -938,7 +939,7 @@
     },
     concl: function (v) {
       if (v.tipo === 'restos') return v.limita ? 'Restos alimentarios en estómago, que limitan la evaluación' : v.limita === null ? 'Restos alimentarios en estómago' : '';
-      var B = { fito: 'Fitobezoar gástrico', trico: 'Tricobezoar gástrico', farmaco: 'Farmacobezoar gástrico' };
+      var B = { fito: 'Fitobezoar gástrico', trico: 'Tricobezoar gástrico', farmaco: 'Farmacobezoar gástrico', bezoar: 'Bezoar gástrico' };
       return (B[v.tipo] || 'Contenido alimentario retenido en estómago') + (v.limita ? ', que limita la evaluación' : '');
     },
   });

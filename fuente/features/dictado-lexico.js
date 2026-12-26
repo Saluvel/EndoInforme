@@ -294,9 +294,33 @@ var PH_RULES = [
   [/\blos angeles (?:grado |tipo |clase )?(be|ce)\b(?! ?\d)/g, function (m, l) { return 'los angeles ' + l.charAt(0); }],
   [/\blos angeles (?:grado |tipo |clase )?de(?=$| (?:y|e|en|con|sin|se|hernia|hill|kimura|estomago|duodeno)\b)/g, 'los angeles d'],
   // París dicho en cifras: «paris 0 2 a», «pari 0 1 s», «paris 0 is» → «paris 0-iia», «paris 0-is»
-  [/\b(?:paris|pari|parisi|baris) 0 ?-? ?(iii|ii|i|1|2|3) ?(sp|s|p|a|b|c)\b/g, function (m, r, l) { return 'paris 0-' + ({ 1: 'i', 2: 'ii', 3: 'iii' }[r] || r) + l; }]
+  [/\b(?:paris|pari|parisi|baris) 0 ?-? ?(iii|ii|i|1|2|3) ?(ese pe|sp|ese|pe|be|ce|s|p|a|b|c)\b/g, function (m, r, l) { return 'paris 0-' + ({ 1: 'i', 2: 'ii', 3: 'iii' }[r] || r) + ({ 'ese pe': 'sp', ese: 's', pe: 'p', be: 'b', ce: 'c' }[l] || l); }],
+  [/ ?\bplan[oa]s? elevad[oa]?s? con (?:una )?(?:zona |area )?(?:de )?depresion(?: central)?\b/g, function (m, i, q) { return /\b0-?i/.test(q) ? '' : ' paris 0-iia+iic'; }],
+  // «pólipo cero dos a de doce milímetros»: sin decir París también es París (daba tamaño 0) (v1.2.80)
+  [/\b((?:polipos?|lesion(?:es)?)(?: (?!de\b|con\b|en\b)[a-z]+){0,3}) 0 ?-? ?(iii|ii|i|1|2|3) ?(ese pe|sp|ese|pe|be|ce|s|p|a|b|c)\b(?! \d)/g, function (m, a, r, l) { return a + ' paris 0-' + ({ 1: 'i', 2: 'ii', 3: 'iii' }[r] || r) + ({ 'ese pe': 'sp', ese: 's', pe: 'p', be: 'b', ce: 'c' }[l] || l); }],
+  // «plano elevado» es 0-IIa: con la París dicha sobra, y sin ella la dice
+  [/\b((?:polipos?|lesion(?:es)?)(?: (?!de\b|con\b|en\b)[a-z]+){0,2}) plan[oa]s?(?: y)? (?:(?:discreta|leve|ligera)mente )?(?:sobre ?)?(?:elevad|solevantad)[oa]?s?\b/g, function (m, a, i, q) { return /\blst|granular|depresion|deprimid/.test(q) ? m : a + (/\b0-?i/.test(q) ? '' : ' paris 0-iia'); }],
+  [/\bsuero(?: salino| fisiologico)? (?:e|y|mas) indigo\b/g, 'suero con indigo'],
+  // «biopsias por cuatro» son 4 muestras, no un sitio «Por 4»
+  [/\b(?:biopsias?|bx) por (\d{1,2})\b(?! ?(?:cm|mm|er))/g, '$1 biopsias'],
+  [/\bhemorroides(?= (?:de )?grado (?:i{1,3}|iv|[1-4])\b)/g, 'hemorroides internas'], /* los grados son de las internas (Goligher) */
+  [/\blesion(?: plana)? (?=(?:no )?granular\b)/g, 'lst '],
+  [/(\bulceras?\b[^.;]*?) (?:altamente |muy )?sospechos[ao]s? (?:de|para) (?:neoplasia|malignidad|cancer|carcinoma|malignizacion|adenocarcinoma)\b/g, '$1 de aspecto maligno'],
+  // el tamaño y el sitio no se pierden por lo que toca la lesión (lo que toca se pregunta)
+  [/,? (?:que |y )?(?:compromete|comprometiendo|ocupa|rodea|abarca|invade|alcanza|toma|se extiende (?:a|al|hasta)) (?:parcialmente |en parte )?(?:a |al |el |la |hasta )*(?:orificio apendicular|valvula ileocecal)\b/g, function (m, i, q) { return /\b(?:lesion|lst|polipo|tumor|neoplasia|cancer|adenoma|masa)\b/.test(q.slice(0, i)) ? '' : m; }],
+  [/\b((?:llega|avanza|progresa|alcanza|llegamos|llegando)\w*(?: (?:hasta|a|al|el))*) ciego (?:e|y|con) (?:se )?(?:(?:intuba|explora|visualiza|evalua)\w* )?(?:el |la )?(?:ileon|ileoscopia)(?: terminal| distal)?\b/g, '$1 ileon terminal'],
+  [/\brutgeerts (?:de |score )?i (\d)\b/g, 'rutgeerts i$1'],
+  // en la colitis izquierda o extensa el recto comprometido es lo habitual: no la deja en «recto superior»
+  [/,? ?(?:con |y )?(?:el )?(?:recto comprometido|compromiso (?:del?|de) recto)\b/g, function (m, i, q) { return /\bcolitis ulcerosa\b/.test(q) && /\b(?:izquierda|extensa|pancolitis)\b/.test(q) ? '' : m; }],
+  [/\bcon (?:una? )?cameron\b/g, 'con lesiones de cameron'],
+  [/\b(?:tiempo (?:total )?de )?(?:retirada|retiro)(?: de| en)? (?=\d+(?:[.,]\d+)? ?min)/g, 'tiempo de retiro '],
+  [/\bse (?:ligan|ligaron) (?:con )?(\d+) bandas\b/g, 'ligadura con $1 bandas'],
+  // los tercios del esófago como los nombra el informe: «tercio medio y distal» no quedaba en ninguno
+  [/\btercios? (proximal|superior|medio) (?:y|e) (?:el |tercio )?(medio|distal|inferior)\b(?! del (?:colon|cuerpo|antro|recto|sigmoides|estomago|ileon))/g, function (m, a, b) { var T = { proximal: 'superior', distal: 'inferior' }; return 'tercio ' + (T[a] || a) + ' y tercio ' + (T[b] || b); }],
+  [/\besofago (proximal|superior|medio) (?:y|e) (medio|distal|inferior)\b/g, function (m, a, b) { var T = { proximal: 'superior', distal: 'inferior' }; return 'tercio ' + (T[a] || a) + ' y tercio ' + (T[b] || b) + ' del esofago'; }],
+  [/\btercio (proximal|distal)\b(?! del (?:colon|cuerpo|antro|recto|sigmoides|estomago|ileon|duodeno))/g, function (m, a) { return 'tercio ' + (a === 'distal' ? 'inferior' : 'superior'); }]
 ];
-function phRules(q) { PH_RULES.forEach(function (p) { q = q.replace(p[0], p[1]); }); return q; }
+function phRules(q) { PH_RULES.forEach(function (p) { q = q.replace(p[0], p[1]); }); return q.replace(/\s+/g, ' ').trim(); }
 
 // ---------- 5) Correcciones y comandos ----------
 // "pólipo de 5 perdón 6 mm": lo que sigue a la corrección reemplaza lo último del mismo tipo (número, sitio) o la frase entera
