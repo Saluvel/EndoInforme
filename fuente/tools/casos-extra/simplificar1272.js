@@ -36,7 +36,7 @@ module.exports = [
   } },
   { n: 323, nombre: 'Antes de copiar: ureasa, biopsias y lo que falta en una sola ventana; confirmada, no se repite', run: async function (t) {
     var p = t.page; await t.normal('eda'); await t.st(function () { EndoUI.rapido.copy(); }); await p.waitForSelector('.guardov');
-    t.ok(await p.locator('.ov').count() === 1 && await p.locator('.guardov .dcrow').count() === 2 && /Falta por llenar/.test(await p.locator('.guardov').innerText()), 'no está todo en una ventana');
+    t.ok(await p.locator('.ov').count() === 1 && await p.locator('.guardov .dcrow:not(.dcf)').count() === 2 && await p.locator('.guardov .dcf').count() > 0 && /Faltan \d+ datos/.test(await p.locator('.guardov').innerText()), 'no está todo en una ventana');
     var b = p.locator('.guardov .btn.primary'); t.ok(await b.isDisabled(), 'deja copiar sin responder'); await p.keyboard.press('Enter'); t.ok(await p.locator('.guardov').count() === 1, 'Enter copió sin responder');
     await responde(t); t.ok(await p.locator('.ov').count() === 1 && !(await b.isDisabled()), 'al responder no queda lista'); await b.click(); await p.waitForTimeout(250);
     t.ok(await p.locator('.ov').count() === 0, 'apareció una segunda ventana'); await t.st(function () { EndoUI.rapido.copy(); }); await p.waitForTimeout(200); t.ok(await p.locator('.ov').count() === 0, 'vuelve a preguntar lo mismo');

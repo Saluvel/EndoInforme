@@ -20,7 +20,7 @@ module.exports = [
   { n: 393, nombre: 'Clips, bandas y volúmenes: nunca vienen puestos y se piden antes de copiar', run: async function (t) {
     await t.normal('eda'); await t.add('estomago', 'hem_ulcera', { forrest: 'IIa', tx: ['adrenalina', 'clips'] });
     var x = await t.text(); t.mustNot(/\b(1|2|dos|un) (hemo)?clip/i, 'n.º de clips supuesto', x); var q = await t.st(falta); t.ok(/FALTA [^|]*Nº de hemoclips/.test(q) && /FALTA [^|]*Volumen de adrenalina/.test(q), 'no pide clips y volumen: ' + q);
-    await t.setF('estomago', 'hem_ulcera', { clips_n: 3, adr_ml: 8 }); q = await t.st(falta); t.ok(!/hemoclips|adrenalina/i.test(q), 'sigue pidiendo: ' + q);
+    await t.setF('estomago', 'hem_ulcera', { clips_n: 3, adr_ml: 8 }); q = await t.st(falta); t.ok(!/hemoclips|Volumen de adrenalina/i.test(q), 'sigue pidiendo: ' + q);
     await t.normal('eda'); await t.add('esofago', 'hem_varices_eso', { txv: ['ligadura'] }); t.mustNot(/\b(6|seis) bandas/i, 'bandas supuestas', await t.text()); t.ok(/FALTA [^|]*Nº de bandas/.test(await t.st(falta)), 'no pide las bandas');
   } },
   { n: 394, nombre: 'Modo sala: al terminar, lo no marcado no sale normal sin preguntar', run: async function (t) {
@@ -34,7 +34,7 @@ module.exports = [
   { n: 395, nombre: 'Empezar otro informe no borra el que estaba a medias: queda en Inicio y vuelve con paciente y hallazgos', run: async function (t) {
     var p = t.page; await t.normal('colono'); await t.add('colon', 'col_polipo', { loc: 'colon sigmoides', size: 6 }); await p.locator('#memb input[aria-label="Paciente"]').fill('Paciente Uno'); await p.waitForTimeout(80);
     await t.st(function () { EndoUI.showHome(); }); await p.waitForTimeout(250); await p.locator('#home .hnorm[data-normal="eda"]').click(); await p.waitForTimeout(250);
-    t.ok(/a medias/.test(await p.locator('#toast').textContent()), 'no avisa que quedó guardado'); t.ok(await t.st(function () { return EndoUI.state().exam === 'eda' && !EndoUI.patient().nombre; }), 'el nuevo no parte limpio');
+    t.ok(/Colonoscopia/.test(await p.locator('.mesa').innerText()), 'no quedó en la franja de estacionados'); t.ok(await t.st(function () { return EndoUI.state().exam === 'eda' && !EndoUI.patient().nombre; }), 'el nuevo no parte limpio');
     t.ok(await t.st(function () { for (var i = 0, s = ''; i < localStorage.length; i++) s += localStorage.getItem(localStorage.key(i)); return s.indexOf('Paciente Uno') < 0; }), 'el nombre del paciente quedó guardado en el equipo');
     await t.st(function () { EndoUI.showHome(); }); await p.waitForTimeout(250); t.ok(/Colonoscopia a medias/.test(await p.locator('#home .hest').innerText()), 'no está en Inicio');
     await p.locator('#home .hest').click(); await p.waitForTimeout(250); var s = await t.st(function () { var e = EndoUI.state(); return [e.exam, (e.sections.colon.findings[0] || { v: {} }).v.size, EndoUI.patient().nombre].join('|'); });
@@ -69,7 +69,7 @@ module.exports = [
     await p.waitForFunction(function () { return !document.querySelector('#intro'); }); // la animación de entrada se queda con las teclas
     await t.normal('eda'); await t.st(function () { EndoUI.rapido.copy(); }); await p.waitForSelector('.guardov'); t.ok(/^true/.test(await act()), 'el foco queda fuera de la ventana');
     await p.keyboard.press('Enter'); t.ok(await p.locator('.guardov').count() === 1, 'Enter copió sin responder');
-    await p.keyboard.press('2'); t.ok(/^Negativo$/.test((await p.locator('.guardov .dcrow').first().locator('.chip.on').allTextContents()).join()), 'la tecla 2 no responde'); t.ok(await t.st(function () { return EndoUI.state().sections.eda_proc.v.ureasa; }) === 'neg', 'ureasa');
+    await p.keyboard.press('2'); t.ok(await p.locator('.guardov .dcf').first().locator('.chip.on').count() === 1, 'la tecla 2 no responde el primer dato'); await p.keyboard.press('2'); t.ok(/^Negativo$/.test((await p.locator('.guardov .dcrow:not(.dcf)').first().locator('.chip.on').allTextContents()).join()), 'la tecla 2 no responde'); t.ok(await t.st(function () { return EndoUI.state().sections.eda_proc.v.ureasa; }) === 'neg', 'ureasa');
     for (var i = 0; i < 14; i++) { await p.keyboard.press('Tab'); if (!/^true/.test(await act())) { t.ok(false, 'Tab se salió en el paso ' + i); break; } }
     await p.locator('.guardov .gq.falt a').first().focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(200); t.ok(await p.locator('.guardov').count() === 0 && !(await t.st(function () { return !!EndoUI.state()._cop; })), 'Enter en el dato debe llevar a él, no copiar');
   } },

@@ -458,7 +458,7 @@ function addAt(r, fid, q) {
   var ss = st().sections[r.sec], fi = ss && ss.findings.filter(function (x) { return x.uid === uid; })[0];
   if (fi) {
     if (q && q.mp) { fi.mp = { r: r.id, x: q.mp.x, y: q.mp.y }; if (q.mp.t) fi.mp.t = q.mp.t; } // t: el punto exacto en «Transparente»
-    if (q && q.like) fi.v = sinSitio(def, q.like.v);
+    if (q && q.like) { fi.v = sinSitio(def, q.like.v); if (fi._s) fi._s = q.like._s ? JSON.parse(JSON.stringify(q.like._s)) : {}; } // copia: en lápiz solo lo que ya lo estaba
     var fl = (def.fields || []).filter(function (f) { return (f.type === 'loc' || f.type === 'locs') && f.id !== 'hasta'; });
     var f = fl.filter(function (x) { return /^locs?$/.test(x.id); })[0] || fl[0], val = '';
     if (f) {
@@ -467,14 +467,14 @@ function addAt(r, fid, q) {
       if (!val && r.id !== 'recto' && r.id !== 'ileon') val = ch.filter(function (c) { return r.re.test(M.norm(c)) || r.re.test(String(c).toLowerCase()); })[0] || '';
       if (val) {
         if (f.type === 'locs') fi.v[f.id] = [val]; else fi.v[f.id] = val;
-        M.renderAll();
+        UI.campo.dicho(uid, f.id); M.renderAll();
       }
     }
     var warn = false;
     if (!f) {
       // sin campo de ubicación: usar la distribución/extensión equivalente; si no hay, avisar que la ubicación no se tomó del mapa
       var ro = regOpt(def, r);
-      if (ro) { fi.v[ro.f.id] = ro.val; val = (ro.f.label || '') + ': ' + ro.val; M.renderAll(); }
+      if (ro) { fi.v[ro.f.id] = ro.val; UI.campo.dicho(uid, ro.f.id); val = (ro.f.label || '') + ': ' + ro.val; M.renderAll(); }
       else if ((def.fields || []).some(function (x) { return REGFLD.indexOf(x.id) >= 0; }) || ['bulbo', 'd2', 'cuerpo', 'fondo', 'angulo', 'eso_sup', 'eso_med'].indexOf(r.id) >= 0 || (r.id !== DEFREG[r.sec] && ALL.filter(function (x) { return x.sec === r.sec; }).length > 1)) warn = true;
     }
     if (q) { if (q.mp || q.like) M.renderAll(); q.warn = warn; return uid; }

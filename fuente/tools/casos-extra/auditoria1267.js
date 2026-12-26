@@ -11,7 +11,7 @@ async function usuario(t) {
   return t.st(function () { return EndoPrevio.enable('u190', '4821'); });
 }
 async function copia(p) {
-  await p.locator('button:has-text("Copiar informe"):visible').first().click(); await p.waitForTimeout(200);
+  await p.locator('.bsab:visible').first().click(); await p.waitForTimeout(200);
   var R = await p.locator('.dcov .dcrow').all();
   for (var i = 0; i < R.length; i++) await R[i].locator('.chip').filter({ hasText: /^Sí \(|^No$|No realizado/ }).first().click({ timeout: 3000 }).catch(function () {});
   await p.waitForTimeout(450);

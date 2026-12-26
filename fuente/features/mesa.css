@@ -1,0 +1,32 @@
+/* ===== mesa.css — «Informe estacionado» ===== */
+.mesa{display:none}
+body.con-mesa .mesa{position:fixed;z-index:40;left:var(--mesaL,236px);bottom:10px;max-width:var(--mesaW,620px);display:flex;gap:8px;overflow-x:auto;padding:4px;scrollbar-width:none}
+body:has(#home:not(.out)) .mesa,body:has(.ov) .mesa,body:has(.sala) .mesa{display:none!important}
+.mesaw{position:relative;display:flex;flex:none;align-items:stretch;background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:0 4px 16px rgba(19,32,44,.16);transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s ease}
+.mesac{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 4px 6px 10px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;border-radius:14px 0 0 14px}
+.mesam{position:relative;flex:none;width:28px;height:36px;background:#fff;border:1px solid #cfd9e3;border-radius:3px;padding:5px 4px;display:flex;flex-direction:column;gap:3px;box-sizing:border-box}
+.mesam i{display:block;height:2px;border-radius:2px;background:#c3cfda}
+.mesam i:first-child{background:#0d7480;width:60%}.mesam i:nth-child(3){width:80%}.mesam i:last-child{height:5px;background:#d9ebec}
+.mesam[data-n]::after{content:attr(data-n);position:absolute;right:-6px;top:-6px;min-width:15px;height:15px;border-radius:8px;background:var(--accent);color:var(--onAccent);font:700 10px/15px var(--font,system-ui),sans-serif;text-align:center}
+.mesat{display:grid;grid-template-columns:auto auto;column-gap:8px;line-height:1.25;max-width:240px}
+.mesat b{font-size:13px;white-space:nowrap}
+.mesat em{font-style:normal;font-size:11.5px;color:var(--ink3);align-self:center;white-space:nowrap}
+.mesat small{grid-column:1/-1;font-size:12px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mesax{flex:none;min-width:34px;border:0;background:none;color:var(--ink3);font:600 12px var(--font,system-ui),sans-serif;cursor:pointer;border-radius:0 14px 14px 0;padding:0 8px}
+.mesax:hover{color:var(--bad)}
+.mesax[data-sure]{color:var(--bad)}
+.mesaw.llegando{opacity:.25}
+.mesaw.llego{animation:mesall .24s cubic-bezier(.3,1.5,.5,1)}
+@keyframes mesall{0%{transform:scale(.94)}60%{transform:scale(1.03)}}
+@media (hover:hover){.mesaw:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(19,32,44,.2)}}
+@media screen{body.con-mesa .ed{padding-bottom:84px}}
+@media (max-width:820px){
+  body.con-mesa .mesa{left:0;right:0;max-width:none;bottom:calc(58px + env(safe-area-inset-bottom,0px));padding:6px 10px;background:linear-gradient(to top,var(--bg,#f1f5f9) 70%,transparent)}
+  body.con-mesa .fab{bottom:calc(136px + env(safe-area-inset-bottom,0px))!important}
+  body.con-mesa #toast{bottom:calc(196px + env(safe-area-inset-bottom,0px))!important}
+  body.con-mesa .pv{padding-bottom:84px}
+  .mesax{min-width:44px}
+  .mesat{max-width:210px}
+}
+@media print{.mesa{display:none!important}}
+@media (prefers-reduced-motion:reduce){.mesaw{transition:none;animation:none!important}}

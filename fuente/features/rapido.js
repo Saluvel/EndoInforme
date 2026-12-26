@@ -37,7 +37,7 @@ function presetMatch(cmd, exam) {
     return (main.indexOf(q) === 0 && (forced || !isFind(q, exam))) || (forced && norm(p.label).indexOf(q) >= 0);
   })[0] || null;
 }
-function presetState(p) { var st = JSON.parse(JSON.stringify(p.state || {})); st.exam = p.exam; return st; }
+function presetState(p) { var st = JSON.parse(JSON.stringify(p.state || {})); st.exam = p.exam; st._fab = 1; return st; }
 var BOST = { '0': 1, '1': 1, '2': 1, '3': 1 };
 function parseCmd(P, raw, i, n, exam) {
   var c = raw.trim(), q = norm(c);
@@ -220,7 +220,7 @@ function presetOf(id) {
   var names = lsGet('endoinforme.v1.tplname', {}) || {}, mine = (RP.templates() || []).filter(function (t) { return t.base === id; })[0];
   if (mine) return { label: mine.name, state: mine.state, exam: mine.exam };
   var p = RG.presets.filter(function (p) { return p.id === id; })[0];
-  return p ? { label: names[p.id] || p.label, state: p.state, exam: p.exam } : null;
+  return p ? { label: names[p.id] || p.label, state: p.state, exam: p.exam, fab: 1 } : null;
 }
 function comboLabel(o) {
   var parts = [];
@@ -237,12 +237,12 @@ function comboValid(o) { return o && (o.items || []).every(function (x) { return
 function runCombo(o) {
   var p = presetOf(o.pre), lab = comboLabel(o);
   RP.undoGroup(function () {
-    if (p) { UI.hideHome(); if (RP.resetPatient) RP.resetPatient(); var st = JSON.parse(JSON.stringify(p.state || {})); st.exam = p.exam; UI.loadState(st, p.label); }
+    if (p) { UI.hideHome(); if (RP.resetPatient) RP.resetPatient(); var st = JSON.parse(JSON.stringify(p.state || {})); st.exam = p.exam; if (p.fab) st._fab = 1; UI.loadState(st, p.label); }
     else RP.newReport(o.exam);
     o.items.forEach(function (x) {
       var u = UI.addFinding(x[0], x[1], true, true); if (!u) return;
       var fi = (UI.state().sections[x[0]].findings || []).filter(function (f) { return f.uid === u; })[0];
-      if (fi) Object.keys(x[2]).forEach(function (k) { fi.v[k] = x[2][k]; });
+      if (fi) { Object.keys(x[2]).forEach(function (k) { fi.v[k] = x[2][k]; }); UI.campo.supone(fi); } // lo de siempre, pero a este paciente nadie se lo ha visto: en lápiz
     });
     if (o.sy && RP.SYDNEY[o.sy]) RP.addSydney(o.sy);
     RP.renderAll();

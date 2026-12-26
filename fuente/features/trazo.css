@@ -1,0 +1,58 @@
+/* ===== trazo.css — «Un solo trazo» ===== */
+.trz{position:relative}
+.trzc{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3}
+.trzc path{fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.34;transition:opacity .3s ease}
+.trzc.fija path{stroke-width:4;opacity:.5}
+.trzc.sale path{opacity:0}
+.trzc circle{fill:var(--accent);opacity:.2}
+.trzon,.trzon *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+.dcm .dclee{min-height:2.9em;line-height:1.45;margin-bottom:4px}
+.dcm .dclee.dice{color:var(--ink)}
+.dcm .gq.falt.filas{background:none;border:0;padding:0;margin:0}
+.dcm .gq.falt.filas>b{display:none}
+.dcm .dcx{margin:6px 0 2px;padding:7px 10px;border-radius:8px;background:var(--badSoft);border:1px solid color-mix(in srgb,var(--bad) 35%,transparent)}
+.dcm .dcx::before{content:'⚠ Falta por llenar en su tarjeta: ';font-weight:700;color:var(--bad)}
+/* filas parejas: el nombre a la izquierda y las opciones repartidas */
+.guardm.trz .dcrow{display:grid;grid-template-columns:minmax(92px,27%) minmax(0,1fr);gap:4px 10px;align-items:center;margin:0 0 5px;padding:4px 6px 4px 10px;border-radius:10px;background:var(--panel2);box-shadow:inset 3px 0 0 transparent;transition:background-color .18s ease,box-shadow .18s ease}
+.guardm.trz .dcrow.turno{box-shadow:inset 3px 0 0 var(--accent)}
+.guardm.trz .dcrow.ok{background:color-mix(in srgb,var(--okSoft) 60%,var(--panel2))}
+.guardm.trz .dcrow>b,.guardm.trz .dcrow .dcl{min-width:0;font-size:12.5px;line-height:1.3;font-weight:650;color:var(--ink2);text-decoration:none;overflow-wrap:break-word}
+.guardm.trz .dcrow a.dcl:hover{color:var(--accentInk);text-decoration:underline dotted;text-underline-offset:2px}
+.guardm.trz .dcrow .gsm{grid-column:1/-1}
+.guardm.trz .dcrow:not(.dcf){grid-template-columns:minmax(92px,27%) repeat(3,minmax(0,1fr))}
+.guardm.trz .dcv{min-width:0}
+.guardm.trz .dcv .fields{display:block;margin:0}
+.guardm.trz .dcv .fld{margin:0;padding:0;border:0;background:none;box-shadow:none}
+.guardm.trz .dcv .fld>label,.guardm.trz .dcv .hintline,.guardm.trz .dcv .prefbar{display:none!important}
+.guardm.trz .chips,.guardm.trz .dcv:not(:has(.fld)){display:flex;flex-wrap:wrap;gap:4px}
+.guardm.trz .chip{flex:1 1 auto;justify-content:center;text-align:center;min-height:36px;margin:0;padding:4px 7px;font-size:12.5px;line-height:1.2;background:transparent;border-color:transparent;transition:background-color .18s ease,color .12s ease}
+.guardm.trz .dcrow.turno .chip{position:relative}
+.guardm.trz .dcrow.turno .chip::before{position:absolute;left:2px;top:2px;min-width:0;margin:0;padding:0 2px;border:0;background:none;font-size:9px;line-height:10px;opacity:.6}
+.guardm.trz .chip.on{background:var(--accent);border-color:var(--accent);color:var(--onAccent)}
+.guardm.trz .chip.pre{background:var(--accentSoft2);color:var(--accentInk)}
+.guardm.trz .chip.dchip{flex-direction:column}
+.guardm.trz .chip.dchip span{display:none}
+.guardm.trz .chipmore{flex:0 0 auto;color:var(--ink3)}
+.guardm.trz .numrow{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.guardm.trz .dcrow .dcv input[type=text],.guardm.trz .dcrow .dcv select{width:100%}
+.trzon .chip:hover:not(.on){background:transparent}
+.guardm.trz .dcrow.nace{animation:trzn .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes trzn{from{opacity:0;transform:translateY(-6px)}}
+/* abierto al lado de la hoja: se oscurece el editor, no el informe */
+.ov.trzp{display:block;padding:0;background:linear-gradient(to right,color-mix(in srgb,#0a1622 40%,transparent) var(--corte,0),transparent var(--corte,0));-webkit-backdrop-filter:none;backdrop-filter:none}
+.ov.trzp:not(.abajo) .guardm{position:fixed;margin:0;max-height:calc(100vh - 20px);overflow:auto;transform-origin:100% var(--py,40px);animation:trzab .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes trzab{from{opacity:0;transform:scale(.94) translateX(14px)}}
+.ov.trzp.abajo{background:linear-gradient(to bottom,transparent 0,color-mix(in srgb,#0a1622 26%,transparent) 60%)}
+.ov.trzp.abajo .guardm{position:fixed;left:0;right:0;bottom:0;width:100%;max-width:none;margin:0;max-height:66vh;max-height:66dvh;overflow:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0;padding:14px 12px calc(12px + env(safe-area-inset-bottom,0px));animation:trzsube .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes trzsube{from{transform:translateY(100%)}}
+.ov.trzp.abajo .guardm h2{font-size:17px;margin-bottom:2px}
+.trzt{float:right;font-size:14px;font-weight:700;color:var(--accentInk);font-variant-numeric:tabular-nums}
+@media (max-width:820px){
+  .guardm.trz .dcrow{grid-template-columns:minmax(74px,25%) minmax(0,1fr);gap:2px 6px;padding:2px 4px 2px 8px}
+  .guardm.trz .dcrow:not(.dcf){grid-template-columns:minmax(74px,25%) repeat(3,minmax(0,1fr))}
+  .guardm.trz .chip{min-height:44px;padding:4px 6px;font-size:13px}
+  .guardm.trz .dcrow>b,.guardm.trz .dcrow .dcl{font-size:12.5px}
+  .dcm .dclee{font-size:13px}
+}
+@media (pointer:coarse){.trz .dcrow .chip,.trz .bsb .bv{touch-action:pan-y}.guardm.trz:not(.larga) .dcrow .chip{touch-action:none}}
+@media (prefers-reduced-motion:reduce){.guardm.trz .dcrow.nace,.ov.trzp .guardm{animation:none!important}}

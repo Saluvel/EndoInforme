@@ -172,7 +172,7 @@
   // LS.gus = { 'u:<id>' | '-' (sin perfil): { set: {…}, esq: esquema habitual } } y se ponen los del que entra.
   // Solo presentación y partes opcionales: NUNCA hallazgos, datos del paciente ni valores clínicos (nada debe faltar sin que se note).
   // Institución y logo son del equipo; la firma sigue al perfil (perfil.js).
-  var GUS = ['mapa', 'mapaEstilo', 'altaDefault', 'medDefault', 'conclNum', 'titles', 'rich', 'confirmCopy', 'hojaPrint', 'theme', 'units', 'sydney', 'autoFrasco', 'allOpen', 'fullCards', 'tipsOpen'];
+  var GUS = ['mapa', 'mapaEstilo', 'altaDefault', 'medDefault', 'conclNum', 'titles', 'rich', 'confirmCopy', 'hojaPrint', 'theme', 'units', 'sydney', 'autoFrasco', 'allOpen', 'fullCards', 'tipsOpen', 'polFr'];
   var GUS0 = { altaDefault: true, conclNum: false, titles: true, rich: true, confirmCopy: true, theme: '' };
   function gusUsers() { var m = lsGet('endoinforme.v1.medicos', {}), l = (isObj(m) && Array.isArray(m.list) ? m.list : []).filter(function (p) { return isObj(p) && p.id; }), a = l.filter(function (p) { return p.id === m.active; })[0] || l[0]; return { yo: a ? 'u:' + a.id : '-', all: l.map(function (p) { return 'u:' + p.id; }) }; }
   function gusAll() { var g = lsGet(LS.gus, {}); return isObj(g) ? g : {}; }
@@ -213,6 +213,7 @@
     if (settings.sydney) L.push(['Sydney en ' + settings.sydney + (String(settings.sydney) === '1' ? ' frasco' : ' frascos'), function () { delete settings.sydney; }]);
     var u = isObj(settings.units) ? Object.keys(settings.units).filter(function (f) { return UNIT_FAM[f] && unitName(f) !== UNIT_FAM[f][0][0]; }) : [];
     if (u.length) L.push(['Unidades: ' + u.map(unitName).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(', '), function () { delete settings.units; }]);
+    if (Array.isArray(settings.polFr)) L.push(['Tus franjas de técnica en el tablero de pólipos', function () { delete settings.polFr; }]);
     if (settings.theme === 'dark') L.push(['Tema oscuro', function () { settings.theme = ''; }]);
     return L;
   }
@@ -645,7 +646,7 @@
     var n = EST.length; EST = EST.filter(function (x) { return Date.now() - (x.t || 0) < DRAFT_MAX || (estSuelta(x), false); }); if (EST.length !== n) estSave();
     return EST;
   }
-  function estSave() { if (!EST.length) { try { localStorage.removeItem(LS.est); } catch (e) { } return; } lsSet(LS.est, EST.map(function (x) { return { s: x.s, t: x.t }; })); }
+  function estSave() { setTimeout(function () { try { document.dispatchEvent(new CustomEvent('endo:estacionados')); } catch (e) { } }, 0); if (!EST.length) { try { localStorage.removeItem(LS.est); } catch (e) { } return; } lsSet(LS.est, EST.map(function (x) { return { s: x.s, t: x.t, fal: x.fal }; })); }
   function estSuelta(x) { try { if (x.f && window.EndoUI.fotos) window.EndoUI.fotos.suelta(x.f); } catch (e) { } x.f = null; }
   function estSaca(rid) { var x = estL().filter(function (y) { return y.s._rid === rid; })[0]; if (x) { EST = EST.filter(function (y) { return y !== x; }); estSave(); } return x || null; }
   function estFotos(x) { try { if (x.f && window.EndoUI.fotos) window.EndoUI.fotos.pon(x.f); } catch (e) { } x.f = null; }
@@ -661,7 +662,10 @@
     if (!hayP && !ft && (!draftInfo(state) || (INI.r === state._rid && INI.f === estFirma(state)))) return null;
     var x = { s: clone(state), p: clone(patient), t: Date.now(), f: null };
     if (x.s._ret && x.s._ret.t0) x.s._ret = { acc: (x.s._ret.acc || 0) + Date.now() - x.s._ret.t0, t0: 0 }; // el reloj de retiro queda en pausa
+    // qué le faltaba (v1.2.80): lo dice su ficha en la franja de estacionados y ahí se parte al volver
+    try { x.fal = faltaL().map(function (y) { return { sec: y.sec, fid: y.fid, uid: y.uid, t: y.label }; }).slice(0, 8); if (dcPending().length && x.fal.length < 8) x.fal.push({ t: 'confirmar ' + dcPending().map(function (k) { return k === 'bx' ? 'biopsias' : 'ureasa'; }).join(' y ') }); } catch (e) { x.fal = []; }
     try { if (ft) x.f = window.EndoUI.fotos.guarda(); } catch (e) { }
+    try { document.dispatchEvent(new CustomEvent('endo:estaciona', { detail: { rid: x.s._rid } })); } catch (e) { }
     estL(); EST = EST.filter(function (y) { return y.s._rid !== x.s._rid; }); EST.unshift(x);
     while (EST.length > EST_MAX) estSuelta(EST.pop());
     estSave(); return x;
@@ -671,12 +675,15 @@
     return { exam: EXAMS[x.s.exam] || 'EDA + Colonoscopia', det: [x.p && h.has(x.p.nombre) ? x.p.nombre : '', n ? n + (n === 1 ? ' hallazgo' : ' hallazgos') : 'datos editados', d && d.fr ? d.fr + (d.fr === 1 ? ' frasco' : ' frascos') : '', x.f ? (x.f.n === 1 ? '1 foto' : x.f.n + ' fotos') : ''].filter(Boolean).join(' · '), hace: Math.round((Date.now() - x.t) / 60000) };
   }
   function estRetoma(rid) {
+    try { document.dispatchEvent(new CustomEvent('endo:retoma', { detail: { rid: rid } })); } catch (e) { }
     var x = estSaca(rid); if (!x) return; if (tplEdit) endTplEdit();
     snapshot(); resetPatient(); state = ensure(x.s); if (isObj(x.p)) patient = x.p; renderMemb(); INI = { r: '', f: '' };
     if ($('#home')) hideHome(); renderAll(); estFotos(x); window.scrollTo({ top: 0 }); toast('Sigues en ' + estNombre(x).exam + ' donde lo dejaste');
+    var q = (x.fal || []).filter(function (y) { return y.sec && y.fid && qualityPending().some(function (z) { return z.empty && z.sec === y.sec && z.fid === y.fid; }); })[0]; if (q && window.EndoUI.mesa) setTimeout(function () { goField(q.sec, q.fid, q.uid); }, 420);
   }
   // aviso tras empezar otro: dice dónde quedó el anterior y deja volver con un toque
-  function estAviso(x, m) { if (!x) return false; toast(m + ' · ' + estNombre(x).exam + ' a medias: quedó en Inicio', 8000, { label: 'Volver', fn: function () { estRetoma(x.s._rid); } }); return true; }
+  function estAviso(x, m) { if (!x || window.EndoUI.mesa) return false; // con la franja de estacionados (features/mesa.js) ya se ve dónde quedó
+    toast(m + ' · ' + estNombre(x).exam + ' a medias: quedó en Inicio', 8000, { label: 'Volver', fn: function () { estRetoma(x.s._rid); } }); return true; }
   var estUlt = null;
   function resetPatient() { estUlt = estacionar(); fechaAuto = todayStr(); patient = { nombre: '', rut: '', edad: '', fecha: todayStr(), nexam: '' }; renderMemb(); try { document.dispatchEvent(new CustomEvent('endo:newreport')); } catch (e) { } }
   function renderMemb() {
@@ -796,7 +803,13 @@
     wrap.appendChild(tot);
     var tbl = el('table', { class: 'sest' });
     var neOf = function (g) { return noex.indexOf(g[1]) >= 0 || (g[0] === 'il' && noIl); };
-    tbl.appendChild(el('tr', { class: 'sh' }, [el('th', { class: 'sd', text: 'Criterio' })].concat(SES_SEGS.map(function (g) { return el('th', { class: 'sg' + (neOf(g) ? ' ne' : segs.indexOf(g[1]) >= 0 ? ' act' : ''), title: g[1].charAt(0).toUpperCase() + g[1].slice(1) }, [el('span', { class: 'lg', text: g[2] }), el('span', { class: 'st', text: g[3] })]); }))));
+    // tocar el nombre de un segmento abre sus cuatro variables en filas: se marcan de un solo trazo (v1.2.80)
+    var trazoSeg = function (i) {
+      var g = SES_SEGS[i], T = window.EndoUI.trazo; if (!T || neOf(g)) return; var on = segs.indexOf(g[1]) >= 0, nx = i + 1; while (SES_SEGS[nx] && neOf(SES_SEGS[nx])) nx++;
+      T.hoja({ titulo: 'SES-CD · ' + g[1], total: function () { var z = sesCalc(w, noIl); return z.t + '/56'; }, sigue: SES_SEGS[nx] ? { t: 'Sigue ' + SES_SEGS[nx][1] + ' ›', fn: function () { trazoSeg(nx); } } : null,
+        filas: SES_VARS.map(function (x) { var key = 's_' + g[0] + '_' + x[0]; return { n: x[1], v: on ? w[key] : '', ops: fOpts('eii_crohn', 's_il_' + x[0]).map(function (p) { return { v: p.v, t: p.label, d: p.hint }; }), pon: function (v) { if (String(w[key] == null ? '' : w[key]) !== String(v) || (w.segs || []).indexOf(g[1]) < 0) o.onCell(g, key, v); } }; }) });
+    };
+    tbl.appendChild(el('tr', { class: 'sh' }, [el('th', { class: 'sd', text: 'Criterio' })].concat(SES_SEGS.map(function (g, i) { return el('th', { onclick: function () { trazoSeg(i); }, class: 'sg' + (neOf(g) ? ' ne' : segs.indexOf(g[1]) >= 0 ? ' act' : ''), title: g[1].charAt(0).toUpperCase() + g[1].slice(1) + (neOf(g) ? '' : ': toca para marcar sus cuatro variables de un trazo') }, [el('span', { class: 'lg', text: g[2] }), el('span', { class: 'st', text: g[3] })]); }))));
     SES_VARS.forEach(function (x) {
       // fila de la variable: muestra el valor elegido en cada segmento («?» = falta marcar)
       tbl.appendChild(el('tr', { class: 'sv' }, [el('th', { class: 'sd', text: x[1] })].concat(SES_SEGS.map(function (g) {
@@ -1065,7 +1078,7 @@
               b.classList.toggle('on', i < 0); set(arr);
             } else {
               var cur = String(v[f.id]) === o.v;
-              if (cur && (f.nodesel || (f.default !== undefined && f.default !== '' && f.default !== null))) { if (f.quality) onChange(f); return; } // campos con valor por defecto (scores) no quedan vacíos por un clic; si es dato de calidad, el clic lo confirma
+              if (cur && (f.nodesel || (f.default !== undefined && f.default !== '' && f.default !== null))) { if (f.quality || (typeof ctxFn === 'function' && (ctxFn() || {}).finding)) onChange(f); return; } // campos con valor por defecto (scores) no quedan vacíos por un clic; si es dato de calidad, el clic lo confirma
               snapshot();
               Array.prototype.forEach.call(wrap.children, function (c) { c.classList.remove('on'); });
               if (!cur) b.classList.add('on');
@@ -1351,7 +1364,7 @@
         var bctx = fieldCtx(s, ex), bst = function (f) { try { return typeof f.boost === 'function' && f.boost(bctx) ? 1 : 0; } catch (e) { return 0; } };
         var top = fl.slice().sort(function (a, b) { return bst(b) - bst(a) || useCmp(s.id, a.id, s.id, b.id) || (b.prio || 0) - (a.prio || 0) || fl.indexOf(a) - fl.indexOf(b); }).slice(0, 7);
         var row = el('div', { class: 'addrow' }, [el('button', { class: 'addbig', type: 'button', html: '+ Agregar hallazgo…', onclick: function () { openPalette(s.id); } })]);
-        top.forEach(function (f) { row.appendChild(el('button', { class: 'quick', type: 'button', text: f.label, title: f.group, onclick: function () { addFinding(s.id, f.id); } })); });
+        top.forEach(function (f) { row.appendChild(el('button', { class: 'quick', type: 'button', text: f.label, title: f.group, onclick: function () { if (window.EndoUI.tablero && window.EndoUI.tablero.abre(s.id, f.id)) return; addFinding(s.id, f.id); } })); });
         bd.appendChild(row);
       }
     }
@@ -1387,10 +1400,33 @@
     var ex = s.exam === 'both' ? examList(state.exam)[0] : s.exam, vis = null;
     vis = renderFields(host, splitFields(def)[part || 'main'], fi.v, s.locations, function (f) {
       if (f && f.spawn && h.has(fi.v[f.id])) { spawnFind(f, fi); return; }
+      if (f) dicho(fi, f.id);
       if (f && (f.type === 'loc' || f.type === 'locs') && h.has(fi.v[f.id])) { lastLoc[secId + '|' + fi.fid + '|' + f.id] = clone(fi.v[f.id]); lsSet(LS.loc, lastLoc); }
       if (vis) vis(); refresh(); if (onCh) onCh(f);
     }, function () { return fieldCtx(s, ex, fi); });
     return vis;
+  }
+  // Un solo campo fuera de su tarjeta (features/tinta.js: tocar la palabra en la hoja): mismas opciones y reglas que la tarjeta
+  function unCampo(host, secId, fi, fid, onCh) {
+    var s = SEC[secId], def = fi ? FIND[fi.fid] : s, ss = state.sections[secId], f = def && ss && (def.fields || []).filter(function (x) { return x.id === fid; })[0]; if (!f) return null;
+    var ex = s.exam === 'both' ? examList(state.exam)[0] : s.exam, v = fi ? fi.v : ss.v;
+    renderFields(host, [f], v, s.locations, function (x) {
+      if (fi) { if (f.spawn && h.has(v[f.id])) { spawnFind(f, fi); return onCh(x); } dicho(fi, f.id); if ((f.type === 'loc' || f.type === 'locs') && h.has(v[f.id])) { lastLoc[secId + '|' + fi.fid + '|' + f.id] = clone(v[f.id]); lsSet(LS.loc, lastLoc); } }
+      else if (f.quality || f.qualityIf) { state._qc = state._qc || {}; state._qc[secId + '|' + f.id] = 1; }
+      onCh(x);
+    }, function () { return fieldCtx(s, ex, fi || undefined); }, true);
+    return f;
+  }
+  // Lo que escriben un hallazgo o una sección con sus valores de ahora, tal como quedan en la hoja: { t: cuerpo, c: [conclusiones] }
+  function frase(secId, fi) {
+    var s = SEC[secId], ss = state.sections[secId], ex = s.exam === 'both' ? examList(state.exam)[0] : s.exam;
+    var cc = function (x) { return unitTight(upper(pulir(x)).replace(/\.\s*$/, '')); };
+    if (fi) {
+      var def = FIND[fi.fid], v = Object.assign({}, fi.v, { _tag: fi._tag || '' }), cx = ctxOf(s, ex), k = v._ucm ? mmToCm : function (x) { return x; };
+      return { t: fi.ot != null ? null : unitTight(pulir(k(String(call(def.text, [v, h, cx], def.id + '.text')).trim()))), c: [fi.oc != null ? null : cc(k(String(call(def.concl, [v, h, cx], def.id + '.concl')).trim()))] };
+    }
+    var c2 = ctxOf(s, ex, { hasFindings: ss.findings.length > 0, findingIds: ss.findings.map(function (x) { return x.fid; }) }), sc = call(s.concl, [ss.v, h, c2], s.id + '.concl');
+    return { t: unitTight(pulir(String(call(s.text, [ss.v, h, c2], s.id + '.text')).trim())), c: (Array.isArray(sc) ? sc : [sc]).filter(h.has).map(cc) };
   }
   function findingCard(s, fi, ex) {
     var def = FIND[fi.fid];
@@ -1427,6 +1463,7 @@
     var onCh = function (f) {
       // campo atajo (f.spawn): elegir un valor agrega (o actualiza) un hallazgo en otra sección y el campo vuelve a quedar vacío
       if (f && f.spawn && h.has(fi.v[f.id])) { spawnFind(f, fi); return; }
+      if (f) dicho(fi, f.id);
       if (f && (f.type === 'loc' || f.type === 'locs') && h.has(fi.v[f.id])) { lastLoc[s.id + '|' + fi.fid + '|' + f.id] = clone(fi.v[f.id]); lsSet(LS.loc, lastLoc); }
       if (vis) vis(); if (visM) visM(); refresh();
     };
@@ -1456,7 +1493,7 @@
     if (!ts || !d || !SEC[sp.sec]) { renderAll(); return; }
     var tgt = ts.findings.filter(function (x) { return x.fid === sp.fid; })[0];
     if (tgt) { snapshot(); tgt.v[sp.field] = clone(val); }
-    else { var u = addFinding(sp.sec, sp.fid, true, true); tgt = ts.findings.filter(function (x) { return x.uid === u; })[0]; if (tgt) tgt.v[sp.field] = clone(val); }
+    else { var u = addFinding(sp.sec, sp.fid, true, true); tgt = ts.findings.filter(function (x) { return x.uid === u; })[0]; if (tgt) { tgt.v[sp.field] = clone(val); dicho(tgt, sp.field); } }
     save(); renderAll();
     if (tgt) flashFind(tgt.uid, false);
     toast('+ ' + (sp.label || d.label) + ' ' + val + ' en ' + SEC[sp.sec].title);
@@ -1496,7 +1533,7 @@
         return;
       }
       // valor por defecto del órgano de origen → el del órgano de destino (ej. pared «curvatura menor» en estómago)
-      if (f.defaultIn && JSON.stringify(cur) === JSON.stringify(dIn(f, s.id))) { fi.v[f.id] = tgt; return; }
+      if (f.defaultIn && JSON.stringify(cur) === JSON.stringify(dIn(f, s.id))) { var lz = enLapiz(fi, f.id); fi.v[f.id] = tgt; if (lz && h.has(tgt)) fi._s[f.id] = JSON.stringify(tgt); return; }
       // campo que solo existe en el órgano de origen (ej. cara del bulbo): vuelve a su valor por defecto
       if (showOk(f, fi.v, ctxA) && !showOk(f, fi.v, ctxB)) fi.v[f.id] = clone(f.default !== undefined ? f.default : '');
     });
@@ -1517,7 +1554,7 @@
     // la redacción editada a mano pertenece al hallazgo original (traería su ubicación y datos)
     delete c.ot; delete c.oc; delete c.ob; delete c._tag; delete c.mp;
     // "+ Agregar pólipo" (fresh): el nuevo parte con los valores por defecto, sin heredar JNET, SSL, técnica, lecho, clips…
-    if (fresh) { c.v = initVals(s.id, fi.fid); (def.fields || []).forEach(function (f) { if (f.type === 'loc' || f.type === 'size') c.v[f.id] = ''; else if (f.type === 'locs') c.v[f.id] = []; }); }
+    if (fresh) { c.v = initVals(s.id, fi.fid); (def.fields || []).forEach(function (f) { if (f.type === 'loc' || f.type === 'size') c.v[f.id] = ''; else if (f.type === 'locs') c.v[f.id] = []; }); supone(c); }
     else (def.fields || []).forEach(function (f) { if (f.type === 'loc') c.v[f.id] = ''; else if (f.type === 'locs') c.v[f.id] = []; });
     var arr = state.sections[s.id].findings; arr.splice(arr.indexOf(fi) + 1, 0, c); renderAll(); flashFind(c.uid);
     var n = arr.filter(function (x) { return x.fid === fi.fid; }).indexOf(c) + 1;
@@ -1816,7 +1853,7 @@
     var def = FIND[fid], ss = state.sections[secId], s = SEC[secId];
     if (!def || !ss || !s) { console.warn('addFinding: hallazgo o sección inexistente', secId, fid); return null; }
     snapshot();
-    var fi = { uid: uid(), fid: fid, v: initVals(secId, fid) };
+    var fi = { uid: uid(), fid: fid, v: initVals(secId, fid) }; supone(fi);
     // no saturar: colapsar los hallazgos anteriores de la misma sección
     ss.findings.forEach(function (o) { o._min = true; });
     ss.findings.push(fi); ss._min = false;
@@ -1827,6 +1864,26 @@
     if (!silent) toast('+ ' + def.label + ' en ' + s.title);
     return fi.uid;
   }
+  // Agrega (o quita) un hallazgo sin rehacer el editor: lo usa el tablero de pólipos, que redibuja todo al cerrarse
+  function ponFind(secId, fid, vals, lapiz) {
+    var ss = state.sections[secId]; if (!FIND[fid] || !ss) return null; snapshot();
+    var fi = { uid: uid(), fid: fid, v: initVals(secId, fid) }; supone(fi); ss.findings.forEach(function (o) { o._min = true; }); fi._min = true;
+    Object.keys(vals || {}).forEach(function (k) { fi.v[k] = clone(vals[k]); if ((lapiz || []).indexOf(k) < 0) dicho(fi, k); else if (fi._s) fi._s[k] = JSON.stringify(fi.v[k]); });
+    ss.findings.push(fi); usage[secId + '|' + fid] = (usage[secId + '|' + fid] || 0) + 1; lsSet(LS.use, usage); refresh(); return fi.uid;
+  }
+  function quitaFind(secId, u) { var A = (state.sections[secId] || {}).findings || [], fi = A.filter(function (x) { return x.uid === u; })[0]; if (!fi) return; snapshot(); A.splice(A.indexOf(fi), 1); trasBorrar(SEC[secId], fi); refresh(); }
+  // «Lápiz y tinta» (v1.2.80): lo que la app puso sin que nadie lo dijera queda anotado en fi._s = { campo: valor puesto }.
+  // Sigue «en lápiz» mientras el valor sea ese mismo; al tocarlo, dictarlo o confirmarlo pasa a tinta (1).
+  // Un hallazgo sin _s (informes de antes, plantillas propias) va entero en tinta.
+  function supone(fi) {
+    if (tplEdit) { delete fi._s; return fi; } fi._s = {}; ((FIND[fi.fid] || {}).fields || []).forEach(function (f) { var x = fi.v[f.id]; if (x !== undefined) fi._s[f.id] = JSON.stringify(x); });
+    return fi;
+  }
+  function enLapiz(fi, id) { return !!fi._s && typeof fi._s[id] === 'string' && fi._s[id] === JSON.stringify(fi.v[id]); }
+  function dicho(fi, id) { if (!fi || !isObj(fi._s) || typeof fi._s[id] !== 'string') return false; fi._s[id] = 1; return true; }
+  function dichoUid(uid, ids) { Object.keys(state.sections).forEach(function (k) { state.sections[k].findings.forEach(function (fi) { if (fi.uid === uid) [].concat(ids).forEach(function (id) { dicho(fi, id); }); }); }); }
+  // confirmar un pendiente: el dato en lápiz pasa a tinta; el resto queda anotado en _qc
+  function qOk(x) { if (x.uid && x.fid) dichoUid(x.uid, x.fid); if (!x.lapiz) { state._qc = state._qc || {}; state._qc[qwKey(x)] = 1; } }
   // Valores iniciales de un hallazgo nuevo (los mismos que usa la vista previa del buscador)
   function initVals(secId, fid) {
     var def = FIND[fid], s = SEC[secId], fi = { v: defaults(def.fields) };
@@ -2164,6 +2221,8 @@
         });
       });
     });
+    // En lápiz (features/tinta.js): lo que la hoja afirma con un valor que puso la app
+    try { (window.EndoUI.tinta ? window.EndoUI.tinta.items() : []).forEach(function (x) { var y = out.filter(function (z) { return z.uid && z.uid === x.uid && z.fid === x.fid; })[0]; if (!y) out.push(x); }); } catch (e) { console.error(e); }
     // Plantilla propia (features/pegar.js): espacios «____» o «[a/b]» que el médico dejó en su texto y hallazgos descritos solo como texto
     examList(state.exam).forEach(function (ex) {
       var hayF = false;
@@ -2221,7 +2280,7 @@
   function qualityPending() { return qualityItems().filter(function (x) { return !x.ok; }); }
   function renderQuality() {
     var q = $('#qual'); if (!q) return;
-    var it = qualityItems(); q.innerHTML = '';
+    var it = qualityItems(); q.innerHTML = ''; setTimeout(function () { try { if (window.EndoUI.boton) window.EndoUI.boton.pinta(); } catch (e) { console.error(e); } }, 0);
     if (!it.length) { q.style.display = 'none'; return; }
     q.style.display = '';
     var ok = it.filter(function (x) { return x.ok; }).length, pct = ok / it.length, C = 2 * Math.PI * 15;
@@ -2231,28 +2290,38 @@
     q.appendChild(el('div', { class: 'qring', title: 'Calidad: ' + ok + ' de ' + it.length + ' datos confirmados', html: '<svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle cx="19" cy="19" r="15" fill="none" stroke="var(--ok)" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (C * pct).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 19 19)"/></svg><b' + (String(ok).length + String(it.length).length > 3 ? ' style="font-size:8.5px;letter-spacing:-.02em"' : '') + '>' + ok + '/' + it.length + '</b>' }));
     var pl = function (n, a, b) { return n + ' ' + (n === 1 ? a : b); };
     // Una sola acción obvia: "Confirmar N datos" recorre los pendientes uno por uno y termina en "Informe listo ✓"
-    var qt = ok === it.length ? 'Informe listo ✓' : (nEmp ? '⚠ Falta por llenar: ' + pend.filter(function (x) { return x.empty; }).map(function (x) { return x.label; }).join(', ') + (nDef ? ' · ' + nDef + ' por confirmar' : '') : pl(nDef, 'dato asumido por confirmar', 'datos asumidos por confirmar'));
-    var body = el('div', { class: 'qbody' }, [el('div', { class: 'qt', text: qt })]);
+    // Lápiz y tinta (v1.2.80): lo que puso la app va en lápiz en la hoja; un contador y un botón en vez de «Confirmar N datos» y «Todo correcto»
+    var qt = ok === it.length ? 'Informe listo ✓' : nEmp ? '⚠ Falta por llenar: ' + pend.filter(function (x) { return x.empty; }).map(function (x) { return x.label; }).join(', ') : '';
+    var body = el('div', { class: 'qbody' }, [qt ? el('div', { class: 'qt', text: qt }) : null]);
+    if (nDef) body.appendChild(el('button', { class: 'qlz', type: 'button', text: pl(nDef, 'dato en lápiz', 'datos en lápiz'), title: 'Lo que la app puso por ti. Toca para revisarlo uno por uno', onclick: function () { tintaRecorre(); } }));
     var chips = el('div', { class: 'qchips' });
-    if (pend.length) {
-      chips.appendChild(el('button', { class: 'qc go', type: 'button', text: 'Confirmar ' + pl(pend.length, 'dato', 'datos') + ' ›', title: 'Te lleva a cada dato pendiente, uno por uno', onclick: function () { qwStart(); } }));
-      if (nDef) chips.appendChild(el('button', { class: 'qc lnk', type: 'button', text: '✓ Todo correcto', title: 'Confirmar de una vez los valores actuales (los vacíos opcionales quedan vacíos y no se escriben; los que faltan siguen pendientes)', onclick: function () { state._qc = state._qc || {}; it.forEach(function (x) { if (!x.empty) state._qc[qwKey(x)] = 1; }); save(); renderQuality(); } }));
-    }
+    if (nEmp) chips.appendChild(el('button', { class: 'qc go', type: 'button', text: 'Llenar ' + pl(nEmp, 'dato', 'datos') + ' ›', title: 'Te lleva a cada dato que falta, uno por uno', onclick: function () { qwStart(); } }));
+    if (nDef) chips.appendChild(el('button', { class: 'qc ' + (nEmp ? 'lnk' : 'go'), type: 'button', text: 'Pasar a tinta', title: 'Todo lo que está en lápiz es correcto: confirmarlo de una vez (lo que falta por llenar sigue pendiente)', onclick: function () { aTinta(); } }));
     body.appendChild(chips); q.appendChild(body);
     markFields(it);
+    try { if (window.EndoUI.tinta) window.EndoUI.tinta.pinta(it); } catch (e) { console.error(e); }
   }
+  // confirma de una vez lo que está en lápiz (se puede deshacer)
+  function aTinta() {
+    var L = qualityItems().filter(function (x) { return !x.ok && !x.empty; }); if (!L.length) return;
+    snapshot(); if (window.EndoUI.tinta) window.EndoUI.tinta.pluma(); L.forEach(qOk); save(); renderQuality();
+  }
+  function tintaRecorre() { if (window.EndoUI.tinta && window.EndoUI.tinta.recorre()) return; qwStart(true); }
   // ---------- asistente "Confirmar N datos": uno por uno ----------
   var QW = null;
   function qwKey(x) { return x.k || x.sec + '|' + x.fid; }
-  function qwStart() { qwClose(); QW = { skip: {}, done: 0 }; qwNext(); }
+  function qwStart(todo) { // lo que falta se responde en el panel (Un solo trazo); con todo = también lo que está en lápiz, uno por uno
+    if (!todo && window.EndoUI.trazo) return openPre('copy', function (r) { copy(undefined, undefined, r.avisos || 'visto'); }, { llenar: true });
+    qwClose(); QW = { skip: {}, done: 0, todo: !!todo }; qwNext();
+  }
   function qwClose() { if (QW && QW.box) QW.box.remove(); QW = null; }
   function qwNext() {
     if (!QW) return;
-    var pend = qualityPending(), x = pend.filter(function (y) { return !QW.skip[qwKey(y)]; })[0];
+    var pend = qualityPending().filter(function (y) { return y.empty || QW.todo; }), x = pend.filter(function (y) { return !QW.skip[qwKey(y)]; })[0];
     if (QW.box) QW.box.remove();
     if (!x) {
       var left = pend.length; qwClose(); renderQuality();
-      if (!left) { toast('✓ Informe listo'); var c = $('#pvbar .btn.primary'); if (c) { c.classList.add('pulse'); setTimeout(function () { c.classList.remove('pulse'); }, 2400); try { c.focus({ preventScroll: true }); } catch (e) { } } }
+      if (!left) { toast(qualityPending().length ? '✓ No falta ningún dato' : '✓ Informe listo'); var c = $('#pvbar .btn.primary'); if (c) { c.classList.add('pulse'); setTimeout(function () { c.classList.remove('pulse'); }, 2400); try { c.focus({ preventScroll: true }); } catch (e) { } } }
       else toast(left === 1 ? 'Queda 1 dato pendiente (resaltado en azul)' : 'Quedan ' + left + ' datos pendientes (resaltados en azul)');
       return;
     }
@@ -2262,7 +2331,7 @@
     var okBtn = el('button', { class: 'btn primary sm', type: 'button', text: x.empty ? 'Listo, siguiente ›' : x.blank ? 'Dejar así ✓' : 'Correcto ✓', onclick: function () {
       var now = qualityPending().filter(function (y) { return qwKey(y) === qwKey(x); })[0];
       if (now && now.empty) { toast('⚠ Falta por llenar este dato: márcalo o usa "Saltar"'); return; }
-      if (now) { state._qc = state._qc || {}; state._qc[qwKey(x)] = 1; save(); }
+      if (now) { qOk(x); save(); }
       QW.done++; renderQuality(); qwNext(); } });
     var box = el('div', { class: 'qwiz', role: 'dialog', 'aria-label': 'Confirmar datos' }, [
       el('div', { class: 'qwt' }, [el('b', { text: 'Dato ' + idx + ' de ' + tot }), el('span', { text: x.label })]),
@@ -2279,7 +2348,7 @@
   function markFields(it) {
     Array.prototype.forEach.call(document.querySelectorAll('.fld.qpend, .fld.qpref'), function (b) { b.classList.remove('qpend', 'qpref', 'qmiss'); Array.prototype.forEach.call(b.querySelectorAll('.qtag'), function (t) { t.remove(); }); });
     (it || qualityItems()).forEach(function (x) {
-      if (x.ok && !x.pref) return;
+      if ((x.ok && !x.pref) || x.lapiz) return;
       var c = document.getElementById('sec-' + x.sec); if (!c) return;
       var b = ((x.uid && document.getElementById('f-' + x.uid)) || c).querySelector('.fld[data-f="' + x.fid + '"]'); if (!b) return;
       var lab = b.querySelector('label') || b, tag;
@@ -2288,7 +2357,7 @@
         b.classList.add('qpend'); if (x.empty) b.classList.add('qmiss');
         if (x.empty) tag = el('span', { class: 'qtag', text: 'por llenar', title: 'Falta por llenar: dato que no se asume, márcalo' });
         else if (x.blank) tag = el('span', { class: 'qtag', text: 'por confirmar', title: 'Sin dato: no se escribe en el informe. Complétalo, o usa "Todo correcto" para dejarlo vacío' });
-        else tag = el('button', { type: 'button', class: 'qtag', text: 'por confirmar ✓', title: 'Valor asumido: clic para confirmarlo', onclick: function (e) { e.preventDefault(); e.stopPropagation(); state._qc = state._qc || {}; state._qc[qwKey(x)] = 1; save(); renderQuality(); } });
+        else tag = el('button', { type: 'button', class: 'qtag', text: 'por confirmar ✓', title: 'Valor asumido: clic para confirmarlo', onclick: function (e) { e.preventDefault(); e.stopPropagation(); qOk(x); save(); renderQuality(); } });
       }
       lab.appendChild(tag);
     });
@@ -2597,9 +2666,8 @@
     var m = build(), txt = toText(m, part);
     var st = force && force !== 'visto' ? [] : staleFinds();
     if (st.length) setTimeout(function () { toast('⚠ Copiado con texto editado desactualizado: ' + staleMsg(st) + '. Revisa antes de pegar.', 6000, { label: 'Revisar', fn: function () { goStale(st); } }); }, 1600);
-    // copiar el informe completo da por confirmados los valores asumidos (sin aviso extra)
-    var asum = (part ? [] : qualityPending()).filter(function (x) { return !x.empty && !x.blank; });
-    if (asum.length) { state._qc = state._qc || {}; asum.forEach(function (x) { state._qc[qwKey(x)] = 1; }); save(); renderQuality(); }
+    // copiar no da por revisado lo que nadie miró: lo que está en lápiz sigue en lápiz en la pantalla, y el aviso lo dice (v1.2.80)
+    var enLz = (part ? [] : qualityPending()).filter(function (x) { return !x.empty && !x.blank; }).length;
     // cuerpo / conclusión solos: también con formato (títulos en negrita; la conclusión entera en negrita)
     var html = part ? '<div style="font-family:Arial,Helvetica,sans-serif;font-size:11pt;line-height:1.4;color:#000">' + txt.split('\n').map(function (l) {
       var e = esc(l); return part === 'concl' || /^[A-ZÁÉÍÓÚÑÜ][A-ZÁÉÍÓÚÑÜ0-9 ,.\/()\-]*:$/.test(l.trim()) ? (e ? '<b>' + e + '</b>' : e) : e;
@@ -2608,8 +2676,8 @@
     var label = { body: 'Cuerpo del informe', concl: 'Conclusión', med: 'Recomendaciones para el médico' }[part] || 'Informe completo';
     var btn = srcBtn || copyBtns[part || 'all'];
     var ok = function () {
-      toast('✓ ' + label + (part === 'concl' || part === 'med' ? (part === 'med' ? ' copiadas' : ' copiada') : ' copiado')); if (part !== 'med') logReg(); if (!part) usoLog(); try { document.dispatchEvent(new CustomEvent('endo:copied', { detail: { part: part || '' } })); } catch (e) { }
-      if (!btn) return;
+      var B = !part && !srcBtn && !$('.rvov') && window.EndoUI.boton; if (!B) toast('✓ ' + label + (part === 'concl' || part === 'med' ? (part === 'med' ? ' copiadas' : ' copiada') : ' copiado') + (enLz ? ' · con ' + enLz + ' en lápiz' : ''), enLz ? 3200 : 0); if (part !== 'med') logReg(); if (!part) usoLog(); try { document.dispatchEvent(new CustomEvent('endo:copied', { detail: { part: part || '' } })); } catch (e) { }
+      if (!btn || B) return; // «El botón que sabe» (features/boton.js) muestra que se copió, con la hora
       if (!btn._html) btn._html = btn.innerHTML;
       clearTimeout(btn._t); if (!btn.classList.contains('copied')) btn.style.minWidth = btn.offsetWidth + 'px'; btn.classList.add('copied');
       btn.innerHTML = '✓ Copiado'; btn.style.background = 'var(--ok)'; btn.style.borderColor = 'var(--ok)'; btn.style.color = '#fff';
@@ -2676,8 +2744,8 @@
     piloro: ['duo_deformidad', 'duo_estenosis'],
     duodeno: ['duo_duodenitis', 'duo_erosiones', 'hem_ulcera', 'duo_deformidad', 'duo_enteropatia', 'duo_diverticulo', 'duo_hnl', 'duo_brunner', 'duo_papila_prominente'],
     ileon: ['eii_ileitis', 'eii_crohn', 'cb_hnl', 'x_ileocecal', 'eii_rutgeerts', 'cb_lipoma'],
-    colon: ['col_polipo', 'cb_diverticulos', 'col_polipos_mult', 'col_lst', 'col_neoplasia', 'eii_cu', 'eii_crohn', 'hem_angiectasia', 'cb_melanosis', 'cb_lipoma', 'col_cicatriz', 'col_tatuaje'],
-    recto: ['col_polipo', 'cb_hemorroides_int', 'eii_cu', 'col_polipos_mult', 'col_neoplasia', 'cb_hemorroides_ext', 'cb_fisura', 'cb_papila', 'col_lst', 'hem_ulcera_rectal', 'cb_actinica']
+    colon: ['col_polipo', 'cb_diverticulos', 'col_lst', 'col_neoplasia', 'eii_cu', 'eii_crohn', 'hem_angiectasia', 'cb_melanosis', 'cb_lipoma', 'col_cicatriz', 'col_tatuaje'],
+    recto: ['col_polipo', 'cb_hemorroides_int', 'eii_cu', 'col_neoplasia', 'cb_hemorroides_ext', 'cb_fisura', 'cb_papila', 'col_lst', 'hem_ulcera_rectal', 'cb_actinica']
   };
   // Prioridad por defecto de un hallazgo en una sección (0 = sin prioridad)
   function palRank(secId, fid) {
@@ -2825,7 +2893,7 @@
     var applyVals = function (pv, secId, u) {
       if (!u || !pv || !Object.keys(pv.vals).length) return;
       var fi = state.sections[secId].findings.filter(function (x) { return x.uid === u; })[0]; if (!fi) return;
-      Object.assign(fi.v, clone(pv.vals)); renderAll(); flashFind(u, false);
+      Object.assign(fi.v, clone(pv.vals)); Object.keys(pv.vals).forEach(function (k) { dicho(fi, k); }); renderAll(); flashFind(u, false);
     };
     var pick = function (it, keep) {
       if (it.stay) { it.act(); return; }
@@ -3141,7 +3209,7 @@
 
   // ---------- templates ----------
   function templates() { var T = lsGet(LS.tpl, []); return Array.isArray(T) ? T.filter(function (t) { return isObj(t) && isObj(t.state); }) : []; }
-  function stripState(st) { var c = clone(st); delete c._rid; delete c._mapa; delete c._qc; delete c._ctx; delete c._fr; delete c._frOff; delete c._falta; delete c._cop; Object.keys(c.sections).forEach(function (k) { delete c.sections[k]._min; if (SEC[k] && SEC[k].kind === 'footer' && c.sections[k].on === false && !gusOn(footKey(SEC[k]))) delete c.sections[k].on; /* apagada por gusto del usuario, no por la plantilla */ (c.sections[k].findings || []).forEach(function (f) { delete f._tag; delete f._min; if (isObj(f.ask)) f.ask = Object.keys(f.ask); }); });
+  function stripState(st) { var c = clone(st); delete c._fab; delete c._rid; delete c._mapa; delete c._qc; delete c._ctx; delete c._fr; delete c._frOff; delete c._falta; delete c._cop; delete c._cp; Object.keys(c.sections).forEach(function (k) { delete c.sections[k]._min; if (SEC[k] && SEC[k].kind === 'footer' && c.sections[k].on === false && !gusOn(footKey(SEC[k]))) delete c.sections[k].on; /* apagada por gusto del usuario, no por la plantilla */ (c.sections[k].findings || []).forEach(function (f) { delete f._tag; delete f._min; delete f._s; if (isObj(f.ask)) f.ask = Object.keys(f.ask); }); });
     // lo escrito a mano sobre este paciente no viaja a los siguientes (al editar una plantilla sí se guarda: ahí es intencional)
     if (!tplEdit) [['eda_datos', ['indicacion_otra', 'derivante']], ['col_datos', ['indic_txt', 'derivante']]].forEach(function (x) { var sv = c.sections[x[0]] && c.sections[x[0]].v; if (sv) x[1].forEach(function (k) { if (sv[k]) sv[k] = ''; }); });
     return c; }
@@ -3164,6 +3232,7 @@
       ['conclHidden', 'conclOv', 'conclOrder', 'conclNormOv'].forEach(function (k) { if (isObj(s[k])) base[k] = s[k]; });
       if (s.bxOn === true || s.bxOn === false) base.bxOn = s.bxOn;
       state = ensure(base);
+      if (s._fab && !tplOpen) Object.keys(state.sections).forEach(function (k) { state.sections[k].findings.forEach(supone); }); // plantilla de la app: sus valores van en lápiz; los de una plantilla propia los puso el médico
     } catch (e) { console.error('Plantilla no válida', e); state = ensure(popUndo(true)); toast('No se pudo cargar la plantilla'); renderAll(); return; }
     try { document.dispatchEvent(new CustomEvent('endo:loadstate', { detail: { label: label } })); } catch (e) { }
     renderAll(); estIni(); if (!lost && estAviso(ea, 'Plantilla cargada: ' + label)) return;
@@ -3202,7 +3271,7 @@
             var ex = p.exam === 'ambos' ? 'EDA + Colonoscopia' : EXAMS[p.exam] || '', g = ex + (p.group ? ' · ' + p.group : '');
             if (g !== last) lst.appendChild(el('div', { class: 'tplg', text: last = g }));
             lst.appendChild(el('div', { class: 'tpl' }, [el('b', { text: p.label }),
-              el('button', { class: 'btn sm primary', type: 'button', text: 'Usar', onclick: function () { close(); var st = clone(p.state || {}); st.exam = p.exam; loadFresh(st, p.label); } })]));
+              el('button', { class: 'btn sm primary', type: 'button', text: 'Usar', onclick: function () { close(); var st = clone(p.state || {}); st.exam = p.exam; st._fab = 1; loadFresh(st, p.label); } })]));
           });
           if (!lst.firstChild) lst.appendChild(el('div', { class: 'empty', text: 'Ninguna plantilla con ese nombre.' }));
         };
@@ -3510,7 +3579,7 @@
 
   // ---------- toast ----------
   var tT; function toast(msg, ms, act) {
-    var mm = window.matchMedia || function () { return {}; }, q = $('#qual'), r = q && !mm('(max-width: 820px)').matches && !$('.ov') && !$('#home') && q.offsetParent ? q.getBoundingClientRect() : null;
+    var mm = window.matchMedia || function () { return {}; }, q = $('#qual'), r = q && !mm('(max-width: 820px)').matches && !$('.ov') && !$('#home:not(.out)') && q.offsetParent ? q.getBoundingClientRect() : null;
     if (mm('(hover: none) and (pointer: coarse)').matches) msg = String(msg).replace(/Ctrl\+Z/g, '↶'); // en el teléfono no hay teclado: el botón de deshacer
     var t = $('#toast'); t.textContent = msg; t.classList.toggle('act', !!act);
     t.style.bottom = r && r.top > 200 && r.top < window.innerHeight - 24 ? Math.round(window.innerHeight - r.top + 10) + 'px' : ''; // sin tapar «Confirmar N datos»
@@ -3534,6 +3603,8 @@
   }
   function noCalza() { return window.EndoCoherencia ? EndoCoherencia.items() : []; } // contradicciones del propio informe (features/coherencia.js)
   function goCoh(x) { if (x.uid) goFinding(x.uid); else if (x.id) goSection(document.getElementById(x.id)); else goField(x.sec, x.fid); }
+  // lo que falta para copiar: datos vacíos + ureasa y biopsias sin responder (lo cuenta el botón y lo pregunta el panel)
+  function faltaL() { return qualityPending().filter(function (x) { return x.empty && !(x.sec === 'eda_proc' && x.fid === 'ureasa'); }); }
   function guardNeeded(kind) {
     var ks = guardKeys(kind); if (!ks.length) return false;
     if (guardAck.rid !== state._rid) return true;
@@ -3555,17 +3626,25 @@
   // Una sola ventana antes de copiar o imprimir: ureasa y biopsias (Lucho, v1.2.32), lo que falta por llenar, los textos
   // desactualizados y, al imprimir, la hoja para el médico. Si no hay nada que preguntar, no aparece.
   function preNeeded(kind) { return dcPending().length > 0 || guardNeeded(kind) || (kind === 'print' && !!(lastModel && lastModel.medrec)); }
-  function openPre(kind, go) {
-    if ($('.ov.guardov')) return;
-    var isP = kind === 'print', verb = isP ? 'imprimir' : 'copiar', Verb = isP ? 'Imprimir' : 'Copiar', pend = dcPending(), done = {}, avisos = guardNeeded(kind);
+  // Un solo trazo (v1.2.80): cada dato que falta es una fila que se responde aquí mismo, con la hoja a la vista. features/trazo.js
+  // pone el gesto (bajar sin levantar), el criterio de lo que se toca y dónde se abre el panel. opt.llenar = «Llenar N datos».
+  function campoDe(x) {
+    var s = SEC[x.sec], ss = s && state.sections[x.sec]; if (!ss) return null;
+    var fi = x.uid ? ss.findings.filter(function (y) { return y.uid === x.uid; })[0] : null; if (x.uid && !fi) return null;
+    var f = ((fi ? FIND[fi.fid] : s).fields || []).filter(function (y) { return y.id === x.fid; })[0];
+    return f && !f.spawn && f.type !== 'eiipanel' && /^(chips|loc|locs|multi|select|bool|num|size|text)$/.test(f.type || 'text') ? { f: f, fi: fi, v: fi ? fi.v : ss.v } : null;
+  }
+  function openPre(kind, go, opt) {
+    if ($('.ov.guardov')) return; opt = opt || {};
+    var isP = kind === 'print', verb = isP ? 'imprimir' : 'copiar', Verb = isP ? 'Imprimir' : 'Copiar', pend = dcPending(), done = {}, avisos = !!opt.llenar || guardNeeded(kind);
     var on = settings.confirmCopy !== false, pq = avisos && on && kind !== 'part' ? qualityPending().filter(function (x) { return !(x.sec === 'eda_proc' && x.fid === 'ureasa'); }) : [], st = avisos ? staleFinds() : [], nc = avisos && on ? noCalza() : [];
-    var falt = pq.filter(function (x) { return x.empty; }), def = pq.filter(function (x) { return !x.empty; });
+    var falt = pq.filter(function (x) { return x.empty; }), def = pq.filter(function (x) { return !x.empty; }), F = [], sucio = false, ult = null, enlaces = null, h2 = null, hayF = falt.length > 0;
     var hoja = isP && !!(lastModel && lastModel.medrec), ck = null, gone = false;
     var ov = el('div', { class: 'ov guardov' + (pend.length ? ' dcov' : '') });
     var antes = document.activeElement;
-    var close = function () { var in1 = ov.contains(document.activeElement) || document.activeElement === document.body; ov.remove(); document.removeEventListener('keydown', onK, true); if (in1 && antes && antes.isConnected && antes !== document.body) try { antes.focus({ preventScroll: true }); } catch (e) { } };
+    var close = function () { var in1 = ov.contains(document.activeElement) || document.activeElement === document.body; if (T && T.cierra) T.cierra(); if (sucio) { sucio = false; renderAll(); } ov.remove(); document.removeEventListener('keydown', onK, true); if (in1 && antes && antes.isConnected && antes !== document.body) try { antes.focus({ preventScroll: true }); } catch (e) { } };
     var mob = function () { if (window.matchMedia && window.matchMedia('(max-width: 820px)').matches) mview('ed'); };
-    var goQ = function (x) { close(); mob(); goField(x.sec, x.fid); };
+    var T = window.EndoUI.trazo, goQ = function (x) { close(); mob(); goField(x.sec, x.fid, x.uid); };
     var listo = function () { return pend.every(function (k) { return done[k]; }); };
     var goC = function (x) { close(); mob(); goCoh(x); };
     var review = function () {
@@ -3577,19 +3656,46 @@
     };
     var run = function () {
       if (gone || !listo()) return; gone = true; close(); guardAckNow(kind);
-      if (avisos && def.length) { state._qc = state._qc || {}; def.forEach(function (x) { state._qc[qwKey(x)] = 1; }); save(); renderQuality(); }
       go({ avisos: avisos, hoja: !!(ck && ck.checked) });
     };
     var lc = function (x) { return x.label.charAt(0).toLowerCase() + x.label.slice(1); };
-    var sinTxt = falt.length > 2 ? falt.length + ' datos' : falt.map(lc).join(' ni ');
-    var bGo = el('button', { class: 'btn primary', type: 'button', text: falt.length ? Verb + ' sin ' + sinTxt : st.length || nc.length ? Verb + ' igual' : Verb, title: (falt.length ? Verb + ' sin ' + sinTxt : Verb) + ' (Enter)', onclick: run });
+    var bGo = el('button', { class: 'btn primary', type: 'button', onclick: run });
+    var rotulo = function () { var n = falt.length, t = n ? Verb + ' sin ' + (n > 2 ? n + ' datos' : falt.map(lc).join(' ni ')) : st.length || nc.length ? Verb + ' igual' : hayF ? Verb + ' informe' : Verb; bGo.textContent = t; bGo.title = t + ' (Enter)';
+      if (!h2 || !hayF) return; n += pend.filter(function (k) { return !done[k]; }).length; h2.textContent = n ? (n === 1 ? 'Falta 1 dato' : 'Faltan ' + n + ' datos') : 'No falta nada'; };
     // con teclado: 1, 2 o 3 responden la fila en turno; Tab no se sale del aviso (v1.2.79)
-    var turno = function () { var q = null; Array.prototype.forEach.call(ov.querySelectorAll('.dcrow'), function (x) { var t = !q && !done[x._k]; if (t) q = x; x.classList.toggle('turno', t); }); return q; };
+    var turno = function () { var q = null; Array.prototype.forEach.call(ov.querySelectorAll('.dcrow'), function (x) { var t = !q && !done[x._k]; if (t) q = x; x.classList.toggle('turno', t); x.classList.toggle('ok', !!done[x._k]); }); numera(q); return q; };
+    var opsDe = function (r) { return Array.prototype.filter.call(r.querySelectorAll('.chip:not(.chipmore)'), function (c) { return c.style.display !== 'none'; }); };
+    var numera = function (r) { if (r) opsDe(r).forEach(function (c, i) { if (i < 9) c.setAttribute('data-k', i + 1); else c.removeAttribute('data-k'); }); };
     var upd = function () {
-      bGo.disabled = !listo(); turno(); if (bGo.disabled) return; ov.classList.remove('dcov');
-      setTimeout(function () { try { bGo.focus(); } catch (e) { } }, 0);
+      bGo.disabled = !listo(); rotulo(); var q = turno(); if (bGo.disabled) return; ov.classList.remove('dcov');
+      if (!q || !F.length) setTimeout(function () { var a = document.activeElement; if (a && ov.contains(a) && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return; try { bGo.focus({ preventScroll: true }); } catch (e) { } }, 0);
       // respondida la última fila y sin nada más que mostrar, sigue solo (ahorra un clic; UX-7)
-      if (pend.length && !falt.length && !st.length && !nc.length && !hoja) setTimeout(function () { if (ov.isConnected) run(); }, 250);
+      if ((pend.length || F.length) && !falt.length && !st.length && !nc.length && !hoja && !(ult && /^(multi|locs|num|size|text)$/.test(ult.type || 'text'))) setTimeout(function () { if (ov.isConnected && !falt.length && !(T && T.ocupado())) run(); }, F.length ? 420 : 250);
+    };
+    // una fila por dato que falta; Boston son tres (derecho, transverso e izquierdo)
+    var filaDe = function (x) {
+      var c = campoDe(x); if (!c) return null;
+      return (x.bost ? ['bost_d', 'bost_t', 'bost_i'] : [x.fid]).map(function (fid) {
+        var y = x.bost ? { sec: x.sec, fid: fid } : x, cc = x.bost ? campoDe(y) : c, k = 'q:' + (x.bost ? x.sec + '|' + fid : qwKey(x)), r = el('div', { class: 'dcrow dcf' + (/^(multi|locs)$/.test(cc.f.type) ? ' dcm2' : '') }); r._k = k; r._x = x;
+        r.appendChild(el('a', { class: 'dcl', href: '#', text: x.bost ? 'Boston · ' + { bost_d: 'derecho', bost_t: 'transverso', bost_i: 'izquierdo' }[fid] : x.label, title: 'Ir a este dato en el editor', onclick: function (e) { e.preventDefault(); goQ(x); } }));
+        var host = el('div', { class: 'dcv' }), hay = function () { var z = cc.v[fid]; return cc.f.type === 'bool' ? !!done[k] : h.has(z) && (!Array.isArray(z) || z.length > 0); };
+        var tras = function (f) { ult = f; sucio = true; if (hay()) done[k] = true; else delete done[k]; refresh(); remira(); upd(); if (T && T.ve) T.ve(x, cc.fi); };
+        if (cc.f.type === 'bool') ['Sí', 'No'].forEach(function (t, i) { host.appendChild(el('button', { class: 'chip', type: 'button', text: t, onclick: function (e) { snapshot(); Array.prototype.forEach.call(host.children, function (z) { z.classList.toggle('on', z === e.currentTarget); }); cc.v[fid] = !i; if (cc.fi) dicho(cc.fi, fid); done[k] = true; tras(cc.f); } })); });
+        else unCampo(host, x.sec, cc.fi, fid, tras);
+        if (hay()) done[k] = true; r.appendChild(host); var cw = host.querySelector('.chips'), oc = cw && optsOrLocs(cc.f, SEC[x.sec].locations); if (oc && oc.length > 7) cw._usos = function () { var u = {}; topOpts(x.sec, cc.f, oc).forEach(function (z, i, L) { u[z] = L.length - i; }); return u; }; return r;
+      });
+    };
+    // responder un dato puede pedir otro (Forrest → terapia) o dejar de pedirlo
+    var remira = function () {
+      if (!avisos || !on || kind === 'part') return; falt = faltaL(); var vivas = {}; falt.forEach(function (x) { vivas[qwKey(x)] = 1; });
+      F.filter(function (g) { return !vivas[g.k] && !g.r.some(function (r) { return done[r._k]; }); }).forEach(function (g) { g.r.forEach(function (r) { r.remove(); }); F.splice(F.indexOf(g), 1); });
+      falt.forEach(function (x) { var k = qwKey(x), g = F.filter(function (y) { return y.k === k; })[0]; if (g) { if (!x.bost) g.r.forEach(function (r) { delete done[r._k]; }); return; } nuevaFila(x, true); });
+      pintaEnl();
+    };
+    var cajaF = el('div', { class: 'gq falt' + (T ? ' filas' : '') }), nuevaFila = function (x, nace) { var L = filaDe(x); if (!L) return; F.push({ k: qwKey(x), r: L }); L.forEach(function (r) { if (nace) r.classList.add('nace'); cajaF.insertBefore(r, enlaces); }); };
+    var pintaEnl = function () { // lo que no se puede responder en una fila sigue siendo un enlace a su tarjeta
+      var L = falt.filter(function (x) { return !F.some(function (g) { return g.k === qwKey(x); }); }); enlaces.innerHTML = ''; enlaces.style.display = L.length ? '' : 'none';
+      L.forEach(function (x, i) { if (i) enlaces.appendChild(document.createTextNode(', ')); enlaces.appendChild(el('a', { href: '#', text: x.label, title: 'Ir a este dato', onclick: function (e) { e.preventDefault(); goQ(x); } })); });
     };
     var row = function (k, label, opts) {
       var r = el('div', { class: 'dcrow' }, [el('b', { text: label })]);
@@ -3605,18 +3711,19 @@
       return r;
     };
     var ep = state.sections.eda_proc, u = ep && ep.v.ureasa, nf = state.frascos.filter(function (f) { return h.has(f.sitio); }).length, bxNow = frOn() && nf > 0;
-    var setU = function (v) { return function () { snapshot(); ep.v.ureasa = v; state._qc = state._qc || {}; state._qc['eda_proc|ureasa'] = 1; save(); renderAll(); }; };
+    var setU = function (v) { return function () { snapshot(); ep.v.ureasa = v; state._qc = state._qc || {}; state._qc['eda_proc|ureasa'] = 1; save(); ult = null; sucio = true; refresh(); remira(); }; };
     var rows = [];
     if (pend.indexOf('ureasa') >= 0) rows.push(row('ureasa', 'Test de ureasa:', [
       { label: 'Positivo', on: u === 'pos', fn: setU('pos') }, { label: 'Negativo', on: u === 'neg', fn: setU('neg') }, { label: 'No realizado', on: u === 'no' || !u, fn: setU('no') }]));
     if (pend.indexOf('bx') >= 0) rows.push(row('bx', 'Biopsias o piezas a histología:', [
       { label: nf ? 'Sí (' + nf + (nf === 1 ? ' frasco)' : ' frascos)') : 'Sí, se tomaron', on: bxNow, fn: function () {
-        if (nf) { if (!frOn()) { snapshot(); state.bxOn = true; renderAll(); } return; }
+        ult = null; if (nf) { if (!frOn()) { snapshot(); state.bxOn = true; sucio = true; refresh(); } return; }
         // sin frascos: se activan las biopsias y se va a completarlos; el informe se copia después
         gone = true; snapshot(); state.bxOn = true; renderAll(); close(); var c = $('#sec-frascos'); if (c) scrollNear(c);
         toast('Agrega los frascos y vuelve a ' + verb, 3500);
       } },
-      { label: 'No', no: true, on: !bxNow, duda: /se recuperan? (?:la|las|todas las|\d+)? ?piezas?|se recupera parcialmente/i.test(toText(build())) ? 'El informe dice que se recuperó una pieza para estudio histológico. Si de verdad no va a histología, toca «No» otra vez.' : '', fn: function () { snapshot(); state.bxOn = false; renderAll(); } }]));
+      { label: 'No', no: true, on: !bxNow, duda: /se recuperan? (?:la|las|todas las|\d+)? ?piezas?|se recupera parcialmente/i.test(toText(build())) ? 'El informe dice que se recuperó una pieza para estudio histológico. Si de verdad no va a histología, toca «No» otra vez.' : '', fn: function () { snapshot(); state.bxOn = false; ult = null; sucio = true; refresh(); } }]));
+    enlaces = el('div', { class: 'dcx' }); cajaF.appendChild(el('b', { text: '⚠ Falta por llenar: ' })); cajaF.appendChild(enlaces); falt.forEach(function (x) { nuevaFila(x); }); pintaEnl();
     var grp = function (cls, title, items, fn) {
       if (!items.length) return null;
       return el('div', { class: 'gq ' + cls }, [el('b', { text: title }), el('span', {}, items.map(function (x, i) {
@@ -3627,11 +3734,10 @@
     var hayAviso = falt.length || st.length || nc.length;
     ov.onclick = function (e) { if (e.target === ov) close(); };
     ov.appendChild(el('div', { class: 'modal guardm dcm', role: 'alertdialog', 'aria-modal': 'true', tabindex: '-1', 'aria-label': 'Antes de ' + verb }, [
-      el('h2', { text: 'Antes de ' + verb }),
-      pend.length ? el('div', { class: 'sub', text: 'Confirma con un clic:' }) : hayAviso ? el('div', { class: 'sub', text: 'Revisa estos datos del informe (clic en uno para ir a él):' }) : null].concat(rows, [
+      h2 = el('h2', { text: 'Antes de ' + verb }),
+      F.length && T ? el('div', { class: 'sub dclee', 'aria-live': 'polite', text: T.guia() }) : pend.length ? el('div', { class: 'sub', text: 'Confirma con un clic:' }) : hayAviso ? el('div', { class: 'sub', text: 'Revisa estos datos del informe (clic en uno para ir a él):' }) : null].concat(hayF ? [cajaF] : [], rows, [
       nc.length ? el('div', { class: 'gq coh' }, [el('b', { text: '⚠ No calza:' })].concat(nc.map(function (x) { return el('a', { href: '#', text: x.t, title: 'Ir a este dato', onclick: function (e) { e.preventDefault(); goC(x); } }); }))) : null,
-      grp('falt', '⚠ Falta por llenar: ', falt, goQ),
-      hayAviso ? grp('def', 'Por confirmar: ', def, goQ) : null,
+      def.length ? el('div', { class: 'gq def' }, [el('a', { href: '#', text: def.length + (def.length === 1 ? ' dato en lápiz' : ' datos en lápiz'), title: def.map(function (x) { return x.label; }).join(', '), onclick: function (e) { e.preventDefault(); close(); tintaRecorre(); } }), ': ' + (def.length === 1 ? 'lo puso la app. Se copia igual.' : 'los puso la app. Se copian igual.')]) : null,
       grp('stl', '⚠ Texto editado desactualizado: ', st.map(function (x) { return { label: x.label, x: x }; }), function () { close(); goStale(st); }),
       st.length ? el('div', { class: 'muted gsm', text: 'Cambiaste opciones después de editar el texto de estos hallazgos; el informe usa tu texto, que ya no coincide.' }) : null,
       ck ? el('label', { class: 'hojack' }, [ck, el('span', {}, [el('b', { text: 'Agregar la hoja para el médico tratante' }), el('small', { text: 'Sale en una página aparte, con el nombre del paciente' })])]) : null,
@@ -3641,15 +3747,16 @@
     function onK(e) {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (pend.length) close(); else review(); }
       else if (e.key === 'Enter' && !e.shiftKey && !e.altKey) { var ae = document.activeElement; if (ae && /^(BUTTON|A)$/.test(ae.tagName) && ov.contains(ae) && ae !== bGo) { e.stopPropagation(); return; } e.preventDefault(); e.stopPropagation(); run(); }
-      else if (/^[1-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) { var q = turno(), c = q && q.querySelectorAll('.chip')[+e.key - 1]; if (c) { e.preventDefault(); e.stopPropagation(); c.click(); } }
+      else if (/^[1-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && !(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== 'checkbox')) { var q = turno(), c = q && opsDe(q)[+e.key - 1]; if (c) { e.preventDefault(); e.stopPropagation(); c.click(); } }
       else if (e.key === 'Tab') {
-        var F = Array.prototype.filter.call(ov.querySelectorAll('button, a[href], input'), function (x) { return !x.disabled && x.offsetParent; }), i = F.indexOf(document.activeElement); if (!F.length) return;
-        e.preventDefault(); e.stopPropagation(); F[i < 0 ? (e.shiftKey ? F.length - 1 : 0) : (i + (e.shiftKey ? F.length - 1 : 1)) % F.length].focus();
+        var Q = Array.prototype.filter.call(ov.querySelectorAll('button, a[href], input, select'), function (x) { return !x.disabled && x.offsetParent; }), i = Q.indexOf(document.activeElement); if (!Q.length) return;
+        e.preventDefault(); e.stopPropagation(); Q[i < 0 ? (e.shiftKey ? Q.length - 1 : 0) : (i + (e.shiftKey ? Q.length - 1 : 1)) % Q.length].focus();
       }
     }
     document.addEventListener('keydown', onK, true);
     document.body.appendChild(ov);
-    bGo.disabled = !listo(); turno(); try { (bGo.disabled ? $('.guardm', ov) : bGo).focus({ preventScroll: true }); } catch (e) { }
+    if (T) T.panel(ov, $('.guardm', ov));
+    bGo.disabled = !listo(); rotulo(); turno(); try { (bGo.disabled ? $('.guardm', ov) : bGo).focus({ preventScroll: true }); } catch (e) { }
   }
   // imprimir solo la hoja de recomendaciones para el médico (v1.2.33)
   function printMed() {
@@ -3905,7 +4012,7 @@
       function fab0(p) {
         var mine = T.filter(function (t) { return t.base === p.id; })[0];
         if (mine) return { label: mine.name, mineId: mine.id, own: true, mine: true, run: function () { hideHome(); loadState(mine.state, mine.name); }, edit: function () { editTpl(function () { hideHome(); loadState(mine.state, mine.name); startTplEdit({ id: mine.id, base: p.id, name: mine.name }); }); } };
-        return { label: p.label, run: function () { hideHome(); var st = clone(p.state || {}); st.exam = p.exam; loadState(st, p.label); }, edit: function () { editTpl(function () { hideHome(); var st = clone(p.state || {}); st.exam = p.exam; loadState(st, p.label); startTplEdit({ base: p.id, name: (lsGet(LS.tplName, {}) || {})[p.id] || p.label }); }); } };
+        return { label: p.label, run: function () { hideHome(); var st = clone(p.state || {}); st.exam = p.exam; st._fab = 1; loadState(st, p.label); }, edit: function () { editTpl(function () { hideHome(); var st = clone(p.state || {}); st.exam = p.exam; loadState(st, p.label); startTplEdit({ base: p.id, name: (lsGet(LS.tplName, {}) || {})[p.id] || p.label }); }); } };
       }
       // orden: primero las que más usas; a igualdad, por frecuencia clínica (TPL_RANK)
       var use = lsGet(LS.tplUse, {}); if (!isObj(use)) use = {};
@@ -4228,6 +4335,8 @@
   window.EndoUI.mapa = { undo: undo, soloConcl: soloConcl, tight: unitTight, upper: upper, quickFields: quickFields, splitFields: splitFields, fieldCtx: fieldCtx, SEC: SEC, FIND: FIND, findingsFor: findingsFor, useCmp: useCmp, locChoices: locChoices, goFinding: goFinding, goSection: goSection, flashFind: flashFind, renderAll: renderAll, snapshot: snapshot, mview: mview, norm: norm, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.ctx = { SEC: SEC, FIND: FIND, secDefaults: secDefaults, initVals: initVals, addFinding: addFinding, snapshot: snapshot, renderAll: renderAll, flashFind: flashFind, goSection: goSection, examList: examList, norm: norm, undoGroup: function (fn) { window.EndoUI.rapido.undoGroup(fn); }, toast: function (m, ms, a) { toast(m, ms, a); } };
   window.EndoUI.gustos = { on: gusOn, set: gusSet, poner: function (k, v) { if (GUS.indexOf(k) < 0) return; if (v === undefined) delete settings[k]; else settings[k] = v; lsSet(LS.set, settings); document.dispatchEvent(new CustomEvent('endo:gustos')); }, usuario: gusUser, lista: function () { return gusList().map(function (x) { return x[0]; }); } };
-  window.EndoUI.hoja = { qualityItems: qualityItems, qconfirm: function (x) { state._qc = state._qc || {}; state._qc[qwKey(x)] = 1; save(); renderQuality(); }, copy: function () { copy(); }, print: function () { doPrint(); }, goField: goField, refresh: function () { refresh(); }, settings: function () { return settings; }, staleFinds: staleFinds };
+  window.EndoUI.est = { lista: estL, nombre: estNombre, retoma: estRetoma, descarta: function (rid) { var y = estSaca(rid); if (y) estSuelta(y); } };
+  window.EndoUI.hoja = { faltan: function () { return { L: faltaL(), dc: dcPending() }; }, boton: copyBtnVis, guarda: function () { save(); }, qualityItems: qualityItems, qconfirm: function (x) { qOk(x); save(); renderQuality(); }, copy: function () { copy(); }, print: function () { doPrint(); }, goField: goField, refresh: function () { refresh(); }, settings: function () { return settings; }, staleFinds: staleFinds };
+  window.EndoUI.campo = { un: unCampo, pon: ponFind, quita: quitaFind, frase: frase, ver: function (f, v, cx) { return showOk(f, v, cx); }, ctx: fieldCtx, enLapiz: enLapiz, supone: supone, dicho: dichoUid, ok: function (x) { snapshot(); qOk(x); save(); renderQuality(); }, opts: optsOrLocs, examList: function () { return examList(state.exam); }, secs: sectionsOf, plantilla: function () { return !!tplEdit; }, asistente: function () { qwStart(true); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

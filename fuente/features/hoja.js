@@ -158,6 +158,8 @@ function renderReview(first) {
   // resaltado en el texto
   var txt = pp.textContent, ntxt = norm(txt), spans = [], found = {};
   def.forEach(function (x) {
+    var hb = x.sec + '|' + (x.uid || '') + '|' + x.fid, dz = Array.prototype.filter.call(pp.querySelectorAll('.dz'), function (e) { return e.getAttribute('data-h') === hb; })[0]; // tinta.js ya sabe qué palabra es
+    if (dz) { var od = offOf(pp, dz); if (od >= 0) { spans.push([od, od + dz.textContent.length, qkey(x), false]); found[qkey(x)] = dz.textContent.trim(); return; } }
     var s = secDef(x.sec), scopes = [];
     var ps = pp.querySelector('[data-s="' + x.sec + '"]');
     if (ps) { var o = offOf(pp, ps); if (o >= 0) scopes.push([o, o + ps.textContent.length]); }

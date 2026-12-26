@@ -203,7 +203,7 @@ var MODES = {
   'col_eii|Crohn (SES-CD)': { name: 'Crohn', quick: ['eii_cmv', 'cb_estenosis', 'col_polipo'], alta: true },
   'col_eii|Crohn operado (Rutgeerts)': { name: 'Crohn operado', titles: { ileon: 'Íleon neoterminal y anastomosis' }, quick: ['cb_estenosis'], alta: true },
   col_cicatriz: { name: 'Control de cicatriz', quick: ['col_polipo', 'tx_tatuaje'] },
-  col_pospolip: { name: 'Vigilancia post-polipectomía', quick: ['col_polipo', 'col_polipos_mult', 'col_cicatriz'] },
+  col_pospolip: { name: 'Vigilancia post-polipectomía', quick: ['col_polipo', 'col_cicatriz'] },
   col_ccr: { name: 'Neoplasia conocida', quick: ['tx_tatuaje', 'col_polipo'] },
   col_volv: { name: 'Vólvulo' },
   'eda_varices|Sin várices': { name: 'Daño hepático crónico', quick: ['hem_varices_eso', 'hem_varices_gas', 'est_gph', 'hem_gave'] },
@@ -220,7 +220,7 @@ var MODES = {
   eda_hp: { name: 'Dispepsia', quick: ['est_gastropatia', 'est_erosiones', 'est_nodular', 'hem_ulcera'] },
   eda_disfagia: { name: 'Disfagia', quick: ['eso_eoe', 'eso_estenosis', 'eso_schatzki', 'eso_acalasia', 'eso_candidiasis'] },
   eda_erge: { name: 'ERGE', quick: ['eso_esofagitis_la', 'eso_hernia_hiatal', 'eso_barrett'] },
-  col_tamiz: { name: 'Tamizaje CCR', quick: ['col_polipo', 'col_polipos_mult', 'col_lst', 'cb_diverticulos'], timer: true },
+  col_tamiz: { name: 'Tamizaje CCR', quick: ['col_polipo', 'col_lst', 'cb_diverticulos'], timer: true },
   col_diarrea: { name: 'Diarrea crónica', quick: ['cb_microscopica', 'cb_colitis', 'eii_ileitis', 'cb_melanosis'] },
   col_anemia: { name: 'Anemia ferropénica', quick: ['hem_angiectasia', 'col_neoplasia', 'col_polipo'], timer: true },
   col_sangrado: { name: 'Sangrado bajo', quick: ['cb_hemorroides_int', 'cb_diverticulos', 'hem_diverticular', 'hem_angiectasia', 'cb_fisura'] }
@@ -313,7 +313,7 @@ function apply(x, o, auto) {
       if (a.set) { Object.keys(a.v).forEach(function (k) { if (free(a.set, k)) { rec.sets.push([a.set, k, clone(s.sections[a.set].v[k]), clone(a.v[k])]); s.sections[a.set].v[k] = clone(a.v[k]); } else skipped++; }); return; }
       var u = API.addFinding(a.sec, a.fid, true, true); if (!u) return;
       var fi = arr(st().sections[a.sec].findings).filter(function (f) { return f.uid === u; })[0];
-      if (fi) Object.keys(a.v).forEach(function (k) { fi.v[k] = clone(a.v[k]); });
+      if (fi) { Object.keys(a.v).forEach(function (k) { fi.v[k] = clone(a.v[k]); }); window.EndoUI.campo.supone(fi); }
       rec.finds.push(u); added.push(u);
     });
     var s = st(), T = mine ? {} : (mode.titles || {}), Hd = mine ? [] : (mode.hide || []);
@@ -346,6 +346,7 @@ function dismiss(x) { C().no[x.r.id] = 1; API.renderAll(); }
 function quickAdd(fid) {
   var def = API.FIND[fid]; if (!def) return;
   var sec = arr(def.where).filter(secOk)[0]; if (!sec) return API.toast('Ese hallazgo no aplica a este examen');
+  if (window.EndoUI.tablero && window.EndoUI.tablero.abre(sec, fid)) return;
   API.addFinding(sec, fid);
 }
 function saveMine(rec) {

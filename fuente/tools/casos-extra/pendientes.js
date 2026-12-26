@@ -10,13 +10,13 @@ async function usuario(t) { // usuario con clave 4821 e historial cifrado abiert
 }
 async function copia(t) { // responde los avisos a medida que salen y espera a que el informe quede registrado (con esperas fijas, un equipo lento lo dejaba sin copiar)
   var p = t.page; await p.evaluate(function () { window._reg = 0; document.addEventListener('endo:registrado', function () { window._reg = 1; }, { once: true }); });
-  await p.locator('button:has-text("Copiar informe"):visible').first().click();
+  await p.locator('.bsab:visible').first().click();
   for (var fin = Date.now() + 20000; !(await p.evaluate(function () { return window._reg; }));) {
     if (Date.now() > fin) throw new Error('el informe no se copió: ' + await p.evaluate(function () { var o = document.querySelector('.ov'); return o ? o.textContent.slice(0, 200) : 'sin aviso a la vista'; }));
     await p.evaluate(function () {
-      var f = Array.prototype.filter.call(document.querySelectorAll('.dcov .dcrow'), function (r) { return !r.querySelector('.chip.on'); })[0];
+      var f = Array.prototype.filter.call(document.querySelectorAll('.dcov .dcrow:not(.dcf)'), function (r) { return !r.querySelector('.chip.on'); })[0];
       if (f) { var c = Array.prototype.filter.call(f.querySelectorAll('.chip'), function (x) { return /^Sí \(|^No$|No realizado/.test(x.textContent); })[0]; if (c) c.click(); return; }
-      if (document.querySelector('.dcov')) return; // respondido: se cierra solo
+      if (document.querySelector('.dcov') && !document.querySelector('.dcov .dcf')) return; // respondido: se cierra solo
       var g = document.querySelectorAll('.ov .btn.primary'); if (g.length) g[g.length - 1].click();
     });
     await p.waitForTimeout(100);

@@ -1,0 +1,57 @@
+/* ===== tinta.css — «Lápiz y tinta» y «La hoja se toca» =====
+   Todo va dentro de @media screen: impreso y copiado, el informe es siempre negro y parejo. */
+@media screen{
+  .paper{--grafito:#66758a;--raya:#94a3b3}
+  .paper .dz{cursor:pointer;border-radius:3px;padding:3px 0;transition:color .22s linear var(--d,0s),text-decoration-color .22s linear var(--d,0s),background-color .16s ease;
+    text-decoration:underline dotted transparent 1.5px;text-underline-offset:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .paper .dz.lz{color:var(--grafito);text-decoration-color:var(--raya)}
+  .paper .dz:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .paper .dz.on,.paper .dz.llega{background:var(--accentSoft2);box-shadow:0 0 0 2px var(--accentSoft2);color:var(--paperInk)}
+  .paper .dz.llega{transition:color .22s linear,background-color .7s ease,box-shadow .7s ease}
+  /* con una palabra abierta, el resto baja de tono */
+  .paper p,.paper .hdr{transition:color .16s ease}
+  .paper.dzfoco p,.paper.dzfoco .hdr,.paper.dzfoco .hdr b,.paper.dzfoco .dz:not(.on){color:color-mix(in srgb,var(--paperInk) 42%,transparent)}
+  .paper.dzfoco .dz.on{color:var(--paperInk)}
+  /* lo que se selecciona y copia a mano sale en negro */
+  .paper.dzcopia .dz{color:inherit!important;text-decoration:none!important;background:none!important;box-shadow:none!important;transition:none!important}
+  .dzeco{position:absolute;pointer-events:none;white-space:nowrap;margin:0}
+  .dzpl{position:absolute;left:0;top:0;z-index:6;pointer-events:none;opacity:0}
+}
+@media screen and (hover:hover){
+  .paper p:hover .dz:not(.lz):not(.on),.paper .hdr:hover .dz:not(.lz):not(.on){text-decoration-color:color-mix(in srgb,var(--accent) 34%,transparent)}
+  .paper .dz:hover:not(.on){background:var(--accentSoft);color:var(--accentInk)}
+}
+@media screen and (hover:none){.paper p:not([data-k]) .dz:not(.lz):not(.on):not(.sx){text-decoration-color:color-mix(in srgb,var(--accent) 30%,transparent)}}
+/* las opciones salen de la palabra */
+.dzg{position:absolute;z-index:66;width:max-content;min-width:220px;max-width:min(460px,calc(100vw - 16px));padding:10px 12px;background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:14px;
+  box-shadow:0 6px 14px rgba(19,32,44,.10),0 22px 50px rgba(19,32,44,.22);opacity:0;transform:translateY(-4px) scale(.96);transition:transform .16s cubic-bezier(.2,.8,.2,1),opacity .13s ease-out;pointer-events:none}
+.dzg.si{opacity:1;transform:none;pointer-events:auto}
+.dzg::before{content:"";position:absolute;top:-7px;left:var(--px,40px);width:12px;height:12px;margin-left:-6px;background:var(--panel);border:1px solid var(--line2);border-right:0;border-bottom:0;transform:rotate(45deg)}
+.dzg.arr::before{top:auto;bottom:-7px;transform:rotate(225deg)}
+.dzg .dzc{max-height:min(46vh,340px);overflow:auto;overscroll-behavior:contain}
+.dzg .fields{display:block;margin:0}
+.dzg .fld{margin:0;padding:0;border:0;background:none}
+.dzg .chip{min-height:36px}
+.dzg .dzp{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.dzg .dzv{margin-right:auto;border:0;background:none;padding:6px 0;font:inherit;font-size:12.5px;color:var(--ink3);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.dzg .dzv:hover{color:var(--ink)}
+/* dónde cambió: Cuerpo, Frasco, Conclusión */
+.dzl{position:fixed;z-index:67;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:999px;box-shadow:var(--shadow);opacity:0;transform:translate(-50%,6px);transition:opacity .16s ease,transform .18s cubic-bezier(.2,.8,.2,1);white-space:nowrap}
+.dzl.si{opacity:1;transform:translate(-50%,0)}
+.dzlu{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:650;color:var(--ok);opacity:0;transition:opacity .2s ease var(--d,0s)}
+.dzl.si .dzlu{opacity:1}
+.dzlu svg{width:14px;height:14px}
+.dzlu path{stroke-dasharray:14;stroke-dashoffset:14;transition:stroke-dashoffset .22s ease-out calc(var(--d,0s) + 80ms)}
+.dzl.si .dzlu path{stroke-dashoffset:0}
+.dzu{border:0;border-radius:999px;background:var(--panel3,var(--panel2));color:var(--ink2);font:inherit;font-size:12.5px;font-weight:650;padding:6px 12px;cursor:pointer}
+/* contador de lo que está en lápiz */
+.qual .qlz{display:inline-block;border:0;background:none;padding:2px 0;font:inherit;font-size:13px;font-weight:650;color:#66758a;text-decoration:underline dotted #94a3b3 1.5px;text-underline-offset:3px;cursor:pointer;text-align:left}
+.qual .qlz:hover{color:var(--accentInk)}
+:root[data-theme="dark"] .qual .qlz{color:#9fb0c2}
+@media (max-width:820px){
+  .dzg{padding:12px;max-width:calc(100vw - 16px)}
+  .dzg .chip,.dzg .btn,.dzg .dzv{min-height:44px}
+  .dzl{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+}
+@media (prefers-reduced-motion:reduce){.paper .dz,.dzg,.dzl,.dzlu,.dzlu path{transition:none!important}}
+@media print{.dzg,.dzl,.dzpl,.dzeco{display:none!important}}
