@@ -210,15 +210,15 @@ function abre(sec, fid) {
   var to = document.getElementById('toast'); if (to) to.classList.remove('show'); coloca(); gesto(); var P = lista(), f = P.filter(function (p) { return p.s < 0 || !p.mm; }); if (f.length) B.sel = f[f.length - 1].u; pinta(); document.addEventListener('keydown', teclas, true); window.addEventListener('resize', coloca); tab.focus({ preventScroll: true }); return true;
 }
 // al lado de la hoja en el PC; en el teléfono sube desde abajo y la hoja queda a la vista
-function coloca() {
-  if (!B) return; var hoja = document.querySelector('.sheet'), P = document.querySelector('.pv'), ed = document.getElementById('ed'); B.ov.classList.remove('lado', 'abajo'); B.m.style.cssText = '';
-  if (movil()) { if (hoja && M.mview && !document.body.classList.contains('m-pv')) M.mview('pv'); B.ov.classList.add('abajo'); }
-  else if (P && ed) { var r = P.getBoundingClientRect(), q = ed.getBoundingClientRect(); if (r.width && q.width >= 420 && r.left > q.left) { var w = Math.min(680, q.width - 20); B.ov.classList.add('lado'); B.ov.style.setProperty('--corte', Math.round(r.left - 7) + 'px'); B.m.style.width = w + 'px'; B.m.style.left = Math.round(q.left + (q.width - w) / 2) + 'px'; } }
-  if (B.fi.firstChild) pinta();
+function coloca() { if (!B) return; ubica(B.ov, B.m); if (B.fi.firstChild) pinta(); }
+function ubica(ov, m, ancho) { // también lo usan otros paneles (borde.js)
+  var hoja = document.querySelector('.sheet'), P = document.querySelector('.pv'), ed = document.getElementById('ed'); ov.classList.remove('lado', 'abajo'); m.style.cssText = '';
+  if (movil()) { if (hoja && M.mview && !document.body.classList.contains('m-pv')) M.mview('pv'); ov.classList.add('abajo'); }
+  else if (P && ed) { var r = P.getBoundingClientRect(), q = ed.getBoundingClientRect(); if (r.width && q.width >= 420 && r.left > q.left) { var w = Math.min(ancho || 680, q.width - 20); ov.classList.add('lado'); ov.style.setProperty('--corte', Math.round(r.left - 7) + 'px'); m.style.width = w + 'px'; m.style.left = Math.round(q.left + (q.width - w) / 2) + 'px'; } }
 }
 function cierra(uid) {
   if (!B) return; var b = B; B = null; document.removeEventListener('keydown', teclas, true); window.removeEventListener('resize', coloca); b.ov.remove(); if (movil() && b.vista === 'ed' && M.mview) M.mview('ed');
   if (b.sucio) M.renderAll(); if (uid) { var fi = de(uid); if (fi && fi.fi._min) { fi.fi._min = false; M.renderAll(); } M.goFinding(uid); return; }
   if (movil()) { var s = document.getElementById('sec-' + b.sec); if (s) s.scrollIntoView({ block: 'nearest' }); } try { if (b.antes && b.antes.isConnected) b.antes.focus({ preventScroll: true }); } catch (e) { }
 }
-U.tablero = { abre: abre, cierra: cierra, abierto: function () { return !!B; }, franja: franja, tecDe: tecDe };
+U.tablero = { ubica: ubica, abre: abre, cierra: cierra, abierto: function () { return !!B; }, franja: franja, tecDe: tecDe };

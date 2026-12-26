@@ -713,6 +713,7 @@
     var sc = findScale('EGGIM');
     var box = el('div', { 'data-f': 'eg_ame', class: 'fld wide egbox' });
     box.appendChild(el('label', {}, [document.createTextNode('Metaplasia intestinal: '), el('a', { class: 'scl', href: '#', title: 'Ver EGGIM con imágenes', onclick: function (e) { e.preventDefault(); if (sc) showScale(e.currentTarget, sc.t, sc.d, sc.rows, null, sc); } }, [document.createTextNode('EGGIM'), el('span', { class: 'sci', text: 'ⓘ' })]), document.createTextNode(' · 0 sin MI · 1 ≤ 30 % · 2 > 30 %')]));
+    if (window.EndoUI && window.EndoUI.borde) window.EndoUI.borde.boton(box.firstChild, F.eg_ame, Object.keys(F));
     var grid = el('div', { class: 'eg' }), tot = el('div', { class: 'btot egtot' });
     var G = [['Antro', [['eg_ame', 'Curvatura menor'], ['eg_ama', 'Curvatura mayor']]], ['Incisura', [['eg_inc', 'Ángulo']]], ['Cuerpo', [['eg_cme', 'Curvatura menor'], ['eg_cma', 'Curvatura mayor']]]];
     var val = function (k) { var x = v[k]; return x === '' || x == null ? 0 : +x; };
@@ -1048,6 +1049,7 @@
       if (bostOK && f.id === 'bost_d') { var bb = bostonBox(fields, v, onChange); items.push({ f: f, box: bb }); grid.appendChild(bb); return; }
       var box = el('div', { 'data-f': f.id, class: 'fld' + (f.desc ? ' fdesc' : '') + (f.wide || f.desc || f.type === 'multi' || f.type === 'locs' || ((f.type === 'chips' || f.type === 'loc') && (optsOrLocs(f, locs).length > 6)) ? ' wide' : '') });
       if (f.label) box.appendChild(scaleLabel(f, locs));
+      if (!boxed && window.EndoUI && window.EndoUI.borde) window.EndoUI.borde.boton(box.firstChild, f, ids);
       // f.badge(v, ctx): total en vivo junto a la etiqueta (ej. UCEIS 5/8 · actividad moderada)
       if (f.badge && box.firstChild) {
         var bdg = el('span', { class: 'fbadge' }); box.firstChild.appendChild(bdg);

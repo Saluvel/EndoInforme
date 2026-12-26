@@ -273,6 +273,7 @@ button.ubtn:hover{color:var(--accent);border-color:var(--accent)}
 .mcapa{pointer-events:none}
 .lvk{opacity:.4}.lvk path{fill:var(--xA)}
 .lvk path.b{fill:none;stroke:var(--xA);stroke-linecap:round}
+.xba{opacity:.82}.xba path{fill:none;stroke:#c22f2f;stroke-linecap:butt}
 .xmi{opacity:.62}.xmi path{fill:none;stroke:var(--xM);stroke-linecap:round;stroke-linejoin:round}
 .xmi .g2{stroke-width:10}.xmi .g1{stroke-width:5;stroke-dasharray:.1 7.4}
 .mmap.arte .mreg.ext:not(:hover):not(.hov):not(.sel):not(:focus-visible)>g,.mmap.arte.fig .mreg.ext>g{opacity:.34!important;mix-blend-mode:multiply}

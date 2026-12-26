@@ -101,7 +101,15 @@ function leyExt(kind) { // lo que se explica con color y no con número
   var e = eggimDe(v); if (e) L.push(['mi', 'Aspecto de metaplasia intestinal: EGGIM ' + e + '/10']);
   return L;
 }
-function capaExt(kind, u, T3) {
+// Barrett: la mucosa columnar con el largo del Praga (2.3 unidades por cm desde la unión esofagogástrica)
+function barrettV() { var s = st().sections.esofago, f = s && (s.findings || []).filter(function (x) { return x.fid === 'eso_barrett'; })[0], c = f ? parseFloat(f.v.c) || 0 : 0, m = f ? parseFloat(f.v.m) || 0 : 0; return m > 0 || c > 0 ? { c: c, m: Math.max(c, m) } : null; }
+function capaBar(u, T3) {
+  var b = barrettV(); if (!b) return ''; var id = 'xb' + u, Z = ['eso_sup', 'eso_med', 'eso_inf', 'ueg'];
+  var tr = function (cm, w, k) { if (!(cm > 0)) return ''; var y0 = Math.max(4, 59.5 - cm * 2.3), c = samp(GEO.eso.d, 1).filter(function (p) { return p.y >= y0 && p.y <= 59.5; }).map(function (p) { var z = p.y < 22 ? Z[0] : p.y < 43 ? Z[1] : p.y < 56 ? Z[2] : Z[3]; return T3 ? T3.de(z, 130 - p.x, p.y) : [p.x, p.y]; }); return c.length < 2 ? '' : '<path class="' + k + '" d="' + pl(c) + '" stroke-width="' + w + '"/>'; };
+  return (T3 ? '<clipPath id="' + id + '"><path d="' + Z.map(T3.zona).join('') + '"/></clipPath>' : '') + '<g class="xba"' + (T3 ? ' clip-path="url(#' + id + ')"' : '') + '>' + tr(b.m, 3.6, 'm') + tr(b.c, T3 ? 9.4 : GEO.eso.w - .9, 'c') + '</g>';
+}
+function capaExt(kind, u, T3) { return kind === 'eda' ? capaBar(u, T3) + capaEst(kind, u, T3) : ''; }
+function capaEst(kind, u, T3) {
   var v = kind === 'eda' ? estomagoV() : null, h = ''; if (!v || !(KW[v.kimura] || eggimDe(v))) return '';
   if (T3) h += '<clipPath id="x3' + u + '"><path d="' + ['fondo', 'cuerpo', 'angulo', 'antro'].map(T3.zona).join('') + '"/></clipPath>';
   var clip = ' clip-path="url(#' + (T3 ? 'x3' : 'cs') + u + ')"';
@@ -659,7 +667,7 @@ var FIG = (function () {
     var paper = document.getElementById('paper'); if (!paper) return;
     var on = F.on(), L = on ? mapFinds() : [], AR = window.EndoArte;
     var lab = {}, c = 0; L.forEach(function (x) { var n = /\d+/.exec(x.fi._tag || ''); lab[x.fi.uid] = n ? n[0] : String.fromCharCode(97 + c++ % 26); });
-    var s = L.map(function (x) { return lab[x.fi.uid] + sumOf(x) + (regionFor(x.sec, x.fi) || {}).id + JSON.stringify(x.fi.mp || 0) + tramo(x.fi).join() + (AR ? JSON.stringify(AR.forma(x.fi.fid, x.fi.v)) : ''); }).join('|') + st().exam + on + (AR ? AR.estilo() : '') + (on && estomagoV() ? JSON.stringify([leyExt('eda')].concat(Object.keys(EGZ).map(function (k) { return estomagoV()[k]; }))) : '');
+    var s = L.map(function (x) { return lab[x.fi.uid] + sumOf(x) + (regionFor(x.sec, x.fi) || {}).id + JSON.stringify(x.fi.mp || 0) + tramo(x.fi).join() + (AR ? JSON.stringify(AR.forma(x.fi.fid, x.fi.v)) : ''); }).join('|') + st().exam + on + (AR ? AR.estilo() : '') + (on ? JSON.stringify(barrettV()) : '') + (on && estomagoV() ? JSON.stringify([leyExt('eda')].concat(Object.keys(EGZ).map(function (k) { return estomagoV()[k]; }))) : '');
     if (!blk || s !== sg) {
       var nb = mkE('section', 'mapblk' + (on ? '' : ' off') + (examList().length === 1 && L.length <= 3 ? ' lado' : '')); nb.setAttribute('contenteditable', 'false');
       if (on) nb.appendChild(mkE('h3', null, 'MAPA DE HALLAZGOS:')); else nb.appendChild(mkE('span', null, 'Este informe va sin mapa'));
