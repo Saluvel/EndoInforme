@@ -415,7 +415,7 @@ function blob(c, t) { return new Promise(function (r, j) { c.toBlob(function (b)
 function fin(p) { return F().decode(p.base).then(function (s) { var c = M().render(s, p.rot, p.ed, 1800); if (s.close) s.close(); return c; }); }
 function clip(pr, msg) { // la promesa va dentro del ClipboardItem: Safari exige escribir en el mismo clic
   if (!navigator.clipboard || !navigator.clipboard.write || !window.ClipboardItem) return toast('Este navegador no permite copiar imágenes. Usa «Guardar»', 5000);
-  var b = pr.then(function (c) { return blob(c, 'image/png'); }), w; try { w = navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); } catch (e) { w = b.then(function (x) { return navigator.clipboard.write([new ClipboardItem({ 'image/png': x })]); }); }
+  var b = pr.then(function (c) { return blob(c, 'image/png'); }), w; b.catch(function () {}); try { w = navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); } catch (e) { w = b.then(function (x) { return navigator.clipboard.write([new ClipboardItem({ 'image/png': x })]); }); }
   return w.then(function () { toast('✓ ' + msg + ': pégala con Ctrl+V', 3600); }, function () { return b.then(function () { toast('No se pudo copiar la imagen. Usa «Guardar» desde el editor', 5000); }, function () { toast('No hay fotos incluidas en el informe'); }); });
 }
 function down(c, name) { return blob(c, 'image/jpeg').then(function (b) { var a = mk('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 20000); toast('Guardada como «' + name + '». Esa copia sí queda en el computador', 5000); }); }

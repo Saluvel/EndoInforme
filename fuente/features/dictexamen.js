@@ -652,7 +652,7 @@ function fieldAct(secId, vals, label, falta) {
   return { it: { act: function () {
     var st = UI.state(), ss = st.sections[secId]; if (!ss) return; st._qc = st._qc || {};
     Object.keys(vals).forEach(function (k) { if (falta) { if (!st._qc[secId + '|' + k]) ss.v[k] = vals[k]; return; } ss.v[k] = vals[k]; var f = DXS.secField(secId, k); if (f && (f.quality || f.qualityIf)) st._qc[secId + '|' + k] = 1; });
-  }, fvk: 1, w: 'Campo · ' + (S ? S.title : '') }, label: label, sc: 1000, pv: null, text: '' };
+  }, fvk: 1, cv: vals, w: 'Campo · ' + (S ? S.title : '') }, label: label, sc: 1000, pv: null, text: '' };
 }
 function fieldLabel(d, r) {
   if (r.vals && d.id === 'boston') return 'Boston ' + r.label;
@@ -815,7 +815,7 @@ var P_MAL = '(?:muy )?(?:mala|regular|inadecuada|suboptima|insuficiente|deficien
 var P_COLA = '(?: con (?:abundantes?|escasos?|moderados?|algunos)? ?(?:restos?|residuos?|contenido|deposiciones|liquido) ?(?:de )?(?:liquid[oa]s?|fecal(?:es)?|solid[oa]s?|semiliquid[oa]s?|semisolid[oa]s?|biliosos?|turbios?|deposiciones|heces)?(?: (?:y )?(?:liquid[oa]s?|fecal(?:es)?|solid[oa]s?|semisolid[oa]s?))?)?';
 var PREPW = new RegExp('(?:^|\\b)(por |debido a )?(?:una? |la |con )*(?:(?:preparacion|limpieza)(?: (?:del?|la|el|colon|colonica|intestinal|calidad|fue|es|esta|resulta|se ve|se considera|era))* (' + P_MAL + '|' + P_BIEN + ')|(' + P_MAL + '|' + P_BIEN + ') (?:preparacion|limpieza)(?: (?:del?|colon|colonica|intestinal))*)' + P_COLA + '(?![a-z])');
 var ALC_W = '(?:se|con|el|la|un|una|lo|del?|introduce|introdujo|introducimos|inserta|avanza|avanzamos|avanzando|avanzo|progresa|progresamos|progresando|progreso|llega|llegamos|llegando|llego|llegar|avanzar|progresar|pasa|ingresa|ingresamos|asciende|logra|logramos|logrando|explora|exploramos|explorado|realiza|realizada|efectua|efectuada|colonoscopia|colonoscopio|endoscopio|endoscopia|videocolonoscopio|equipo|examen|estudio|exploracion|completo|completa|larga|total|via|anal|oral|rectal|por|bajo|vision|directa|solo|solamente|facilmente|sin|dificultad|dificultades)';
-var ALC = new RegExp('^((?:' + ALC_W + ' )*)(hasta|a|al|intubacion|intuba|intubamos|alcanza|alcanzamos|alcanzando|alcanzo)((?: (?:el|la|al?|del?|polo|fondo|colon|valvula|neo))*) (ciego|cecal|ileocecal|anastomosis (?:ileocol(?:on)?ica|ileotransversa|ileorrectal)(?:,? (?:y |de aspecto |de caracteristicas |que se observa )?(?:normal(?:es)?|permeable|amplia|indemne|sana|conservada))*|ileon(?: terminal| distal)?|recto|rectosigmoides|sigmoides|descendente|angulo esplenico|transverso|angulo hepatico|ascendente|bulbo(?: duodenal)?|(?:segunda|tercera|2a?|3a?) porcion(?: (?:del? )?duoden(?:al|o))?|duodeno)(?: (?:sin (?:dificultad(?:es)?|incidentes|problemas)|con facilidad|facilmente|identificando .*|visualizando .*|reconociendo .*|y se (?:identifica|reconoce|visualiza)n? (?:la |el )?(?:valvula|orificio).*))?((?: (?:por|debido a) .*)?)$');
+var ALC = new RegExp('^((?:' + ALC_W + ' )*)(hasta|a|al|intubacion|intuba|intubamos|alcanza|alcanzamos|alcanzando|alcanzo)((?: (?:el|la|al?|del?|polo|fondo|colon|valvula|neo))*) (ciego|cecal|ileocecal|anastomosis (?:ileocol(?:on)?ica|ileotransversa|ileorrectal)(?:,? (?:y |de aspecto |de caracteristicas |que se observa )?(?:normal(?:es)?|permeable|amplia|indemne|sana|conservada))*|ileon(?: terminal| distal)?|recto|rectosigmoides|sigmoides|descendente|angulo esplenico|transverso|angulo hepatico|ascendente|bulbo(?: duodenal)?|(?:segunda|tercera|2a?|3a?) porcion(?: (?:del? )?duoden(?:al|o))?|duodeno)(?: (?:proximal|medio|distal))?(?: donde se (?:suspende|detiene|interrumpe|finaliza|termina)(?: (?:el )?(?:examen|estudio|procedimiento))?)?(?: (?:sin (?:dificultad(?:es)?|incidentes|problemas)|con facilidad|facilmente|identificando .*|visualizando .*|reconociendo .*|y se (?:identifica|reconoce|visualiza)n? (?:la |el )?(?:valvula|orificio).*))?((?: (?:por|debido a) .*)?)$');
 function dichoGeneral(q0, src, ctx) {
   if (/\bincompleto\b|\bnoeval\b/.test(q0) && !secOk('col_datos')) return q0;
   var col = secOk('col_datos'), items = ctx.items, m, bv = { bost_d: '', bost_t: '', bost_i: '' };
@@ -888,7 +888,7 @@ function interpret0(src, ctx) {
   if (/\bincompleto\b/.test(q0) && secOk('col_datos')) {
     var mo = '', ha = '', MO = DXS.secField('col_datos', 'motivo'), HA = DXS.secField('col_datos', 'hasta');
     MOTIVO.some(function (x) { if (!x[0].test(q0)) return false; var o = MO && optsList(MO).filter(function (o) { return x[1].test(o.l); })[0]; if (o) mo = o.v; return !!o; });
-    var hm = q0.match(/\b(?:hasta|llega(?:ndo)? a|alcanza(?:ndo)?) (?:el |la )?(?:colon )?([a-z]+(?: (?:esplenico|hepatico))?)/);
+    var HR = /\b(?:hasta|llega(?:ndo)? a|alcanza(?:ndo)?) (?:el |la )?(?:colon )?([a-z]+(?: (?:esplenico|hepatico))?)/, hm = q0.match(HR) || norm(src).match(HR); // «incompleto hasta transverso»: el «hasta» se pierde al limpiar la frase
     if (hm) HASTA_W.some(function (x) { if (!x[0].test(hm[1])) return false; var o = HA && optsList(HA).filter(function (o) { return norm(o.v) === norm(x[1]); })[0]; if (o) ha = o.v; return true; });
     items.push(cardOf(fieldAct('col_datos', { alcance: 'incompleto', hasta: ha, motivo: mo }, 'Examen incompleto (sin intubación cecal)' + (ha ? ' · hasta ' + ha : '') + (mo ? ' · ' + mo : '')), src, 'col_datos', q0));
     q0 = q0.replace(/\bincompleto\b/g, ' ').replace(/\b(?:por|debido a) (?:una |la |el )?(?:mala |inadecuada )?(?:preparacion|angulacion|asas?|dolicocolon|intolerancia|dolor)(?: [a-z]+){0,3}$/, ' ').replace(/\b(?:hasta|llega(?:ndo)? a|alcanza(?:ndo)?) (?:el |la )?(?:colon )?(recto|sigmoides|descendente|transverso|ascendente|angulo (?:esplenico|hepatico))\b/, ' ').replace(/\s+/g, ' ').trim();
@@ -1311,6 +1311,9 @@ function parse0(raw) {
     else if (it.kind === 'concl' || it.kind === 'cmd' || it.kind === 'neg') it.status = 'info';
     else it.status = 'ok';
   });
+  // «hasta ángulo hepático, no siendo posible progresar» son dos frases del mismo dato: la segunda no borra hasta dónde llegó ni el motivo
+  var inc = items.map(function (it) { return it.kind === 'act' && it.r && it.r.it && it.r.it.cv; }).filter(function (v) { return v && v.alcance === 'incompleto'; });
+  if (inc.length > 1) ['hasta', 'motivo'].forEach(function (k) { var u = ''; inc.forEach(function (v) { u = v[k] || u; }); inc.forEach(function (v) { v[k] = v[k] || u; }); });
   return { items: items, secs: secs };
 }
 // quita las primeras n palabras del texto original (conserva comas y tildes del resto)

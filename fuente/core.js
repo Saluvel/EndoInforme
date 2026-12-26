@@ -4335,7 +4335,7 @@
       var inField = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '');
       if ($('#home:not(.out)')) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!$('.ov')) openPalette(); }
-      else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'c') { e.preventDefault(); copy(); }
+      else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'c') { e.preventDefault(); if (!$('.ov')) copy(); else if (!$('.ov.guardov')) toast('Cierra esta ventana y copia'); }
       else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !$('.ov')) { e.preventDefault(); copy(); if (!$('.ov')) kbCopyAt = Date.now(); }
       // Ctrl+Enter, Enter (costumbre de confirmar el aviso): si se copió directo, ese Enter no abre nada
       else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !inField && !$('.ov') && Date.now() - kbCopyAt < 2500) { e.preventDefault(); kbCopyAt = 0; }
