@@ -5,7 +5,7 @@
 (function () {
   var P = 'endoinforme.v1.', L = window.localStorage, S = window.sessionStorage;
   // lo personal: cambia entero con cada médico. Lo demás (torre, fotos, voz, registro anónimo) es del equipo
-  var PERS = ['medicos', 'claves', 'settings', 'gustos', 'prefs', 'templates', 'tplname', 'tpluse', 'combos', 'ctxMine', 'usage', 'uso', 'lastloc', 'masop', 'titulos', 'fotoed', 'dxdicc', 'dxmacros', 'dxvoz', 'dxleer', 'dxtono', 'dxmodo', 'dxauto', 'dxpvoz', 'dxpkw', 'sinMapa', 'bienvenida', 'draft', 'draftT', 'aparte'];
+  var PERS = ['medicos', 'claves', 'settings', 'gustos', 'prefs', 'templates', 'tplname', 'tpluse', 'combos', 'ctxMine', 'usage', 'uso', 'lastloc', 'masop', 'titulos', 'fotoed', 'dxdicc', 'dxmacros', 'dxvoz', 'dxleer', 'dxtono', 'dxmodo', 'dxauto', 'dxpvoz', 'dxpkw', 'sinMapa', 'trazo', 'bienvenida', 'draft', 'draftT', 'aparte'];
   function get(k) { try { return JSON.parse(L.getItem(P + k) || 'null'); } catch (e) { return null; } }
   function foto() { var o = {}; PERS.forEach(function (k) { var v = L.getItem(P + k); if (v != null) o[k] = v; }); return o; }
   function poner(o) { PERS.forEach(function (k) { L.removeItem(P + k); }); PERS.forEach(function (k) { if (typeof o[k] === 'string') L.setItem(P + k, o[k]); }); }

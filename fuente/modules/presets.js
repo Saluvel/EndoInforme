@@ -71,7 +71,7 @@
   group = 'Sangrado y várices';
   var RIESGO = S(F('hem_riesgo'));
   var SANGRE = { contenido: 'hematina', tor_ep: '', tor_a: '' };
-  var TX_ULC = { forrest: 'IIa', size: '', numero: 'unica', prof: 'excavada', etiol: 'peptica', tx: ['adrenalina', 'clips'], adr_dil: '1:10.000', adr_ml: '', clips_n: '', tx_res: 'hemostasia' };
+  var TX_ULC = { forrest: 'IIa', size: '', numero: 'unica', prof: 'excavada', etiol: 'peptica', tx: ['adrenalina', 'clips'], adr_dil: '1:10.000', adr_ml: '', clips_n: '', tx_res: '' };
   P('pre_eda_hda_ulcera_gastrica', 'Sangrado digestivo alto: úlcera gástrica (Forrest, hemostasia)', 'hda hematemesis melena',
     { eda_datos: eda(['HDA']), estomago: S(F('hem_ulcera', merge(TX_ULC, { loc: 'antro', pared_g: 'curvatura menor' }), ['forrest', 'loc', 'pared_g', 'size', 'tx']), SANGRE), eda_proc: RIESGO, alta: ALTA_HOSP });
   // (conserva el id antiguo: las versiones propias guardadas desde esta plantilla siguen funcionando)
@@ -90,7 +90,7 @@
   P('pre_eda_mallory', 'Mallory-Weiss (desgarro, estigmas)', 'hda vomitos laceracion',
     { eda_datos: eda(['HDA']), esofago: S(F('hem_mallory', { estado: 'fibrina', size: '' }, ['estado', 'size'])), eda_proc: RIESGO, alta: ALTA_HOSP });
   P('pre_eda_dieulafoy', 'Dieulafoy gástrico (hemostasia)', 'hda vaso',
-    { eda_datos: eda(['HDA']), estomago: S(F('hem_dieulafoy', { estado: 'vaso', tx: ['adrenalina', 'clips'], clips_n: '', tx_res: 'hemostasia' }, ['estado', 'loc', 'tx']), SANGRE), eda_proc: RIESGO, alta: ALTA_HOSP });
+    { eda_datos: eda(['HDA']), estomago: S(F('hem_dieulafoy', { estado: 'vaso', tx: ['adrenalina', 'clips'], clips_n: '', tx_res: '' }, ['estado', 'loc', 'tx']), SANGRE), eda_proc: RIESGO, alta: ALTA_HOSP });
   P('pre_eda_gave_apc', 'Ectasia vascular antral, GAVE (argón plasma)', 'estomago en sandia apc anemia',
     { eda_datos: eda(['anemia']), estomago: S(F('hem_gave', { patron: 'estriado', ext: 'antro', tx: ['apc'], sesion: '', tx_res: 'sin_inc' }, ['patron', 'ext', 'sangrado'])), alta: ALTA_AMB });
   P('pre_eda_angiectasias', 'Angiectasias gástricas o duodenales (argón plasma)', 'angiodisplasias apc anemia',
@@ -215,7 +215,7 @@
   P('pre_col_actinica', 'Proctopatía actínica (telangiectasias, argón plasma)', 'radioterapia proctitis apc rectorragia',
     { col_datos: col(['Rectorragia']), recto: S(F('hem_actinica', { ext: '', sesion: '' }, ['telang', 'ext', 'sangrado'])), alta: ALTA_COL });
   P('pre_col_pospolipectomia', 'Sangrado post-polipectomía (hemostasia)', 'hdb diferido escara clips',
-    { col_datos: col(['Hemorragia digestiva baja']), colon: S(F('hem_pospolipectomia', { dias: '', tx: ['clips'], clips_n: '', tx_res: 'hemostasia' }, ['momento', 'proc', 'loc', 'estado', 'tx'])), alta: ALTA_HOSP });
+    { col_datos: col(['Hemorragia digestiva baja']), colon: S(F('hem_pospolipectomia', { dias: '', tx: ['clips'], clips_n: '', tx_res: '' }, ['momento', 'proc', 'loc', 'estado', 'tx'])), alta: ALTA_HOSP });
 
   group = 'Colitis y enfermedad inflamatoria';
   // los frascos (biopsias escalonadas) los arma el hallazgo: siguen a «Sugerir»/ileoscopia/eliminar (EII-2)

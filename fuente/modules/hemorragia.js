@@ -114,6 +114,14 @@
         return a.concat(C.filter(function (c) { return inc(v[c[1]], c[2]) && !hs(v[c[0]]) && (!ids[c[1]].show || ids[c[1]].show(v, ctx || {})); }).map(function (c) { return { text: nom + c[3], field: c[0] }; }));
       };
     }
+    // «Hemostasia lograda» la dice el médico: con terapia y sin resultado, se pregunta (v1.2.80)
+    if (ids.tx && ids.tx_res) {
+      var w1 = def.warn; def.warn = function (v, ctx, h) {
+        var a = w1 ? w1(v, ctx, h) : null; a = Array.isArray(a) ? a : a ? [a] : [];
+        if (!hs(v.tx) || hs(v.tx_res) || (ids.tx_res.show && !ids.tx_res.show(v, ctx || {})) || a.some(function (x) { return x && x.field === 'tx_res'; })) return a;
+        return a.concat([{ text: (def.numbered ? '' : String(def.label).replace(/\s*[(\/].*$/, '') + ': ') + 'Resultado de la terapia', field: 'tx_res' }]);
+      };
+    }
     EndoApp.finding(def);
   }
   function txFields(cfg) {
@@ -128,7 +136,7 @@
       { id: 'clips_n', label: 'Nº de hemoclips', type: 'num', min: 1, max: 20, step: 1, default: '', show: function (v) { return inc(v.tx, 'clips'); } },
       { id: 'bandas_tx', label: 'Nº de bandas', type: 'num', min: 1, max: 10, step: 1, default: '', show: function (v) { return inc(v.tx, 'banda'); } },
       { id: 'apc_w', label: 'Potencia APC', type: 'num', unit: 'W', min: 10, max: 100, step: 5, default: '', show: function (v) { return inc(v.tx, 'apc'); } },
-      { id: 'tx_res', label: 'Resultado', type: 'chips', default: cfg.res !== undefined ? cfg.res : 'hemostasia', options: RES, show: function (v) { return hs(v.tx); } },
+      { id: 'tx_res', label: 'Resultado', type: 'chips', default: cfg.res || '', options: RES, show: function (v) { return hs(v.tx); } },
     ];
   }
   function txParts(v, h) {
@@ -841,7 +849,7 @@
       { id: 'size', label: 'Tamaño', type: 'size' },
       { id: 'estado', label: 'Sangrado', type: 'chips', options: EST.concat([o('fibrina', 'Fondo fibrinoso', 'Base limpia con fibrina')]), default: 'fibrina' },
       { id: 'bx', label: 'Biopsias', type: 'bool', default: false },
-    ].concat(txFields({ def: [], opts: ['clips', 'adrenalina', 'bipolar', 'apc', 'polvo', 'banda'] })),
+    ].concat(txFields({ def: [], res: '', opts: ['clips', 'adrenalina', 'bipolar', 'apc', 'polvo', 'banda'] })),
     text: function (v, h, ctx) {
       var noun = { solitaria: 'una úlcera', estercoral: 'una úlcera de bordes netos', ahru: 'una úlcera', inespecifica: 'una úlcera' }[v.tipo] || 'una úlcera';
       var where = h.join(hs(v.pared) && v.pared !== 'circunferencial' ? 'En ' + v.pared : '', hs(v.dist) ? (hs(v.pared) && v.pared !== 'circunferencial' ? ', a ' : 'A ') + h.cm(v.dist) + ' del margen anal' + (hs(v.pared) && v.pared !== 'circunferencial' ? ',' : '') : '').replace(' ,', ',');

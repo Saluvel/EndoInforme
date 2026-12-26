@@ -41,7 +41,7 @@ function open(ex) {
   S.clk = mk('div', 'saclk', '0:00'); S.clk.setAttribute('role', 'timer'); S.clkS = mk('div', 'saclks'); S.bar = mk('div', 'sabar'); S.bar.appendChild(mk('i')); S.bar.title = 'Meta de calidad: promedio de 8 minutos';
   tx.appendChild(S.clkS); tx.appendChild(S.bar); S.rb = btn('btn sarb', '', '', function () { var r = ret(); S.auto = false; if (r.on) U.retiro.pause(); else if (r.any) U.retiro.start(); else go('ciego'); paint(); });
   tm.appendChild(S.clk); tm.appendChild(tx); tm.appendChild(S.rb); R.appendChild(tm);
-  var wb = mk('div', 'mwb'); R.appendChild(wb);
+  S.cta = mk('div', 'sacta'); S.cta.hidden = true; R.appendChild(S.cta); var wb = mk('div', 'mwb'); R.appendChild(wb);
   var g = mk('div', 'sag'); g.appendChild(L); g.appendChild(R); ov.appendChild(hd); ov.appendChild(g); document.body.appendChild(ov);
   ov.remove = close; // cualquier cierre (incluido el Esc general) apaga el video y devuelve el tema
   U.torre.label = photoLabel; if (U.carpeta) U.carpeta.label = photoLabel;
@@ -92,13 +92,13 @@ function paint() {
   S.clk.textContent = clk(ms);
   S.clkS.textContent = !colon() ? 'Tiempo de examen' : r.on ? 'Retiro en curso' : S.auto ? 'Retiro en pausa: terapéutica' : r.any ? 'Retiro en pausa' : S.retMs ? 'Retiro terminado' : 'El retiro parte al llegar al ciego';
   S.bar.firstChild.style.width = Math.min(100, ms / 4800) + '%'; S.rb.textContent = r.on ? 'Pausar' : r.any ? 'Seguir' : 'Llegué al ciego';
-  S.tag.textContent = S.seg ? reg(S.seg).name : ''; S.tag.hidden = !S.seg;
+  S.tag.textContent = S.seg ? reg(S.seg).name : ''; S.tag.hidden = !S.seg; haces();
   Array.prototype.forEach.call(S.track.children, function (b) { var id = b.getAttribute('data-s'), c = id === S.seg; b.classList.toggle('cur', c); if (c) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.classList.toggle('seen', !!S.seen[id]); });
 }
 function live() {
-  if (!S) return; autoPause(); var L = F.finds(); S.lvT.innerHTML = '';
+  if (!S) return; autoPause(); cuenta(); var L = F.finds(), ant = S.lvA, N = {}; S.lvT.innerHTML = '';
   if (!L.length) S.lvT.appendChild(mk('p', 'z', 'Sin hallazgos: el informe queda como examen normal.'));
-  L.forEach(function (x) { S.lvT.appendChild(mk('p', null, M.tight(M.upper(F.sum(x, false))))); }); S.lvT.scrollTop = 1e5;
+  L.forEach(function (x) { var t = M.tight(M.upper(F.sum(x, false))), p = mk('p', ant && ant[x.fi.uid] !== t ? 'nuevo' : null, t); N[x.fi.uid] = t; S.lvT.appendChild(p); }); S.lvA = N; var nv = S.lvT.querySelector('.nuevo'); if (nv) nv.scrollIntoView({ block: 'nearest' }); else S.lvT.scrollTop = 1e5;
 }
 function key(e) {
   if (!S || e.defaultPrevented || e.key !== 'Escape') return;
@@ -116,6 +116,63 @@ function finish() {
   if (S.W.uid || S.W.reg) S.W.home(); S.auto = false;
   if (ret().any) { S.retMs = U.retiro.ms(); U.retiro.stop(); }
   resumen();
+}
+// ---------- «La cuenta de la sala» (v1.2.80): cada clip, banda, ml o dosis se cuenta con un toque mientras pasa ----------
+// La ficha aparece solo con la terapia marcada (o el fármaco elegido). Mientras no se toca no hay número: queda por llenar.
+// Se guarda la hora de cada toque en state._cta; al informe va solo el total. Cuenta y recuerda, nunca opina sobre la dosis.
+var CT = [['adr_ml', 'tx', 'adrenalina', 'Adrenalina', 'ml', 1], ['clips_n', 'tx', 'clips', 'Hemoclips', '', 1], ['bandas_tx', 'tx', 'banda', 'Bandas', '', 1], ['bandas', 'txv', 'ligadura', 'Bandas', '', 1], ['esc_ml', 'txv', 'esclero', 'Esclerosante', 'ml', 1],
+  ['bandas', 'txg', 'ligadura', 'Bandas', '', 1], ['ciano_ml', 'txg', 'ciano', 'Cianoacrilato', 'ml', 0.5], ['clips', 'hemostasia', 'clips', 'Clips', '', 1]];
+var SED = { eda_datos: [['midazolam_mg', 'Midazolam', 'mg', 1], ['fentanilo_ug', 'Fentanilo', 'µg', 25]], col_datos: [['midaz', 'Midazolam', 'mg', 1], ['fenta', 'Fentanilo', 'µg', 25]] };
+var C = U.campo;
+function numero(x) { var n = parseFloat(String(x == null ? '' : x).replace(',', '.')); return isFinite(n) ? n : 0; }
+function coma(n) { return String(Math.round(n * 100) / 100).replace('.', ','); }
+function hora(t) { var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+function hace(t) { var s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? 'hace ' + s + 's' : s < 3600 ? 'hace ' + Math.floor(s / 60) + ' min' : 'a las ' + hora(t); }
+function campoV(sid, fi, id) { var s = M.SEC[sid], def = fi ? M.FIND[fi.fid] : s, f = def && (def.fields || []).filter(function (z) { return z.id === id; })[0]; if (!f) return null; try { return !f.show || f.show(fi ? fi.v : U.state().sections[sid].v, C.ctx(s, s.exam === 'both' ? S ? S.part : 'eda' : s.exam, fi || undefined)) ? f : null; } catch (e) { return null; } }
+function eventos(k) { var st = U.state(), T = st && st._cta; return T && T[k] || []; }
+function fichas() { // [{ k, sid, fi, id, n: nombre, de: a qué hallazgo, u: unidad, p: paso, v: valor, hab: dosis habitual sin contar }]
+  var o = [], st = U.state(), sec = st.sections, qi = null;
+  ['eda_datos', 'col_datos'].forEach(function (sid) {
+    if (!sec[sid] || !S || (sid === 'col_datos') !== (st.exam === 'colono')) return; SED[sid].forEach(function (x) {
+      if (!campoV(sid, null, x[0])) return; var k = sid + '||' + x[0], v = sec[sid].v[x[0]], E = eventos(k), hab = false;
+      if (HAS(v) && !E.length) { qi = qi || U.hoja.qualityItems(); hab = qi.some(function (q) { return q.sec === sid && q.fid === x[0] && !q.ok; }); }
+      o.push({ k: k, sid: sid, fi: null, id: x[0], n: x[1], de: '', u: x[2], p: x[3], v: v, hab: hab, sed: 1 });
+    });
+  });
+  F.finds().forEach(function (x) {
+    CT.forEach(function (c) { var t = x.fi.v[c[1]]; if (!(Array.isArray(t) ? t.indexOf(c[2]) >= 0 : t === c[2]) || !campoV(x.sec, x.fi, c[0]) || !campoV(x.sec, x.fi, c[1])) return; o.push({ k: x.sec + '|' + x.fi.uid + '|' + c[0], sid: x.sec, fi: x.fi, id: c[0], n: c[3], de: x.def.label.replace(/\s*[(\/].*$/, ''), u: c[4], p: c[5], v: x.fi.v[c[0]] }); });
+    var r = campoV(x.sec, x.fi, 'tx_res'); if (r) o.push({ k: x.sec + '|' + x.fi.uid + '|tx_res', sid: x.sec, fi: x.fi, id: 'tx_res', n: 'Resultado', de: x.def.label.replace(/\s*[(\/].*$/, ''), res: r.options, v: x.fi.v.tx_res });
+  });
+  return o;
+}
+function escribe(f, v) {
+  var st = U.state(); if (f.fi) { f.fi.v[f.id] = v; C.dicho(f.fi.uid, f.id); } else { st.sections[f.sid].v[f.id] = v; st._qc = st._qc || {}; st._qc[f.sid + '|' + f.id] = 1; }
+  S.gira = f.k; U.hoja.refresh(); if (f.fi && S.W.uid === f.fi.uid) S.W.edit(f.fi.uid);
+}
+function suma(k, d) {
+  var f = fichas().filter(function (x) { return x.k === k; })[0]; if (!f) return; M.snapshot(); var st = U.state(); st._cta = st._cta || {}; var E = st._cta[k] = (st._cta[k] || []).slice(), v = f.hab ? 0 : numero(f.v);
+  if (d > 0) { E.push([Date.now(), f.p]); v += f.p; } else { var u = E.pop(); v = Math.max(0, v - (u ? u[1] : f.p)); }
+  if (!E.length) delete st._cta[k]; S.sube = d > 0; escribe(f, v > 0 ? Math.round(v * 100) / 100 : '');
+}
+function sinEvento(k, i) { var f = fichas().filter(function (x) { return x.k === k; })[0], st = U.state(), E = eventos(k); if (!f || !E[i]) return; M.snapshot(); var v = Math.max(0, numero(f.v) - E[i][1]); st._cta[k] = E.filter(function (z, j) { return j !== i; }); if (!st._cta[k].length) delete st._cta[k]; S.sube = false; escribe(f, v > 0 ? Math.round(v * 100) / 100 : ''); }
+function cuenta() {
+  if (!S || !S.cta) return; var L = fichas(), gira = S.gira, ab = S.lista; S.gira = ''; S.cta.hidden = !L.length; S.cta.innerHTML = ''; var haySed = L.some(function (f) { return f.sed; }), hayTx = L.some(function (f) { return !f.sed; }); S.cta.classList.toggle('solo', haySed && !hayTx);
+  L.sort(function (a, b) { return (a.sed || 0) - (b.sed || 0); }).forEach(function (f) {
+    var c = mk('div', 'sacf' + (f.sed ? ' sed' : '') + (f.res ? ' res' : '')), E = eventos(f.k), hay = HAS(f.v), h = mk('div', 'sacn'); c.setAttribute('data-k', f.k); h.appendChild(mk('b', null, f.n)); if (f.de && L.filter(function (z) { return z.de && z.de !== f.de; }).length) h.appendChild(mk('small', null, f.de)); c.appendChild(h);
+    if (f.res) {
+      var g = mk('div', 'sacr'); f.res.forEach(function (r) { var b = btn('chip' + (f.v === r.v ? ' on' : ''), r.label, r.hint || '', function () { M.snapshot(); escribe(f, f.v === r.v ? '' : r.v); }); b.setAttribute('aria-pressed', f.v === r.v); g.appendChild(b); }); c.appendChild(g); S.cta.appendChild(c); return;
+    }
+    var n = mk('div', 'sacv2' + (hay ? f.hab ? ' lz' : '' : ' vac')), t = mk('span', gira === f.k ? S.sube ? 'rueda' : 'baja' : null, hay ? coma(numero(f.v)) : '0'); n.appendChild(t); if (f.u) n.appendChild(mk('i', null, f.u)); c.appendChild(n);
+    var e = btn('sach', '', E.length ? 'Ver las horas o quitar una' : '', function () { if (!eventos(f.k).length) return; S.lista = S.lista === f.k ? '' : f.k; cuenta(); }); e.setAttribute('data-t', E.length ? E[E.length - 1][0] : ''); e.textContent = E.length ? hace(E[E.length - 1][0]) : f.hab ? 'habitual, sin contar' : hay ? 'escrito a mano' : 'nada aún'; c.appendChild(e);
+    var w = mk('div', 'sacb'), mas = btn('btn primary', '+' + coma(f.p) + (f.u && f.p !== 1 ? '' : ''), 'Sumar ' + coma(f.p) + (f.u || '') + ' de ' + f.n.toLowerCase(), function () { suma(f.k, 1); }), men = f.hab ? btn('btn', '✓ ' + coma(numero(f.v)), 'Confirmar la dosis habitual sin contarla', function () { M.snapshot(); escribe(f, f.v); }) : btn('btn', '−', 'Quitar el último', function () { suma(f.k, -1); });
+    if (!f.hab && !hay) men.disabled = true; mas.setAttribute('aria-label', 'Sumar ' + coma(f.p) + (f.u || '') + ' de ' + f.n); men.setAttribute('aria-label', f.hab ? 'Confirmar ' + coma(numero(f.v)) + f.u + ' de ' + f.n : 'Quitar el último de ' + f.n); w.appendChild(men); w.appendChild(mas); if (gira === f.k && S.sube) mas.classList.add('late'); c.appendChild(w);
+    if (ab === f.k && E.length) { var p = mk('div', 'sacl'); E.forEach(function (x, i) { var r = mk('span', null, hora(x[0]) + ' · ' + coma(x[1]) + (f.u || '')); r.appendChild(btn('', '✕', 'Quitar', function () { sinEvento(f.k, i); })); p.appendChild(r); }); c.appendChild(p); }
+    S.cta.appendChild(c);
+  });
+}
+function haces() { if (S.hz === Math.floor(Date.now() / 1000)) return; S.hz = Math.floor(Date.now() / 1000); Array.prototype.forEach.call(S.cta ? S.cta.querySelectorAll('.sach[data-t]') : [], function (e) { var t = +e.getAttribute('data-t'); if (t) e.textContent = hace(t); }); }
+function registro() { // para la hoja de enfermería: qué y a qué hora
+  return fichas().filter(function (f) { return !f.res && eventos(f.k).length; }).map(function (f) { return f.n + ' ' + coma(numero(f.v)) + (f.u || '') + ': ' + eventos(f.k).map(function (x) { return hora(x[0]) + (f.p === x[1] && !f.u ? '' : ' (' + coma(x[1]) + (f.u || '') + ')'); }).join(', '); });
 }
 // ---------- segmentos que nadie marcó (v1.2.79): el informe los daría por normales sin que el médico lo haya dicho ----------
 var HASTA = { recto: 'recto', sigma: 'colon sigmoides', desc: 'colon descendente', espl: 'ángulo esplénico', transv: 'colon transverso', hep: 'ángulo hepático', asc: 'colon ascendente' };
@@ -187,6 +244,7 @@ function resumen() {
     if (p === 'eda' || k || ileo) bb.appendChild(btn('btn', p === 'eda' ? (M.length === 1 ? 'No lo exploré' : 'No los exploré') : k ? 'Llegué hasta ' + HASTA[k] : 'Sin ileoscopia', 'El informe lo dice así', function () { noExplore(p, k ? M.filter(function (id) { return SEGS.colono.indexOf(id) < SEGS.colono.indexOf(k); }) : ileo ? ['ileon'] : M); }));
     bx.appendChild(bb); c.appendChild(bx);
   });
+  var rg = registro(); if (rg.length) { var rb = mk('div', 'sareg'); rb.appendChild(mk('b', null, 'Lo que se contó')); rg.forEach(function (t) { rb.appendChild(mk('p', null, t)); }); c.appendChild(rb); }
   miss.forEach(function (x) { c.appendChild(btn('sams', F.sum(x) + '. Falta: ' + F.miss(x).join(', '), 'Completar', function () { back(); S.W.edit(x.fi.uid); })); });
   if (col && mi < 1) c.appendChild(mk('p', 'sanr', 'No se midió el retiro: el informe queda con el tiempo que escribas en «Tiempo de retiro».'));
   var ft = mk('div', 'saft'); ft.appendChild(btn('btn primary', 'Revisar el informe', '', close)); if (U.fotoed && U.fotos.count()) ft.appendChild(btn('btn', 'Editar las fotos', 'Luz, recorte, flechas y medidas antes de cerrar el informe', function () { U.fotoed.open(); })); ft.appendChild(btn('btn ghost', 'Volver a la sala', '', back)); c.appendChild(ft); d.appendChild(c); S.ov.appendChild(d); ft.firstChild.focus();
@@ -212,4 +270,4 @@ function scan() {
   tb.insertBefore(t, tb.firstChild);
 }
 (function boot() { var t = document.querySelector('.top'); if (!t) return setTimeout(boot, 50); scan(); try { new MutationObserver(scan).observe(document.body, { childList: true }); new MutationObserver(scan).observe(t, { childList: true, subtree: true }); } catch (e) { } })();
-U.sala = { open: open, close: close, go: function (id) { if (S) go(id); }, isOpen: function () { return !!S; } };
+U.sala = { open: open, close: close, go: function (id) { if (S) go(id); }, fichas: function () { return S ? fichas() : []; }, suma: suma, isOpen: function () { return !!S; } };

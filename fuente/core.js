@@ -2298,6 +2298,7 @@
     if (nEmp) chips.appendChild(el('button', { class: 'qc go', type: 'button', text: 'Llenar ' + pl(nEmp, 'dato', 'datos') + ' ›', title: 'Te lleva a cada dato que falta, uno por uno', onclick: function () { qwStart(); } }));
     if (nDef) chips.appendChild(el('button', { class: 'qc ' + (nEmp ? 'lnk' : 'go'), type: 'button', text: 'Pasar a tinta', title: 'Todo lo que está en lápiz es correcto: confirmarlo de una vez (lo que falta por llenar sigue pendiente)', onclick: function () { aTinta(); } }));
     body.appendChild(chips); q.appendChild(body);
+    try { if (window.EndoUI.preguntan) window.EndoUI.preguntan.pinta(q); } catch (e) { console.error(e); }
     markFields(it);
     try { if (window.EndoUI.tinta) window.EndoUI.tinta.pinta(it); } catch (e) { console.error(e); }
   }
@@ -3209,7 +3210,7 @@
 
   // ---------- templates ----------
   function templates() { var T = lsGet(LS.tpl, []); return Array.isArray(T) ? T.filter(function (t) { return isObj(t) && isObj(t.state); }) : []; }
-  function stripState(st) { var c = clone(st); delete c._fab; delete c._rid; delete c._mapa; delete c._qc; delete c._ctx; delete c._fr; delete c._frOff; delete c._falta; delete c._cop; delete c._cp; Object.keys(c.sections).forEach(function (k) { delete c.sections[k]._min; if (SEC[k] && SEC[k].kind === 'footer' && c.sections[k].on === false && !gusOn(footKey(SEC[k]))) delete c.sections[k].on; /* apagada por gusto del usuario, no por la plantilla */ (c.sections[k].findings || []).forEach(function (f) { delete f._tag; delete f._min; delete f._s; if (isObj(f.ask)) f.ask = Object.keys(f.ask); }); });
+  function stripState(st) { var c = clone(st); delete c._fab; delete c._rid; delete c._mapa; delete c._qc; delete c._ctx; delete c._fr; delete c._frOff; delete c._falta; delete c._cop; delete c._cp; delete c._cta; delete c._pgx; Object.keys(c.sections).forEach(function (k) { delete c.sections[k]._min; if (SEC[k] && SEC[k].kind === 'footer' && c.sections[k].on === false && !gusOn(footKey(SEC[k]))) delete c.sections[k].on; /* apagada por gusto del usuario, no por la plantilla */ (c.sections[k].findings || []).forEach(function (f) { delete f._tag; delete f._min; delete f._s; if (isObj(f.ask)) f.ask = Object.keys(f.ask); }); });
     // lo escrito a mano sobre este paciente no viaja a los siguientes (al editar una plantilla sí se guarda: ahí es intencional)
     if (!tplEdit) [['eda_datos', ['indicacion_otra', 'derivante']], ['col_datos', ['indic_txt', 'derivante']]].forEach(function (x) { var sv = c.sections[x[0]] && c.sections[x[0]].v; if (sv) x[1].forEach(function (k) { if (sv[k]) sv[k] = ''; }); });
     return c; }
@@ -3677,7 +3678,7 @@
       var c = campoDe(x); if (!c) return null;
       return (x.bost ? ['bost_d', 'bost_t', 'bost_i'] : [x.fid]).map(function (fid) {
         var y = x.bost ? { sec: x.sec, fid: fid } : x, cc = x.bost ? campoDe(y) : c, k = 'q:' + (x.bost ? x.sec + '|' + fid : qwKey(x)), r = el('div', { class: 'dcrow dcf' + (/^(multi|locs)$/.test(cc.f.type) ? ' dcm2' : '') }); r._k = k; r._x = x;
-        r.appendChild(el('a', { class: 'dcl', href: '#', text: x.bost ? 'Boston · ' + { bost_d: 'derecho', bost_t: 'transverso', bost_i: 'izquierdo' }[fid] : x.label, title: 'Ir a este dato en el editor', onclick: function (e) { e.preventDefault(); goQ(x); } }));
+        r.appendChild(el('a', { class: 'dcl', href: '#', text: x.bost ? 'Boston · ' + { bost_d: 'derecho', bost_t: 'transverso', bost_i: 'izquierdo' }[fid] : T && window.EndoUI.preguntan ? window.EndoUI.preguntan.voz(x) || x.label : x.label, title: 'Ir a este dato en el editor', onclick: function (e) { e.preventDefault(); goQ(x); } }));
         var host = el('div', { class: 'dcv' }), hay = function () { var z = cc.v[fid]; return cc.f.type === 'bool' ? !!done[k] : h.has(z) && (!Array.isArray(z) || z.length > 0); };
         var tras = function (f) { ult = f; sucio = true; if (hay()) done[k] = true; else delete done[k]; refresh(); remira(); upd(); if (T && T.ve) T.ve(x, cc.fi); };
         if (cc.f.type === 'bool') ['Sí', 'No'].forEach(function (t, i) { host.appendChild(el('button', { class: 'chip', type: 'button', text: t, onclick: function (e) { snapshot(); Array.prototype.forEach.call(host.children, function (z) { z.classList.toggle('on', z === e.currentTarget); }); cc.v[fid] = !i; if (cc.fi) dicho(cc.fi, fid); done[k] = true; tras(cc.f); } })); });

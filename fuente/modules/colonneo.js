@@ -172,7 +172,7 @@
     } catch (e) { return ''; }
   }
   function tatTxt(v, h) {
-    if (!has(v.tatuaje) || v.tatuaje === 'no') return '';
+    if (!has(v.tatuaje) || v.tatuaje === 'no') return v.tatuaje === 'no' && v.tat_no === true ? 'No se realiza tatuaje.' : '';
     var cm = has(v.tat_cm) ? n2s(v.tat_cm) + ' cm ' : '';
     var where;
     if (v.tatuaje === 'distal') where = cm + 'distal a la lesión';
@@ -300,6 +300,7 @@
       { id: 'biopsias', label: 'Biopsias', type: 'bool', default: false, show: function (v) { return v.reseccion === 'no'; } },
       { id: 'tatuaje', label: 'Tatuaje', type: 'chips', options: TATUAJE, default: 'no', show: function (v) { return v.reseccion === 'no'; } },
       { id: 'tat_cm', label: 'Tatuaje a (cm)', type: 'num', unit: 'cm', min: 1, max: 10, step: 1, default: '', show: function (v) { return v.reseccion === 'no' && has(v.tatuaje) && v.tatuaje !== 'no'; } },
+      { id: 'tat_no', label: 'Dejar escrito «No se realiza tatuaje»', type: 'bool', default: false, show: function (v) { return v.reseccion === 'no' && v.tatuaje === 'no'; } },
       { id: 'endoloop', label: 'Endoloop previo', type: 'bool', default: false, show: function (v) { return (v.paris === '0-Ip' || v.paris === '0-Isp') && v.reseccion !== 'no'; } },
       // sin default: en asa caliente no siempre se inyecta (no afirmar lo no hecho); en EMR/ESD se redacta "previa inyección submucosa" aunque no se detalle la solución
       { id: 'inyeccion', label: 'Inyección submucosa', type: 'multi', options: INYECCION, default: [], show: function (v) { return v.reseccion === 'EMR' || v.reseccion === 'asa caliente' || v.reseccion === 'ESD'; } },
@@ -608,6 +609,7 @@
       { id: 'recup', label: 'Pieza recuperada', type: 'chips', options: ['sí', 'no'], default: 'sí', show: function (v) { return has(v.manejo) && v.manejo !== 'no'; } },
       { id: 'tatuaje', label: 'Tatuaje', type: 'chips', options: TATUAJE, default: 'no' },
       { id: 'tat_cm', label: 'Tatuaje a (cm)', type: 'num', unit: 'cm', min: 1, max: 10, step: 1, default: '', show: function (v) { return has(v.tatuaje) && v.tatuaje !== 'no'; } },
+      { id: 'tat_no', label: 'Dejar escrito «No se realiza tatuaje»', type: 'bool', default: false, show: function (v) { return v.tatuaje === 'no'; } },
       { id: 'biopsias', label: 'Biopsias', type: 'bool', default: false, hint: 'Se desaconseja biopsiar LST candidatas a resección endoscópica (fibrosis submucosa); biopsiar solo áreas sospechosas' },
       { id: 'dist', key: true, label: 'Distancia margen anal', type: 'num', unit: 'cm', min: 0, max: 150, step: 1, default: '', show: function (v, ctx) { return !distHide(v, ctx); } },
     ],
@@ -724,6 +726,7 @@
       { id: 'nb', label: 'Nº muestras', type: 'num', min: 1, max: 20, step: 1, default: '', show: function (v) { return !!v.biopsias; } },
       { id: 'tatuaje', label: 'Tatuaje', type: 'chips', options: TATUAJE, default: 'no' },
       { id: 'tat_cm', label: 'Tatuaje a (cm)', type: 'num', unit: 'cm', min: 1, max: 10, step: 1, default: '', show: function (v) { return has(v.tatuaje) && v.tatuaje !== 'no'; } },
+      { id: 'tat_no', label: 'Dejar escrito «No se realiza tatuaje»', type: 'bool', default: false, show: function (v) { return v.tatuaje === 'no'; } },
     ],
     text: function (v, h, ctx) {
       var attrs = [];
