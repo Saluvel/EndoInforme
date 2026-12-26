@@ -33,12 +33,13 @@ function lista(fi, sec) { // { quien, L: [preguntas] }
   return { quien: P[0], L: P[1] };
 }
 function dicha(fi, p) { var x = fi.v[p.f]; if (fi._pg && fi._pg[p.f]) return true; if (!fi._s) return true; if (p.f === 'tatuaje' || p.no) return x === true || typeof x === 'string' && hay(x) && x !== 'no' && !C.enLapiz(fi, p.f) || !!(p.no && fi.v[p.no]); return hay(x) && !C.enLapiz(fi, p.f); }
+function noVe(fi, p) { return fi.v.estenosis === 'infranqueable' && fi.v[p.f] !== true && (p.no === 'piloro_no' || p.no === 'ueg_no' && fi.fid === 'les_neo_esofagica_avanzada'); } // el equipo no pasó: lo que está más allá no se vio
 function visible(s, ex, fi, id) { var f = (M.FIND[fi.fid].fields || []).filter(function (z) { return z.id === id; })[0]; try { return f && (!f.show || f.show(fi.v, C.ctx(s, ex, fi))) ? f : null; } catch (e) { return null; } }
 function todas() { // todos los hallazgos que preguntan, en orden: [{ s, fi, quien, L: [{f, q, def, ok}] }]
   var st = U.state(), o = []; if (!st || C.plantilla()) return o;
   C.examList().forEach(function (ex) { C.secs(ex).forEach(function (s) { var ss = st.sections[s.id]; if (!ss) return; ss.findings.forEach(function (fi) {
     var P = M.FIND[fi.fid] && lista(fi, s.id); if (!P) return; var L = [];
-    P.L.forEach(function (p) { var f = visible(s, ex, fi, p.f); if (!f || L.length >= 4) return; var ok = dicha(fi, p), m = p.mas; L.push({ f: p.f, p: p, def: f, ok: ok }); if (ok && m && hay(fi.v[p.f]) && fi.v[p.f] !== 'no') { var g = visible(s, ex, fi, m.f); if (g && !dicha(fi, m)) { L[L.length - 1] = { f: m.f, p: m, def: g, ok: false }; } } });
+    P.L.forEach(function (p) { var f = visible(s, ex, fi, p.f); if (!f || L.length >= 4 || noVe(fi, p)) return; var ok = dicha(fi, p), m = p.mas; L.push({ f: p.f, p: p, def: f, ok: ok }); if (ok && m && hay(fi.v[p.f]) && fi.v[p.f] !== 'no') { var g = visible(s, ex, fi, m.f); if (g && !dicha(fi, m)) { L[L.length - 1] = { f: m.f, p: m, def: g, ok: false }; } } });
     if (L.length) o.push({ s: s, ex: ex, fi: fi, quien: P.quien, L: L });
   }); }); });
   return o;
@@ -50,7 +51,7 @@ function turno() { var T = todas(); for (var i = 0; i < T.length; i++) for (var 
 function pon(t, val, desde, rot) {
   var g = t.g, fi = g.fi, p = t.q.p; foco(); M.snapshot(); fi._pg = fi._pg || {}; fi._pg[p.f] = 1;
   if (t.q.def.type === 'bool') { fi.v[p.f] = val === 'si'; if (p.no) fi.v[p.no] = val !== 'si'; }
-  else { fi.v[p.f] = val; if (p.no) fi.v[p.no] = val === 'no'; if (p.f === 'esten' && val === 'no pasa' && /proximal/.test(String(fi.v.tatuaje || ''))) { fi.v.tatuaje = 'no'; delete fi._pg.tatuaje; } }
+  else { fi.v[p.f] = val; if (p.no) fi.v[p.no] = val === 'no'; if (p.f === 'esten' && val === 'no pasa' && /proximal/.test(String(fi.v.tatuaje || ''))) { fi.v.tatuaje = 'no'; delete fi._pg.tatuaje; } if (p.f === 'estenosis' && val === 'infranqueable') g.L.forEach(function (x) { if (noVe(fi, x.p)) { fi.v[x.p.no] = false; delete fi._pg[x.f]; } }); }
   if (fi._s && fi._s[p.f] === undefined) fi._s[p.f] = 1; C.dicho(fi.uid, p.f); ULT = { uid: fi.uid, f: p.f }; var a = desde && desde.getBoundingClientRect(), antes = marcas(); U.hoja.guarda(); U.rapido.renderAll();
   var q = document.querySelector('#qual'), mv = !!(window.matchMedia && window.matchMedia('(max-width: 820px)').matches); if (!mv && U.trazo && U.trazo.ve) { U.trazo.ve({ sec: g.s.id, uid: fi.uid, fid: p.f }, fi, q); setTimeout(function () { vuela(a, antes, rot); }, quieto() ? 0 : 260); } else vuela(a, antes, rot);
 }

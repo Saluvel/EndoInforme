@@ -56,7 +56,7 @@ function locOf(def, fi) {
   return '';
 }
 // hallazgos sin campo de ubicación: la región se expresa en un campo de opciones (distribución, extensión, tipo)
-var REGOPT = { eso_sup: ['tercio superior'], eso_med: ['tercio medio', 'tercios medio e inferior'], eso_inf: ['tercio inferior'], fondo: ['fúndica', 'fondo', 'corporal'], cuerpo: ['corporal', 'cuerpo'], antro: ['antral', 'antro'], bulbo: ['bulbar', 'bulbo'], d2: ['postbulbar', 'segunda porción'] };
+var REGOPT = { eso_sup: ['tercio superior'], eso_med: ['tercio medio', 'tercios medio e inferior'], eso_inf: ['tercio inferior'], fondo: ['fúndica', 'fondo'], cuerpo: ['corporal', 'cuerpo'], antro: ['antral', 'antro'], bulbo: ['bulbar', 'bulbo'], d2: ['postbulbar', 'segunda porción'] };
 var REGFLD = ['distr', 'ext', 'tipo', 'segs']; // segs (Crohn por segmentos): no se toma del mapa → aviso
 function optVals(f) { return (f.options || []).map(function (o) { return typeof o === 'object' ? o.v : o; }); }
 function regOpt(def, r) {
@@ -486,16 +486,22 @@ function addAt(r, fid, q) {
       if (val) {
         if (f.type === 'locs') fi.v[f.id] = [val]; else fi.v[f.id] = val;
         // «Bulbo» tocado y la lista solo ofrece «bulbo cara anterior»: la cara no la dijo nadie, queda en gris por confirmar
-        if (AFINA.test(M.norm(val).replace(new RegExp(M.norm(r.name).replace(/[^a-z ]/g, '.'), 'g'), ' '))) { if (fi._s) fi._s[f.id] = JSON.stringify(fi.v[f.id]); } else UI.campo.dicho(uid, f.id); M.renderAll();
+        var resto = M.norm(val); [r.name, r.name.split(',').pop().trim()].forEach(function (n) { resto = resto.split(M.norm(n)).join(' '); }); // «Esófago, tercio medio» y «tercio medio» son el mismo sitio
+        if (AFINA.test(resto)) { if (fi._s) fi._s[f.id] = JSON.stringify(fi.v[f.id]); } else UI.campo.dicho(uid, f.id); M.renderAll();
       }
     }
     var warn = false;
-    if (!f) {
+    if (fid === 'eii_cu') { // la colitis no es un punto: llega al menos hasta lo tocado; queda en gris por confirmar
+      var hs = Object.keys(HASTACU).filter(function (k) { return HASTACU[k] === r.id; }).pop(), fh = (def.fields || []).filter(function (x) { return x.id === 'hasta'; })[0];
+      if (hs === 'unión rectosigmoidea') hs = 'recto superior';
+      if (hs && fh && optVals(fh).indexOf(hs) >= 0) { fi.v.hasta = hs; if (fi._s) fi._s.hasta = JSON.stringify(hs); val = 'hasta ' + hs; M.renderAll(); } else warn = true;
+    } else if (!f) {
       // sin campo de ubicación: usar la distribución/extensión equivalente; si no hay, avisar que la ubicación no se tomó del mapa
       var ro = regOpt(def, r);
       if (ro) { fi.v[ro.f.id] = ro.val; UI.campo.dicho(uid, ro.f.id); val = (ro.f.label || '') + ': ' + ro.val; M.renderAll(); }
       else if ((def.fields || []).some(function (x) { return REGFLD.indexOf(x.id) >= 0; }) || ['bulbo', 'd2', 'cuerpo', 'fondo', 'angulo', 'eso_sup', 'eso_med'].indexOf(r.id) >= 0 || (r.id !== DEFREG[r.sec] && ALL.filter(function (x) { return x.sec === r.sec; }).length > 1)) warn = true;
     }
+    if (FIJA[fid] && FIJA[fid] !== r.id) warn = true;
     if (q) { if (q.mp || q.like) M.renderAll(); q.warn = warn; return uid; }
     var sec = document.getElementById('sec-' + r.sec); if (sec) sec.classList.remove('collapsed');
     M.flashFind(uid, true);

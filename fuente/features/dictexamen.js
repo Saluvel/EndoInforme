@@ -23,7 +23,7 @@ try { if (DM && SR && localStorage.getItem('endoinforme.v1.dxmotor') === 'dev') 
 // o al empezar otro informe
 var draft = '';
 var gSaved = null; // respuestas del dictado dirigido sin aplicar (solo en memoria)
-document.addEventListener('endo:newreport', function () { draft = ''; });
+document.addEventListener('endo:newreport', function () { draft = ''; gSaved = null; });
 
 var norm = LX.norm, own = LX.own;
 function mk(tag, a, kids) {

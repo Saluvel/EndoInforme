@@ -145,7 +145,7 @@ function recibe(o, s) {
   visto = huella(); recargar = true; // la recarga espera a que termine de subir (pinta)
 }
 function enInicio() { return document.body.classList.contains('at-home') && !document.querySelector('.ov, .usrov, .acclock:not(.acclk), .rspov'); }
-function quizasRecarga() { if (recargar && enInicio() && !document.querySelector('.acclock')) { recargar = false; irse = true; location.reload(); } }
+function quizasRecarga() { if (recargar && !(window.EndoUI && EndoUI.enMemoria && EndoUI.enMemoria()) /* nombre, RUT y fotos solo viven en esta página */ && enInicio() && !document.querySelector('.acclock')) { recargar = false; irse = true; location.reload(); } }
 // al abrir y al volver a la app: lo nuevo de los otros equipos
 function traer() {
   if (!mio() || !Z.tok) return Promise.resolve(false);
@@ -175,7 +175,7 @@ function instalar(n, ses, o, extra) {
     var casa = previo && previo.m === 'visita' ? N.get('nubeCasa') : antes; V = valores(o, null);
     if (extra && extra.d && !V.draft) { V.draft = extra.d; V.draftT = extra.t; }
     if (extra && extra.a && !V.aparte) V.aparte = extra.a;
-    if (!previo || previo.m !== 'visita') { delete casa.draft; delete casa.draftT; } // el informe del anterior no se guarda aparte
+    if (!previo || previo.m !== 'visita') { delete casa.draft; delete casa.draftT; if (extra && extra.a) delete casa.aparte; } // el informe del anterior no se guarda aparte
     nuevo.nubeCasa = casa;
   } else { V = valores(o, perfiles().list); ['uso', 'lastloc', 'draft', 'draftT', 'aparte', 'sinMapa'].forEach(function (k) { if (antes[k] != null) V[k] = antes[k]; }); }
   try {
@@ -230,7 +230,7 @@ function crear(user, pass, propio) {
       return pedir('POST', '/v1/crear', { id: id, auth: q[1].auth, rauth: q[2].auth, w: c[0], rw: c[1], d: c[2], propio: !!propio }).then(function (r) {
         var ses = { tok: r.tok, dek: b64(dek), rev: r.rev, base: o, eq: o.eq }, n = { m: propio ? 'propio' : 'visita', u: user, id: id, p: a.id };
         // en un box, el usuario que ya existía aquí se queda como estaba; la cuenta sigue encima, de visita
-        instalar(n, ses, o, propio ? null : { d: L.getItem(P + 'draft'), t: L.getItem(P + 'draftT') || '' }); leeSes(); visto = huella(); return cod;
+        instalar(n, ses, o, propio ? null : { d: L.getItem(P + 'draft'), t: L.getItem(P + 'draftT') || '', a: L.getItem(P + 'aparte') }); leeSes(); visto = huella(); return cod;
       });
     });
   });

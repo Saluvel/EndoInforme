@@ -512,6 +512,8 @@
         var g = kimuraGrado(v);
         out.push(h.sent('Se aprecia mucosa pálida y adelgazada, con visibilidad del patrón vascular submucoso, de aspecto endoscópico atrófico, Kimura-Takemoto', v.kimura + (g ? ' (' + g + '),' : ','), KIMURA[v.kimura]));
         if (!ctx.hasFindings && !v.nodular && !limR) out.push('Sin erosiones, úlceras ni lesiones elevadas o deprimidas.');
+      } else if (!ctx.hasFindings && sinVer(ctx).length && !limR && !plastia) {
+        out.push(mucosaConHallazgos(h, ctx, operado, v.nodular)); // hay regiones que no exploró: solo se describen las que vio
       } else if (!ctx.hasFindings && limR) {
         out.push('En las áreas visualizadas, mucosa gástrica de color y relieve conservados.');
       } else if (!ctx.hasFindings && plastia) {

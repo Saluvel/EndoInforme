@@ -57,6 +57,7 @@ function tubo() { // colon estirado, del ciego al recto: un tramo por columna
 }
 
 // ---------- medidas ----------
+function encima(o) { var L = document.querySelectorAll('.ov'); return L[L.length - 1] !== o; } // hay otra ventana sobre esta
 function H() { return B.tab.clientHeight; }
 function W() { return B.tab.clientWidth; }
 function yDe(mm) { var t = N - 1; if (mm <= 3) t = (mm - 3) / 4; else if (mm >= 20) t = N - 1 + Math.min(.5, (mm - 20) / 40); else for (var i = 0; i < N - 1; i++) if (mm <= TAM[i + 1]) { t = i + (mm - TAM[i]) / (TAM[i + 1] - TAM[i]); break; } return H() * (1 - (t + .5) / N); }
@@ -74,7 +75,7 @@ function cambia(u, f, sigue) { // f(fi) cambia el hallazgo; una sola marca para 
 }
 function di(fi, id, v) { fi.v[id] = v; C.dicho(fi.uid, id); }
 function lleva(fi, sec, s) { // a otro segmento; del colon al recto (o al revés) cambia de sección
-  var g = SEG[s], S = U.state().sections; if (g.s !== sec) { var A = S[sec].findings; A.splice(A.indexOf(fi), 1); S[g.s].findings.push(fi); fi.v.dist = ''; delete fi.ot; delete fi.oc; delete fi.ob; }
+  var g = SEG[s], S = U.state().sections; if (g.s !== sec) { var A = S[sec].findings; A.splice(A.indexOf(fi), 1); S[g.s].findings.push(fi); fi.v.dist = ''; } /* el texto escrito a mano se queda: el aviso de abajo ofrece el nuevo */
   di(fi, 'loc', g.l); delete fi.mp; delete fi.reg;
 }
 function situa(p, s, mm) { // el pólipo que se arrastró o que estaba por ubicar
@@ -191,7 +192,7 @@ function gesto() {
 // teclado: flechas para moverse, Enter pone, números cambian el tamaño, Supr quita
 var cur = null, dig = '', digT = 0;
 function teclas(e) {
-  if (!B || document.querySelector('.ov:not(.tbov)')) return; var t = e.target, inp = t && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName), z = (e.ctrlKey || e.metaKey) && !e.altKey;
+  if (!B || encima(B.ov)) return; var t = e.target, inp = t && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName), z = (e.ctrlKey || e.metaKey) && !e.altKey;
   if (z && e.key.toLowerCase() === 'z' && !e.shiftKey && !inp) { e.preventDefault(); e.stopPropagation(); M.undo(); B.sel = ''; pinta(); return; }
   if (z && e.key === 'Enter') { cierra(); return; }
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (inp) { t.blur(); return; } cierra(); return; }

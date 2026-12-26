@@ -69,6 +69,7 @@ function pick() {
   if (!OK) { toast('Este navegador no permite vigilar una carpeta. Usa «Carpeta» para traer las fotos, o abre EndoInforme en Chrome o Edge.', 6000); return Promise.resolve(false); }
   return window.showDirectoryPicker({ id: 'endoinforme-fotos', mode: 'read' }).then(function (h) { stop(); H = h; remember(h); return start(true); }, function () { return false; });
 }
+document.addEventListener('endo:plantilla', function () { if (on) { stop(); toast('Carpeta en pausa mientras editas la plantilla. Actívala de nuevo en «Fotos del examen»', 4500); } });
 document.addEventListener('endo:newreport', function () { if (on) { stop(); toast('Carpeta en pausa por cambio de paciente. Actívala en «Fotos del examen» o abre Modo sala', 4500); } });
 // ---------- botón (galería y Modo sala) ----------
 function button() {

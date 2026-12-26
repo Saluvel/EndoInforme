@@ -500,7 +500,8 @@ function decodeFile(f) {
 function seqP(arr, fn) { var out = []; return arr.reduce(function (pr, x, i) { return pr.then(function () { return fn(x, i).then(function (r) { out.push(r); }); }); }, Promise.resolve()).then(function () { return out; }); }
 
 // ---------- importar ----------
-var IMPORT = { para: {}, gen: 0, busy: 0, total: 0, done: 0 };
+var IMPORT = { para: {}, q: {}, gen: 0, busy: 0, total: 0, done: 0 }; // q: cuántas tandas vienen para cada informe
+function viene() { return !!IMPORT.q[IMPORT.gen] || Object.keys(IMPORT.para).some(function (g) { return IMPORT.para[g].en && IMPORT.q[g]; }); }
 function cmpP(a, b) {
   var ad = a.date != null, bd = b.date != null;
   if (ad !== bd) return ad ? -1 : 1;
@@ -517,7 +518,7 @@ function importFiles(files, opts) {
   if (!files.length) { if (opts.folder) toast('La carpeta no tiene imágenes'); return Promise.resolve([]); }
   if (!ON) return Promise.resolve([]);
   var gen = IMPORT.gen, added = [], fails = {}, quiet = 0;
-  IMPORT.busy++; IMPORT.total += files.length; IMPORT.t0 = IMPORT.t0 || Date.now();
+  IMPORT.busy++; IMPORT.q[gen] = (IMPORT.q[gen] || 0) + 1; IMPORT.total += files.length; IMPORT.t0 = IMPORT.t0 || Date.now();
   if (opts.open !== false) openGal();
   progress();
   var q = files.slice(), lanes = [];
@@ -536,7 +537,7 @@ function importFiles(files, opts) {
   }
   for (var l = 0; l < Math.min(3, files.length); l++) lanes.push(one());
   return Promise.all(lanes).then(function () {
-    IMPORT.busy--; if (!IMPORT.busy) { IMPORT.last = Date.now() - IMPORT.t0; IMPORT.total = IMPORT.done = IMPORT.t0 = 0; }
+    IMPORT.busy--; if (!--IMPORT.q[gen]) delete IMPORT.q[gen]; if (!IMPORT.busy) { IMPORT.last = Date.now() - IMPORT.t0; IMPORT.total = IMPORT.done = IMPORT.t0 = 0; }
     progress();
     if (gen !== IMPORT.gen) return [];
     var nf = 0, parts = []; Object.keys(fails).forEach(function (k) { nf += fails[k]; parts.push(fails[k] + ' ' + FAIL_TXT[k]); });
@@ -1158,12 +1159,13 @@ function checkRid() {
   if (r === curRid) { if (!document.body.classList.contains('at-home')) homeFlag = false; return; }
   var fresh = !ridSeen[r];
   // informe ya visto = se volvió a otro paciente con Deshacer: las fotos en pantalla no son suyas (auditoría 1.2.71)
+  if (!fresh && !P.length && viene()) clearAll(true);
   if (!fresh && P.length) { var nb = P.length; clearAll(true); setTimeout(function () { toast('Volviste a otro informe: ' + (nb === 1 ? 'se quitó la foto' : 'se quitaron las ' + nb + ' fotos') + ' del examen que dejaste', 6000); }, 0); }
-  if (fresh && (!loadFlag || homeFlag) && P.length) clearAll();
+  if (fresh && (!loadFlag || homeFlag) && (P.length || viene())) clearAll();
   ridSeen[r] = 1; curRid = r; loadFlag = false; homeFlag = document.body.classList.contains('at-home');
 }
 document.addEventListener('endo:newreport', function () {
-  var had = P.length; if (had) clearAll(); curRid = rid(); if (curRid) ridSeen[curRid] = 1;
+  var had = P.length; if (had || viene()) clearAll(); curRid = rid(); if (curRid) ridSeen[curRid] = 1;
   // el aviso de core dice "Ctrl+Z para recuperar": aclarar que las fotos no vuelven
   if (had) setTimeout(function () { var t = $('#toast'), m = t && t.classList.contains('show') ? t.textContent : ''; var f = had === 1 ? 'la foto se borró' : 'las ' + had + ' fotos se borraron'; toast(/Ctrl\+Z para recuperar/.test(m) ? m.replace('Ctrl+Z para recuperar', 'Ctrl+Z recupera el informe (' + f + ')') : 'Fotos del examen borradas (' + had + '): Ctrl+Z no las recupera', 4200); }, 0);
 });
@@ -1193,8 +1195,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 // solo para pruebas / integración (no expone imágenes a almacenamiento alguno)
 window.EndoUI.fotos = { open: openGal, edit: startEdit, isOn: function () { return ON; }, close: closeGal, importFiles: importFiles, clear: clearAll, count: function () { return P.length; },
   // informe que queda a medias (core.js, estacionar): sus fotos se apartan con él, solo en memoria, y vuelven al retomarlo
-  viene: function () { return IMPORT.busy > 0 && !IMPORT.para[IMPORT.gen]; }, guarda: function () { var vi = IMPORT.busy > 0; if (!P.length && !vi) return null; var x = { P: P, notes: notes, manual: manual, n: P.length }; P = []; notes = {}; manual = false; Object.keys(IMPORT.para).forEach(function (g) { if (IMPORT.para[g].en) IMPORT.para[g] = x; }); if (vi) IMPORT.para[IMPORT.gen] = x; IMPORT.gen++; if (U.fotoed) U.fotoed.close(true); closeLB(); closePick(); if (G) renderGal(); updBtn(); syncBlock(); return x; },
-  pon: function (x) { if (!x || !x.P) return; P.forEach(freeP); P = x.P; x.en = 1; notes = x.notes || {}; manual = !!x.manual; curRid = rid(); if (curRid) ridSeen[curRid] = 1; if (G) renderGal(); updBtn(); syncBlock(); },
+  viene: viene, guarda: function () { var vi = !!IMPORT.q[IMPORT.gen], en = Object.keys(IMPORT.para).some(function (g) { return IMPORT.para[g].en && IMPORT.q[g]; }); if (en) vi = true; if (!P.length && !vi) return null; var x = { P: P, notes: notes, manual: manual, n: P.length }; P = []; notes = {}; manual = false; Object.keys(IMPORT.para).forEach(function (g) { if (IMPORT.para[g].en) IMPORT.para[g] = x; }); if (vi) IMPORT.para[IMPORT.gen] = x; IMPORT.gen++; if (U.fotoed) U.fotoed.close(true); closeLB(); closePick(); if (G) renderGal(); updBtn(); syncBlock(); return x; },
+  pon: function (x) { if (!x || !x.P) return; IMPORT.gen++; Object.keys(IMPORT.para).forEach(function (g) { if (IMPORT.para[g].en && IMPORT.para[g] !== x) delete IMPORT.para[g]; }); P.forEach(freeP); P = x.P; x.en = 1; notes = x.notes || {}; manual = !!x.manual; curRid = rid(); if (curRid) ridSeen[curRid] = 1; if (G) renderGal(); updBtn(); syncBlock(); },
   suelta: function (x) { if (x && x.P) { x.P.forEach(freeP); x.P = null; } }, lastImportMs: function () { return IMPORT.last; }, setOn: setOn, setLabels: setLab, _decode: { dicom: dcmDecode, tiff: tiffDecode, sniff: sniff } };
 // para el editor (fotoeditor.js): misma lista, misma imagen, misma leyenda
 window.EndoUI.fotos.ed = {

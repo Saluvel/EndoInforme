@@ -528,7 +528,7 @@
       { id: 'aspecto', label: 'Aspecto', type: 'multi', options: ASPECTO_TU, default: ['friable'] },
       { id: 'estenosis', label: 'Estenosis', type: 'chips', options: ESTEN, default: 'no' },
       { id: 'piloro', label: 'Compromete píloro', type: 'bool', default: false },
-      { id: 'piloro_no', label: 'Dejar escrito «sin compromiso del píloro»', type: 'bool', default: false, show: function (v) { return v.piloro !== true; } },
+      { id: 'piloro_no', label: 'Dejar escrito «sin compromiso del píloro»', type: 'bool', default: false, show: function (v) { return v.piloro !== true && v.estenosis !== 'infranqueable'; } },
       { id: 'ueg', label: 'Compromete UEG', type: 'bool', default: false },
       { id: 'ueg_no', label: 'Dejar escrito «sin compromiso de la UEG»', type: 'bool', default: false, show: function (v) { return v.ueg !== true; } },
       { id: 'siewert', label: 'Siewert', type: 'chips', options: SIEWERT, default: 'III', show: function (v) { return v.ueg === true; } },
@@ -546,7 +546,7 @@
       var comp = [];
       if (v.piloro === true) comp.push('el píloro');
       if (v.ueg === true) comp.push('la unión esofagogástrica' + (has(v.siewert) ? ' (tumor de la UEG Siewert ' + v.siewert + ')' : ''));
-      var sinC = []; if (v.piloro !== true && v.piloro_no === true) sinC.push('del píloro'); if (v.ueg !== true && v.ueg_no === true) sinC.push('de la unión esofagogástrica');
+      var sinC = []; if (v.piloro !== true && v.piloro_no === true && v.estenosis !== 'infranqueable') sinC.push('del píloro'); if (v.ueg !== true && v.ueg_no === true) sinC.push('de la unión esofagogástrica');
       var s2 = comp.length ? h.sent('compromete', listY(comp)) : ''; if (sinC.length) s2 = h.join(s2, h.sent('sin compromiso', sinC.join(' ni ')));
       return h.join(s1, s2, estenTxt(v, ctx), txText(h, v), altaCtrl(ctx) ? '' : recOnco(h, v));
     },
@@ -607,7 +607,7 @@
       { id: 'aspecto', label: 'Aspecto', type: 'multi', options: ASPECTO_TU, default: ['friable'] },
       { id: 'estenosis', label: 'Estenosis', type: 'chips', options: ESTEN, default: 'no' },
       { id: 'ueg', label: 'Compromete UEG', type: 'bool', default: false },
-      { id: 'ueg_no', label: 'Dejar escrito «sin compromiso de la UEG»', type: 'bool', default: false, show: function (v) { return v.ueg !== true; } },
+      { id: 'ueg_no', label: 'Dejar escrito «sin compromiso de la UEG»', type: 'bool', default: false, show: function (v) { return v.ueg !== true && v.estenosis !== 'infranqueable'; } },
       { id: 'siewert', label: 'Siewert', type: 'chips', options: SIEWERT, default: 'I', show: function (v) { return v.ueg === true; } },
       { id: 'rec', label: 'Sugerencias', type: 'multi', options: REC_ONCO, default: ['etapificación con TC de tórax, abdomen y pelvis', 'presentación en comité oncológico'], wide: true }
     ].concat(txFields(['no', 'bx', 'bxm'], 'bxm')),
@@ -617,7 +617,7 @@
       var where = comma(artL(v.loc), rangoCm(v), artL(v.pared));
       var ext = extCm(v);
       var s1 = h.sent(where ? 'en ' + where + (/,/.test(where) ? ',' : '') : '', /^engros/.test(ft) ? 'se observa un' : 'se observa una', ft + ',', ext ? 'con una ' + ext + ',' : '', circTxt(v) ? circTxt(v) + ',' : '', listY(arr(v.aspecto)));
-      var s2 = v.ueg === true ? h.sent('se extiende hasta comprometer la unión esofagogástrica', has(v.siewert) ? '(tumor de la UEG Siewert ' + v.siewert + ')' : '') : v.ueg_no === true ? 'Sin compromiso de la unión esofagogástrica.' : '';
+      var s2 = v.ueg === true ? h.sent('se extiende hasta comprometer la unión esofagogástrica', has(v.siewert) ? '(tumor de la UEG Siewert ' + v.siewert + ')' : '') : v.ueg_no === true && v.estenosis !== 'infranqueable' ? 'Sin compromiso de la unión esofagogástrica.' : '';
       return h.join(s1, s2, estenTxt(v, ctx), txText(h, v), altaCtrl(ctx) ? '' : recOnco(h, v));
     },
     recPie: function (v, h) { return pieLine('Lesión tumoral esofágica', v, h, recOnco(h, v)); },

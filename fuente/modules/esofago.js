@@ -615,6 +615,7 @@
   EndoApp.finding({
     id: 'eso_barrett', label: 'Esófago de Barrett (Praga)', group: 'Unión esofagogástrica', where: W,
     keywords: 'barrett praga seattle metaplasia columnar salmon',
+    warn: function (v) { var m = parseFloat(v.m), c = parseFloat(v.c); return isNaN(m) ? '' : isNaN(c) && m >= 1 ? { text: 'Praga C (extensión circunferencial)', field: 'c' } : ''; },
     fields: [
       { id: 'c', label: 'Praga C (circunferencial)', type: 'num', unit: 'cm', min: 0, max: 20, step: 1, default: 0, hint: 'Extensión circunferencial sobre el fin de los pliegues gástricos' },
       { id: 'm', label: 'Praga M (máxima)', type: 'num', unit: 'cm', min: 0, max: 20, step: 1, default: 2, hint: 'Extensión máxima (incluye lengüetas) sobre el fin de los pliegues gástricos' },
@@ -641,9 +642,10 @@
     ],
     text: function (v, h, ctx) {
       var c = parseFloat(v.c), m = parseFloat(v.m);
-      if (isNaN(c)) c = 0;
+      var sinCirc = isNaN(c); // C en blanco: no se afirma C0
+      if (sinCirc) c = 0;
       if (!isNaN(m) && c > m) m = c;
-      var praga = !isNaN(m) ? 'C' + n(h, c) + 'M' + n(h, m) : '';
+      var praga = !isNaN(m) && !sinCirc ? 'C' + n(h, c) + 'M' + n(h, m) : '';
       var ref = h.has(v.pliegues) ? ' (a ' + h.cm(v.pliegues) + ' de la arcada dentaria)' : '';
       var s1;
       if (!isNaN(m) && m < 1) {
@@ -652,6 +654,7 @@
         var ext = '';
         if (!isNaN(m)) ext = c > 0
           ? ', con extensión circunferencial de ' + h.cm(c) + ' y máxima de ' + h.cm(m)
+          : sinCirc ? ', con extensión máxima de ' + h.cm(m)
           : ', en forma de lengüetas, con extensión máxima de ' + h.cm(m) + ' y sin compromiso circunferencial';
         s1 = h.sent('Se observa mucosa de aspecto columnar, color salmón, que se extiende en sentido proximal sobre el fin de los pliegues gástricos' + ref + ext + (praga ? ' (Praga ' + praga + ')' : ''));
       }
@@ -677,11 +680,11 @@
     },
     concl: function (v, h, ctx) {
       var c = parseFloat(v.c), m = parseFloat(v.m);
-      if (isNaN(c)) c = 0;
+      var sinCirc = isNaN(c); if (sinCirc) c = 0;
       if (!isNaN(m) && c > m) m = c;
       if (!isNaN(m) && m < 1) return 'Línea Z irregular (segmento columnar menor de 1 cm)';
       var seg = !isNaN(m) ? (m >= 3 ? ', segmento largo' : ', segmento corto') : '';
-      return 'Sospecha de esófago de Barrett' + (!isNaN(m) ? ' Praga C' + n(h, c) + 'M' + n(h, m) : '') + seg + (v.islotes ? ', con islotes' : '') + (v.lesion === 'si' && !lesF(ctx) ? ', con lesión visible' : '');
+      return 'Sospecha de esófago de Barrett' + (isNaN(m) ? '' : sinCirc ? ', extensión máxima de ' + h.cm(m) : ' Praga C' + n(h, c) + 'M' + n(h, m)) + seg + (v.islotes ? ', con islotes' : '') + (v.lesion === 'si' && !lesF(ctx) ? ', con lesión visible' : '');
     },
     // línea Z irregular (< 1 cm): ESGE no recomienda biopsias de rutina → sin frasco automático (se agrega a mano si se quiere)
     // esofagitis LA C/D: Seattle diferido → sin frasco automático (requiere que el motor pase ctx a noAutoBx)

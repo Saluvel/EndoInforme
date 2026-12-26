@@ -194,8 +194,9 @@ function usa() { // marca la opción de siempre; si ya estaba puesta, queda conf
   else { var st = U.state(); st._qc = st._qc || {}; st._qc[b.sec + '|' + f.id] = 1; if (!ig) { M.snapshot(); b.v[f.id] = g; if (f.id === 'kimura') b.v.grado = ''; U.rapido.renderAll(); } else U.hoja.refresh(); }
   if (ch && ch.isConnected) { ch.classList.add('edya'); setTimeout(function () { ch.classList.remove('edya'); }, 700); }
 }
+function encima(o) { var L = document.querySelectorAll('.ov'); return L[L.length - 1] !== o; } // hay otra ventana sobre esta
 function teclas(e) {
-  if (!B || document.querySelector('.ov:not(.edov)')) return;
+  if (!B || encima(B.ov)) return;
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cierra(); }
   else if (e.key === 'Tab') { var Q = [].filter.call(B.m.querySelectorAll('button,[tabindex="0"]'), function (x) { return x.offsetParent && !x.disabled; }), i = Q.indexOf(document.activeElement); e.preventDefault(); e.stopPropagation(); Q[(i < 0 ? 0 : i + (e.shiftKey ? Q.length - 1 : 1)) % Q.length].focus(); }
 }

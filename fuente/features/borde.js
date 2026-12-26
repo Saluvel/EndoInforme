@@ -132,15 +132,15 @@ function HAS(x) { return x !== '' && x != null; }
 function cmDe(x) { return parseFloat(String(x == null ? '' : x).replace(',', '.')) || 0; } // «1,5» escrito en la tarjeta
 function lee() {
   var v = (est() || { v: {} }).v, b = barr(), e = {}; Object.keys(EG).forEach(function (k) { e[k] = v.eggim_on ? lim(0, 2, parseInt(v[EG[k]], 10) || 0) : 0; });
-  return { k: Math.max(0, CL.indexOf(v.kimura)), eg: e, on: !!v.eggim_on, c: b ? Math.max(0, cmDe(b.v.c)) : 0, m: b ? Math.max(0, cmDe(b.v.m)) : 0, hayB: !!b };
+  return { k: Math.max(0, CL.indexOf(v.kimura)), eg: e, on: !!v.eggim_on, c: b ? Math.max(0, cmDe(b.v.c)) : 0, m: b ? Math.max(0, cmDe(b.v.m)) : 0, hayB: !!b, hc: !b || HAS(b.v.c), hm: !b || HAS(b.v.m) };
 }
 function dicho(s, id) { var st = U.state(); st._qc = st._qc || {}; st._qc[s + '|' + id] = 1; }
 function hecho() { B.sucio = true; U.hoja.guarda(); U.hoja.refresh(); }
 function ponK(k) { var s = est(); if (!s) return; if (s.v.kimura === CL[k]) { dicho('estomago', 'kimura'); return U.hoja.refresh(); } M.snapshot(); s.v.kimura = CL[k]; s.v.grado = ''; dicho('estomago', 'kimura'); B.d.k = k; hecho(); }
 function ponE(k, n) { var s = est(); if (!s) return; M.snapshot(); if (!s.v.eggim_on) { s.v.eggim_on = true; Object.keys(EG).forEach(function (q) { s.v[EG[q]] = '0'; }); } s.v[EG[k]] = String(n); Object.keys(EG).forEach(function (q) { dicho('estomago', EG[q]); }); B.d.eg[k] = n; B.d.on = true; hecho(); }
 function ponB(c, m, otro) {
-  var b = barr(); if (!b) { if (!m) return; C.pon('esofago', 'eso_barrett', { c: c, m: m }); B.sucio = true; B.gesto = true; }
-  else { var ks = ['c', 'm'].filter(function (k) { return !HAS(b.v[k]) || cmDe(b.v[k]) !== (k === 'c' ? c : m); }); if (!ks.length) return B.q ? C.dicho(b.uid, B.q) : 0; if (!B.gesto || otro) { M.snapshot(); B.gesto = true; } b.v.c = c; b.v.m = m; C.dicho(b.uid, ks); hecho(); }
+  var b = barr(); if (!b) { if (!m) return; C.pon('esofago', 'eso_barrett', { c: c, m: m }, [B.q === 'c' ? 'm' : 'c']); B.d.hc = B.d.hm = true; B.sucio = true; B.gesto = true; }
+  else { var ks = ['c', 'm'].filter(function (k) { if (!HAS(b.v[k]) && k !== B.q) return false; /* el que no se tocó y nadie dijo, sigue por llenar */ return !HAS(b.v[k]) || cmDe(b.v[k]) !== (k === 'c' ? c : m); }); if (!ks.length) return B.q ? C.dicho(b.uid, B.q) : 0; if (!B.gesto || otro) { M.snapshot(); B.gesto = true; } ks.forEach(function (k) { b.v[k] = k === 'c' ? c : m; B.d['h' + k] = true; }); C.dicho(b.uid, ks); hecho(); }
   B.d.c = c; B.d.m = m; B.d.hayB = true;
 }
 
@@ -148,7 +148,7 @@ function ponB(c, m, otro) {
 function escribe() {
   var d = B.d, k, g, s, p; if (B.modo === 'atrofia') { k = 'Kimura-Takemoto'; var n = Math.round(B.tFin); g = CL[n]; s = KT[n]; p = 'Arrastra el borde'; B.pk.setAttribute('aria-valuenow', n); B.pk.setAttribute('aria-valuetext', CL[n]); [].forEach.call(B.ctl.querySelectorAll('.chip'), function (b, i) { b.classList.toggle('on', i === n); b.setAttribute('aria-pressed', i === n); }); }
   else if (B.modo === 'metaplasia') { k = 'EGGIM'; var t = 0; Object.keys(EG).forEach(function (q) { t += d.eg[q]; }); g = d.on ? t + '/10' : '—'; s = B.ult ? TE[B.ult].n + ': ' + d.eg[B.ult] : d.on ? 'Cinco territorios' : 'Sin evaluar'; p = 'Toca un territorio'; B.terr.forEach(function (b) { var v = d.eg[b._k]; b.setAttribute('data-v', v); b.firstChild.textContent = v; b.setAttribute('aria-label', TE[b._k].n + ', ' + v); }); }
-  else { k = 'Praga'; g = d.hayB ? 'C' + String(d.c).replace('.', ',') + 'M' + String(d.m).replace('.', ',') : '—'; s = !d.hayB ? 'Sin Barrett informado' : d.m < 1 ? 'Línea Z irregular' : d.m >= 3 ? 'Segmento largo' : 'Segmento corto'; p = d.hayB ? 'Arrastra C y M' : 'Arrastra M para agregarlo'; B.nc.textContent = 'C ' + String(d.c).replace('.', ',') + 'cm'; B.nm.textContent = 'M ' + String(d.m).replace('.', ',') + 'cm'; [[B.pc, d.c], [B.pm, d.m]].forEach(function (a) { a[0].setAttribute('aria-valuenow', a[1]); a[0].setAttribute('aria-valuetext', a[1] + 'cm'); }); }
+  else { k = 'Praga'; var cT = d.hc ? String(d.c).replace('.', ',') : '?', mT = d.hm ? String(d.m).replace('.', ',') : '?'; g = d.hayB ? 'C' + cT + 'M' + mT : '—'; s = !d.hayB ? 'Sin Barrett informado' : !d.hc ? 'Falta C: arrástralo o usa sus flechas' : !d.hm ? 'Falta M: arrástralo o usa sus flechas' : d.m < 1 ? 'Línea Z irregular' : d.m >= 3 ? 'Segmento largo' : 'Segmento corto'; p = d.hayB ? 'Arrastra C y M' : 'Arrastra M para agregarlo'; B.nc.textContent = 'C ' + cT + (d.hc ? 'cm' : ''); B.nm.textContent = 'M ' + mT + (d.hm ? 'cm' : ''); [[B.pc, d.c, d.hc], [B.pm, d.m, d.hm]].forEach(function (a) { a[0].setAttribute('aria-valuenow', a[1]); a[0].setAttribute('aria-valuetext', a[2] ? a[1] + 'cm' : 'por llenar'); }); }
   B.lk.textContent = k; B.ls.textContent = s; B.lp.textContent = p; if (B.lg.textContent !== g) { B.lg.textContent = g; B.lg.classList.remove('pop'); void B.lg.offsetWidth; if (!quieto()) B.lg.classList.add('pop'); }
 }
 function irT(k, ms) { var a = B.t, yo = ++B.tok; B.tFin = B.tMeta = k; escribe(); mover(ms || 220, function (e) { if (yo === B.tok) B.t = a + (k - a) * e; }, sale); }
@@ -217,8 +217,9 @@ function abre(modo) {
   var b = B; carga().then(function () { if (B !== b) return; B.listo = true; mide(); }, function (e) { console.error('borde', e); }); return true;
 }
 function mide() { if (!B) return; B.W = B.esc.clientWidth; B.H = B.esc.clientHeight; B.D = Math.min(2.5, window.devicePixelRatio || 1); var w = Math.round(B.W * B.D), h = Math.round(B.H * B.D); if (B.cv.width !== w || B.cv.height !== h) { B.cv.width = w; B.cv.height = h; } cuadro(); }
+function encima(o) { var L = document.querySelectorAll('.ov'); return L[L.length - 1] !== o; } // hay otra ventana sobre esta
 function teclas(e) {
-  if (!B || document.querySelector('.ov:not(.bdov)')) return;
+  if (!B || encima(B.ov)) return;
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); e.stopPropagation(); M.undo(); B.sucio = true; vuelve(); return; }
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cierra(); }
   else if (e.key === 'Tab') { var Q = [].filter.call(B.m.querySelectorAll('button'), function (x) { return x.offsetParent && !x.disabled; }), i = Q.indexOf(document.activeElement); e.preventDefault(); e.stopPropagation(); Q[(i < 0 ? 0 : i + (e.shiftKey ? Q.length - 1 : 1)) % Q.length].focus(); }
