@@ -134,6 +134,7 @@ function purgeOld() {
   Object.keys(M.data.pts).forEach(function (k) { var p = M.data.pts[k], n = arr(p.e).length; p.e = arr(p.e).filter(function (x) { return String(x.f || '') >= c; }); if (p.e.length !== n) ch = true; if (!p.e.length) delete M.data.pts[k]; });
   try { if (window.EndoPend && EndoPend._purge(M.data)) ch = true; } catch (e) { }
   if (M.data.esp) Object.keys(M.data.esp).forEach(function (k) { if (String(M.data.esp[k].f || '') < c) { delete M.data.esp[k]; ch = true; } }); // espejo.js
+  if (M.data.cor && Array.isArray(M.data.cor.e)) { var nc = M.data.cor.e.length; M.data.cor.e = M.data.cor.e.filter(function (x) { return String(x.f || '') >= c; }); if (M.data.cor.e.length !== nc) ch = true; } // corrigen.js
   if (ch) persist();
 }
 // llamado por acceso.js al validar la clave (al entrar, al cambiar de usuario, antes de cambiar la clave)

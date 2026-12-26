@@ -1,0 +1,30 @@
+/* corrigen.css — «Lo que me corrigen» (v1.2.80) */
+.btbar .corb{margin-left:auto}
+.btbar.corfi{position:sticky;top:calc(var(--topH,60px) + 6px);z-index:6;box-shadow:var(--shadow)}
+.btbar.cortu{background:var(--warnSoft);border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+.corq{color:var(--warn);font-size:13.5px;white-space:nowrap}
+.corl{flex:1 1 220px;display:flex;flex-wrap:wrap;gap:3px 12px;font-size:13px;color:var(--ink2);min-width:0}
+.corc del{color:var(--bad);text-decoration-thickness:1.5px}.corc ins{text-decoration:none;font-weight:700;color:var(--ok);background:var(--okSoft);border-radius:4px;padding:0 4px}
+.corn0{color:var(--ink2);font-size:13px}
+.corp{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--ink2)}.corp i{width:9px;height:9px;border-radius:50%;background:var(--warn);flex:none}.corp i:last-of-type{margin-right:4px}
+.corp em{font-style:normal;font-weight:750;color:var(--ink);min-width:18px;text-align:right}
+.btbar .corp{margin-left:auto}
+.corf{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2)}.corf .xppin{width:92px;font-size:14px;padding:5px 8px}
+.chip.cormio{outline:2px dashed color-mix(in srgb,var(--ink3) 75%,transparent);outline-offset:-2px}
+.chip:has(>.corn){position:relative}
+.chip>.corn{position:absolute;right:-7px;top:-8px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--warn);color:var(--panel);font:700 12.5px/20px var(--font);text-align:center;text-decoration:none;box-shadow:0 0 0 2px var(--panel);pointer-events:none;animation:cornace .3s cubic-bezier(.3,1.5,.5,1)}
+@keyframes cornace{from{opacity:0;transform:scale(.3)}}
+.corv{margin-top:7px;padding:7px 10px;border:1px solid var(--qyLine);border-radius:var(--r3);background:var(--qy);color:var(--qyInk);font-size:13px;line-height:1.45}
+.corv b{color:var(--ink);font-weight:650}
+.corx{border:0;background:none;color:var(--accentInk);font:600 13px var(--font);padding:3px 7px;margin-left:4px;border-radius:6px;cursor:pointer}.corx:hover{background:var(--accentSoft)}
+.corr{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px 10px}
+.corh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.corh h3{margin:0;font-size:14.5px}.corh small{color:var(--ink3);font-size:13px}
+.corln{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:36px;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink2)}.corln b{color:var(--ink);font-weight:650}
+.corh+.corln{border-top:0}
+.corpie{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:6px;font-size:12.5px;color:var(--ink3)}
+.corr .bpnote{margin:6px 0 2px}.corr .corf{margin:8px 0 4px}
+@media screen{.paper .dz[data-antes]{background:#e6f4ec;border-radius:3px;white-space:nowrap}.paper .dz[data-antes]::before{content:attr(data-antes);color:#b4303f;text-decoration:line-through;font-weight:400;margin-right:.35em}}
+@media (max-width:820px){.btbar.corfi{top:6px}}
+@media (max-width:640px){.btbar .corb{margin-left:0;flex:1 1 100%}.btbar.cortu .corq{flex:1}.btbar.cortu .corl{order:2;flex-basis:100%}.btbar.cortu .btn.primary{order:3;flex:1 1 100%}}
+@media print{.corr,.corv,.corn{display:none!important}}
+html.calprint .corr{display:none!important}

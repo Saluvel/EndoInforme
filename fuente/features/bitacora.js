@@ -96,11 +96,13 @@ function tutorIn(val, fn) {
 function bar() {
   var ed = document.getElementById('ed'), d = load(), on = me(d).on, b = document.querySelector('.btbar'); if (!ed) return;
   if (!on) { if (b) b.remove(); return; }
-  var c = current(d), sig = rid() + '|' + c.rol + '|' + c.tutor; if (b && b.parentNode === ed && b.getAttribute('data-sig') === sig) return;
+  var K = U.corrigen, c = current(d), sig = rid() + '|' + c.rol + '|' + c.tutor + '|' + (K ? K.firma() : ''); if (b && b.parentNode === ed && b.getAttribute('data-sig') === sig) return;
   if (b && b.contains(document.activeElement) && b.getAttribute('data-sig').split('|')[0] === rid() && document.activeElement.tagName === 'INPUT') return;
   if (b) b.remove(); b = mk('div', 'btbar'); b.setAttribute('data-sig', sig); b.appendChild(mk('span', 'btl', 'Mi rol')); b.title = 'Bitácora: no aparece en el informe';
+  if (K && K.activa()) { b.innerHTML = ''; if (K.barra(b)) { ed.insertBefore(b, ed.firstChild); return; } }
   b.appendChild(roles(c.rol, function (v) { change('rol', v); bar(); }));
   if (c.rol !== 'solo') b.appendChild(tutorIn(c.tutor, function (v) { change('tutor', v); bar(); }));
+  if (K) K.barra(b);
   ed.insertBefore(b, ed.firstChild);
 }
 
@@ -145,7 +147,7 @@ function open() {
     var perT = per === 'all' ? 'todo el registro' : 'últimos ' + per + ' meses', pr = mk('div', 'calpr'); pr.appendChild(mk('b', null, 'Bitácora de procedimientos endoscópicos')); var f = ''; try { f = U.hoja.settings().firma || ''; } catch (e) { }
     pr.appendChild(mk('span', null, [f, perT, tut ? 'Tutor: ' + tut : '', L.length + ' exámenes'].filter(Boolean).join(' · '))); bx.appendChild(pr);
     var onb = mk('div', 'bton' + (u.on ? ' on' : '')), ot = mk('span', null, u.on ? 'Rol y tutor activados: elígelos en la barra sobre el informe. Recuerda lo último que usaste.' : '¿Estás en formación? Activa el rol y el tutor de cada examen: aparece una barra de una línea sobre el informe.'); onb.appendChild(ot);
-    onb.appendChild(btn(u.on ? 'ghost' : 'primary', u.on ? 'Desactivar' : 'Activar rol y tutor', '', function () { var d2 = load(); me(d2).on = !u.on; save(d2); draw(); bar(); })); bx.appendChild(onb);
+    onb.appendChild(btn(u.on ? 'ghost' : 'primary', u.on ? 'Desactivar' : 'Activar rol y tutor', '', function () { var d2 = load(); me(d2).on = !u.on; save(d2); draw(); bar(); })); bx.appendChild(onb); if (u.on && U.corrigen) U.corrigen.resumen(bx, function () { draw(); });
     var fb = mk('div', 'calfb'), sg = mk('div', 'calseg'); [[3, '3 meses'], [12, '12 meses'], ['all', 'Todo']].forEach(function (p) { var b = mk('button', per === p[0] ? 'on' : '', p[1]); b.type = 'button'; b.setAttribute('aria-pressed', per === p[0] ? 'true' : 'false'); b.onclick = function () { per = p[0]; draw(); }; sg.appendChild(b); }); fb.appendChild(sg);
     var ts = {}; rows('all').forEach(function (r) { if (has(r.tutor)) ts[norm(r.tutor)] = r.tutor; });
     if (Object.keys(ts).length) { var se = mk('select', 'btsel'); se.setAttribute('aria-label', 'Tutor'); [''].concat(Object.keys(ts).map(function (k) { return ts[k]; }).sort()).forEach(function (v) { var o = mk('option', null, v || 'Todos los tutores'); o.value = v; se.appendChild(o); }); se.value = tut; se.onchange = function () { tut = se.value; draw(); }; fb.appendChild(se); }
@@ -177,4 +179,4 @@ function open() {
 var tm = 0; function inject() { tm = 0; bar(); }
 new MutationObserver(function () { if (!tm) tm = setTimeout(inject, 30); }).observe(document.body, { childList: true, subtree: true });
 document.addEventListener('endo:newreport', function () { setTimeout(bar, 0); }); document.addEventListener('endo:desbloqueo', function () { setTimeout(bar, 50); }); inject();
-window.EndoBitacora = { on: function () { return !!me(load()).on; }, extend: extend, open: open, close: function () { if (cur) cur.close(); }, rows: rows, table: table, times: times, csv: csv, procs: procs, _tick: tick, _time: function () { return { id: T.id, ms: T.ms, sala: T.sala }; } };
+window.EndoBitacora = { on: function () { return !!me(load()).on; }, rol: function () { return current(load()).rol; }, bar: bar, extend: extend, open: open, close: function () { if (cur) cur.close(); }, rows: rows, table: table, times: times, csv: csv, procs: procs, _tick: tick, _time: function () { return { id: T.id, ms: T.ms, sala: T.sala }; } };

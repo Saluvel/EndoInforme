@@ -203,4 +203,9 @@ function cierra() {
   if (!B) return; var b = B; cancelAnimationFrame(b.anim); B = null; document.removeEventListener('keydown', teclas, true); window.removeEventListener('resize', mide); b.ov.remove(); if (window.matchMedia && window.matchMedia('(max-width: 820px)').matches && b.vista === 'ed' && M.mview) M.mview('ed');
   try { if (b.antes && b.antes.isConnected) b.antes.focus({ preventScroll: true }); } catch (e) { }
 }
-U.entredos = { abre: abre, cierra: cierra, abierto: function () { return !!B; }, ve: function () { return B && { k: B.k, g: B.toco ? B.mix || B.G[B.i] : '', p: B.p, G: B.G, esca: B.esca }; } };
+// la pregunta que separa dos grados vecinos (la usa corrigen.js)
+function criterio(f, a, b, fid) {
+  var k = f.id === 'paris' || /^Par[ií]s/.test(f.label || '') ? 'París' : f.id === 'jnet' ? 'JNET' : /kimura/i.test(f.id) ? 'Kimura-Takemoto' : '', S = ES[k]; if (!S) return ''; a = String(a); b = String(b);
+  var i = S.g.indexOf(a), j = S.g.indexOf(b); if (i < 0 || j < 0 || Math.abs(i - j) !== 1) return ''; var D = S.dif(S.g[Math.min(i, j)], S.g[Math.max(i, j)], false); return D && D[0] ? S.g[Math.min(i, j)] + ': ' + D[0].charAt(0).toLowerCase() + D[0].slice(1) + '. ' + S.g[Math.max(i, j)] + ': ' + D[1].charAt(0).toLowerCase() + D[1].slice(1) + '.' : '';
+}
+U.entredos = { criterio: function (f, a, b, fid) { return /^les_sup_esofagica$/.test(fid) ? '' : criterio(f, a, b, fid); }, abre: abre, cierra: cierra, abierto: function () { return !!B; }, ve: function () { return B && { k: B.k, g: B.toco ? B.mix || B.G[B.i] : '', p: B.p, G: B.G, esca: B.esca }; } };

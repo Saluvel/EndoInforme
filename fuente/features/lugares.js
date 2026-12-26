@@ -108,4 +108,4 @@ document.addEventListener('mouseover', function (e) {
   var t = e.target; if (!t.closest) return; var r = t.closest('.tagref'), v = !r && t.closest('.lgv'), m = !r && !v && t.closest('.mmk[data-uid]'), f; if (r) return une(r.getAttribute('data-n')); if (v) return une((v._n || [])[0] || ''); if (m) { f = busca(m.getAttribute('data-uid')); return une(f ? num(f.fi) : ''); } if (ON) une('');
 }, { passive: true });
 document.addEventListener('endo:refresh', function () { try { sync(); if (ON) { var n = ON; ON = ''; une(n); } } catch (e) { console.error('lugares', e); } });
-U.lugares = { nace: nace, sync: sync, une: une, frascosDe: frascosDe, vial: frasco, fijo: function () { return !!W && !W.classList.contains('no') && !!W.getClientRects().length; } };
+U.lugares = { nace: nace, vuela: vuela, sync: sync, une: une, frascosDe: frascosDe, vial: frasco, fijo: function () { return !!W && !W.classList.contains('no') && !!W.getClientRects().length; } };

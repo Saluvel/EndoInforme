@@ -1048,6 +1048,7 @@
       if (egOK && f.id === 'eg_ame') { var eb = eggimBox(fields, v, onChange); items.push({ f: f, box: eb }); grid.appendChild(eb); return; }
       if (bostOK && f.id === 'bost_d') { var bb = bostonBox(fields, v, onChange); items.push({ f: f, box: bb }); grid.appendChild(bb); return; }
       var box = el('div', { 'data-f': f.id, class: 'fld' + (f.desc ? ' fdesc' : '') + (f.wide || f.desc || f.type === 'multi' || f.type === 'locs' || ((f.type === 'chips' || f.type === 'loc') && (optsOrLocs(f, locs).length > 6)) ? ' wide' : '') });
+      box._fd = f; box._v = v; // a qué dato y a qué lesión pertenece (corrigen.js)
       if (f.label) box.appendChild(scaleLabel(f, locs, { f: f, v: v, box: box }));
       if (!boxed && window.EndoUI && window.EndoUI.borde) window.EndoUI.borde.boton(box.firstChild, f, ids);
       // f.badge(v, ctx): total en vivo junto a la etiqueta (ej. UCEIS 5/8 · actividad moderada)
