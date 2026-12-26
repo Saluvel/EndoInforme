@@ -55,8 +55,12 @@ var PHR = [
   // "LST no granular": un subtipo, no una negación
   [/\bno granulares?\b/g, 'nogranular'],
   // estados que no son hallazgos (ni la negación de uno): examen incompleto, no evaluado, no resecado, infranqueable
+  // «no se logra intubar íleon» no es un examen incompleto, y «no se logra retrovisión» tampoco (v1.2.80)
+  [/\b(?:no (?:se )?(?:(?:logra|logro|logramos|pudo|puede|pudimos|consigue|consiguio) )?|no (?:siendo|es|fue|ha sido) posible |sin (?:lograr |poder )?)(?:la )?(?:intuba(?:r|cion|do)?|canula(?:r|cion)?|explora(?:r|do)?|acceder|alcanza(?:r|do)?|llega(?:r)?|avanza(?:r)?|progresa(?:r)?|pasa(?:r)?|entrar|ingresar)(?: (?:a|al|el|la|del|de|hasta|hacia))* ileon(?: terminal)?\b/g, ' ileon noeval '],
+  [/\b(?:no (?:se )?(?:(?:logra|logro|logramos|pudo|puede|pudimos|consigue) )?|no (?:siendo|es|fue|ha sido) posible |sin (?:lograr |poder )?)(?:realizar?|hacer?|efectuar?|completar)?(?: (?:la|una|maniobra|de))* ?retro(?:vision|flexion|version)(?: (?:en |del? )?(?:el )?(?:recto|rectal))?\b/g, ' sinretro '],
+  [/\b(?:se )?(?:(?:el )?(?:examen|estudio|procedimiento|colonoscopia) )?(?:se )?(?:detiene|detuvo|suspende|suspendio|interrumpe|interrumpio|termina|finaliza|aborta)(?: (?:el |la )?(?:examen|estudio|procedimiento|avance|progresion|colonoscopia))?(?: (?:en|a|a nivel de))(?: (?:el|la|colon|nivel|del?))* (recto|rectosigmoides|sigmoides|descendente|angulo (?:esplenico|hepatico)|transverso|ascendente)\b/g, ' incompleto hasta $1 '],
   [/\bno (?:fue |es |ha sido )?(?:posible )?(?:evaluad[oa]s?|explorad[oa]s?|evaluar(?:lo|la)?|explorar(?:lo|la)?|se evalua|se explora|se logra (?:evaluar|explorar|visualizar))\b/g, ' noeval '],
-  [/\b(?:no (?:se )?(?:logra|logro|logramos|pudo|puede|pudimos|consigue|consiguio)(?: (?:llegar|intubar|alcanzar|progresar|avanzar|pasar|completar|canular|acceder))?|no (?:siendo|es|fue|ha sido) posible (?:llegar|intubar|alcanzar|progresar|avanzar|pasar|completar|continuar|seguir)|sin (?:lograr|poder) (?:llegar|alcanzar|progresar|avanzar|pasar|completar|continuar)|no se (?:llega|alcanza|intuba|progresa|avanza)|examen incompleto|colonoscopia incompleta|sin (?:lograr )?intuba(?:r|cion)(?: cecal)?)(?: (?:a|al|hasta|el|la|del))*(?: (?:ciego|polo cecal|fondo cecal|valvula ileocecal|ileon(?: terminal)?))?\b/g, ' incompleto '],
+  [/\b(?:no (?:se )?(?:logra|logro|logramos|pudo|puede|pudimos|consigue|consiguio)(?: (?:la )?(?:llegar|intubar|intubacion|alcanzar|progresar|progresion|avanzar|pasar|completar|canular|acceder|continuar|seguir)|(?= (?:a|al|hasta|el|la|del)? ?(?:ciego|polo cecal|cecal)\b)|(?= ?(?:$|[,.;]|(?:por|debido)\b)))|no (?:siendo|es|fue|ha sido) posible (?:llegar|intubar|alcanzar|progresar|avanzar|pasar|completar|continuar|seguir)|sin (?:lograr|poder) (?:llegar|alcanzar|progresar|avanzar|pasar|completar|continuar)|no se (?:llega|alcanza|intuba|progresa|avanza)|examen incompleto|colonoscopia incompleta|sin (?:lograr )?intuba(?:r|cion)(?: cecal)?)(?: (?:a|al|hasta|el|la|del))*(?: (?:ciego|polo cecal|fondo cecal|valvula ileocecal|ileon(?: terminal)?))?\b/g, ' incompleto '],
   [/\b(?:que )?no (?:permite|deja|permitio)(?: el)? (?:paso|pasar|progresar|avanzar)(?: (?:del|el) (?:equipo|endoscopio|colonoscopio|gastroscopio))?|\b(?:in|no )franqueable\b|\bno se (?:logra )?franquea(?:r)?\b/g, ' infranqueable '],
   [/\b(?:no (?:se )?(?:resecad[oa]s?|reseca(?:n|mos)?|extirpa(?:n|mos)?|extirpad[oa]s?|realiza (?:la )?(?:polipectomia|reseccion))|se deja(?:n)?(?: in situ| sin resecar| para [a-z]+)?|no resecable)\b/g, ' noresec '],
   // "lesión ulcerada de bordes irregulares de 3 cm en antro sospechosa de neoplasia": una sola lesión, neoplásica
@@ -80,6 +84,7 @@ var PHR = [
   [/\bgastropatia (erosiva|eritematosa|nodular|congestiva|hemorragica|atrofica) (?:en |del |de )?(?:el |la )?(antro|cuerpo|fondo)\b/g, function (m, a, b) { return 'gastropatia ' + a + ' ' + (b === 'antro' ? 'antral' : 'corporal'); }],
   [/\b(los angeles [abcd]) (?:de|segun) (?:la )?(?:clasificacion )?(?:de )?los angeles\b/g, '$1'],
   [/\bunion escamocolumnar\b/g, 'linea z'],
+  [/\b(hemorroides(?: internas)?(?: (?:grado|goligher))?) (?:\d|i{1,3}|iv) ?(?:-|a|y|o|\/) ?(?:\d|i{1,3}|iv)\b/g, 'hemorroides internas'],
   [/\b(hemorroides( internas)?)(?: grado| goligher)? (\d)\b/g, '$1 goligher $3'],
   [/\b(varices( esofagicas| gastricas)?)(?: grado| de grado)? ([1-3])\b(?!mm|cm)/g, '$1 f$3'],
   [/\b(no) (recuperad[oa]s?)\b/g, 'norecup'], [/\b(?:se )?(resecad[oa]s?|resecan?|extraen?|extirpan?|extraid[oa]s?|tratad[oa]s?|realizad[oa]s?|efectuad[oa]s?)\b/g, ' '], [/\brecuperad[oa]s?\b/g, 'recup'],
@@ -119,6 +124,9 @@ var MAJOR = /\b(hernia|esofagitis|varices|polipos?|ulceras?|diverticul\w*|hemorr
 var START = new RegExp('\\s(?=(qqotroqq|' + START_W.join('|').replace(/ /g, '\\s') + ')\\b)', 'g');
 // frase que solo sigue a la anterior tras una pausa ("… pólipo de 15 mm en transverso | resecado con asa caliente")
 var LINE_CONT = /^(se realiza|se efectua|ligadura|hemostasia|se colocan?|se inyecta|sesil|pediculad|semipediculad|resecad|extraid|recuperad|no recuperad|con (asa|pinza|clip|argon)|tratad|enviad|forrest|forest|paris|grado|tipo|clase|nice|jnet|kudo|praga)/;
+// «Polipectomía con asa caliente.», «Resección mediante EMR.», «Argón plasma 40 W.»: es lo que se le hizo a la lesión de la frase anterior, no otra lesión (v1.2.80)
+var TRAT0 = /^(?:se (?:instala|pone|aplica|cierra)n? |(?:polipectomia|reseccion|mucosectomia|emr|esd|diseccion|ligadura|inyeccion|hemostasia|coagulacion|electrocoagulacion|argon|apc|escleroterapia|instalacion|colocacion|terapia (?:con|endoscopica))\b(?! previ))/;
+function sinLesion(p) { return !prep(p).replace(/\b(instalan?|ponen?|aplican?|cierran?|instalacion|colocacion|endoscopica|polipectomia|reseccion|mucosectomia|emr|esd|diseccion|submucosa|hemostasia|inyeccion|argon|apc|plasma|ligadura|coagulacion|electrocoagulacion|terapia)\b/g, ' ').split(' ').some(findNoun); }
 var BACK = /^(un|una|unos|unas|se|observa|observan|observo|aprecia|aprecian|visualiza|visualizan|evidencia|evidencian|hay|toma|toman|tomaron|tomamos|tambien|ademas|preparacion|escala|otro|otra|otros|otras|varios|varias|multiples|escasos|escasas|clasificacion|realiza|realizan|efectua|efectuan)$/;
 var PREP = /^(en|de|del|al|a|el|la|los|las|hacia|hasta|desde|por|con|sin|tipo|o|no|ni)$/;
 // «llegamos al estómago», «ir a duodeno», «pasamos al colon»: es navegar, no un hallazgo (daba «Estómago en cascada»)
@@ -253,6 +261,7 @@ function negLista(line) {
 // «Esófago, estómago y duodeno normales»: cada órgano, normal
 function variosNormales(line) {
   var O = '(?:es[oó]fago|est[oó]mago|duodeno|colon|recto|[ií]leon(?: terminal)?)';
+  line = line.replace(new RegExp('(^|[.;]\\s*)((?:' + O + '\\s*,\\s*)*' + O + ')\\s+(?:y|e|ni)\\s+(' + O + ')\\s*:?\\s+no\\s+(?:fueron |han sido )?(?:evaluad|explorad|visualizad)[oa]s?(?=\\s*(?:[.;,]|$))', 'gi'), function (m, a, L, u) { return a + L.split(',').concat(u).map(function (x) { return x.trim() + ' no evaluado'; }).join('. '); }); // «estómago y duodeno no evaluados»
   return line.replace(new RegExp('(^|[.;]\\s*)((?:' + O + '\\s*,\\s*)*' + O + ')\\s+(?:y|e)\\s+(' + O + ')\\s*:?\\s+((?:de aspecto |de caracter[ií]sticas )?(?:normales|habituales|conservad[oa]s)|sin (?:lesiones|alteraciones|hallazgos))(?=\\s*(?:[.;]|$))', 'gi'), function (m, a, L, u) {
     return a + L.split(',').concat(u).map(function (x) { return x.trim() + ' normal'; }).join('. ');
   });
@@ -300,6 +309,7 @@ function splitSegments(raw) {
       ps2.forEach(function (p, pi) {
         // tras una pausa, una línea sin hallazgo propio sigue al hallazgo anterior ("se reseca con asa caliente", "no perdón sésil, nice dos")
         if (pi === 0 && segN === 0 && out.length && contLine(p, out[out.length - 1])) { out[out.length - 1] += ', ' + p; return; }
+        if (out.length && TRAT0.test(norm(p)) && !/\d ?(?:mm|cm)\b/.test(norm(p)) && sinLesion(p) && (prep(out[out.length - 1].replace(/qq\w+qq/g, ' ')).split(' ').some(findNoun) || /desgarro|telangiect|sangr|fistul|estenos|\bvaso|\blesion|varic|tumor|\bmasa|ulcera/.test(norm(out[out.length - 1])))) { out[out.length - 1] += ' ' + p.charAt(0).toLowerCase() + p.slice(1); return; }
         if (out.length && (LINE_CONT.test(norm(p)) || (ps2.length === 1 && isLoc(p) && !SEC_W.some(function (x) { return x[0].test(norm(p)); })))) { out[out.length - 1] += ', ' + p; return; }
         out.push(p);
       });
@@ -525,6 +535,8 @@ function optsList(f) { return (Array.isArray(f.options) ? f.options : []).map(fu
 var COUNTN = { bandas: 'banda', banda: 'banda', clips: 'clip', clip: 'clip', hemoclips: 'clip', hemoclip: 'clip', fragmentos: 'frag', fragmento: 'frag', cordones: 'cordon', cordon: 'cordon' };
 function exactAndCounts(top, res) {
   var F = top.it.f.fields || [], pv = ensurePv(top), txt = ' ' + (res.full || res.q) + ' ', toks = txt.trim().split(' ');
+  // «6 cc de adrenalina», «a las 5 horas», «40 W»: esos números no miden la lesión (v1.2.80)
+  norm(res.src || '').replace(/(\d+(?:[.,]\d+)?) ?(cc|ml|mg|mcg|ug|w|watts?|joules?|l min|horas?|hrs?|dias?|semanas?|meses|anos?|muestras?|biopsias?|sesion(?:es)?)\b/g, function (m, a) { var n = +a.replace(',', '.'); if (new RegExp('(^|[^\\d])' + a.replace(/[.,]/, '[.,]') + ' ?(mm|cm)').test(norm(res.src || ''))) return m; F.forEach(function (f) { if ((f.type === 'size' || f.type === 'num' && /^(mm|cm)/.test(f.unit || '')) && (pv.vals[f.id] === n || pv.vals[f.id] === n * 10)) delete pv.vals[f.id]; }); return m; });
   // técnica de resección dicha ("se reseca con asa caliente"): manda sobre lo que el buscador haya elegido en otro campo
   var TQ = [[/ asa caliente /, 'asa caliente'], [/ asa fria /, 'asa fría'], [/ pinza( fria)? /, 'pinza fría'], [/ (underwater|bajo agua|uemr) /, 'UEMR'], [/ (mucosectomia|emr) /, 'EMR'], [/ (disecci\w* submucosa|esd) /, 'ESD']];
   var rf = F.filter(function (f) { return f.id === 'reseccion' || f.id === 'manejo'; })[0];
@@ -624,6 +636,13 @@ function exactAndCounts(top, res) {
     pv.vals[nf.id] = nf.type === 'chips' ? String(Math.min(n, 4)) : n; pv.desc.push(n + ' ' + m[2]);
   }
   if (pv.vals.tx_res === 'persiste' && !/ (?:persist\w*|pese|sin (?:exito|respuesta|lograr)|no (?:cede|se controla|se logra|responde)) /.test(txt)) { delete pv.vals.tx_res; pv.desc = pv.desc.filter(function (d) { return !/persiste/i.test(d); }); }
+  // «de 3 a 6 mm», «3 mm en ciego, 5 mm en transverso y 9 mm en sigmoides»: con un solo campo va el mayor; con dos, el menor y el mayor (v1.2.80)
+  (function () {
+    var s0 = norm(res.src || '').replace(/\d+(?:[.,]\d+)? ?cm (?:del|desde el) (?:margen|borde) anal|\ba (?:los )?\d+(?:[.,]\d+)? ?cm\b/g, ' '), T = [], re0 = /(\d+(?:[.,]\d+)?)(?: ?(?:mm|cm)?(?: a | y |, ?| ?- ?)(?=\d+(?:[.,]\d+)?(?: (?:a|y) \d+(?:[.,]\d+)?)? ?(mm|cm)))|(\d+(?:[.,]\d+)?) ?(mm|cm)\b/g, x;
+    if (!/\b(polipos|lesiones|ulceras|erosiones|angi\w+s|nodulos|xantomas|lipomas|diverticulos)\b/.test(s0)) return; while ((x = re0.exec(s0))) T.push(+(x[1] || x[3]).replace(',', '.') * ((x[2] || x[4]) === 'cm' ? 10 : 1)); if (T.length < 2) return;
+    var lo = Math.min.apply(null, T), hi = Math.max.apply(null, T), Z = F.filter(function (f) { return f.type === 'size'; }), mn = Z.filter(function (f) { return f.id === 'smin'; })[0], mx = Z.filter(function (f) { return f.id === 'smax'; })[0];
+    if (mn && mx) { pv.vals.smin = lo; pv.vals.smax = hi; } else if (Z.length === 1 && T.indexOf(pv.vals[Z[0].id]) >= 0) pv.vals[Z[0].id] = hi;
+  })();
   // números fuera de rango del campo ("hernia de 40 cm"): no se escriben
   F.forEach(function (f) {
     var v = pv.vals[f.id]; if ((f.type !== 'num' && f.type !== 'size') || typeof v !== 'number') return;
@@ -884,6 +903,10 @@ function interpret0(src, ctx) {
   }
   if (/^anastomosis\b.*\b(normal|permeable|indemne|amplia|sana)\b/.test(lead0)) { items.push({ kind: 'bad', src: src, sec: sec, q: q0, lk: lk, noteDef: own(LRN.note, lk) }); return; } // es también un sitio y se perdía en silencio
   q0 = dichoGeneral(q0, src, ctx); if (!q0) return; lead0 = q0.replace(LEAD, '');
+  if (/\bsinretro\b/.test(q0)) {
+    if (secOk('col_datos')) items.push(cardOf(fieldAct('col_datos', { retro: 'No' }, 'Retrovisión rectal → No'), src, 'col_datos', q0));
+    q0 = q0.replace(/\bsinretro\b/g, ' ').replace(/\s+/g, ' ').trim(); if (!q0.split(' ').some(nounWord)) return;
+  }
   // ---- estados: examen incompleto, no evaluado ----
   if (/\bincompleto\b/.test(q0) && secOk('col_datos')) {
     var mo = '', ha = '', MO = DXS.secField('col_datos', 'motivo'), HA = DXS.secField('col_datos', 'hasta');
@@ -898,8 +921,10 @@ function interpret0(src, ctx) {
     items.push(cardOf(fieldAct('estomago', { contenido: 'alim_abund' }, 'Contenido alimentario abundante que limita la evaluación'), src, 'estomago', q0)); return;
   }
   if (/\bnoeval\b/.test(q0)) {
-    var ns = locSec(q0, sec), mk0 = null;
-    if (ns === 'duodeno' || /\b(duodeno|bulbo|segunda porcion)\b/.test(q0)) { mk0 = makeFind('duodeno', 'duo_limitacion', { hasta: /\bpiloro\b/.test(q0) ? 'antro' : '' }); if (mk0) items.push(cardOf(mk0, src, 'duodeno', q0, { noeval: 'duodeno' })); }
+    var ns = locSec(q0, sec), mk0 = null, parte = /\b(papila|ampolla|tercio|distal|proximal|fondo|cuerpo|antro|incisura|cardias|retrovision|linea|union)\b/.test(q0);
+    // «estómago y duodeno no evaluados»: los dos, y el estómago no se describe normal (v1.2.80)
+    if (!parte && UI.sala && UI.sala.noexplora) ['esofago', 'estomago'].forEach(function (k) { if (!(new RegExp('\\b' + k + '\\b').test(q0) || ns === k && !/\b(duodeno|bulbo|ileon|esofago|estomago)\b/.test(q0)) || !secOk(k)) return; mk0 = 1; items.push(cardOf({ it: { act: function () { UI.sala.noexplora(k); }, fvk: 1, cv: {}, w: 'Campo · ' + (k === 'esofago' ? 'Esófago' : 'Estómago') }, label: (k === 'esofago' ? 'Esófago' : 'Estómago') + ' no evaluado', sc: 1000, pv: null, text: '' }, src, k, q0, { noeval: k })); });
+    if (!parte && (ns === 'duodeno' && !mk0) || /\b(duodeno|bulbo|segunda porcion)\b/.test(q0) && !/\bpapila\b/.test(q0)) { mk0 = makeFind('duodeno', 'duo_limitacion', { hasta: /\bpiloro\b/.test(q0) ? 'antro' : '' }); if (mk0) items.push(cardOf(mk0, src, 'duodeno', q0, { noeval: 'duodeno' })); }
     else if ((ns === 'ileon' || /\bileon\b/.test(q0)) && secOk('col_datos')) { mk0 = 1; items.push(cardOf(fieldAct('col_datos', { ileo: 'No' }, 'Ileoscopia → No (íleon no evaluado)'), src, 'col_datos', q0)); }
     if (!mk0) items.push({ kind: 'neg', src: src, sec: ns || sec, label: 'No evaluado: revisa que el informe no lo describa como normal', noeval: ns || sec });
     return;
@@ -1392,6 +1417,7 @@ function apply(items, choice) {
         }
       } catch (e) { console.error('dictexamen', e); }
     });
+    if (UI.sala && UI.sala.alDia) UI.sala.alDia(); // «estómago no evaluado» se dice según lo que quedó puesto
     RP.renderAll();
   });
   if (lch) learnSet(LRN);

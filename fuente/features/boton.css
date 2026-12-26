@@ -27,4 +27,6 @@
   .paper.dzcopia .camb{background:none!important;box-shadow:none!important}}
 @media print{.vuelo{display:none!important}}
 @media (max-width:820px){.pvbar .btn.primary.big.bsab{max-width:none;padding:5px 12px 5px 10px;gap:8px}.bqx b{font-size:14.5px}}
+@media (max-width:374px){.pvbar .pvmore span{display:none}}
+@media (max-width:344px){#pvbar{gap:4px}#pvbar .btn{font-size:12px}#pvbar .pvact{padding-left:5px;padding-right:5px}#pvbar .pvmore{padding-left:7px;padding-right:7px}.pvbar .btn.primary.big.bsab{padding-left:6px;padding-right:6px;gap:5px}.pvbar .bqx b{font-size:13px}}
 @media (prefers-reduced-motion:reduce){.btn.bsab,.btn.bsab *,.btn.bsab::before{transition:none!important;animation:none!important}.btn.bsab.toma::before{opacity:0}}

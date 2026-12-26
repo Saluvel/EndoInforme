@@ -20,6 +20,8 @@ body:has(#home:not(.out)) .mesa,body:has(.ov) .mesa,body:has(.sala) .mesa{displa
 @keyframes mesall{0%{transform:scale(.94)}60%{transform:scale(1.03)}}
 @media (hover:hover){.mesaw:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(19,32,44,.2)}}
 @media screen{body.con-mesa .ed{padding-bottom:84px}}
+/* con tres o más, fichas angostas: caben todas a la vista */
+@media (min-width:821px){.mesa.mu .mesaw{flex:1 1 0;min-width:112px;max-width:230px}.mesa.mu .mesac{flex:1 1 auto;min-width:0;gap:7px;padding-left:8px}.mesa.mu .mesat{display:block;min-width:0}.mesa.mu .mesat b,.mesa.mu .mesat small{display:block;overflow:hidden;text-overflow:ellipsis}.mesa.mu .mesat em{display:none}.mesa.mu .mesax{min-width:26px;padding:0 6px}.mesa.mu .mesax[data-sure]{font-size:11px}.mesa.mu .mesam{width:24px;height:32px}}
 @media (max-width:820px){
   body.con-mesa .mesa{left:0;right:0;max-width:none;bottom:calc(58px + env(safe-area-inset-bottom,0px));padding:6px 10px;background:linear-gradient(to top,var(--bg,#f1f5f9) 70%,transparent)}
   body.con-mesa .fab{bottom:calc(136px + env(safe-area-inset-bottom,0px))!important}

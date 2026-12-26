@@ -12,7 +12,7 @@ function hora(t) { var d = new Date(t); return ('0' + d.getHours()).slice(-2) + 
 function hace(t) { var m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'recién' : m < 60 ? 'hace ' + m + ' min' : 'a las ' + hora(t); }
 function pinta() {
   var L = E.lista(); if (!F) { F = mk('div', 'mesa'); F.setAttribute('role', 'group'); F.setAttribute('aria-label', 'Informes estacionados'); document.body.appendChild(F); }
-  document.body.classList.toggle('con-mesa', L.length > 0); F.innerHTML = ''; if (!L.length) return; var nuevo = U.tutor && !U.tutor.visto('mesa');
+  document.body.classList.toggle('con-mesa', L.length > 0); F.classList.toggle('mu', L.length > 2); F.innerHTML = ''; if (!L.length) return; var nuevo = U.tutor && !U.tutor.visto('mesa');
   L.forEach(function (x) {
     var q = E.nombre(x), w = mk('div', 'mesaw'), b = mk('button', 'mesac'), m = mk('span', 'mesam ' + (x.s.exam || '')), t = mk('span', 'mesat'), ini = iniciales(x.p), n = 0, hz = ''; w.setAttribute('data-r', x.s._rid); Object.keys(x.s.sections).forEach(function (k) { ((x.s.sections[k] || {}).findings || []).forEach(function (f) { n++; var d = U.mapa && U.mapa.FIND[f.fid]; if (n === 1 && d) hz = String(d.label || '').replace(/\s*[(\/].*$/, ''); }); });
     b.type = 'button'; b.title = 'Volver a este informe: ' + q.exam + ' · ' + q.det; m.innerHTML = '<i></i><i></i><i></i><i></i>'; if (n) m.setAttribute('data-n', n);

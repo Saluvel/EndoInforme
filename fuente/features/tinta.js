@@ -219,7 +219,10 @@ function ubica() {
   if (!abierta || !globo) return; var e = spans(abierta.k)[abierta.i] || spans(abierta.k)[0]; if (!e || !e.offsetParent) return cierra();
   var R = e.getClientRects(), r = R[R.length - 1], r0 = R[0], vw = document.documentElement.clientWidth, vh = window.innerHeight, W = globo.offsetWidth, A = globo.offsetHeight, cx = r.left + Math.min(r.width, 160) / 2;
   if (r.bottom < 40 || r0.top > vh - 10) return cierra();
-  var x = Math.max(8, Math.min(vw - W - 8, cx - W / 2)), techo = (document.querySelector('.top') || { offsetHeight: 0 }).offsetHeight, abajo = r.bottom + 10 + A <= vh - 8 || r0.top - 10 - A < techo;
+  var techo = (document.querySelector('.top') || { offsetHeight: 0 }).offsetHeight, bar = document.getElementById('mtabs'), br = bar && bar.getBoundingClientRect(), piso = br && br.height && br.top > vh / 2 ? br.top : vh, hay = piso - 8 - r.bottom - 10, sobre = r0.top - 10 - techo, c = globo.querySelector('.dzc');
+  // del lado con más espacio, y si no cabe entero se achica la lista: «Listo» queda siempre a la vista
+  var yy = c ? c.scrollTop : 0; if (c) { c.style.maxHeight = ''; A = globo.offsetHeight; } var abajo = hay >= A || hay >= sobre, cabe = abajo ? hay : sobre; if (c && A > cabe) { c.style.maxHeight = Math.max(84, c.offsetHeight - (A - cabe)) + 'px'; A = globo.offsetHeight; } if (yy) c.scrollTop = yy;
+  var x = Math.max(8, Math.min(vw - W - 8, cx - W / 2));
   globo.style.left = x + window.pageXOffset + 'px'; globo.style.top = (abajo ? r.bottom + 10 : r0.top - 10 - A) + window.pageYOffset + 'px';
   globo.classList.toggle('arr', !abajo); globo.style.setProperty('--px', Math.max(16, Math.min(W - 16, cx - x)) + 'px'); globo.style.transformOrigin = (cx - x) + 'px ' + (abajo ? '0' : '100%');
 }

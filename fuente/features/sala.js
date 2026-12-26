@@ -281,4 +281,4 @@ function scan() {
   tb.insertBefore(t, tb.firstChild);
 }
 (function boot() { var t = document.querySelector('.top'); if (!t) return setTimeout(boot, 50); scan(); try { new MutationObserver(scan).observe(document.body, { childList: true }); new MutationObserver(scan).observe(t, { childList: true, subtree: true }); } catch (e) { } })();
-U.sala = { open: open, close: close, go: function (id) { if (S) go(id); }, fichas: function () { return S ? fichas() : []; }, suma: suma, isOpen: function () { return !!S; } };
+U.sala = { noexplora: function (k) { noVi(k, segs(k)); if (k === 'estomago') noVi('piloro', segs('piloro')); noViC(); }, alDia: function () { var S = U.state().sections, hay = 0; NVK.forEach(function (k) { var x = S[k] && S[k].nx; if (x && x.ids.length === segs(k).length) { hay = 1; noVi(k, x.ids); } }); if (hay) noViC(); }, open: open, close: close, go: function (id) { if (S) go(id); }, fichas: function () { return S ? fichas() : []; }, suma: suma, isOpen: function () { return !!S; } };
