@@ -6,7 +6,7 @@
 var U = window.EndoUI; if (!U || !U.hoja) return;
 var hoja = document.getElementById('paper'), MEM = {}, TOT = { r: '', n: 0 }, VUELO = '';
 function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
-function quieto() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function quieto() { return !!(window.EndoUI.mov && window.EndoUI.mov.quieto()); }
 function hash(t) { var a = 5381, b = 52711; for (var i = 0; i < t.length; i++) { var c = t.charCodeAt(i); a = (a * 33 ^ c) >>> 0; b = (b * 31 + c) >>> 0; } return a.toString(36) + b.toString(36); }
 function trozos() {
   var o = {}, n = {}; [].forEach.call(hoja.querySelectorAll('p,.hdr'), function (p) {
@@ -50,7 +50,7 @@ function pinta() {
 }
 // la hoja se encoge y entra al destino (botón o ficha de estacionados); se ve una vez y no bloquea nada
 function vuela(de, a, o) {
-  o = o || {}; if (quieto() || !de || !a || !document.body.animate || !de.width || !a.width) return; var g = mk('div', 'vuelo'); g.setAttribute('aria-hidden', 'true'); var h = Math.min(de.height, window.innerHeight * 1.1);
+  o = o || {}; if (quieto() || !de || !a || !document.body.animate || !de.width || !a.width) return; var nv = U.mov.paso('hoja'); if (!nv) return; if (nv === 1) o.ms = 220; var g = mk('div', 'vuelo'); g.setAttribute('aria-hidden', 'true'); var h = Math.min(de.height, window.innerHeight * 1.1);
   g.innerHTML = '<i></i><i></i><i></i><i></i><i></i><i></i>'; g.style.cssText = 'left:' + de.left + 'px;top:' + de.top + 'px;width:' + de.width + 'px;height:' + h + 'px'; document.body.appendChild(g);
   var k = Math.max(.03, Math.min(a.width / de.width, a.height / h)), x = a.left + a.width / 2 - de.left - de.width / 2, y = a.top + a.height / 2 - de.top - h / 2, alto = o.arco || 0, ini = { transform: 'none', opacity: .95, borderRadius: '4px' }, fin = { transform: 'translate(' + x + 'px,' + y + 'px) scale(' + k + ')', opacity: .5, borderRadius: '40px' },
     m = { transform: 'translate(' + x * .45 + 'px,' + (y * .35 - alto) + 'px) scale(' + (1 + k) / 2.4 + ')', opacity: .95, offset: .5 }, L = o.vuelve ? [fin, m, ini] : [ini, m, fin];

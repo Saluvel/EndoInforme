@@ -6,7 +6,7 @@
 var U = window.EndoUI, C = U && U.campo, M = U && U.mapa; if (!C || !M) return;
 var hoja = document.getElementById('paper'), NS = 'http://www.w3.org/2000/svg';
 function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
-function quieto() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function quieto() { return !!(window.EndoUI.mov && window.EndoUI.mov.quieto()); }
 function hay(x) { return x !== undefined && x !== null && x !== '' && !(Array.isArray(x) && !x.length); }
 
 // ---------- quién pregunta y qué ----------

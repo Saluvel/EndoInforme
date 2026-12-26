@@ -15,7 +15,7 @@ var BONO = { piloro: 2.6, ueg: 1.6, angulo: 1.2, bulbo: 1 }, YRETRO = 128; // te
 var FALTA = { esofago: 'esófago', ueg: 'UEG', fondo: 'fondo', cuerpo: 'cuerpo', angulo: 'ángulo', antro: 'antro', piloro: 'píloro', bulbo: 'bulbo', d2: 'D2', ileon: 'íleon', ciego: 'ciego', asc: 'ascendente', transv: 'transverso', desc: 'descendente', sigma: 'sigmoides', recto: 'recto', retro: 'retroflexión rectal' };
 function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
 function f2(n) { return Math.round(n * 100) / 100; }
-function rmo() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+function rmo() { return !!(window.EndoUI.mov && window.EndoUI.mov.quieto()); }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function kinds() { var e = (U.state() || {}).exam || 'eda'; return e === 'ambos' ? ['eda', 'colono'] : [CAJA[e] ? e : 'eda']; }
 function lista(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1]; }

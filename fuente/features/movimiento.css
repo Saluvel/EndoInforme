@@ -1,0 +1,6 @@
+/* movimiento.css — preferencia «Movimiento» (v1.2.80) */
+.movset{margin:14px 0 4px}.movset b{display:block;font-size:14px}.movset small{display:block;color:var(--ink3);font-size:12.5px;margin:2px 0 7px}
+.movsg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--panel3);border:1px solid var(--line);border-radius:var(--r2);padding:3px}
+.movsg button{border:0;background:none;border-radius:var(--r3);min-height:38px;padding:4px 8px;font:600 13.5px var(--font);color:var(--ink2);cursor:pointer}
+.movsg button[aria-checked="true"]{background:var(--panel);color:var(--accentInk);box-shadow:var(--shadow)}
+html[data-mov="min"] body>*:not(#intro) *,html[data-mov="min"] body>*:not(#intro){animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}

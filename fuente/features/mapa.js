@@ -594,7 +594,8 @@ function workspace(root, opts) {
     // la ubicación ya la dio el mapa: queda al final; si falta, arriba
     Array.prototype.forEach.call(pan.querySelectorAll('.mwf > .fields > .fld'), function (d) { var f = (x.def.fields || []).filter(function (y) { return y.id === d.getAttribute('data-f'); })[0], v = f && x.fi.v[f.id]; d.classList.toggle('mwlast', !!f && (f.type === 'loc' || f.type === 'locs') && !!(Array.isArray(v) ? v.length : v)); });
     var r = regionFor(x.sec, x.fi); ttl.b.textContent = x.def.label + (x.fi._tag ? ' ' + x.fi._tag.replace(/[()]/g, '') : ''); ttl.s.textContent = r ? r.name : '';
-    var ms = missOf(x); live.innerHTML = '';
+    var ms = missOf(x), LG = window.EndoUI.lugares, fv = LG ? LG.frascosDe(W.uid) : []; live.innerHTML = '';
+    if (fv.length) { var vb = mkE('span', 'lgv'); vb.innerHTML = LG.vial(fv[0], true); vb.title = 'Frasco ' + (fv[0] + 1); live.appendChild(vb); }
     live.appendChild(mkE('p', null, M.tight(x.fi.ot != null ? x.fi.ot : x.fi._at || ''))); live.appendChild(mkE('p', 'c', M.tight(M.upper(sumOf(x, false)))));
     if (x.fi.ot != null) live.appendChild(mkE('small', null, 'Texto editado a mano: los cambios de aquí no lo modifican.'));
     if (ms.length) live.appendChild(mkE('small', 'w', 'Falta: ' + ms.join(', ')));
@@ -632,11 +633,20 @@ function workspace(root, opts) {
   }, true);
   W.home(); return W;
 }
+// pantalla ancha: la ventana ocupa el lado del editor y deja la hoja a la vista (ver lugares.js)
+function alLado(ov) {
+  var f = function () {
+    if (!ov.isConnected) return window.removeEventListener('resize', f); var P = document.querySelector('.pv'), r = P && P.getBoundingClientRect(), si = r && r.width > 300 && r.left >= 760 && document.querySelector('.sheet') && !document.querySelector('.rvov') && !document.querySelector('#home:not(.out)');
+    ov.classList.toggle('lado', !!si); if (si) ov.style.setProperty('--corte', Math.round(r.left - 7) + 'px');
+  };
+  f(); window.addEventListener('resize', f);
+  ov.addEventListener('wheel', function (e) { var c = document.querySelector('.pv .sheetcv'); if (e.target === ov && c && ov.classList.contains('lado')) c.scrollTop += e.deltaY; }, { passive: true });
+}
 function openBig(o) {
   closeAll();
   var ov = document.createElement('div'); ov.className = 'ov mapov';
   ov.innerHTML = '<div class="mbig mwork" role="dialog" aria-modal="true" aria-label="Informar en el mapa"><div class="mbh"><b>Informar en el mapa</b><span class="mtip">Toca el lugar exacto del hallazgo</span></div><div class="mwb"></div></div>';
-  document.body.appendChild(ov);
+  document.body.appendChild(ov); alLado(ov);
   var big = ov.querySelector('.mbig'), hd = ov.querySelector('.mbh'), W;
   hd.appendChild(mkB('btn ghost sm', '↶ Deshacer', 'Deshacer (Ctrl+Z)', function () { M.undo(); W.sync(); }));
   hd.appendChild(mkB('btn primary sm', 'Volver al informe', 'Cerrar el mapa (Esc)', function () { ov.remove(); }));
@@ -836,4 +846,4 @@ function puntos3(k) {
   var T3 = window.EndoMapa3D; if (!T3) return [];
   return markers(k === 'eda' ? EDA : COL).map(function (m) { var q = m.mp ? m.mp.t || T3.de(m.r, k === 'eda' ? 130 - m.mp.x : m.mp.x, m.mp.y) : T3.marca(m.r).slice(0, 2); return { uid: m.uid, fid: m.fid, r: m.r, n: m.n, label: m.label, x: q[0] + (m.mp ? 0 : m.o[0]), y: q[1] + (m.mp ? 0 : m.o[1]) }; });
 }
-UI.mapaFeature = { puntos3: puntos3, donde: donde, ruta: ruta, lugar: lugar, geo: GEO, workspace: workspace, finds: mapFinds, sum: sumOf, miss: missOf, addAt: addAt, sinSitio: sinSitio, regionOf: regionFor, regions: ALL, openBig: openBig, segments: segments, preview: preview, kimura: kimuraD };
+UI.mapaFeature = { puntos3: puntos3, rango: rangeOf, donde: donde, ruta: ruta, lugar: lugar, geo: GEO, workspace: workspace, finds: mapFinds, sum: sumOf, miss: missOf, addAt: addAt, sinSitio: sinSitio, regionOf: regionFor, regions: ALL, openBig: openBig, segments: segments, preview: preview, kimura: kimuraD };

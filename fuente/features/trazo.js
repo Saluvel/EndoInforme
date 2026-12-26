@@ -7,7 +7,7 @@
 var U = window.EndoUI, C = U && U.campo; if (!C) return;
 var KG = 'endoinforme.v1.trazo'; // cuántas veces se usó el gesto: la guía se muestra solo las primeras
 function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
-function quieto() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function quieto() { return !!(window.EndoUI.mov && window.EndoUI.mov.quieto()); }
 function movil() { return !!(window.matchMedia && window.matchMedia('(max-width: 820px)').matches); }
 function usos() { try { return +localStorage.getItem(KG) || 0; } catch (e) { return 0; } }
 var NS = 'http://www.w3.org/2000/svg';

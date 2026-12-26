@@ -172,7 +172,7 @@
   // LS.gus = { 'u:<id>' | '-' (sin perfil): { set: {…}, esq: esquema habitual } } y se ponen los del que entra.
   // Solo presentación y partes opcionales: NUNCA hallazgos, datos del paciente ni valores clínicos (nada debe faltar sin que se note).
   // Institución y logo son del equipo; la firma sigue al perfil (perfil.js).
-  var GUS = ['mapa', 'mapaEstilo', 'altaDefault', 'medDefault', 'conclNum', 'titles', 'rich', 'confirmCopy', 'hojaPrint', 'theme', 'units', 'sydney', 'autoFrasco', 'allOpen', 'fullCards', 'tipsOpen', 'polFr'];
+  var GUS = ['mapa', 'mapaEstilo', 'altaDefault', 'medDefault', 'conclNum', 'titles', 'rich', 'confirmCopy', 'hojaPrint', 'theme', 'units', 'sydney', 'autoFrasco', 'allOpen', 'fullCards', 'tipsOpen', 'polFr', 'mov'];
   var GUS0 = { altaDefault: true, conclNum: false, titles: true, rich: true, confirmCopy: true, theme: '' };
   function gusUsers() { var m = lsGet('endoinforme.v1.medicos', {}), l = (isObj(m) && Array.isArray(m.list) ? m.list : []).filter(function (p) { return isObj(p) && p.id; }), a = l.filter(function (p) { return p.id === m.active; })[0] || l[0]; return { yo: a ? 'u:' + a.id : '-', all: l.map(function (p) { return 'u:' + p.id; }) }; }
   function gusAll() { var g = lsGet(LS.gus, {}); return isObj(g) ? g : {}; }
@@ -1048,7 +1048,7 @@
       if (egOK && f.id === 'eg_ame') { var eb = eggimBox(fields, v, onChange); items.push({ f: f, box: eb }); grid.appendChild(eb); return; }
       if (bostOK && f.id === 'bost_d') { var bb = bostonBox(fields, v, onChange); items.push({ f: f, box: bb }); grid.appendChild(bb); return; }
       var box = el('div', { 'data-f': f.id, class: 'fld' + (f.desc ? ' fdesc' : '') + (f.wide || f.desc || f.type === 'multi' || f.type === 'locs' || ((f.type === 'chips' || f.type === 'loc') && (optsOrLocs(f, locs).length > 6)) ? ' wide' : '') });
-      if (f.label) box.appendChild(scaleLabel(f, locs));
+      if (f.label) box.appendChild(scaleLabel(f, locs, { f: f, v: v, box: box }));
       if (!boxed && window.EndoUI && window.EndoUI.borde) window.EndoUI.borde.boton(box.firstChild, f, ids);
       // f.badge(v, ctx): total en vivo junto a la etiqueta (ej. UCEIS 5/8 · actividad moderada)
       if (f.badge && box.firstChild) {
@@ -1194,7 +1194,7 @@
   // ---------- fichas de escalas ----------
   var SCALES = (typeof EndoScales !== 'undefined') ? EndoScales : [];
   function findScale(txt) { for (var i = 0; i < SCALES.length; i++) if (SCALES[i].re.test(txt)) return SCALES[i]; return null; }
-  function scaleLabel(f, locs) {
+  function scaleLabel(f, locs, donde) {
     var lab = el('label', { title: f.hint || '' });
     var sc = findScale(f.label);
     // la explicación de las opciones se ve solo con ⓘ, nunca al elegir (v1.2.18, Lucho)
@@ -1204,7 +1204,11 @@
       var m = f.label.match(sc.re), i = m ? m.index : -1;
       if (i >= 0) {
         lab.appendChild(document.createTextNode(f.label.slice(0, i)));
-        lab.appendChild(el('a', { class: 'scl', href: '#', title: 'Ver escala ' + sc.k + ' (recordatorio)', onclick: function (e) { e.preventDefault(); showScale(e.currentTarget, sc.t, sc.d, sc.rows, null, sc); } }, [document.createTextNode(m[0]), el('span', { class: 'sci', text: 'ⓘ' })]));
+        lab.appendChild(el('a', { class: 'scl', href: '#', title: 'Ver escala ' + sc.k + ' (recordatorio)', onclick: function (e) {
+          e.preventDefault(); var a = e.currentTarget, tabla = function (de) { showScale(de || a, sc.t, sc.d, sc.rows, null, sc); };
+          // París, Kimura y JNET se comparan arrastrando entre vecinas (features/entredos.js); la tabla completa queda a un toque
+          var ED = window.EndoUI && window.EndoUI.entredos; if (!(ED && donde && f.type === 'chips' && ED.abre({ k: sc.k, f: f, v: donde.v, box: donde.box, tabla: tabla }))) tabla();
+        } }, [document.createTextNode(m[0]), el('span', { class: 'sci', text: 'ⓘ' })]));
         lab.appendChild(document.createTextNode(f.label.slice(i + m[0].length)));
         return lab;
       }
@@ -1558,7 +1562,7 @@
     // "+ Agregar pólipo" (fresh): el nuevo parte con los valores por defecto, sin heredar JNET, SSL, técnica, lecho, clips…
     if (fresh) { c.v = initVals(s.id, fi.fid); (def.fields || []).forEach(function (f) { if (f.type === 'loc' || f.type === 'size') c.v[f.id] = ''; else if (f.type === 'locs') c.v[f.id] = []; }); supone(c); }
     else (def.fields || []).forEach(function (f) { if (f.type === 'loc') c.v[f.id] = ''; else if (f.type === 'locs') c.v[f.id] = []; });
-    var arr = state.sections[s.id].findings; arr.splice(arr.indexOf(fi) + 1, 0, c); renderAll(); flashFind(c.uid);
+    var arr = state.sections[s.id].findings; arr.splice(arr.indexOf(fi) + 1, 0, c); renderAll(); flashFind(c.uid); if (window.EndoUI.lugares) window.EndoUI.lugares.nace(c.uid);
     var n = arr.filter(function (x) { return x.fid === fi.fid; }).indexOf(c) + 1;
     toast(fresh ? (fi.fid === 'col_polipo' ? 'Pólipo ' + n : def.label + ' ' + n) + ': elige ubicación' + (fresh ? ' y tamaño' : '') : 'Copia agregada: elige la ubicación');
     setTimeout(function () { var el2 = document.getElementById('f-' + c.uid); if (el2) el2.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
@@ -1862,7 +1866,7 @@
     // frascos propios del hallazgo (EII: biopsias escalonadas): se agregan los que falten, sin duplicar rótulos
     // (los frascos propios del hallazgo, p. ej. escalonadas de EII, los mantiene syncAutoFrascos y se quitan si el hallazgo deja de pedirlos)
     usage[secId + '|' + fid] = (usage[secId + '|' + fid] || 0) + 1; lsSet(LS.use, usage);
-    renderAll(); flashFind(fi.uid, !keepFocus);
+    renderAll(); flashFind(fi.uid, !keepFocus); if (window.EndoUI.lugares) window.EndoUI.lugares.nace(fi.uid);
     if (!silent) toast('+ ' + def.label + ' en ' + s.title);
     return fi.uid;
   }

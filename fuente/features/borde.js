@@ -8,7 +8,7 @@ var U = window.EndoUI, C = U && U.campo, M = U && U.mapa; if (!C || !M) return;
 var IMG = { stoN: 'data:image/jpeg;base64,%%JPG:borde-stoN%%', stoA: 'data:image/jpeg;base64,%%JPG:borde-stoA%%', stoM: 'data:image/png;base64,%%PNG:borde-stoM%%',
   esoN: 'data:image/jpeg;base64,%%JPG:borde-esoN%%', esoB: 'data:image/jpeg;base64,%%JPG:borde-esoB%%', esoM: 'data:image/png;base64,%%PNG:borde-esoM%%' };
 function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
-function quieto() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function quieto() { return !!(window.EndoUI.mov && window.EndoUI.mov.quieto()); }
 function lim(a, b, x) { return Math.max(a, Math.min(b, x)); }
 var R_STO = [-8, 44, 134, 92], R_ESO = [48, 30, 50, 35], UEG = 60, ALTO = 24; // rectángulos de cada dibujo y alto de la regla, en unidades del mapa
 var CL = ['C-0', 'C-1', 'C-2', 'C-3', 'O-1', 'O-2', 'O-3'];
@@ -69,7 +69,7 @@ function encuadre(w, h, k) { var r = w / h, a = [0, 45.6, 0, 88.2], b = [0, 33, 
 function izq(y) { return 71.1 + (60 - y) * .108; }
 function der(y) { return 78.2 + (60 - y) * .145; }
 function pintar(x, w, h, V, o) {
-  var D = B.D, s = w / V[2], px = function (v) { return (v - V[0]) * s; }, py = function (v) { return (v - V[1]) * s; };
+  var D = o.D || B.D, s = w / V[2], px = function (v) { return (v - V[0]) * s; }, py = function (v) { return (v - V[1]) * s; };
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h);
   var poner = function (g, i, r) { g.drawImage(i, px(r[0]), py(r[1]), r[2] * s, r[3] * s); };
   if (o.cam < 1) { x.globalAlpha = 1; poner(x, im.stoN, R_STO); }
@@ -231,4 +231,6 @@ function boton(lab, f, ids) {
   var mo = f.id === 'kimura' ? 'atrofia' : f.id === 'eg_ame' ? 'metaplasia' : f.id === 'c' && ids.indexOf('m') >= 0 && ids.indexOf('pliegues') >= 0 && ids.indexOf('islotes') >= 0 ? 'barrett' : ''; if (!mo || !lab || C.plantilla()) return;
   var b = mk('button', 'enmapa'); b.type = 'button'; b.innerHTML = PIN; b.appendChild(document.createTextNode('En el mapa')); b.title = mo === 'atrofia' ? 'Arrastra el borde de la atrofia sobre el estómago' : mo === 'metaplasia' ? 'Toca cada territorio sobre el estómago' : 'Arrastra C y M sobre el esófago'; b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); abre(mo); }; lab.appendChild(b);
 }
-U.borde = { abre: abre, cierra: cierra, boton: boton, abierto: function () { return !!B; }, ve: function () { return B && { modo: B.modo, d: B.d, reg: B.reg }; } };
+// el mismo dibujo del estómago para otros paneles (entredos.js): t = 0 (C-0) a 6 (O-3), con todo lo intermedio
+function dibuja(x, w, h, D, t) { if (!im) return null; var V = encuadre(w, h, 0); pintar(x, w, h, V, { modo: 'atrofia', t: t, cam: 0, rieles: 0, D: D }); return V; }
+U.borde = { carga: carga, dibuja: dibuja, abre: abre, cierra: cierra, boton: boton, abierto: function () { return !!B; }, ve: function () { return B && { modo: B.modo, d: B.d, reg: B.reg }; } };

@@ -9,7 +9,7 @@ var N = window.EndoNube, U = window.EndoUI, SUB = window.crypto && window.crypto
 if (!N || !N.url || !U || window.ENDO_ARTIFACT) return;
 var P = 'endoinforme.v1.', L = window.localStorage, S = window.sessionStorage, ITER = 600000, MINP = 10, MAXD = 1450000;
 // lo que sube además del perfil, la clave y los ajustes. NO: draft (informe en curso), lastloc (sitios del último hallazgo)
-var SUBE = ['prefs', 'templates', 'tplname', 'tpluse', 'combos', 'ctxMine', 'usage', 'masop', 'titulos', 'fotoed', 'dxdicc', 'dxmacros', 'dxvoz', 'dxleer', 'dxtono', 'dxmodo', 'dxauto', 'dxpvoz', 'dxpkw'];
+var SUBE = ['prefs', 'templates', 'tplname', 'tpluse', 'combos', 'ctxMine', 'usage', 'masop', 'titulos', 'fotoed', 'dxdicc', 'dxmacros', 'dxvoz', 'dxleer', 'dxtono', 'dxmodo', 'dxauto', 'dxpvoz', 'dxpkw', 'mov'];
 var EQ = ['inst', 'inst2', 'logo']; // son del equipo: la cuenta solo los pone donde no hay
 var ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', TE = new TextEncoder(), TD = new TextDecoder();
 function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }

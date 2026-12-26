@@ -20,7 +20,7 @@ var TEC = ['pinza fría', 'asa fría', 'asa caliente', 'EMR'], TN = { 'pinza fr�
 var FOR = ['0-Is', '0-IIa', '0-Ip', '0-Isp'];
 var B = null; // tablero abierto
 function mk(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; if (t === 'button') e.type = 'button'; return e; }
-function quieto() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function quieto() { return !!(window.EndoUI.mov && window.EndoUI.mov.quieto()); }
 function movil() { return !!(window.matchMedia && window.matchMedia('(max-width: 820px)').matches); }
 function num(x) { var n = parseFloat(String(x == null ? '' : x).replace(',', '.')); return isFinite(n) && n > 0 ? n : null; }
 function mmT(x) { return String(x).replace('.', ',') + 'mm'; }
