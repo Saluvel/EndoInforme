@@ -82,7 +82,7 @@ function toast(m) { try { window.EndoUI.rapido.toast(m); } catch (e) { } }
 
 // ---------- pantalla completa reutilizable (bloqueo, crear clave, verificar) ----------
 var curKey = null;
-window.addEventListener('keydown', function (e) { if (curKey && document.querySelector('.acclock') && !document.querySelector('.nubov,.prim')) { curKey(e); e.stopPropagation(); } }, true);
+window.addEventListener('keydown', function (e) { if (curKey && document.querySelector('.acclock') && !document.querySelector('.nubov,.prim,.vivo')) { curKey(e); e.stopPropagation(); } }, true);
 // mientras está bloqueado, nada de la app detrás puede recibir foco ni copiarse (Tab, Ctrl+A/C): se marca inert
 function syncInert() {
   if (!document.body) return;

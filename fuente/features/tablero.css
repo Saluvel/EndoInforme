@@ -108,3 +108,7 @@
   .tbpie{margin-top:4px}
 }
 @media (prefers-reduced-motion:reduce){.tbm,.tbpol,.tbpol .d.nace,.tbnace{animation:none!important;transition:none!important}}
+
+/* al dedo: nada más chico que 44px */
+.tbh .btn{min-width:44px}
+@media (pointer:coarse){.tbasa{left:-44px;width:44px;height:44px;margin-top:-22px}.tbasa::before{left:8px;top:16px;width:22px;height:12px}.tbasa::after{left:13px;top:21px;width:12px}.tbh .btn{min-height:44px}}

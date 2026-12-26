@@ -17,11 +17,15 @@ function clk(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':
 function colon() { return S.part === 'colono'; }
 function ret() { var r = U.state()._ret || {}; return { on: !!r.t0, any: !!(r.t0 || r.acc) }; }
 
+// los segmentos ya vistos de este informe: salir de la sala (o recargar) y volver no los borra
+var KV = 'endoinforme.v1.salaVistos', VI = null;
+function VIS() { var r = U.state()._rid; if (!VI) try { VI = JSON.parse(sessionStorage.getItem(KV) || 'null'); } catch (e) { } if (!VI || VI.r !== r || !VI.s) VI = { r: r, s: {} }; return VI.s; }
+function guardaVistos() { if (S && VI) { VI.r = U.state()._rid; VI.s = S.seen; try { sessionStorage.setItem(KV, JSON.stringify(VI)); } catch (e) { } } }
 function open(ex) {
   if (S) return;
   if (typeof ex === 'string') { U.loadNormal(ex); try { U.hideHome(); } catch (e) { } }
   var both = U.state().exam === 'ambos', ov = mk('div', 'ov mapov sala'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Modo sala');
-  S = { ov: ov, both: both, part: both ? 'eda' : U.state().exam, seg: '', seen: {}, shots: 0, auto: false, t0: Date.now(), known: {}, theme: document.documentElement.getAttribute('data-theme'), prev: document.activeElement };
+  S = { ov: ov, both: both, part: both ? 'eda' : U.state().exam, seg: '', seen: VIS(), shots: 0, auto: false, t0: Date.now(), known: {}, theme: document.documentElement.getAttribute('data-theme'), prev: document.activeElement };
   F.finds().forEach(function (x) { S.known[x.fi.uid] = 1; });
   document.documentElement.setAttribute('data-theme', 'dark'); // sala en penumbra; al salir vuelve el tema de siempre
   var hd = mk('div', 'sahd'); S.ttl = mk('b'); hd.appendChild(S.ttl); S.track = mk('div', 'satrk'); hd.appendChild(S.track);
@@ -63,7 +67,7 @@ function track() {
 }
 function setSeg(id) {
   if (SEGS[S.part].indexOf(id) < 0) { S.part = SEGS.eda.indexOf(id) >= 0 ? 'eda' : 'colono'; track(); }
-  S.seg = id; S.seen[id] = 1; if (id === 'ciego' && !ret().any && !S.retMs) U.retiro.start();
+  S.seg = id; S.seen[id] = 1; guardaVistos(); if (id === 'ciego' && !ret().any && !S.retMs) U.retiro.start();
 }
 function go(id) { if (S.W.uid || S.W.reg) S.W.home(); setSeg(id); paint(); }
 // ¿el hallazgo lleva terapéutica? Decide la pausa del retiro (biopsias no)
@@ -155,7 +159,9 @@ function suma(k, d) {
 }
 function sinEvento(k, i) { var f = fichas().filter(function (x) { return x.k === k; })[0], st = U.state(), E = eventos(k); if (!f || !E[i]) return; M.snapshot(); var v = Math.max(0, numero(f.v) - E[i][1]); st._cta[k] = E.filter(function (z, j) { return j !== i; }); if (!st._cta[k].length) delete st._cta[k]; S.sube = false; escribe(f, v > 0 ? Math.round(v * 100) / 100 : ''); }
 function cuenta() {
-  if (!S || !S.cta) return; var L = fichas(), gira = S.gira, ab = S.lista; S.gira = ''; S.cta.hidden = !L.length; S.cta.innerHTML = ''; var haySed = L.some(function (f) { return f.sed; }), hayTx = L.some(function (f) { return !f.sed; }); S.cta.classList.toggle('solo', haySed && !hayTx);
+  if (!S || !S.cta) return; var fo = document.activeElement, fc = fo && S.cta.contains(fo) ? fo.closest('[data-k]') : null, fk = fc && fc.getAttribute('data-k'), fi0 = fc ? [].indexOf.call(fc.querySelectorAll('button'), fo) : -1;
+  if (fk) setTimeout(function () { if (!S || document.activeElement !== document.body) return; var c = [].filter.call(S.cta.children, function (x) { return x.getAttribute('data-k') === fk; })[0], B = c ? c.querySelectorAll('button') : [], b = B[Math.min(fi0, B.length - 1)]; if (b) b.focus({ preventScroll: true }); }, 0); // con teclado, el foco se queda en el mismo botón
+  var L = fichas(), gira = S.gira, ab = S.lista; S.gira = ''; S.cta.hidden = !L.length; S.cta.innerHTML = ''; var haySed = L.some(function (f) { return f.sed; }), hayTx = L.some(function (f) { return !f.sed; }); S.cta.classList.toggle('solo', haySed && !hayTx);
   L.sort(function (a, b) { return (a.sed || 0) - (b.sed || 0); }).forEach(function (f) {
     var c = mk('div', 'sacf' + (f.sed ? ' sed' : '') + (f.res ? ' res' : '')), E = eventos(f.k), hay = HAS(f.v), h = mk('div', 'sacn'); c.setAttribute('data-k', f.k); h.appendChild(mk('b', null, f.n)); if (f.de && L.filter(function (z) { return z.de && z.de !== f.de; }).length) h.appendChild(mk('small', null, f.de)); c.appendChild(h);
     if (f.res) {
@@ -194,7 +200,7 @@ function sinMarcar(part) {
 }
 // colono: lo no marcado más allá del último segmento marcado es «hasta dónde llegué»; lo de en medio se pasó
 function llegue(M) { var i = 0; while (i < SEGS.colono.length && M.indexOf(SEGS.colono[i]) >= 0) i++; var k = SEGS.colono[i]; return i > 1 && HASTA[k] ? k : ''; }
-function vistos(M) { M.forEach(function (id) { S.seen[id] = 1; }); S.dicho = 1; resumen(); }
+function vistos(M) { M.forEach(function (id) { S.seen[id] = 1; }); guardaVistos(); S.dicho = 1; resumen(); }
 function noExplore(part, M) {
   U.rapido.undoGroup(function () {
     var st = U.state(), sec = st.sections;
@@ -221,7 +227,7 @@ function noExplore(part, M) {
       if (hay) st.conclExtra.push({ uid: 'sala' + Date.now().toString(36), text: tx, exam: 'eda' }); else { st.conclNormOv = st.conclNormOv || {}; st.conclNormOv.eda = tx; }
     }
   });
-  M.forEach(function (id) { S.seen[id] = 1; }); S.dicho = 1; U.rapido.renderAll(); resumen();
+  M.forEach(function (id) { S.seen[id] = 1; }); guardaVistos(); S.dicho = 1; U.rapido.renderAll(); resumen();
 }
 // lo que siga sin responder queda «por confirmar» antes de copiar
 function pendientes() {

@@ -249,6 +249,13 @@ function negLista(line) {
     });
   });
 }
+// «Esófago, estómago y duodeno normales»: cada órgano, normal
+function variosNormales(line) {
+  var O = '(?:es[oó]fago|est[oó]mago|duodeno|colon|recto|[ií]leon(?: terminal)?)';
+  return line.replace(new RegExp('(^|[.;]\\s*)((?:' + O + '\\s*,\\s*)*' + O + ')\\s+(?:y|e)\\s+(' + O + ')\\s*:?\\s+((?:de aspecto |de caracter[ií]sticas )?(?:normales|habituales|conservad[oa]s)|sin (?:lesiones|alteraciones|hallazgos))(?=\\s*(?:[.;]|$))', 'gi'), function (m, a, L, u) {
+    return a + L.split(',').concat(u).map(function (x) { return x.trim() + ' normal'; }).join('. ');
+  });
+}
 function splitSegments(raw) {
   // cada línea (cada pausa del reconocedor) va por separado; puntuación por voz ("punto", "coma") con el convertidor de los campos de texto
   var out = [];
@@ -257,7 +264,7 @@ function splitSegments(raw) {
     line = line.replace(/\b(?:boston\s+(?:de\s+)?)?(?:colon\s+)?derecho\s+(\S+)\s+(?:colon\s+)?transverso\s+(\S+)\s+(?:colon\s+)?izquierdo\s+(\S+)/gi, 'boston $1 $2 $3');
     // "tres coma cinco centímetros": la coma entre números es decimal, no puntuación
     line = line.replace(/(\d),(\d)/g, '$1qdecq$2'); // «1,5 cm»: decimal escrito, no pausa
-    line = negBxUre(line); line = negLista(line).replace(/\b(adrenalina(?:\s+(?:al|en|diluida|en diluci[oó]n))*)\s+1\s*[:\/]\s*\d{1,3}(?:[. ]?000)\b/gi, '$1');
+    line = negBxUre(line); line = variosNormales(negLista(line)).replace(/\b(adrenalina(?:\s+(?:al|en|diluida|en diluci[oó]n))*)\s+1\s*[:\/]\s*\d{1,3}(?:[. ]?000)\b/gi, '$1');
     // «Boston 2 más 2 más 3 igual 7», «Boston 2 2 3 total 7»: el total sobra (se calcula)
     line = line.replace(BOST_PAR, function (m, a, b, c) { var t = /\d/.exec(m); return +t[0] === +a + +b + +c ? 'boston ' + a + ' ' + b + ' ' + c : 'boston'; }).replace(BOST_MAS, 'boston $1 $2 $3').replace(BOST_TOT, '$1');
     // «tres pólipos de 3, 4 y 5 mm»: el rango de tamaños
@@ -424,7 +431,7 @@ function scaleReg(label) {
 var NAMESYN = { gastritis: 'gastropatia', eritema: 'eritematosa', sesil: 'polipo', pediculado: 'polipo', semipediculado: 'polipo', bulbitis: 'duodenitis',
   angiodisplasia: 'angiectasias', tne: 'neuroendocrino', carcinoide: 'neuroendocrino', almorranas: 'hemorroides', diverticulosis: 'diverticular', diverticulos: 'diverticular', polipos: 'polipo', erosiones: 'erosiones',
   menetrier: 'pliegues', pangastritis: 'gastropatia', eoe: 'eosinofilica', moniliasis: 'candidiasis', placas: 'candidiasis', ulceras: 'ulcera', xantomas: 'xantoma', lst: 'lst' };
-var ORGN = /^(esofag\w*|estomago\w*|gastric[oa]s?|duoden(?:o|al|ales)|colon|colonic[oa]s?|recto|rectal(?:es)?|ileon|ileal|bulbo|bulbar|antro|antral|cuerpo|corporal|fondo|fundic[oa]s?|cardias|cardial|piloro|piloric[oa]|sigmoides|ciego|cecal|ascendente|descendente|transverso|pliegues?|papila|valvula|mucosa)$/, ORGP = /^(esofago|estomago|duodeno|colon|recto|ileon|bulbo|antro|cuerpo|fondo|piloro|sigmoides|ciego)$/;
+var ORGN = /^(eso|est|duo|esof\w*|estom\w*|gastric[oa]s?|duod(?:en(?:o|al|ales))?|colon|colonic[oa]s?|recto|rectal(?:es)?|ileon|ileal|bulbo|bulbar|antro|antral|cuerpo|corporal|fondo|fundic[oa]s?|cardias|cardial|piloro|piloric[oa]|sigmoides|ciego|cecal|ascendente|descendente|transverso|pliegues?|papila|valvula|mucosa)$/, ORGP = /^(eso|est|duo|esof|estom|duod|esofago|estomago|duodeno|colon|recto|ileon|bulbo|antro|cuerpo|fondo|piloro|sigmoides|ciego)$/;
 // ¿cuánto se nombró el hallazgo propuesto? 'label' (una palabra de su nombre), 'kw' (solo por sus palabras clave), '' (nada en común)
 function namedBy(F, q) {
   if (!F) return '';
@@ -853,7 +860,7 @@ function alMargen(q) {
 function interpret0(src, ctx) {
   var items = ctx.items, sec = ctx.sec, LRN = ctx.LRN;
   var lk = learnKey(src), learned = '', q0 = prep0(src);
-  q0 = alMargen(q0);
+  q0 = alMargen(q0).replace(/\b(?:en|del?|desde|el|ano) (?:el )?(?:ano )?(?:19|20)\d\d\b(?! ?(?:ml|cc|mm|cm|mg|ui)\b)/g, ' ').replace(/\s+/g, ' ').trim(); // «en 2021» es una fecha, no una medida (v1.2.80)
   if (lk && own(LRN.alias, lk)) { q0 = prep0(LRN.alias[lk]); learned = 'alias'; } // lo enseñado en este equipo manda
   if (!q0 || LX.delTail(q0)) return; // "pólipo de 3 mm en ciego… borra eso": la frase misma se descarta
   q0 = LX.corrections(q0, isLocWord, headNoun);

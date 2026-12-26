@@ -81,7 +81,7 @@ function abre(o) {
   var reloj = function (ms) { clearTimeout(yo.t); yo.t = setTimeout(function () { if (CARD === yo) { if (el.matches(':hover') || el.contains(document.activeElement)) reloj(4000); else cierra(); } }, ms); }; reloj(o.fija ? 6e5 : 11000 + 500 * F.length);
 }
 // sobre la hoja en pantalla ancha; abajo en el teléfono
-function lugar(el) { var c = document.querySelector('.pv .sheetcv'), r = c && c.offsetParent ? c.getBoundingClientRect() : null; if (window.innerWidth <= 820 || !r || r.width < 300) { el.classList.add('abajo'); return; } var w = Math.min(560, r.width - 24); el.style.width = w + 'px'; el.style.left = r.left + (r.width - w) / 2 + 'px'; el.style.top = Math.max(8, r.top + 14) + 'px'; el.style.maxHeight = Math.max(320, r.height - 28) + 'px'; if (w < 440) el.classList.add('angosta'); }
+function lugar(el) { var c = document.querySelector('.pv .sheetcv'), r = c && c.offsetParent ? c.getBoundingClientRect() : null; if (window.innerWidth <= 820 || !r || r.width < 300) { el.classList.add('abajo'); return; } var w = Math.min(560, r.width - 24); el.style.width = w + 'px'; el.style.left = r.left + (r.width - w) / 2 + 'px'; if (w < 440) el.classList.add('angosta'); var A = window.innerHeight; el.style.maxHeight = A - 16 + 'px'; var y = Math.max(8, r.top + 14), h = el.offsetHeight; el.style.top = Math.max(8, Math.min(y, A - 8 - h)) + 'px'; } // si no cabe bajo el borde de la hoja, sube
 function auto() {
   var s = U.state(); if (!s || VISTO[s._rid] || s._rec || (U.campo.plantilla && U.campo.plantilla()) || !U.gustos.on('recorrido')) return; if (document.querySelector('.sala,.ov:not(.rvov),.acclock,.vivo')) return; VISTO[s._rid] = 1; s._rec = 1; try { abre(); } catch (e) { console.error('recorrido', e); }
 }

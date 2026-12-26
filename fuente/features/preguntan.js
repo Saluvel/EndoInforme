@@ -48,13 +48,15 @@ function turno() { var T = todas(); for (var i = 0; i < T.length; i++) for (var 
 
 // ---------- responder ----------
 function pon(t, val, desde, rot) {
-  var g = t.g, fi = g.fi, p = t.q.p; M.snapshot(); fi._pg = fi._pg || {}; fi._pg[p.f] = 1;
+  var g = t.g, fi = g.fi, p = t.q.p; foco(); M.snapshot(); fi._pg = fi._pg || {}; fi._pg[p.f] = 1;
   if (t.q.def.type === 'bool') { fi.v[p.f] = val === 'si'; if (p.no) fi.v[p.no] = val !== 'si'; }
   else { fi.v[p.f] = val; if (p.no) fi.v[p.no] = val === 'no'; if (p.f === 'esten' && val === 'no pasa' && /proximal/.test(String(fi.v.tatuaje || ''))) { fi.v.tatuaje = 'no'; delete fi._pg.tatuaje; } }
   if (fi._s && fi._s[p.f] === undefined) fi._s[p.f] = 1; C.dicho(fi.uid, p.f); ULT = { uid: fi.uid, f: p.f }; var a = desde && desde.getBoundingClientRect(), antes = marcas(); U.hoja.guarda(); U.rapido.renderAll();
   var q = document.querySelector('#qual'), mv = !!(window.matchMedia && window.matchMedia('(max-width: 820px)').matches); if (!mv && U.trazo && U.trazo.ve) { U.trazo.ve({ sec: g.s.id, uid: fi.uid, fid: p.f }, fi, q); setTimeout(function () { vuela(a, antes, rot); }, quieto() ? 0 : 260); } else vuela(a, antes, rot);
 }
-function salta(t) { M.snapshot(); var st = U.state(); st._pgx = st._pgx || {}; st._pgx[t.g.fi.uid + '|' + t.q.f] = 1; U.hoja.refresh(); }
+// respondiendo con el teclado, el foco pasa a la primera respuesta de la pregunta siguiente
+function foco() { var a = document.activeElement, q = document.querySelector('#qual'); if (!a || !q || !q.contains(a) || !a.closest('.pgc') || !(a.matches && a.matches(':focus-visible'))) return; setTimeout(function () { if (document.activeElement && document.activeElement !== document.body) return; var b = document.querySelector('#qual .pgr button:not([disabled]),#qual .pgr input'); if (b) b.focus({ preventScroll: true }); }, 0); }
+function salta(t) { foco(); M.snapshot(); var st = U.state(); st._pgx = st._pgx || {}; st._pgx[t.g.fi.uid + '|' + t.q.f] = 1; U.hoja.refresh(); }
 function marcas() { var o = {}; [].forEach.call(hoja.querySelectorAll('p'), function (p) { o[p.textContent] = 1; }); return o; }
 // la respuesta vuela del botón a la frase que cambió (420ms)
 function vuela(a, antes, rot) {

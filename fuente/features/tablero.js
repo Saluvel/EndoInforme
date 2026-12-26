@@ -185,6 +185,7 @@ function teclas(e) {
   if (z && e.key.toLowerCase() === 'z' && !e.shiftKey && !inp) { e.preventDefault(); e.stopPropagation(); M.undo(); B.sel = ''; pinta(); return; }
   if (z && e.key === 'Enter') { cierra(); return; }
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (inp) { t.blur(); return; } cierra(); return; }
+  if (e.key === 'Tab') { var Q = [].filter.call(B.m.querySelectorAll('button,input,select,[tabindex="0"]'), function (x) { return x.offsetParent && !x.disabled; }), qi = Q.indexOf(document.activeElement); if (Q.length && (e.shiftKey ? qi <= 0 : qi === Q.length - 1 || qi < 0)) { e.preventDefault(); e.stopPropagation(); Q[e.shiftKey ? Q.length - 1 : 0].focus(); } return; }
   if (inp || z || e.altKey) { if (e.key === 'Enter' && t.tagName === 'INPUT') t.blur(); return; }
   var enTab = !t || t === document.body || t === B.m || t === B.tab, d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
   if (d && enTab) { e.preventDefault(); e.stopPropagation(); cur = cur ? [Math.max(0, Math.min(7, cur[0] + d[0])), Math.max(0, Math.min(N - 1, cur[1] + d[1]))] : [1, 1]; var mm = TAM[cur[1]], x = (cur[0] + .5) * W() / 8; B.mi.style.transform = 'translate(' + x + 'px,' + yDe(mm) + 'px)'; B.mi.classList.add('on'); lupa(cur[0], mmT(mm), x, yDe(mm), SEG[cur[0]].n, TN[tecDe(mm)]); }

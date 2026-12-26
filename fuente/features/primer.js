@@ -146,6 +146,7 @@ function teclas(e) {
   if (!OV || document.querySelector('.nubov')) return; var t = e.target, dentro = OV.el.contains(t), esc = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '');
   if (!dentro || e.ctrlKey || e.metaKey) e.stopPropagation();
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!OV.locked) sale(); else if (D) inicio(); return; }
+  if (e.key === 'Tab') { var Q = [].filter.call(OV.el.querySelectorAll('button,textarea,input,select,summary,a[href],[tabindex="0"]'), function (x) { return !x.disabled && x.getClientRects().length; }), qi = Q.indexOf(document.activeElement); if (Q.length && (e.shiftKey ? qi <= 0 : qi === Q.length - 1 || qi < 0)) { e.preventDefault(); e.stopPropagation(); Q[e.shiftKey ? Q.length - 1 : 0].focus(); } return; }
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && OV.lee) { e.preventDefault(); OV.lee(); return; }
   if (OV.locked && !D && !esc && /^[0-9]$/.test(e.key)) { var k = e.key; e.preventDefault(); e.stopPropagation(); clave(); document.body.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); }
 }

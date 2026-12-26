@@ -287,9 +287,17 @@
   }
   // el paciente solo vuelve si se deshace hacia otro informe: dentro del mismo, Ctrl+Z no borra lo escrito
   function popUndo(peek, solo) { var x = JSON.parse(peek ? undoStack[undoStack.length - 1] : undoStack.pop()); if (isObj(x) && isObj(x.s) && 's' in x && 'p' in x) { if (solo) return x.s; retUndo(x.s); if (isObj(x.p) && x.s._rid !== state._rid) { patient = x.p; renderMemb(); } return x.s; } return x; }
-  function undo() { if (!undoStack.length) return toast('Nada que deshacer'); if (tplEdit && undoStack.length <= (tplEdit.u0 || 0)) return toast('Nada que deshacer en la plantilla');
+  function undo() { try { if (window.EndoUI.tinta) window.EndoUI.tinta.cierra(); } catch (e) { } if (!undoStack.length) return toast('Nada que deshacer'); if (tplEdit && undoStack.length <= (tplEdit.u0 || 0)) return toast('Nada que deshacer en la plantilla');
     var sal = null; try { var pk = popUndo(true, true); if (isObj(pk) && pk._rid !== state._rid) sal = estacionar(); } catch (e) { } // vuelve a otro informe: el que estaba en la mesa queda estacionado
-    state = ensure(popUndo()); var ea = estSaca(state._rid); renderAll(); if (ea) estFotos(ea); toast(sal ? 'Deshecho · ' + estNombre(sal).exam + ' quedó estacionada' : 'Deshecho'); }
+    var cp0 = state._cp, r0 = state._rid; state = ensure(popUndo()); if (cp0 && state._rid === r0) state._cp = cp0; /* lo último copiado sigue siendo lo último copiado */ var ea = estSaca(state._rid); renderAll(); if (ea) estFotos(ea); toast(sal ? 'Deshecho · ' + estNombre(sal).exam + ' quedó estacionada' : 'Deshecho'); }
+  // Con «Informe vivo» o «El primer minuto» abiertos, los atajos de la app no actúan detrás (auditoría 1.2.80)
+  window.addEventListener('keydown', function (e) {
+    if (!document.querySelector('.vivo,.prim') || document.querySelector('.nubov') || /^(Escape|Tab|Control|Meta|Alt|Shift|AltGraph)$/.test(e.key)) return;
+    var t = e.target || {}, campo = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || '') && t.type !== 'number', gr = e.getModifierState && e.getModifierState('AltGraph'), z = (e.ctrlKey || e.metaKey) && !gr, k = String(e.key).toLowerCase();
+    if (z && k === 'enter' && document.querySelector('.prim')) return; // «Leer mi informe»
+    if (z && /^[acvxzy+\-0r]$/.test(k) && !(k === 'z' && !campo) && !(k === 'c' && e.shiftKey)) { if (!campo && k !== 'c' && k !== 'r') e.stopImmediatePropagation(); else if (campo) e.stopPropagation(); return; }
+    if (z || /^f([2-46-9]|10)$/.test(k) || (e.altKey && !gr) || (!campo && /^[\/?]$/.test(k))) { e.stopImmediatePropagation(); if (z || !campo) e.preventDefault(); }
+  }, true);
   var DRAFT_MAX = 24 * 3600e3; function putDraft() { estAjeno(); lsSet(LS.draft, state); try { localStorage.setItem(LS.draft + 'R', DRR = state && state._rid || ''); } catch (e) { } try { localStorage.setItem(LS.draft + 'T', String(Date.now())); } catch (e) { } } // el borrador vence a las 24 h (Lucho, 2026-12-13)
   var saveT; function save() { clearTimeout(saveT); saveT = setTimeout(function () { saveT = null; if (!(tplEdit && tplEdit.keep)) putDraft(); }, 250); }
   // al cerrar u ocultar la pestaña, guardar lo pendiente de inmediato (no perder el último clic)
@@ -2717,7 +2725,7 @@
     var btn = srcBtn || copyBtns[part || 'all'];
     var ok = function () {
       var B = !part && !srcBtn && !$('.rvov') && window.EndoUI.boton; if (!B) toast('✓ ' + label + (part === 'concl' || part === 'med' ? (part === 'med' ? ' copiadas' : ' copiada') : ' copiado') + (enLz ? ' · con ' + enLz + ' en lápiz' : ''), enLz ? 3200 : 0); if (part !== 'med') logReg(); if (!part) usoLog(); try { document.dispatchEvent(new CustomEvent('endo:copied', { detail: { part: part || '' } })); } catch (e) { }
-      if (!btn || B) return; // «El botón que sabe» (features/boton.js) muestra que se copió, con la hora
+      if (!btn || B || btn.classList.contains('bsab')) return; // «El botón que sabe» (features/boton.js) muestra que se copió, con la hora
       if (!btn._html) btn._html = btn.innerHTML;
       clearTimeout(btn._t); if (!btn.classList.contains('copied')) btn.style.minWidth = btn.offsetWidth + 'px'; btn.classList.add('copied');
       btn.innerHTML = '✓ Copiado'; btn.style.background = 'var(--ok)'; btn.style.borderColor = 'var(--ok)'; btn.style.color = '#fff';
