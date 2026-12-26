@@ -1,0 +1,45 @@
+/* ===== recorrido.css — la luz recorre el órgano ===== */
+.rec{--n:#0c141f;position:fixed;z-index:58;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0 20px;padding:16px 18px 16px 14px;border-radius:18px;background:var(--n);color:#e9f1f6;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),0 2px 4px rgba(4,12,20,.3),0 26px 70px rgba(4,14,24,.46);opacity:0;transform:translateY(10px) scale(.985);transition:opacity .2s ease,transform .26s cubic-bezier(.2,.8,.2,1);overflow:auto;box-sizing:border-box}
+.rec.si{opacity:1;transform:none}
+.rec.dos{grid-template-columns:1fr}
+.recx{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;right:6px;top:6px;z-index:2;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:22px;line-height:1;color:#a9bcca}
+.recx:hover{color:#fff;background:rgba(255,255,255,.08)}
+.rec :is(button):focus-visible{outline:2px solid #ffc48a;outline-offset:2px}
+.recor{display:flex;justify-content:center;gap:4px;align-items:flex-start;cursor:default}
+.rco{position:relative;width:100%;max-width:300px;flex:1 1 0}
+.rec.dos .rco{max-width:230px}
+.rco .rcd,.rco canvas{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-select:none;user-select:none;pointer-events:none}
+.rco .rcd{opacity:.3;transition:opacity .35s ease}
+.rco.luz .rcd{opacity:1}
+.rco.fija .rcd{transition:none}
+.rcp{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;visibility:hidden}
+.rcp span{display:grid;place-items:center;min-width:23px;height:23px;padding:0 3px;box-sizing:border-box;border-radius:12px;background:#ffc27a;color:#3a1a05;font:700 12.5px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px rgba(12,20,31,.55),0 0 16px 3px rgba(255,170,96,.55);transform:scale(0)}
+.rcp.ve{visibility:visible}
+.rcp.ve span{transform:none;animation:recn .42s cubic-bezier(.2,1.5,.4,1)}
+.rco.fija .rcp.ve span{animation:none}
+.rcp:hover span,.rcp.on span{background:#fff;transform:scale(1.16);transition:transform .14s ease}
+@keyframes recn{from{transform:scale(0)}}
+.recl{display:flex;flex-direction:column;min-width:0;padding-top:4px}
+.recl h2{margin:0 34px 0 0;font-size:18px;line-height:1.25;font-weight:660;letter-spacing:-.01em;color:#fff}
+.recs{margin:3px 0 0;font-size:13.5px;color:#a9bcca}
+.recn{list-style:none;margin:10px 0 0;padding:0;flex:1 1 auto;min-height:0;max-height:250px;overflow:auto}
+.recn li{opacity:0;transform:translateX(-6px)}
+.recn li.ve{opacity:1;transform:none;transition:opacity .24s ease,transform .28s cubic-bezier(.2,.8,.2,1)}
+.recn button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;width:100%;padding:7px 8px 7px 6px;border-radius:9px;font-size:13.5px;line-height:1.38;color:#dbe6ed}
+.recn button:hover{background:rgba(255,255,255,.07);color:#fff}
+.recn i{flex:none;font:700 12px/20px system-ui,sans-serif;font-style:normal;min-width:20px;height:20px;border-radius:10px;text-align:center;background:rgba(255,194,122,.18);color:#ffc890}
+.recf{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:auto;padding-top:14px}
+.recf .btn.primary{background:#ffc27a;border-color:#ffc27a;color:#2d1503;box-shadow:none}
+.recf .btn.primary:hover{background:#ffd29c;border-color:#ffd29c}
+.recno{all:unset;cursor:pointer;font-size:12.5px;color:#a9bcca;padding:8px 2px;text-decoration:underline;text-decoration-color:rgba(169,188,202,.4);text-underline-offset:3px}
+.recno:hover{color:#fff}
+.rec.angosta{grid-template-columns:1fr}.rec.angosta .rco{max-width:220px}
+.rec.abajo{z-index:90;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-height:min(86vh,680px);grid-template-columns:1fr;padding:14px 16px 16px;transform:translateY(26px)}
+.rec.abajo.si{transform:none}
+.rec.abajo .recor{order:2;margin:6px 0 0}.rec.abajo .recl{display:contents}
+.rec.abajo h2{order:0}.rec.abajo .recs{order:1}.rec.abajo .recn{order:3;max-height:172px}.rec.abajo .recf{order:4;margin-top:0;padding-top:10px}
+.rec.abajo .rco{max-width:min(62vw,250px)}.rec.abajo.dos .rco{max-width:44vw}
+.rec.abajo .recn button{min-height:44px;align-items:center}.rec.abajo .recf .btn{min-height:46px;flex:1 1 150px;justify-content:center}.rec.abajo .recno{min-height:44px;display:grid;place-items:center;padding:0 6px}.rec.abajo .recx{width:44px;height:44px}
+@media (prefers-reduced-motion:reduce){.rec,.recn li,.rco .rcd{transition:none!important}.rcp.ve span{animation:none}}
+html[data-mov="min"] :is(.rec,.recn li,.rco .rcd){transition:none!important}html[data-mov="min"] .rcp.ve span{animation:none}
+@media print{.rec{display:none!important}}

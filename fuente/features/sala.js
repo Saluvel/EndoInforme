@@ -234,6 +234,7 @@ function resumen() {
   var L = F.finds(), miss = L.filter(function (x) { return F.miss(x).length; }), mi = Math.floor((S.retMs || 0) / 30000) / 2, sin = { eda: sinMarcar('eda'), colono: sinMarcar('colono') }, falta = sin.eda.length + sin.colono.length, fr = (U.toText().match(/^Frasco \d+/gm) || []).length, col = U.state().exam !== 'eda';
   paint(); var d = S.done = mk('div', 'sadone'), c = mk('div', 'sadc'); d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Resumen del examen'); c.appendChild(mk('h2', null, miss.length || falta ? 'Falta poco' : 'Informe listo para revisar'));
   var ul = mk('div', 'sast'), st = function (n, t) { var x = mk('div'); x.appendChild(mk('b', null, String(n))); x.appendChild(mk('span', null, t)); ul.appendChild(x); }, pl = function (n, a, b) { st(n, n === 1 ? a : b); };
+  var lz = U.recorrido && U.gustos.on('recorrido') ? mk('div', 'saluz') : null; if (lz) c.insertBefore(lz, null); // la luz recorre el órgano (recorrido.js)
   pl(L.length, 'hallazgo', 'hallazgos'); pl(fr, 'frasco', 'frascos'); pl(U.fotos.count(), 'foto', 'fotos'); if (mi >= 1) st(String(mi).replace('.', ',') + ' min', 'de retiro'); c.appendChild(ul);
   ['eda', 'colono'].forEach(function (p) {
     var M = sin[p]; if (!M.length) return; var bx = mk('div', 'sasin'), k = p === 'colono' ? llegue(M) : '', ileo = p === 'colono' && !k && M[0] === 'ileon';
@@ -247,7 +248,7 @@ function resumen() {
   var rg = registro(); if (rg.length) { var rb = mk('div', 'sareg'); rb.appendChild(mk('b', null, 'Lo que se contó')); rg.forEach(function (t) { rb.appendChild(mk('p', null, t)); }); c.appendChild(rb); }
   miss.forEach(function (x) { c.appendChild(btn('sams', F.sum(x) + '. Falta: ' + F.miss(x).join(', '), 'Completar', function () { back(); S.W.edit(x.fi.uid); })); });
   if (col && mi < 1) c.appendChild(mk('p', 'sanr', 'No se midió el retiro: el informe queda con el tiempo que escribas en «Tiempo de retiro».'));
-  var ft = mk('div', 'saft'); ft.appendChild(btn('btn primary', 'Revisar el informe', '', close)); if (U.fotoed && U.fotos.count()) ft.appendChild(btn('btn', 'Editar las fotos', 'Luz, recorte, flechas y medidas antes de cerrar el informe', function () { U.fotoed.open(); })); ft.appendChild(btn('btn ghost', 'Volver a la sala', '', back)); c.appendChild(ft); d.appendChild(c); S.ov.appendChild(d); ft.firstChild.focus();
+  var ft = mk('div', 'saft'); ft.appendChild(btn('btn primary', 'Revisar el informe', '', close)); if (U.fotoed && U.fotos.count()) ft.appendChild(btn('btn', 'Editar las fotos', 'Luz, recorte, flechas y medidas antes de cerrar el informe', function () { U.fotoed.open(); })); ft.appendChild(btn('btn ghost', 'Volver a la sala', '', back)); c.appendChild(ft); d.appendChild(c); S.ov.appendChild(d); if (lz) try { U.recorrido.monta(lz, { ms: S.luz ? 0 : S.both ? 1300 : 1800, toca: function (u) { back(); S.W.edit(u); } }); S.luz = 1; } catch (e) { console.error('recorrido', e); lz.remove(); } ft.firstChild.focus();
 }
 function close() {
   if (!S) return; resume(); pendientes(); if (S.retBack && !ret().on && U.retiro.ms() === S.retBack) U.retiro.reset(); // no siguió midiendo: ya está escrito en el informe
