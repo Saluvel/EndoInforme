@@ -148,6 +148,7 @@
       }
       if (formaDefault) adj = ['centrado', 'redondo'];
       else adj = [forma];
+      if (v.permeable === '' && forma === 'estenótico') perm = null; // no se dijo si pasa: no se afirma (v1.2.80)
       if (perm) adj.push(forma === 'estenótico' ? 'aunque permeable' : 'permeable');
       else if (v.permeable === false) adj.push('no permeable');
       var s1 = forma === 'estenótico' && perm ? h.sent('Estenótico, aunque permeable') : h.sent(h.list(adj));
@@ -159,7 +160,7 @@
       if (ctx && ctx.hasFindings) return [];
       if (noAvanza(ctx) === 'esofago' || (noAvanzaInfo(ctx) || {}).pre) return [];
       var out = [];
-      if (v.forma === 'estenótico') out.push('Píloro estenótico' + (v.permeable === false ? ', no permeable' : ', permeable'));
+      if (v.forma === 'estenótico') out.push('Píloro estenótico' + (v.permeable === false ? ', no permeable' : v.permeable === '' ? '' : ', permeable'));
       else if (v.forma === 'deformado') out.push('Píloro deformado');
       if (v.paso === 'no se franquea' && v.forma !== 'estenótico') out.push('Píloro no franqueable con el equipo utilizado');
       return out;

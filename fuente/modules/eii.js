@@ -336,7 +336,8 @@
         var segTxt = 'd' + listY(segs.map(function (x) { return 'el ' + x.n; })).replace(/^el /, 'el ');
         s.push(h.sent('Se observa compromiso inflamatorio', skip ? 'segmentario y discontinuo' : '', segTxt + (feats.length ? ',' : ''), feats.length ? 'con ' + listY(feats) : ''));
       } else if (feats.length) {
-        s.push(h.sent('Se observan', listY(lesMain.length ? feats : ['lesiones inflamatorias'].concat(feats))));
+        var fL = lesMain.length ? feats : ['lesiones inflamatorias'].concat(feats);
+        s.push(h.sent(fL.length === 1 && /^(compromiso|patrón)/.test(fL[0]) ? 'Se observa' : 'Se observan', listY(fL)));
       }
       if (segs.length) {
         var parts = segs.map(function (x) {

@@ -1394,14 +1394,14 @@
       { id: 'otro', label: 'Describir', type: 'text', show: function (v) { return v.tipo === 'otro'; } },
       { id: 'loc', label: 'Ubicación', type: 'loc', default: '' },
       { id: 'size', label: 'Tamaño', type: 'size', default: '' },
-      { id: 'lesion', label: 'Lesión mucosa', type: 'bool', default: false },
-      { id: 'extr', label: 'Manejo', type: 'chips', default: 'extraído con pinza', options: ['extraído con pinza', 'extraído con asa', 'extraído con red', 'no se extrae'] }
+      { id: 'lesion', label: 'Lesión mucosa', type: 'bool', nulo: /mucosa|lesion|erosi|ulcer|lacera/, default: false },
+      { id: 'extr', label: 'Manejo', type: 'chips', default: 'extraído con pinza', options: ['extraído con pinza', 'extraído con asa', 'extraído con red', 'no se extrae', 'extraído'] }
     ],
     text: function (v, h) {
       var t = v.tipo === 'otro' ? (has(v.otro) ? v.otro : 'cuerpo extraño') : 'cuerpo extraño' + h.opt(v.tipo, ' (', ')');
-      var ex = v.extr === 'no se extrae' ? 'No se extrae' : has(v.extr) ? 'Se ' + v.extr.replace('extraído', 'extrae') + ', sin incidentes' : '';
+      var ex = v.extr === 'no se extrae' ? 'No se extrae' : has(v.extr) ? 'Se ' + v.extr.replace('extraído', 'extrae') + (v.extr === 'extraído' ? '' : ', sin incidentes') : '';
       return h.join(
-        h.sent(enLoc(v.loc), 'se observa', t, has(v.size) ? 'de ' + h.mm(v.size) : '', v.lesion ? ', con erosión de la mucosa adyacente' : ', sin lesión de la mucosa adyacente'),
+        h.sent(enLoc(v.loc), 'se observa', t, has(v.size) ? 'de ' + h.mm(v.size) : '', v.lesion === null ? '' : v.lesion ? ', con erosión de la mucosa adyacente' : ', sin lesión de la mucosa adyacente'),
         ex ? h.sent(ex) : ''
       );
     },

@@ -2881,15 +2881,15 @@
     });
     return palIndex;
   }
-  function preview(it) {
+  function preview(it, todo) {
     // con valores escritos en la búsqueda ("la b", "polipo 8 sigmoides"), el texto que realmente se agregará
     var pk = it.pv && it.pv.vals ? JSON.stringify(it.pv.vals) : '';
-    if (it.prev != null && it.prevK === pk) return it.prev;
+    if (it.prev != null && it.prevK === pk) return todo ? it.prevT : it.prev;
     var v = Object.assign(initVals(it.s.id, it.f.id), pk ? clone(it.pv.vals) : {}, { _tag: it.f.numbered ? '(#n)' : '' });
     var t = String(call(it.f.text, [v, h, ctxOf(it.s, it.ex)], it.f.id + '.text')).replace(/\s+/g, ' ').trim();
     if (v._ucm) t = mmToCm(t); // dictado en cm: la tarjeta lo muestra igual que el informe
-    it.prev = t.length > 140 ? t.slice(0, 137).replace(/\s+\S*$/, '') + '…' : t; it.prevK = pk;
-    return it.prev;
+    it.prevT = t; it.prev = t.length > 140 ? t.slice(0, 137).replace(/\s+\S*$/, '') + '…' : t; it.prevK = pk;
+    return todo ? t : it.prev;
   }
   // Sección en la que está trabajando el usuario (foco o sección visible en el riel)
   function ctxSection() {
@@ -3275,7 +3275,7 @@
     document.addEventListener('keydown', key, true);
     ov._endo = { inp: inp, list: list, ft: ft, info: info, close: close, draw: function () { draw(); },
       resolve: function (q) { var keep = shown, r = draw(q).slice(0, 3).map(function (it) { return { it: it, pv: it.pv, sc: it._sc, label: it.act ? it.label : it.f.label, text: it.act ? '' : preview(it) }; }); shown = keep; return r; },
-      preview: function (r) { if (!r || r.it.act) return ''; var keep = r.it.pv; r.it.pv = r.pv; try { return preview(r.it); } finally { r.it.pv = keep; } }, // el texto con los valores de r (Dictar examen)
+      preview: function (r, todo) { if (!r || r.it.act) return ''; var keep = r.it.pv; r.it.pv = r.pv; try { return preview(r.it, todo); } finally { r.it.pv = keep; } }, // el texto con los valores de r (Dictar examen)
       // redacción y conclusión enteras con los valores de r: para saber qué dato por defecto termina escrito (Dictar examen)
       texto: function (r) { var f = r.it.f, v = Object.assign(initVals(r.it.s.id, f.id), clone(r.pv && r.pv.vals || {}), { _tag: f.numbered ? '(#n)' : '' }), c = ctxOf(r.it.s, r.it.ex); return String(call(f.text, [v, h, c], f.id + '.text')) + '\n' + String(call(f.concl, [v, h, c], f.id + '.concl')); },
       apply: function (r) { if (r.it.act) { r.it.act(); return null; } var u = addFinding(r.it.s.id, r.it.f.id, true, true); applyVals(r.pv, r.it.s.id, u); return u; } };
