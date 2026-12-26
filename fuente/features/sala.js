@@ -68,7 +68,8 @@ function track() {
 }
 function setSeg(id) {
   if (SEGS[S.part].indexOf(id) < 0) { S.part = SEGS.eda.indexOf(id) >= 0 ? 'eda' : 'colono'; track(); }
-  S.seg = id; S.seen[id] = 1; guardaVistos(); if (sinVer(id)) U.rapido.undoGroup(function () { var k = SECD[id]; noVi(k, U.state().sections[k].nx.ids.filter(function (x) { return x !== id; })); noViC(); }); // lo había dado por no explorado y volvió if (id === 'ciego' && !ret().any && !S.retMs) U.retiro.start();
+  S.seg = id; S.seen[id] = 1; guardaVistos(); if (sinVer(id)) U.rapido.undoGroup(function () { var k = SECD[id]; noVi(k, U.state().sections[k].nx.ids.filter(function (x) { return x !== id; })); noViC(); }); /* lo había dado por no explorado y volvió */
+  if (id === 'ciego' && !ret().any && !S.retMs) U.retiro.start();
 }
 function go(id) { if (S.W.uid || S.W.reg) S.W.home(); setSeg(id); paint(); }
 // ¿el hallazgo lleva terapéutica? Decide la pausa del retiro (biopsias no)

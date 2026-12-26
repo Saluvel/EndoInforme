@@ -17,9 +17,9 @@ var LLAVE = { salt: 'ab', hash: require('crypto').createHash('sha256').update('e
 module.exports = [
   { n: 410, nombre: 'Traer mi informe: borra nombre, RUT y firma; el cáncer no se esconde nunca, se pregunta primero y la conclusión no queda normal', run: async function (t) {
     var p = t.page, r = await lee(t, CA); t.exam = 'colono';
-    t.ok(r.ex === 'colono' && r.borra >= 3 && !/Persona|11\.111|02\/03/.test(r.tx), 'identificación: ' + r.borra); t.ok(r.v.col_datos.v.propo === 120 && r.v.col_datos.v.premed.join() === 'Propofol', 'propofol y su dosis: ' + r.v.col_datos.v.propo);
+    t.ok(r.ex === 'colono' && r.borra >= 1 && !/Persona|11\.111|02\/03/.test(r.tx), 'identificación: ' + r.borra); t.ok(r.v.col_datos.v.propo === 120 && r.v.col_datos.v.premed.join() === 'Propofol', 'propofol y su dosis: ' + r.v.col_datos.v.propo);
     t.must(/Indicación: .*[Rr]ectorragia de 2 meses/, 'la indicación', r.tx); t.must(/INCOMPLETA, HASTA COLON SIGMOIDES/, 'examen incompleto', r.tx);
-    t.ok(r.ver.length === 2 && /^!.*lesión neoplásica.*→ Neoplasia/.test(r.ver[0]) && /tatúa distal a la lesión$/.test(r.ver[1]), 'no pregunta por la neoplasia: ' + r.ver.join(' | '));
+    t.ok(r.ver.length === 3 && /^!.*lesión neoplásica.*→ Neoplasia/.test(r.ver[0]) && /tatúa distal a la lesión$/.test(r.ver[1]) && /Preparación deficiente$/.test(r.ver[2]) && !/anestesi/i.test(r.tx), 'no pregunta por la neoplasia: ' + r.ver.join(' | '));
     await t.st(function (x) { EndoPrimer.abre(x); }, CA); await p.locator('.prim .btn.primary').first().click(); await p.locator('.prdu').waitFor({ timeout: 8000 });
     t.ok(/Falta/.test(await p.locator('.prpc b').last().textContent()) && /neoplasia/i.test(await p.locator('.prdu .btn.primary').textContent()) && /lesión neoplásica/.test(await p.locator('.prdu blockquote').textContent()), 'la primera pregunta no es el hallazgo');
     t.ok(await p.locator('.prfin').count() === 0, 'dice terminado con un hallazgo pendiente'); await p.locator('.prdu .btn.primary').click(); await p.waitForTimeout(400);

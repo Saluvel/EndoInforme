@@ -368,6 +368,7 @@
       { id: 'midaz', pin: true, quality: true, qsoft: true, pref: 'sed', label: 'Midazolam', type: 'num', unit: 'mg', min: 0, max: 15, step: 0.5, placeholder: 'dosis', show: function (v) { return sedOn(v, 'Midazolam'); } },
       { id: 'fenta', pin: true, quality: true, qsoft: true, pref: 'sed', label: 'Fentanilo', type: 'num', unit: 'µg', min: 0, max: 300, step: 25, placeholder: 'dosis', show: function (v) { return sedOn(v, 'Fentanilo'); } },
       { id: 'propo', quality: true, qsoft: true, pref: 'sed', placeholder: 'dosis', label: 'Propofol', type: 'num', unit: 'mg', min: 0, max: 1000, step: 10, show: function (v) { return sedOn(v, 'Propofol'); } },
+      { id: 'propo_sp', pref: 'sed', label: 'Propofol: sin precisar quién lo administra', type: 'bool', default: false, show: function (v) { return sedOn(v, 'Propofol'); } },
       { id: 'consent', label: 'Consentimiento informado', type: 'chips', default: 'true', options: [{ v: 'true', label: 'Sí' }, { v: 'false', label: 'No' }], show: function (v, ctx) { return !comboExam(ctx); }, hint: 'Viene marcado Sí: en la clínica no se realiza el examen sin consentimiento. Cámbialo a No si corresponde' },
       { id: 'equipo', label: 'Equipo (opcional)', type: 'text', placeholder: 'ej. colonoscopio HD' },
       { id: 'co2', label: 'Insuflación con CO2', type: 'bool', default: false },
@@ -462,7 +463,7 @@
       var pm = (both ? [] : pml).map(function (x) {
         if (x === 'Midazolam') return 'midazolam' + h.opt(has(v.midaz) ? n(v.midaz) : '', ' ', ' mg');
         if (x === 'Fentanilo') return 'fentanilo' + h.opt(has(v.fenta) ? n(v.fenta) : '', ' ', ' µg');
-        if (x === 'Propofol') return 'propofol' + h.opt(has(v.propo) ? n(v.propo) : '', ' ', ' mg') + ' administrado por anestesiólogo';
+        if (x === 'Propofol') return 'propofol' + h.opt(has(v.propo) ? n(v.propo) : '', ' ', ' mg') + (v.propo_sp ? '' : ' administrado por anestesiólogo');
         if (x === 'Sin sedación') return 'sin sedación';
         return h.lc(x);
       });

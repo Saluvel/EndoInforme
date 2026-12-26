@@ -161,7 +161,7 @@ function abre(id) {
     var falla = function (m) { // el marco no arrancó: queda el ejemplo escrito
       if (X.f) { X.f.remove(); X.f = null; } clearTimeout(X.t); c.classList.remove('va'); pre.hidden = false; pre.textContent = 'El ejemplo no pudo abrirse aquí. Los pasos están escritos ' + (window.innerWidth > 820 ? 'al lado.' : 'abajo.'); caja.classList.add('mal'); b1.hidden = true; X.mal = m; [].forEach.call(ol.children, function (li) { li.className = 'ya'; }); };
     X.oye = function (e) {
-      if (!X.f || e.source !== X.f.contentWindow || !e.data || e.data.endodemo !== k) return; var d = e.data;
+      if (!X.f || e.source !== X.f.contentWindow || !e.data || e.data.endodemo !== k) return; var d = e.data; if (DOC.activeElement === X.f) try { (b1.disabled ? tt : b1).focus({ preventScroll: true }); } catch (x) { } // el marco nunca se queda con el teclado (Safari, Firefox)
       if (d.listo) { clearTimeout(X.t); pre.hidden = true; caja.classList.add('listo'); b1.disabled = false; }
       if (d.toca != null) { b1.textContent = d.toca ? 'Siguiente' : 'Empezar'; b1.disabled = false; }
       if (d.paso != null) { pasa(d.paso); if (q) b1.disabled = true; }

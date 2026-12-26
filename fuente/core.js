@@ -2097,6 +2097,8 @@
   // Al cambiar de examen, los frascos del otro examen se guardan aparte (Sydney nunca queda en una colonoscopia) y vuelven al regresar
   // en «ambos» la sedación se escribe en la cabecera de la EDA y en colonoscopia sola, en la suya: la dosis anotada viaja con el examen
   function moveSed(prev, next) {
+    // la lidocaína gel de fábrica del examen combinado es de la colonoscopia: no se queda en una EDA sola
+    var sd = state.sections.eda_datos, L = sd && sd.v.sedacion; if (prev === 'ambos' && next === 'eda' && Array.isArray(L) && !(state._qc || {})['eda_datos|sedacion'] && L.join() === 'lidocaina,lidocaina_gel,midazolam,fentanilo') sd.v.sedacion = L.filter(function (x) { return x !== 'lidocaina_gel'; });
     var a = next === 'colono' ? 'eda_datos' : prev === 'colono' ? 'col_datos' : '', b = a === 'eda_datos' ? 'col_datos' : 'eda_datos', A = state.sections[a], B = state.sections[b]; if (!a || !A || !B) return;
     [['midazolam_mg', 'midaz'], ['fentanilo_ug', 'fenta']].forEach(function (p) {
       var x = p[a === 'eda_datos' ? 0 : 1], y = p[a === 'eda_datos' ? 1 : 0], q = state._qc || {}, v = A.v[x], qa = q[a + '|' + x]; if (!qa && (!h.has(v) || h.has(B.v[y]))) return; // manda el que estaba a la vista, también si se borró

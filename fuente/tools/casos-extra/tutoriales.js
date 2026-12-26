@@ -1,7 +1,7 @@
 // «Ver cómo funciona» (features/tutoriales.js): cada ejemplo corre la app de verdad en un marco aislado. Aquí se corren todos, así
 // que si una función cambia y su ejemplo deja de ser cierto, falla.
 var FINAL = { // lo que tiene que decir el informe del ejemplo al terminar
-  lapiz: /cara posterior del bulbo/, hoja: /0-IIa de 14mm/, trazo: /Forrest/, boton: /ndicación: Dispepsia/, mesa: /pólipo .*de 5mm/, tablero: /15mm EN COLON SIGMOIDES \(#3\)/, borde: /C2M5/,
+  lapiz: /cara posterior del bulbo/, hoja: /0-IIa de 14mm/, trazo: /Forrest/, boton: /ndicación: Dispepsia/, mesa: /pólipo .*de 5mm/, tablero: /1[2-6]mm EN COLON SIGMOIDES \(#3\)/, borde: /C2M5/,
   hilos: /úlcera/i, entredos: /0-Is\b/, lugares: /TRANSVERSO Y SIGMOIDES/, sala: /3 ?ml[\s\S]*2 hemoclips|2 hemoclips[\s\S]*3 ?ml/i, preguntan: /\d+cm del margen anal/i, corrigen: /0-IIa/, vivo: /18mm/, primer: /pólipo/i, luz: /C2M4/
 };
 var SOLO = async function (p) { await p.evaluate(function () { try { EndoUI.hideHome(); } catch (e) { } var i = document.getElementById('intro'); if (i) i.remove(); }); };

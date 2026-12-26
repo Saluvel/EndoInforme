@@ -188,7 +188,7 @@ function hdrApply(st, ex, kind, a) {
     if (F.sim && /simeticon/.test(q)) L.push(F.sim);
     if (!L.length) return false;
     if (!isCol && L.indexOf('lidocaina') < 0 && L.indexOf('sin') < 0 && (v[key] || []).indexOf('lidocaina') >= 0) L.unshift('lidocaina'); // la lidocaína tópica de siempre se mantiene
-    v[key] = L;
+    v[key] = L; if (isCol && L.indexOf(F.pro) >= 0) v.propo_sp = !/anestesi/.test(q);
     var dose = function (re) { var m = q.match(re); return m ? Number(m[1].replace(',', '.')) : null; };
     var dm = dose(/midazolam (?:de )?(\d+(?:,\d+)?)/), df = dose(/fentanil\w* (?:de )?(\d+(?:,\d+)?)/), dp = dose(/propofol (?:de )?(\d+(?:,\d+)?)/);
     if (dm != null) v[isCol ? 'midaz' : 'midazolam_mg'] = dm;
